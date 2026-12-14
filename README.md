@@ -129,6 +129,8 @@ L’ambiance cyberpunk et les sauvegardes v0.68 sont conservées. Les lumières 
 
 ## Fidélité actuelle
 
+Après préparation, lancer `python3 -B scripts/centre_fidelity.py` à la racine pour vérifier les empreintes des tuiles et mesurer la couverture des sources du centre. Le rapport déduplique les identifiants OSM, parties de bâtiments comprises. Il indique les trois cellules incomplètes les plus proches de 100 % d’appariements IGN à l’égout, avec un objet à examiner par cellule. Un objet à cheval sur plusieurs cellules apparaît dans chacune, une seule fois dans le total. Une absence d’appariement peut être légitime. Conserver les seuils de preuve et les valeurs inconnues.
+
 Les coordonnées utilisent **Lambert-93 / EPSG:2154**, avec des unités en mètres, et le datum altimétrique NGF-IGN69. La campagne conserve **17 689 altitudes IGN échantillonnées à 25 m** ; le survol métropolitain utilise les rasters natifs IGN à **5 m**, éditions d’archives de décembre 2022. Les données absentes restent absentes : 71 secteurs de relief sont partiels. Ce pas ne garantit pas la précision des marches, trottoirs ou ouvrages.
 
 Avant les ajouts v0.69, le socle original audité avait **500 objets bâtis sur 34 986** avec hauteur OSM déclarée ou appariement IGN, soit **1,4291 % des objets**, parties comprises. Le lot de 14 279 références du socle et les 299 391 appariements de l’édition métropolitaine améliorent ce point, sans mesurer la fidélité architecturale. Les hauteurs encore inconnues restent estimées par étages ou procéduralement. Cent voies sur les 7 723 du socle possèdent une largeur OSM déclarée ; la plupart des largeurs métropolitaines restent aussi estimées.
