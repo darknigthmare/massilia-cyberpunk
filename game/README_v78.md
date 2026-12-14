@@ -60,6 +60,16 @@ La commande `centre_heights.py` recalcule et compare la table embarquée sans é
 
 Avec Playwright et Chromium installés et le serveur du jeu sur le port 8765, `node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html` vérifie le monde embarqué dans un profil neuf. Cinq visées préparées passent par la sélection de triangles et le panneau d’inspection réels. Les rapports historiques de la v0.78 décrivent la livraison antérieure à cette extension.
 
+### Contrôler les contours du Camas
+
+La commande optionnelle suivante utilise les versions d’osmium, pyproj et shapely du [fichier GIS](tools/metropole/requirements.txt). Elle vérifie le PBF embarqué et les 548 identités de la cellule, reconstruit les contours OSM originaux en Lambert-93, les découpe à la limite du secteur et les compare à l’union des faces supérieures des maillages produits par le survol. Elle échoue si le rapport intersection / union descend sous 0,999 ou si la distance de Hausdorff discrète entre les contours dépasse 1 mm. Ces seuils testent la conversion numérique. La précision des données par rapport au terrain réel reste inconnue.
+
+```sh
+python3 -B scripts/check_camas.py --export-missing /tmp/Camas-137.geojson
+```
+
+Sans option, la vérification ne crée aucun fichier. L’export requiert un nom libre et conserve les **contours entiers** des objets sans hauteur mesurée, y compris au-delà de la cellule, pour les comparer à d’autres sources. Le champ `model_source` décrit l’estimation utilisée. Aucune valeur estimée n’est exportée comme hauteur OSM.
+
 ## Toitures renseignées dans OSM
 
 Six toitures `pyramidal` disposant de hauteurs explicites restaient plates dans le survol : de petits retraits du contour faisaient échouer la condition de convexité. Un cadre convexe dérivé est maintenant admis si les deux contours complets restent à moins de 1 cm l’un de l’autre. Le profil est découpé sur le domaine source ; les emprises, cours et positions horizontales des murs ne sont pas remplacées par ce cadre.
