@@ -98,7 +98,8 @@ def build_release(source_html=None, expected_sha=None):
               'sourceGeometryUnchanged': True, 'newGeographicCells': 0,
               'sourceAssetsUnchanged': True, 'renderingModified': True,
               'renderedGeometryByteIdenticalToParent': False,
-              'renderingChanges': ['source-pyramidal-roof-profile'],
+              'renderingChanges': ['source-pyramidal-roof-profile', 'centre-osm-wall-no',
+                                   'centre-local-height-estimates', 'centre-transit-shelters'],
               'newPersistenceDomain': False, 'campaignPersistenceLoaded': False,
               'navigationLoadedOnDemand': True, 'completeMetropole': False,
               'certifiedOneToOne': False, 'inputs': before}

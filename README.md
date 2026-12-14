@@ -4,7 +4,7 @@
 
 La v0.78 poursuit **les toitures, les parcours et la continuité du jeu**. Elle restitue six profils pyramidaux renseignés dans OSM, corrige le guidage des escortes et du run Port, et sécurise les actions d’arme et les échecs de transfert entre cellules. Les références *Syndicate*, *Cyberpunk 2077* et *E.Y.E: Divine Cybermancy* orientent les systèmes propres à Massilia.
 
-La campagne embarquée couvre **168 cellules de 250 m, soit 10,5 km² du centre de Marseille**. Le nouveau survol couvre les **92 communes de la métropole Aix-Marseille-Provence**, avec **52 020 secteurs de relief IGN à 5 m**, les objets OSM et **299 391 appariements à des hauteurs IGN de bâtiment**. Le cache métropolitain complet est installé dans cet environnement cloud ; il reste hors Git. Une copie source seule utilise explicitement le centre partiel jusqu’à préparation des données. Les façades, toitures et dimensions encore inconnues restent interprétées : la restitution architecturale complète à 1:1 n’est pas atteinte.
+La campagne embarquée couvre **168 cellules de 250 m, soit 10,5 km² du centre de Marseille**. Le nouveau survol couvre les **92 communes de la métropole Aix-Marseille-Provence**, avec **52 020 secteurs de relief IGN à 5 m**, les objets OSM et **299 391 appariements à des hauteurs IGN de bâtiment**. Le cache métropolitain complet reste hors Git. Sa disponibilité dépend de la machine. Une copie source seule utilise explicitement le centre partiel jusqu’à préparation des données. Les façades, toitures et dimensions encore inconnues restent interprétées : la restitution architecturale complète à 1:1 n’est pas atteinte.
 
 ## Jouer
 
@@ -128,6 +128,8 @@ Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. S
 L’ambiance cyberpunk et les sauvegardes v0.68 sont conservées. Les lumières de façade sont une interprétation artistique stable entre cellules. Le mode « Sans filtre » retire l’étalonnage coloré ; il ne supprime pas les lumières.
 
 ## Fidélité actuelle
+
+Le **survol du centre** exploite désormais les hauteurs de bâtiments comparables pour 17 698 estimations. À Camas, 411 objets sur 548 disposent d’une hauteur IGN appariée (75 %). Les 137 autres gardent une hauteur estimée. La touche **I** distingue les sources et les approximations. Voir la [méthode et les contrôles du centre](game/README_v78.md#survol-du-centre-et-hauteurs-estimées).
 
 Après préparation, lancer `python3 -B scripts/centre_fidelity.py` à la racine pour vérifier les empreintes des tuiles et mesurer la couverture des sources du centre. Le rapport déduplique les identifiants OSM, parties de bâtiments comprises. Il indique les trois cellules incomplètes les plus proches de 100 % d’appariements IGN à l’égout, avec un objet à examiner par cellule. Un objet à cheval sur plusieurs cellules apparaît dans chacune, une seule fois dans le total. Une absence d’appariement peut être légitime. Conserver les seuils de preuve et les valeurs inconnues.
 

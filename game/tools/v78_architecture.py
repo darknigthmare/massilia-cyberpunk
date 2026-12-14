@@ -1,4 +1,4 @@
-"""Source-clipped, bounded convex frames for explicit pyramidal OSM roofs."""
+"""Source-clipped pyramidal roofs and explicitly open OSM structures in the viewer."""
 from pathlib import Path
 import re
 import sys
@@ -9,6 +9,7 @@ if __name__ == '__main__':
 from build_v68 import replace_once, rewrite_script
 
 MODULES = ('architecture-roof-core',)
+CENTRE_PBF = '0d16c8cd7c77945b22cb0a018f19a7d0bd1b3a2cbf05c137fa62e3aa8fd56d82'
 
 
 def once(text, old, new, label):
@@ -16,8 +17,34 @@ def once(text, old, new, label):
 
 
 def patch_html(html, scripts):
-    # The source cohort belongs to the independent metropolitan edition.
+    # Geometry here belongs to the flyover, not campaign collision or navigation.
     return html
+
+
+def patch_open_structures(body):
+    # Reuse the renderer's two-sided canopy path, retaining the original
+    # dimensions and ground datum. Leave typed uses, storeys, parts and
+    # ambiguous combinations alone, including any unreviewed extra OSM tags.
+    dimensions = 'const dim=A.roofDimensions(p,F.dimension(p,fallback,ref));if(!dim.valid)continue;'
+    body = once(body, dimensions, dimensions + """
+        const noWalls78=p.wall==='no'&&p.building==='yes'&&record.sourceReceipt?.sha256==='""" + CENTRE_PBF + """'&&
+          !record.v53Synthetic&&!record.v50Synthetic&&!record.testOnly&&
+          (!p.type||p.type==='multipolygon')&&Object.keys(p).every(key=>key.startsWith('soma:')||
+            ['building','wall','source','canonical_id','type','height'].includes(key));
+        if(noWalls78)dim.openStructure=true;""", 'respecter wall=no dans le centre')
+    parent = ('root.__SOMA_ARCHITECTURE74__.facts(root.__SOMA_ARCHITECTURE71_CORE__.facts('
+              'p,dim,plan,material,record,base),options.architectureDatum74?.get(id))')
+    return once(body,
+        'if(values.length/9>startVertex71)inspection71.push({start:startVertex71,end:values.length/9,facts:' + parent + '});',
+        """if(values.length/9>startVertex71){
+          const facts=root.__SOMA_ARCHITECTURE78_CORE__.facts(""" + parent + """,plan);
+          if(noWalls78){
+            facts.sourceTags.wall=p.wall;
+            facts.appearance.wallSource='osm-wall-no';
+            facts.appearance.lightingSource='none';
+          }
+          inspection71.push({start:startVertex71,end:values.length/9,facts});
+        }""", 'indiquer les parois absentes et le cadre de toiture')
 
 
 def patch_viewer(html, scripts):
@@ -32,10 +59,13 @@ def patch_viewer(html, scripts):
         raise ValueError('Toiture73 absente ou ambiguë.')
     end = matches[0].end()
     html = html[:end] + '\n<script id="viewer-architecture78-core">\n' + source + '\n</script>' + html[end:]
-    html = rewrite_script(html, 'viewer-metropole-viewer-core', lambda body: once(body,
-        'facts:root.__SOMA_ARCHITECTURE74__.facts(root.__SOMA_ARCHITECTURE71_CORE__.facts(p,dim,plan,material,record,base),options.architectureDatum74?.get(id))',
-        'facts:root.__SOMA_ARCHITECTURE78_CORE__.facts(root.__SOMA_ARCHITECTURE74__.facts(root.__SOMA_ARCHITECTURE71_CORE__.facts(p,dim,plan,material,record,base),options.architectureDatum74?.get(id)),plan)',
-        'distinguer cadre et contours source'))
+    html = rewrite_script(html, 'viewer-metropole-viewer-core', patch_open_structures)
+    html = rewrite_script(html, 'viewer-architecture71-runtime', lambda body: once(body,
+        "        row('Façade',MATERIAL",
+        "        if(s.appearance.wallSource==='osm-wall-no')row('Parois','Structure ouverte',"
+        "'OSM indique wall=no. Les supports et les accès ne sont pas relevés.');\n"
+        "        else row('Façade',MATERIAL",
+        'décrire les structures ouvertes sans inventer de façade'))
     return rewrite_script(html, 'viewer-architecture71-runtime', lambda body: once(body,
         "        row('Toiture',s.roof.displayedShape",
         "        if(s.roofFrame78)row('Cadre de toiture interprété','Enveloppe convexe dérivée · borne de retrait 1 cm','Les deux contours complets sont comparés ; cette borne n’est pas une précision de relevé. Emprise, retraits et positions des murs source conservés ; nouveaux triangles de toiture limités aux triangles préparés. Le profil pyramidal et son sommet sont interprétés depuis la forme, la hauteur totale et la hauteur du toit déclarées OSM ; aucun faîtage relevé n’est ajouté.');\n        row('Toiture',s.roof.displayedShape",

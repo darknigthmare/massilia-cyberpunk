@@ -20,6 +20,46 @@ La campagne physique conserve 168 cellules et 10,5 km² du centre. Le survol ind
 
 Les changements de parcours des missions du monde conceptuel sont du level design ; ils ne déplacent pas les coordonnées ou les routes réelles. Les formes interprétées restent identifiées comme telles et les inconnues ne deviennent pas des relevés.
 
+## Survol du centre et hauteurs estimées
+
+Cette extension concerne le survol indépendant du centre embarqué. Elle conserve les emprises découpées, le relief, les bases NGF, les 14 279 appariements à l’égout de la livraison v0.69, les hauteurs OSM explicites et les références antérieures valides. La campagne et ses collisions sont inchangées. Le bouton d’inspection ou la touche **I** précise l’origine de la hauteur visée.
+
+Dans la cellule **V52-MC-E05-S01** au Camas, le survol affiche 548 objets bâtis, parties comprises.
+
+| Origine de la hauteur | Objets |
+|---|---:|
+| Référence IGN appariée à l’égout | 411 |
+| Estimation locale par nombre de niveaux OSM | 59 |
+| Estimation locale par classe de surface au sol | 73 |
+| Abri de transport avec hauteur indicative | 4 |
+| Estimation antérieure par niveaux, faute de comparables suffisants | 1 |
+
+La couverture des hauteurs IGN reste **75 %**. Les 132 estimations locales remplacent un calcul uniforme par niveau ou une variation fondée sur l’identifiant. Elles n’ajoutent aucun relevé. L’immeuble de neuf niveaux `osm/way/68983397` conserve le modèle précédent.
+
+Dans le centre, 5 111 objets simples `building=yes` avec `wall=no` sont rendus comme des couvertures à deux faces, dont 65 à Camas. Le traitement exclut les usages ambigus, les parties et les bâtiments à étages. Il ne prouve aucun passage physique. Les 28 abris de transport admissibles sont représentés par une couverture schématique à 2,7 m. L’usage est fourni par OSM, la hauteur est un choix de représentation. Les supports et les parois ne sont pas documentés.
+
+### Méthode et limites
+
+- **Sources** — © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, [extrait du 18 septembre 2026](data/v69/OSM_SOURCE_RECEIPT.json). IGN BD TOPO, 15 juin 2026, Licence Ouverte 2.0, [appariements embarqués](data/v69/building-height-matches.json.gz). Les deux empreintes et les liaisons par cellule sont contrôlées à la dérivation.
+- **Échantillonnage** — Chaque identité OSM compte une fois. Le centre de surface et l’aire proviennent des triangles des fragments embarqués en Lambert-93. On retient les 21 plus proches références comparables, à type et nombre de niveaux identiques ou, sans niveaux, à type et classe d’aire identiques (seuils 25, 50, 100, 200 et 400 m²). Les objets sans murs ont leurs propres classes. La médiane donne une hauteur de modèle. L’altitude de sol des voisins n’est jamais transférée.
+- **Sélection** — Pour valider chaque prédiction, on retire les objets partageant au moins une cellule avec le témoin. Seules les classes ayant au moins 30 témoins et une baisse de plus de 10 % de l’erreur absolue moyenne sont retenues. Les objets de la cellule de Camas sont exclus de cette sélection. Pour générer les estimations de production, toutes les références admissibles de la classe sont disponibles.
+- **Contrôle à Camas** — Sur les 372 références de classes retenues, masquées à la prédiction, l’écart absolu moyen à la hauteur IGN passe de 4,779 m à 2,144 m. Cette comparaison porte sur la hauteur relative à l’égout. Elle ne donne pas l’erreur réelle des objets sans mesure, l’altitude exacte d’un sommet de toit ou une précision de façade. Les bâtiments sans appariement peuvent différer de l’échantillon de contrôle.
+
+### Reproduire les contrôles
+
+Depuis la racine, après préparation du jeu, avec Python standard et Node.js :
+
+```sh
+python3 -B scripts/centre_fidelity.py
+python3 -B scripts/centre_heights.py
+python3 -B -m unittest discover -s scripts -p 'test_*.py'
+node scripts/centre_render.cjs
+```
+
+La commande `centre_heights.py` recalcule et compare la table embarquée sans écriture. L’option `--write` la régénère explicitement avant reconstruction. La commande `centre_render.cjs` produit les géométries natives des 168 cellules une par une et vérifie que chaque estimation prévue est utilisée. Les tests de la v0.78 contrôlent aussi les fragments de part et d’autre des limites de cellule.
+
+Avec Playwright et Chromium installés et le serveur du jeu sur le port 8765, `node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html` vérifie le monde embarqué dans un profil neuf. Cinq visées préparées passent par la sélection de triangles et le panneau d’inspection réels. Les rapports historiques de la v0.78 décrivent la livraison antérieure à cette extension.
+
 ## Toitures renseignées dans OSM
 
 Six toitures `pyramidal` disposant de hauteurs explicites restaient plates dans le survol : de petits retraits du contour faisaient échouer la condition de convexité. Un cadre convexe dérivé est maintenant admis si les deux contours complets restent à moins de 1 cm l’un de l’autre. Le profil est découpé sur le domaine source ; les emprises, cours et positions horizontales des murs ne sont pas remplacées par ce cadre.
