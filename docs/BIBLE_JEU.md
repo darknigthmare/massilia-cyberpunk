@@ -95,6 +95,30 @@ Ce qui est réellement porté dans l’édition v0.79 par l’extension `game/to
 
 Non vérifié en jeu : déclenchement réel d’une attaque préparée avec le cadre doublé (contrôlé par le nœud DOM de l’alerte), états « suspect », « contact rompu » et « repéré » en combat (tests unitaires seulement), lisibilité sur matériel joueur.
 
+## Lieux de la bible sur Marseille réelle
+
+Extension `game/tools/v79_landmarks.py` (`game/src/v79/landmarks-runtime.js`). Dix lieux du canon (titres des zones conceptuelles, codex des factions, Acte IV, contrat « Le bail en clair ») sont posés **par-dessus** des bâtiments réels choisis dans les 168 cellules du centre. Ce sont des **surcouches de fiction** (`fictionalOverlay`) : aucune donnée source n’est modifiée.
+
+| Lieu de fiction | Faction | Cellule (enseigne, touche E) | Bâtiment réel recouvert | Zone du cyberespace |
+|---|---|---|---|---|
+| Station Zéro | Cellule NULL | V52-MC-14 | Gare de Marseille-Saint-Charles (`osm/way/67708158`) | Hall Saint-Charles Zéro |
+| Siège de SÔMA Concessions | SÔMA Concessions | V52-MC-W03-N06 | Tour La Marseillaise (`osm/way/613859001`) | Couronne Phocéenne |
+| Cadastre des corps | SÔMA Concessions | V52-MC-W03-N06 | Archives et bibliothèque départementales Gaston Defferre (`osm/way/68941860`) | Cadastre des corps |
+| Chambre Civique des Recours | SÔMA Concessions | V52-MC-W01-S03 | Palais de justice (`osm/way/69136185`) | Chambre Civique des Recours |
+| Noyau VÉNUS | SÔMA Concessions | V52-MC-W01-N06 | Digital Realty MRS1 (`osm/way/68940404`) | Noyau VÉNUS |
+| Docks de Velours | Réseau Velours | V52-MC-W03-N04 | Les Docks Village (`osm/relation/1069945`) | Docks de Velours |
+| Refuge des Noms (repaire NULL) | Cellule NULL | V52-MC-E04-N05 | Friche de la Belle de Mai (`osm/way/68949586`) | Refuge des Noms |
+| Clinique des Craies | Chirurgiens de Craie | V52-MC-E06-N05 | Rotonde Pautrier (`osm/relation/1083608`) | Clinique des Craies |
+| Halle de la Criée Haute (marché du Lacydon) | Phocée Libre | V52-MC-W03-S03 | La Criée (`osm/way/70058140`) | Halle de la Criée Haute |
+| Clinique Belvédère | Directoire Euromed | V52-MC-W02-N05 | Hôpital Européen (`osm/relation/2725425`) | Clinique Belvédère |
+
+- **Rendu** : les triangles du bâtiment réel (et des `building:part` OSM inscrits dans son contour) sont masqués dans le tampon statique de chaque cellule qui en porte un fragment ; le masque est réversible. Un volume fictif est dessiné sur la **même emprise**, du sol IGN le plus bas sous ses murs jusqu’à la hauteur source (relevée ou estimée, la plus haute des parties), avec façade, couleur d’accent de la faction et bandeau lumineux. L’enseigne holographique (nom, faction, logo) et le couronnement holographique au-dessus du toit sont de la lumière : ni collision ni volume.
+- **Collision et navigation** : la collision reste celle du bâtiment réel ; le volume fictif la recouvre à 4 cm près. Aucune rue n’est déplacée, aucun collisionneur ajouté.
+- **Gameplay** : la touche E devant l’enseigne ouvre la fiche (lore, faction, contact et portrait, publicité in-lore, opérations et contrats qui visent la zone, ligne « Recouvre : <nom OSM> »). « Plonger dans <zone> » entre dans la zone conceptuelle avec les refus de la transition cyberespace (conduite, transition en cours, récupération). L’approche d’un lieu affiche « Lieu découvert » (mémoire de session seulement) et une ligne sous le titre de cellule du HUD.
+- **Codex** : page « Lieux » (cellule, bâtiment recouvert, zone, opérations).
+- **Lieux réels** : Options › « Afficher les lieux réels » retire toutes les surcouches et rétablit les bâtiments. Le choix est un booléen `state.settings.showRealPlaces` (absent d’une ancienne sauvegarde : fiction affichée) ; l’API d’options de la bible n’accepte que ses quatre clés.
+- **Non fait** : la carte M ne marque pas les lieux (son repère d’affichage n’est pas exposé par la v0.62 gelée). Façades, fenêtres et enseignes sont des interprétations ; elles ne décrivent aucun bâtiment réel.
+
 ## Sources
 
 - [S1 — README et portée du projet](https://github.com/darknigthmare/massilia-cyberpunk/blob/main/README.md).

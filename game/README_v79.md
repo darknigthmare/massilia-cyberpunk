@@ -78,6 +78,26 @@ Chaque lot est une extension autonome (`game/tools/v79_<nom>.py` et `game/src/v7
 
 ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
 
+- **Lieux de la bible sur Marseille réelle (`v79_landmarks`)** :
+  - 10 lieux du canon remplacent visuellement un bâtiment réel :
+    - Station Zéro sur la gare Saint-Charles ;
+    - le siège de SÔMA Concessions sur la tour La Marseillaise ;
+    - le Cadastre des corps sur les Archives départementales ;
+    - la Chambre Civique des Recours sur le palais de justice ;
+    - le Noyau VÉNUS sur un centre de données ;
+    - les Docks de Velours sur les Docks ;
+    - le Refuge des Noms (repaire NULL) sur la Friche de la Belle de Mai ;
+    - la Clinique des Craies sur la Rotonde Pautrier ;
+    - la Halle de la Criée Haute sur La Criée ;
+    - la Clinique Belvédère sur l'Hôpital Européen.
+  - Le bâtiment réel est masqué au rendu, mais ses données sources restent intactes : identité OSM, emprise et altitudes. Le volume fictif reprend son emprise, posée au sol IGN, si bien que la collision reste celle du bâtiment réel. Enseignes et couronnements n'ont aucune collision.
+  - Le HUD indique « fiction · recouvre <nom réel> ».
+  - La touche E ouvre la fiche du lieu : lore, faction, contact, opérations qui le visent. La fiche propose aussi « Plonger » vers la zone correspondante du cyberespace, avec les mêmes refus que la plongée depuis la pause.
+  - Le Codex gagne une page « Lieux ».
+  - L'option `state.settings.showRealPlaces` (« Afficher les lieux réels ») retire toutes les surcouches.
+  - La carte M ne marque pas ces lieux : son repère d'affichage est interne à la v0.62 gelée.
+- **Pubs** : 32 publicités et 10 contre-pubs, au moins 3 par district, couvrent tous les domaines de la bible : corps loués, sommeil, simulation, mémoire, cadastre, logement, assurance, citoyenneté, justice, réemploi, spiritualité, transport, alimentation et spectacle. Chaque panneau tire une pub stable du lot de son district.
+
 ## Validation
 
 ```sh
@@ -92,6 +112,7 @@ node game/tests/v79/browser_bible.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_
 node game/tests/v79/browser_netrun.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_soma.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_act4.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_landmarks.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 ```
 
 Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.

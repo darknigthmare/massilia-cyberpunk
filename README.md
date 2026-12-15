@@ -40,6 +40,8 @@ Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. S
 - **Netrunning** : le programme « Contre-pub » du cyberdeck pirate une publicité (touche 8).
 - **Bail somatique** : des augmentations financées à crédit, avec une échéance, des recouvreurs SÔMA et la fuite vers Station Zéro. Le QR des tracts NULL ouvre un contrat.
 - **Acte IV « Le bail du réel »** : l'enquête contre SÔMA Concessions, avec une fin qui dépend des réputations.
+- **Lieux de la bible** : Station Zéro, le siège SÔMA et 8 autres lieux du canon remplacent visuellement des bâtiments réels de Marseille. Ils sont marqués comme fiction, ont une fiche, permettent de plonger dans le cyberespace et peuvent être retirés par une option.
+- **Pubs in-lore** : 32 publicités et 10 contre-pubs, réparties sur tous les districts.
 - **Bible en jeu** : Canon et guide dans le Codex, ligne Détection dans le HUD, options d'accessibilité.
 
 [Guide de la v0.79](game/README_v79.md).

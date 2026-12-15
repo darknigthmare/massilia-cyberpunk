@@ -47,7 +47,7 @@ class BuildInputsTest(unittest.TestCase):
             self.assertIn(name, B79.FROZEN_PARENT_SOURCES)
         snapshot = B79.inputs()
         self.assertEqual(snapshot['modules79'], ['codex-runtime', 'cyberspace-runtime', 'factions-runtime', 'billboards-runtime',
-                          'bible-runtime', 'netrun-runtime', 'soma-runtime', 'act4-runtime'])
+                          'bible-runtime', 'netrun-runtime', 'soma-runtime', 'act4-runtime', 'landmarks-runtime'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
 
     def test_illustrations_match_manifest(self):
