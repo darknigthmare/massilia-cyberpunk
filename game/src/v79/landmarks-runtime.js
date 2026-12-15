@@ -265,6 +265,8 @@
       if(!info||info.g!==g)info=z.__lm79={g,ranges:[],frags:[],static:null,masked:false};
       const fps=(z.v50Footprints||[]).slice(fpStart).filter(f=>f.sourceId===id);
       if(end>start&&!lm.signOnly)info.ranges.push({landmark:lm.id,sourceId:id,start,end,fp:fingerprint(g.v,start,end)});
+      // Mask as soon as the cell's build task ends, instead of waiting for the next 250 ms tick.
+      if(end>start&&!lm.signOnly&&!S.syncQueued){S.syncQueued=true;queueMicrotask(()=>{S.syncQueued=false;try{syncMask();}catch(e){err(e);}});}
       const m=typeof mesh==='function'?mesh():mesh;
       if(m&&fps.length){
         const T=root.__SOMA_TERRAIN56__,active=!!T?.activeFor?.(z),datum=active?T.buildingDatum?.(z,p,id):null;

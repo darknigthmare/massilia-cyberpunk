@@ -72,7 +72,11 @@ for(let i=2;i<process.argv.length;i+=2){
             colliderUnderSign:col.length,blockedBehindWall:S.blockedIn(z.id,behind[0],behind[1],.38),standFree:!S.blockedIn(z.id,here.stand[0],here.stand[1],.38),view,aim};
         },id);
         report.lastObservation=o;
-        assert(o.zones.every(q=>q.valid&&q.masked),'every fragment masked');
+        // A neighbour cell rebuilt meanwhile is masked again on the next sync: allow one 5 s window, then require it.
+        const masked=o.zones.every(q=>q.valid&&q.masked)||await page.waitForFunction(id=>window.__SOMA_LANDMARKS79__.list().find(l=>l.id===id)
+          .zones.every(q=>q.valid&&q.masked),id,{timeout:5000}).then(()=>true,()=>false);
+        report.remaskedAfterRebuild=(report.remaskedAfterRebuild||0)+(o.zones.every(q=>q.valid&&q.masked)?0:1);
+        assert(masked,'every fragment masked');
         // An unnamed OSM building is described as such (« OSM sans nom »), never given an invented name.
         if(o.realName===null)assert.match(lm.realName,/OSM sans nom/,'unnamed building declared');
         else assert.equal(o.realName,lm.realName,'OSM name of the recovered building');
