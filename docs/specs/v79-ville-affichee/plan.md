@@ -2,19 +2,23 @@
 
 Une seule édition, livrée par lots internes vérifiés dans l'ordre. Chaque lot ajoute une extension `game/tools/v79_*.py` et ses sources `game/src/v79/*.js`, selon le contrat de `build_v78.py`.
 
-| Lot | Contenu | Extension | Dépend de |
+| Lot | Contenu | Extension | État |
 | --- | --- | --- | --- |
-| 0 | Socle de l'édition : `build_v79.py` (parent 0.78 gelé), visualiseur, serveur, cache de lancement, `lancer.py`, hébergement, copie des assets illustrés | `v79_edition` | — |
-| 1 | F2 écran de chargement, F3 Codex des factions | `v79_codex` | 0 |
-| 2 | F1 panneaux 3D par district | `v79_billboards` | 0 |
-| 3 | F7 réputation de faction (vue sur la réputation par district existante) | `v79_factions` | 1 |
-| 4 | F4 piratage d'affiche, F8 caméras et drones (programmes du cyberdeck) | `v79_netrun` | 2, 3 |
-| 5 | F5 scan menant à une mission, F6 bail somatique (dette et recouvreurs) | `v79_soma` | 3, 4 |
-| 6 | F10 origine du protagoniste | `v79_origin` | 3 |
-| 7 | F9 Acte IV, SÔMA antagoniste | `v79_act4` | 3–6 |
-| 8 | Rapport `FEATURE_REPORT.json`, `README_v79.md`, README racine | — | tous |
+| 0 | Socle de l'édition : `build_v79.py` (parent 0.78 gelé), visualiseur, serveur, cache de lancement, `lancer.py`, hébergement, copie des assets illustrés | (socle) | Fait |
+| 1 | F2 écran de chargement, F3 Codex des factions | `v79_codex` | Fait (navigateur, DOM) |
+| 2 | F1 panneaux 3D par district | `v79_billboards` | À faire |
+| 3 | F7 réputation de faction (vue sur la réputation par district existante) | `v79_factions` | À faire |
+| 4 | F4 piratage d'affiche, F8 caméras et drones (programmes du cyberdeck) | `v79_netrun` | À faire |
+| 5 | F5 scan menant à une mission, F6 bail somatique (dette et recouvreurs) | `v79_soma` | À faire |
+| 6 | F10 origine du protagoniste | `v79_origin` | À faire |
+| 7 | F9 Acte IV, SÔMA antagoniste | `v79_act4` | À faire |
+| 8 | Rapport `FEATURE_REPORT.json`, `README_v79.md`, README racine | — | À faire |
 
-## Tâches du lot 0
+## Lot 2 — piste technique
+
+Texturer les objets `poster` existants : ajouter les affiches illustrées à l'atlas de la passe d'enseignes (ou à un atlas dédié), sur la face visible de la boîte `narrativeKiosk`, avec un budget de texture borné et une libération au changement de zone. Les objets, collisions et emplacements existants sont conservés.
+
+## Tâches du lot 0 (faites)
 
 1. Lire `build_v78.py`, `tools/build_metropole_viewer_v78.py`, `serve_v78.py`, `launch_cache_v78.py` et les tests `game/tests/v78/test_build_v78.py`.
 2. Exécuter `python3 lancer.py --prepare-only` pour obtenir la sortie 0.78 et son SHA, qui deviendra `PARENT_SHA256`.

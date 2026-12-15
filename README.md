@@ -29,6 +29,15 @@ Sous Windows, remplacez `python3` par `python`. Utilisez `--port 8766` si néces
 
 Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. Sa carte propose les 92 communes ; il affiche les données effectivement installées, avec un repli explicitement marqué sur le centre partiel. Le survol n’utilise aucune sauvegarde de campagne. Clavier ZQSD/WASD ou flèches, souris pour regarder, Espace pour monter, C pour descendre et Maj pour accélérer.
 
+## En cours : v0.79 — La ville affichée
+
+- **Illustrations in-lore** : 43 affiches, publicités, contre-pubs piratées, logos, portraits et écrans de chargement générés par IA. Ce sont des interprétations artistiques.
+- **Codex des factions** : menu Pause, section « Ville & contacts ». Il présente les 8 factions avec leur affiche, leur contact et la réputation du district.
+- **Écran de chargement illustré** : la préparation d'un accès affiche le district courant et une astuce.
+- Lots suivants : panneaux 3D, réputation de faction, piratage d'affiches, bail somatique, origine du protagoniste, Acte IV.
+
+[Guide de la v0.79](game/README_v79.md).
+
 ## Ce qui change en v0.78
 
 - **Architecture** : six profils pyramidaux deviennent visibles dans le survol depuis les paramètres OSM explicites. Emprises et hauteurs source sont conservées ; profil et sommet restent interprétés.

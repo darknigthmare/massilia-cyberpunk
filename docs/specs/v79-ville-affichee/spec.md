@@ -25,6 +25,8 @@ Source unique : `game/art/prompts.json` → `game/tools/generate_illustrations.p
 - **Dette SÔMA** : `state.debt`, `debtGain` (puce `chip-soma-lease`), paiement `debtPay`/`debtCost` et prérequis `debtMin`/`debtMax`. Le bail somatique prolonge cette dette.
 - **Cortex/cyberdeck** : ressources, délais et charge neurale du cyberdeck v42 et domaine `core.v70`. Le piratage d'affiche est un programme de ce cyberdeck, pas une seconde énergie.
 - **Missions** : contrats/histoires avec preuves physiques et rémunération unique (v0.74–v0.77).
+- **Affiches existantes** : `NARRATIVE.posters` (textes par district), objets `poster` posés par `narrativeKiosk` (boîtes colorées dans la géométrie de zone), découverte via `discoverPoster` vers l'onglet Archives « Affiches ». Les panneaux 3D (F1) et le piratage (F4) partent de ces objets.
+- **Passe d'enseignes** : le rendu WebGL dessine `zone.signs` dans un atlas canvas posé sur des quads orientés. C'est le point d'accroche des textures d'affiches.
 - **Archétypes** : `ARCHETYPES` (acte II) ; l'origine du protagoniste s'y rattache si leur rôle correspond.
 
 ## Fonctionnalités et comportements observables
@@ -33,10 +35,10 @@ Source unique : `game/art/prompts.json` → `game/tools/generate_illustrations.p
 Des affiches et publicités apparaissent sur des façades et des panneaux de la campagne, choisies selon le district (affiches SÔMA en Couronne Phocéenne, tracts NULL près de Station Zéro…). Critères : à l'échelle réelle, non bloquantes pour la navigation et les collisions, sans géométrie inventée présentée comme relevée ; budget de textures GPU borné et libéré au changement de scène.
 
 ### F2 — Écran de chargement
-Pendant une préparation ou une transition longue, une illustration du district de destination s'affiche avec une astuce. Elle ne masque ni ne change l'état de pause.
+L'écran natif « Préparation de l'accès » de la carte (`#v62-loading`) affiche l'illustration du district courant et une astuce. La destination est une cellule réelle sans district conceptuel : c'est donc le district de départ qui est illustré. L'écran ne change ni la pause ni la transition.
 
 ### F3 — Codex des factions
-Un panneau liste les 8 factions : logo, affiche, district, contact (portrait), texte de lore et réputation courante lue depuis le propriétaire existant.
+Un panneau, ouvert depuis le menu Pause (section « Ville & contacts »), présente les 8 factions : logo, affiche, district, contact (portrait), texte de lore et réputation courante lue depuis le propriétaire existant. Échap reste géré par la pause native (capture sur `window`) : il revient au jeu et ferme aussi le Codex. « Fermer » ramène au menu Pause.
 
 ### F4 — Piratage d'affiche (Cortex)
 Sur une publicité ciblée à portée et à vue, un programme du cyberdeck la remplace par sa contre-pub. Il coûte et respecte le délai du cyberdeck. Il modifie la réputation (gain auprès de NULL ou de Phocée Libre, perte auprès de SÔMA) et peut augmenter l'alerte locale. L'état piraté est éphémère ou persisté chez un propriétaire existant ; à décider au plan, sans créer de domaine `core.v79` sans justification.

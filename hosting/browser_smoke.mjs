@@ -19,7 +19,7 @@ async function tap(code,value,virtual){await key(code,value,virtual);await key(c
 async function state(){return b.evaluate(`({title:document.title,version:window.__SOMA_V78__?.version,ready:window.__SOMA_V78__?.ready,zone:typeof zone==='object'?zone?.id:null,geographicDistrict:typeof zone==='object'?!!zone?.v52District:false,paused:typeof paused==='boolean'?paused:null,position:typeof camera==='object'?{x:camera.x,y:camera.y,z:camera.z}:null,selectedPlace:document.querySelector('#v62-details h3')?.textContent||null,panels:[...document.querySelectorAll('.modal.open,.modal.active')].filter(e=>e.getBoundingClientRect().width).map(e=>e.id)})`);}
 try{
  await b.waitFor("window.__SOMA_V78__?.ready && !!document.getElementById('v54-explore')",180000);
- const identity=await state();assert.equal(identity.version,'0.78.0');checks.push('Native v0.78 starts');
+ const identity=await state();assert.equal(identity.version,'0.79.0');checks.push('Native v0.79 starts');
  await click('#v54-explore');
  await b.waitFor("typeof zone==='object' && zone?.v52District && !paused",120000);
  const before=(await state()).position;let after=before;
@@ -46,7 +46,7 @@ try{
   }
   return {version:release.version,sourceCommit:release.sourceCommit,htmlSha256:release.htmlSha256,providedCells:manifest.tiles.length,completeMetropole:manifest.completeMetropole,samples};
  })()`);
- assert.equal(data.version,'0.78.0');assert.equal(data.providedCells,168);assert.equal(data.completeMetropole,false);assert.equal(data.samples.length,8);checks.push('Manifest and eight original gzip cell assets load and decode with matching SHA');
+ assert.equal(data.version,'0.79.0');assert.equal(data.providedCells,168);assert.equal(data.completeMetropole,false);assert.equal(data.samples.length,8);checks.push('Manifest and eight original gzip cell assets load and decode with matching SHA');
  const report={verifiedAt:new Date().toISOString(),url,checks,passed:true,browser:{title:identity.title,playable:true,version:identity.version},movement:{before,after},final,data,limitations:['Provided 168-cell centre only; optional full metropolitan cache is absent.','Short native movement and menu smoke, not a complete campaign or performance certification.']};
  await writeFile(resolve(out,'browser-smoke.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 }finally{await b.close();}

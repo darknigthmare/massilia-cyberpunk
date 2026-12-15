@@ -1,6 +1,6 @@
 # Validation de Massilia Cyberpunk
 
-La version courante est la **v0.78**. Voir son [guide et ses commandes](../../game/README_v78.md) et son [rapport de livraison](../../game/data/v78/FEATURE_REPORT.json). La procédure ci-dessous conserve la référence v0.72 et ses limites ; les anciens résultats ne valent pas validation de la v0.78.
+La version courante est la **v0.79**, en cours de construction par lots. Voir son [guide et ses commandes](../../game/README_v79.md) ; le dernier rapport de livraison complet reste celui de la [v0.78](../../game/data/v78/FEATURE_REPORT.json). La procédure ci-dessous conserve la référence v0.72 et ses limites ; les anciens résultats ne valent pas validation de la v0.79.
 
 ## Référence et portée
 
