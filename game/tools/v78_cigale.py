@@ -1,0 +1,71 @@
+"""Install the same articulated roadster in the campaign and title screen."""
+from base64 import b64encode
+from pathlib import Path
+
+from build_v68 import replace_once
+
+MODULES = tuple('cigale-' + name for name in (
+    'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
+BACKGROUND = Path(__file__).resolve().parents[1] / 'data/v78/cigale-dusk.webp'
+SCRIPT = 'soma-v78-cigale'
+API = 'window.__SOMA_CIGALE78__'
+
+
+def runtime(scripts):
+    parts = []
+    for key in MODULES:
+        source = scripts.get(key)
+        if not isinstance(source, str) or not source.strip() or '</script' in source.lower():
+            raise ValueError('Module Cigale invalide ' + key)
+        parts.append(source)
+    raw = BACKGROUND.read_bytes()
+    if raw[:4] != b'RIFF' or raw[8:12] != b'WEBP' or len(raw) > 1024 * 1024:
+        raise ValueError('Panorama du port invalide.')
+    part = replace_once('\n'.join(parts), '@CIGALE_DUSK@',
+                        'data:image/webp;base64,' + b64encode(raw).decode('ascii'), 'panorama du port')
+    return "(function(){\n'use strict';\n" + part + '\n})();'
+
+
+def patch_html(html, scripts):
+    if f'id="{SCRIPT}"' in html or html.count('id="soma-v77-edition"') != 1:
+        raise ValueError('La Cigale nécessite une campagne unique.')
+
+    def patch(target, replacement, label):
+        nonlocal html
+        html = replace_once(html, target, replacement, 'Cigale · ' + label)
+
+    anchor = '<script>const V20_DATA='
+    patch(anchor, f'<script id="{SCRIPT}">\n{runtime(scripts)}\n</script>\n' + anchor, 'module')
+    start = 'function vehicleGeo(g,v,lodOverride=null){'
+    patch(start, start + 'if(' + API + '.queue(g,v,lodOverride))return;', 'sélection de la moto')
+    sky = 'if(zone&&!zone.indoor)this.sky78(view,proj,weather,state.time);'
+    patch(sky, sky + API + '.draw(this,dynamicGeo,vp,eye,weather);', 'rendu du véhicule')
+    move = 'beforeX=v.x,beforeZ=v.z,ok=base(v,adjusted,dt,playerControlled);'
+    patch(move, move + "if(playerControlled&&v.kind==='streetBike')" + API +
+          '.advance(v,dt,v.x-beforeX,v.z-beforeZ);', 'articulations')
+    # The legacy v44 headlight is an opaque box. Feed the light to the
+    # actual surface shader instead, including when the cockpit hides the rig.
+    patch('if(v&&v.v44Headlights&&V44.settings.headlights){',
+          "if(v?.kind==='streetBike'&&v.v44Headlights&&V44.settings.headlights)"
+          "g.cigaleLamp78=v;else if(v&&v.v44Headlights&&V44.settings.headlights){", 'phare')
+    material = '${window.__SOMA_CAMPAIGN_MATERIALS78__.fragment}'
+    patch(material, material + '${' + API + '.beam}', 'éclairage de la chaussée')
+    finish = 'if(vFinish78!=0.0)col=finish78(col,wet,nearby);'
+    patch(finish, finish + 'if(uLamp78.w>0.)col=lightRoad78(col);', 'projection avant le brouillard')
+    uniforms = 'g.uniform1f(this.loc.wet,weather.rain||0);'
+    patch(uniforms, uniforms + API + '.light(this,dynamicGeo.cigaleLamp78);', 'orientation du phare')
+    # Both external cameras still use the campaign height and seam clearance.
+    patch('desired=chase?Math.max(6.2,spec.length*1.45):Math.max(1.4,spec.length*.28),dist=chase?',
+          "bike78=v.kind==='streetBike',desired=bike78?(chase?3.7:2.5):"
+          'chase?Math.max(6.2,spec.length*1.45):Math.max(1.4,spec.length*.28),dist=chase||bike78?',
+          'distance de la caméra')
+    patch('side=chase?0:0,height=chase?3.15:spec.cameraHeight+.38;',
+          'side=bike78&&!chase?dist*.42:0,height=bike78?(chase?2.06:1.55):chase?3.15:spec.cameraHeight+.38;',
+          'épaule')
+    patch('yaw:v.heading,pitch:dist<desired?-.12+Math.atan2(height-.7,desired)',
+          'yaw:v.heading-(side?.35:0),pitch:dist<desired?-.12+Math.atan2(height-.7,desired)',
+          'cadrage latéral')
+    patch('Math.atan2(height-.7,dist):chase?-.12:-.04}}v44RenderCamera',
+          'Math.atan2(height-.7,dist):bike78?(chase?-.23:-.315):chase?-.12:-.04}}v44RenderCamera',
+          'inclinaison')
+    return html

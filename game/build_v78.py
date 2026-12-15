@@ -22,7 +22,8 @@ VERSION = '0.78.0'
 EXTENSIONS = ('tools.v78_architecture', 'tools.v78_centre', 'tools.v78_missions', 'tools.v78_combat', 'tools.v78_world',
               'tools.v78_campaign_materials', 'tools.v78_viewer_materials',
               'tools.v78_drive', 'tools.v78_citizens', 'tools.v78_street',
-              'tools.v78_visor', 'tools.v78_civic', 'tools.v78_sky', 'tools.v78_terminal')
+              'tools.v78_visor', 'tools.v78_civic', 'tools.v78_sky', 'tools.v78_terminal',
+              'tools.v78_cigale_access', 'tools.v78_cigale')
 FROZEN_PARENT_SOURCES = {
     **B77.FROZEN_PARENT_SOURCES,
     'build_v77.py': '2996281640ed5fe32b54a17a884f1ec04b7d3f176cd306f18a3ab5740a98d454',
@@ -44,7 +45,7 @@ FROZEN_PARENT_SOURCES = {
 }
 V78_TOOLS = ('build_v78.py', 'tools/build_metropole_viewer_v78.py', 'tools/serve_v78.py', 'tools/launch_cache_v78.py',
              *(name.replace('.', '/') + '.py' for name in EXTENSIONS))
-SOURCE_DATA = ('data/v78/harbour.webp', 'data/v78/terminal.css')
+SOURCE_DATA = ('data/v78/harbour.webp', 'data/v78/terminal.css', 'data/v78/cigale-dusk.webp')
 ORIGINAL_ROOT_FILES = frozenset({
     'LANCER_JEU.cmd', 'MANIFEST_v67.json', 'README.md', 'README_v67.md',
     'RECONSTRUIRE_JEU.cmd', 'SOMA_MASSILIA_AUDIT_COMPLET_v0_67.md',
@@ -188,7 +189,8 @@ def build_release():
               'renderingModified': True, 'renderedGeometryByteIdenticalToParent': False,
               'renderingChanges': ['native45-vehicle-guidance', 'native45-live-bearing', 'campaign-surface-finishes',
                                    'harbour-title-and-pause', 'visor-and-inventory', 'road-instruments',
-                                   'civilian-vehicles', 'pedestrians', 'civic-markers', 'outdoor-sky'],
+                                   'civilian-vehicles', 'pedestrians', 'civic-markers', 'outdoor-sky',
+                                   'cigale-rider', 'cigale-roadster', 'cigale-studio'],
               'campaignGeographicRenderingModified': True,
               'newGeographicCells': 0,
               'geographicWorld': parent_report['geographicWorld'],

@@ -61,7 +61,7 @@ function atmosphere() {
 async function scenario(t) {
   const {page,step,shot}=t;
   const press=key=>page.keyboard.press(key);
-  await step('title-screen-and-eight-native-actions',async()=>{
+  await step('title-screen-and-nine-actions',async()=>{
     assert.equal((await page.goto(t.opts.url,{waitUntil:'domcontentloaded'})).status(),200);
     await t.ready();
     await page.waitForSelector('#boot[data-harbour].open');
@@ -78,7 +78,7 @@ async function scenario(t) {
         return {width:innerWidth,height:innerHeight,total:actions.length,overflow,
           scroll:host.scrollHeight-host.clientHeight,embedded:getComputedStyle(host).backgroundImage.includes('data:image/webp')};
       });
-      assert.equal(screen.total,8);assert.deepEqual(screen.overflow,[]);
+      assert.equal(screen.total,9);assert.deepEqual(screen.overflow,[]);
       assert(screen.embedded);
       if (width>=1280) assert(screen.scroll<=1);
       summary.push(screen);

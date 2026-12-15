@@ -14,9 +14,33 @@ python3 lancer.py --no-browser
 
 Sous Windows, utiliser `LANCER_JEU.cmd`. La préparation du jeu livré ne télécharge pas de données géographiques. Les outils GIS et Node.js restent facultatifs pour jouer. Après préparation, `python3 game/tools/serve_v78.py --no-browser --port 8790` sert la campagne et le survol courants.
 
+## La Cigale RR et sa pilote
+
+Dans l’accueil, **Moto en 3D** ouvre l’atelier. Faites glisser la vue pour tourner et changer la hauteur de la caméra. La molette et les touches **+** et **−** règlent le zoom. Les flèches **←** et **→** permettent de tourner au clavier. Sélectionnez **En selle**, **Portrait** ou **Moto seule** pour retrouver un cadrage initial. **Échap** revient à l’accueil.
+
+Pour rouler depuis une partie neuve, choisissez **Explorer Marseille réelle**. À pied, ouvrez **Échap → Moto du port**. Vous pouvez encore annuler. **Rejoindre la moto** déplace le personnage au dépôt des Remorqueurs, dans le port fictif de la campagne, et y sauvegarde sa position. Le trajet exige une moto disponible et un endroit sûr. Terminez une activité en cours avant de partir.
+
+| Commande | Effet en selle |
+| --- | --- |
+| **Z** ou **W** | Accélérer |
+| **Q** ou **A**, **D** | Braquer |
+| **S** | Ralentir, puis reculer |
+| **Espace** | Freiner |
+| **T** | Allumer ou couper le phare |
+| **V** | Passer de la poursuite au cockpit, puis à la vue de trois quarts nommée « capot » dans les réglages |
+| **E** | Descendre à l’arrêt si le passage est libre |
+
+Le [modèle de la moto](src/v78/cigale-bike.js) compte 32 448 triangles avec ses [roues](src/v78/cigale-wheels.js). La [pilote](src/v78/cigale-rider.js), son [blouson](src/v78/cigale-jacket.js), son [visage et sa coiffure](src/v78/cigale-head.js) en ajoutent 52 684. L’atelier et les deux vues extérieures de la moto urbaine pilotée partagent les mêmes 85 132 triangles et les mêmes [matériaux](src/v78/cigale-render.js). Le cockpit conserve la vue subjective. À pied, la moto pilotable proche reste visible sans pilote. Le modèle détaillé est limité à la moto pilotée et à une moto urbaine disponible à moins de 15 m. Les autres catégories et le trafic conservent leurs modèles.
+
+Le phare suit le guidon et éclaire les surfaces de la scène, y compris en vue subjective. Le jeu calcule son faisceau à partir de la position de chaque point visible et de son orientation. Il ne simule pas les ombres portées de chaque obstacle éclairé.
+
+Les [articulations](src/v78/cigale-pose.js) suivent la distance parcourue, le braquage, l’inclinaison et les accélérations physiques. Le diamètre des pneus est de 66 cm, l’empattement de 1,46 m. La vitesse infléchit le buste et la queue de cheval. Ce mouvement est procédural. Les poses restent en mémoire le temps de la simulation. Les paramètres du véhicule et les collisions gardent les dimensions du jeu.
+
+Le [panorama du soir](data/v78/cigale-dusk.webp) a été généré pour ce jeu avec le générateur d’images d’OpenAI. Cette image fixe du port fictif fournit le fond et une partie des reflets dans l’atelier. Le [rendu WebGL 2](src/v78/cigale-studio.js) calcule la perspective du quai et les ombres de contact. En conduite, le modèle est éclairé dans le monde de la campagne. Les deux vues sont des interprétations stylisées de l’illustration d’accueil.
+
 ## Vie de quartier et commandes
 
-Au démarrage, les flèches parcourent les huit commandes de l’accueil. **Entrée** valide la sélection. Choisissez **Explorer Marseille réelle** pour rejoindre le centre ou **Reprendre** pour retrouver la campagne. Le survol reste une vue indépendante.
+Au démarrage, les flèches parcourent les neuf commandes de l’accueil. **Entrée** valide la sélection. Choisissez **Explorer Marseille réelle** pour rejoindre le centre ou **Reprendre** pour retrouver la campagne. Le survol reste une vue indépendante.
 
 | En jeu | Commande | Effet |
 | --- | --- | --- |
@@ -173,11 +197,12 @@ La compensation persistante utilise les propriétaires natifs et reste limitée 
 
 ## Validation de la campagne, des matières et du guidage
 
-Après préparation, ces tests couvrent les deux rendus, les raccords, les passages et les interactions locales. Les six derniers utilisent le serveur du jeu sur le port 8765, Chromium et Playwright.
+Après préparation, ces tests couvrent les deux rendus, les raccords, les passages et les interactions locales. Les sept derniers utilisent le serveur du jeu sur le port 8765, Chromium et Playwright.
 
 ```sh
 python3 -B -m unittest discover -s game/tests/v78 -p 'test_*.py'
 node --test --test-concurrency=2 game/tests/v78/*.test.cjs
+node game/tests/v78/browser_cigale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 200000
 node game/tests/v78/browser_harbour.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 200000
 node game/tests/v78/browser_neighbourhood.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 200000
 node game/tests/v78/browser_return.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 200000
@@ -186,11 +211,28 @@ node game/tests/v78/browser_port.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_U
 node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html
 ```
 
+Le [contrôle de la Cigale](tests/v78/browser_cigale.cjs) vérifie le passage de l’atelier à la campagne, l’annulation du trajet et la montée en selle au dépôt. Il compare le nombre de triangles dans les deux contextes WebGL. Pendant une courte manœuvre pilotée au clavier, il compare aussi la rotation rendue des roues à la distance enregistrée par le jeu.
+
 Le [contrôle de l’accueil](tests/v78/browser_harbour.cjs) utilise quatre formats d’écran, ouvre la campagne au clavier, contrôle la visière, l’inventaire et les trois restitutions, puis compare des échantillons WebGL du ciel. Les marches utilisent le déplacement du moteur avec orientation automatique vers la balise. Le [contrôle de quartier](tests/v78/browser_neighbourhood.cjs) place la caméra près d’un passant puis sur une moto à l’arrêt pour isoler les interactions et les consignes de vitesse. Le [contrôle de reprise](tests/v78/browser_return.cjs) vérifie que le jeu conserve la progression de la campagne sans enregistrer la consigne de conduite, le mode de visière ou le dossier temporaire. Ces essais utilisent des profils locaux jetables.
 
 Le scénario de guidage place la moto à chaque passage pour tester les indications de direction. Le [scénario de conduite du Port](tests/v78/browser_port.cjs) sélectionne le premier point à pied puis démarre la moto à 12 m de NM-0031. Il enchaîne trois passages avec les touches W, S, Espace et W par pas de 1/60 s. Après le retour en marche arrière, le freinage couvre les 1,1 s de délai avant la reprise. La moto rejoint ensuite NM-0048 et NM-0041 avec les commandes de direction, d’accélération et de freinage par pas de 1/30 s. Les coordonnées intermédiaires servent de cibles de pilotage. La position et la vitesse restent sous le contrôle du moteur. Le test vérifie les quatre points, l’absence de choc, le gain de 280 crédits, la victoire et l’arrêt du guidage. Il distingue l’usure environnementale de la Corniche des dégâts par collision. Le chronomètre mesure le temps simulé depuis un départ préparé dans le garage.
 
-### Résultats de la mise à jour des rues
+### Contrôles de la Cigale RR
+
+La campagne reconstruite fait 68 529 042 octets, soit 560 017 octets de plus que la révision `27a559e` (+0,82 %). Le survol conserve son empreinte et la carte du centre garde les mêmes 168 cellules. Les contrôles Python ont réussi dans 81 cas sur 81. En JavaScript, 130 tests ont réussi sur 131. Le test des six toitures nécessite le cache optionnel des 92 communes, absent de cette installation.
+
+| Scénario Chromium | Étapes réussies | Observation |
+| --- | --- | --- |
+| Cigale RR | 10/10 | Trois cadrages, rotation, zoom, annulation et départ au dépôt, éclairage, conduite et retour à pied |
+| Accueil et objets trouvés | 7/7 | Neuf commandes sur quatre formats d’écran et trois restitutions |
+| Vie de quartier | 4/4 | Dialogue avec les passants et réglage du régulateur |
+| Sauvegarde | 4/4 | Reprise de la partie avec le même secteur et les mêmes crédits |
+| Guidage | 12/12 | Changements de secteur dans les deux sens et compteur de vitesse unique |
+| Course du Port | 3/3 | Quatre points de contrôle, cinq franchissements sans choc et 280 crédits en 39,58 secondes simulées |
+
+Le stockage des sommets de la Cigale représente 16 345 344 octets par contexte WebGL. Le jeu y envoie le maillage complet une fois à la première apparition. Le premier affichage peut donc marquer une pause. Les images suivantes utilisent les matrices des articulations. Fermer l’atelier libère ses ressources graphiques. Le contrôle compare aussi les surfaces fixes avant, pendant et après l’extinction du phare avec **T**. Ces essais sous Chromium avec WebGL logiciel évaluent des fonctions précises. Une mesure de fluidité sur GPU de joueur et une comparaison artistique à l’échelle 1:1 restent distinctes de ces résultats.
+
+### Résultats de la mise à jour des rues (révision `27a559e`)
 
 La campagne vérifiée fait 67 969 025 octets, soit 604 385 octets de plus que la révision `eccac78` (+0,90 %). L’empreinte SHA-256 du survol est inchangée. Les 27 fichiers d’origine et les 168 cellules du centre ont été conservés.
 
