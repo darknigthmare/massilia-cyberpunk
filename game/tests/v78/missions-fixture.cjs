@@ -18,6 +18,7 @@ function fixture(parent=false){
  const c={Math,Map,Set,Object,Array,Number,String,JSON,Date,performance:{now:()=>1000},setTimeout:()=>{},
   localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},
   state:{zone:'station-exterior',health:100,armor:45,credits:240,reputation:{},recovery:{pending:false}},camera:{x:0,z:0},paused:false,
+  isFlyingVehicleKind:kind=>kind==='air',isWaterVehicleKind:kind=>kind==='boat',
   blocked:()=>false,lineBlocked:()=>false,renderer:{uploadStatic:()=>{},prepareSigns:()=>{}},
   document:{getElementById:()=>null,readyState:'complete',addEventListener:()=>{}},
   announce:message=>c.lastAnnouncement=message,closeModals:()=>{c.paused=false;c.closed=(c.closed||0)+1;},
@@ -28,7 +29,7 @@ function fixture(parent=false){
  vm.runInContext(inherited.worldData+'\n'+inherited.nightWorld+'\n'+inherited.authoredWorld+'\nvar WORLD=makeWorld();var D=Object.fromEntries(DISTRICTS.map(d=>[d.id,d]));var NARRATIVE={readables:{}};'+inherited.annexWorld,c);
  for(const z of Object.values(c.WORLD.zones))Object.assign(z,{robots:[],actors:[],vehicles:[],interactables:[],static:[]});c.zone=c.WORLD.zones['station-exterior'];
  vm.runInContext(inherited.production.replace('v43Setup();','window.story={ensure:v43EnsureZone};'),c);
- const expose='window.city={state:()=>V45,find:v45FindRoute,targets:V45_RACE_TARGETS,calls:V45_CALLS,races:V45_RACES,spawn:v45SpawnCall,accept:v45AcceptCall,resolve:v45ResolveCall,expire:v45ExpireCall,dialogue:v45CallDialogue,render:v45RenderCommand,startRace:v45StartRace,raceChanged:v45RaceZoneChanged,failRace:v45FailRace,ensure:v45EnsureZone,set:v45SetDestination,clear:v45ClearDestination,refresh:v45RefreshHUD,advance:v45AdvanceRoute,acceptOperation:v45AcceptOperation};';
+ const expose='window.city={state:()=>V45,find:v45FindRoute,targets:V45_RACE_TARGETS,calls:V45_CALLS,races:V45_RACES,spawn:v45SpawnCall,accept:v45AcceptCall,resolve:v45ResolveCall,expire:v45ExpireCall,dialogue:v45CallDialogue,render:v45RenderCommand,startRace:v45StartRace,raceChanged:v45RaceZoneChanged,failRace:v45FailRace,ensure:v45EnsureZone,set:v45SetDestination,clear:v45ClearDestination,refresh:v45RefreshHUD,advance:v45AdvanceRoute,changed:v45OnZoneChanged,traceOperation:v75TraceOperation,acceptOperation:v45AcceptOperation};';
  vm.runInContext((parent?current.parentCity:current.city).replace('v45Setup();',expose),c);
  c.buildZone=z=>{z.robots=[];z.vehicles=[];z.interactables=[];z.static=[];c.story.ensure(z);return c.city.ensure(z);};
  c.enter=id=>{if(!c.WORLD.zones[id])throw Error('Unknown source zone '+id);c.zone=c.WORLD.zones[id];c.state.zone=id;c.story.ensure(c.zone);c.city.ensure(c.zone);c.paused=false;};

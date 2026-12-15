@@ -22,25 +22,27 @@ def geometry(body):
         for(const extra of additions||[null]){
         const meshes=extra?.mesh?[extra.mesh]:outline;
         const first=!extra||extra===additions[0];
-        const eavesReference=originalEaves||!!extra;
-        const ref=extra||(originalEaves||legacyReference?candidate:null);'''),
+        const eavesReference=originalEaves||!!extra?.ignId;
+        const ref=extra?.surface?null:extra||(originalEaves||legacyReference?candidate:null);'''),
         ('const dim=A.roofDimensions(p,F.dimension(p,fallback,ref));if(!dim.valid)continue;',
          '''const originalDim=A.roofDimensions(p,F.dimension(p,fallback,ref));
-        const dim=ref?originalDim:centre.adjust(record,p,originalDim);
+        const dim=ref?originalDim:centre.adjust(record,p,originalDim,extra);
         if(!dim.valid)continue;'''),
+        ("if(dim.heightSource.startsWith('estimated')||dim.heightSource==='procedural-estimate')counts.estimatedBuildings++;",
+         "if(first&&(dim.heightSource.startsWith('estimated')||dim.heightSource==='procedural-estimate'))counts.estimatedBuildings++;"),
         # Only after the renderer has verified the existing DEM and its mask.
         ("if(dim.heightSource==='ign-bdtopo-height')counts.ignHeightBuildings++;",
-         """if(dim.heightSource==='estimated-lidar-roof'||dim.heightSource==='estimated-partial-lidar')base=dim.groundAltitude;
+         """if(dim.heightSource==='estimated-lidar-roof'||dim.heightSource==='estimated-partial-lidar'||dim.heightSource==='estimated-lidar-step')base=dim.groundAltitude;
         if(first&&dim.heightSource==='ign-bdtopo-height')counts.ignHeightBuildings++;"""),
         ('}:A.roofPlan(p,dim,canonical);',
-         '}:centre.roofPlan(p,dim)??A.roofPlan(p,dim,canonical);'),
+         '}:centre.roofPlan(p,dim,extra)??A.roofPlan(p,dim,canonical);'),
         ('A.roofTriangles(triangles,plan,projector)',
          'A.roofTriangles(centre.splitRoof(triangles,plan,projector),plan,projector)'),
         ('if(eavesReference)counts.unsurveyedRoofs++;', 'if(first&&eavesReference)counts.unsurveyedRoofs++;'),
         # A shared edge contributes only the exposed riser of the taller
         # section. Never build internal foundations, windows or duplicate faces.
         ('const ha=base+plan.heightAt(...aa),hb=base+plan.heightAt(...bb),floor=base+dim.minHeight;',
-         '''const step=extra?.mesh?centre.adjoiningTop(aa,bb):null;
+         '''const step=extra?.mesh?centre.adjoiningTop(aa,bb,extra):null;
             const ha=base+plan.heightAt(...aa),hb=base+plan.heightAt(...bb),floor=step??(base+dim.minHeight);
             if(step!==null&&step>=ha)continue;'''),
         ('counts.sourceWallSegments++;', 'if(step!==null)continue;\n            counts.sourceWallSegments++;'),
@@ -57,6 +59,7 @@ def inspector(body):
     body = replace_once(body, 'const HEIGHT={', """const HEIGHT={
     'estimated-local-levels':'Estimation selon les niveaux OSM. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
     'estimated-local-area':'Estimation selon la surface au sol. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
+    'estimated-lidar-step':'Deux surfaces estimées par LiDAR HD IGN 2021. La limite entre les niveaux est interprétée.',
     'estimated-partial-lidar':'Estimation partielle. Hauteur du groupe dominant extrapolée au contour. Volume réel incertain, hors du taux de couverture.',
     'estimated-nearby-kiosk':'Estimation à partir d’un seul kiosque voisin (OSM 69135715). La place Castellane a été réaménagée depuis le LiDAR de 2021. Hauteur réelle inconnue.',
     'estimated-transit-shelter':'Hauteur indicative d’un abri de transport, sans mesure disponible.',
@@ -69,7 +72,9 @@ def inspector(body):
     body = replace_once(body, "row('Toiture',s.roof.displayedShape",
         """if(s.lidar78?.plane){
           const r=s.lidar78.plane;
-          row('Toiture',(s.lidar78.gabled?'Deux pans estimés par LiDAR · ':'Pan estimé par LiDAR · ')+Math.round(100*Math.hypot(r.dx,r.dy))+' %',
+          const slope=sign=>Math.round(100*Math.hypot((r.tiltX??0)+sign*r.dx,(r.tiltY??0)+sign*r.dy))+' %';
+          const detail=r.tiltX==null?slope(1):slope(1)+' et '+slope(-1);
+          row('Toiture',(s.lidar78.gabled?'Deux pans estimés par LiDAR · ':'Pan estimé par LiDAR · ')+detail,
             'Du point bas à '+number(r.low)+' NGF au point haut à '+number(r.high)+
             ' NGF. Écart sur les mailles de contrôle au 95ᵉ percentile de '+Math.round(r.heldP95*100)+' cm. Forme non certifiée.');
         }else row('Toiture',s.roof.displayedShape""", 'pente ajustée au nuage de points')
@@ -87,6 +92,13 @@ def inspector(body):
         if(s.lidar78)row('Surface LiDAR · NGF',number(s.lidar78.topNGF),
           s.lidar78.points+' retours classés en bâtiment. '+(s.lidar78.direct?'Enveloppe des points sur ':'Mailles retenues sur ')+
           s.lidar78.coverage+' % de la zone intérieure. Écart P90–P10 de '+number(s.lidar78.spread)+'.');
+        if(s.step78){
+          const r=s.step78;
+          row('Toiture à deux niveaux',r.level?'Pan haut · '+Math.round(100*Math.hypot(r.dx,r.dy))+' %':'Partie basse',
+            r.points+' points sur cette surface. Hauteur médiane du toit à '+number(r.topNGF)+' NGF. '+
+            r.checked+' sur '+r.total+' points à 30 cm ou moins en contrôle par bande. '+
+            'La position de la marche reste incertaine, avec des écarts de hauteur de plus de 2 m à proximité.');
+        }
         if(s.partial78){
           const r=s.partial78;
           row('Indice LiDAR partiel',number(r.topNGF)+' NGF',

@@ -35,12 +35,21 @@ for (const {start, end, facts} of geometry.architecture71.ranges) {
   assert.ok(triangles.length, facts.id);
   const row = roofs[facts.id] ??= {triangles: [], source: facts.heightSource,
     estimated: facts.heightQuality === 'estimated', parts: []};
-  assert.ok(!row.parts.length || facts.ign78?.parts === 6, facts.id);
+  if (facts.step78) {
+    assert.equal(facts.id, env.c.__SOMA_ROME_PARTIAL_DATA__.step.id);
+    assert.equal(row.parts.length, facts.step78.level);
+    assert.ok(row.parts.length < 2);
+  } else assert.ok(!row.parts.length || facts.ign78?.parts === 6, facts.id);
   assert.equal(row.source, facts.heightSource);
   row.parts.push({height: facts.heightMeters, base: facts.baseAltitudeNGFMeters, ign: facts.ign78?.id});
   row.triangles.push(...triangles);
 }
 assert.deepEqual(Object.keys(roofs).sort(), buildings.sort());
+const step = env.c.__SOMA_ROME_PARTIAL_DATA__.step;
+if (step.tiles[cell]) {
+  assert.equal(roofs[step.id].source, 'estimated-lidar-step');
+  assert.equal(roofs[step.id].parts.length, 2);
+}
 if (cell === 'V52-MC-E05-S01') {
   const volumes = roofs['osm/way/68983397'].parts;
   assert.equal(volumes.length, 6);

@@ -1,10 +1,10 @@
-"""Partial IGN roof evidence for three courtyard buildings near rue de Rome.
+"""IGN roof evidence for three courtyard buildings near rue de Rome.
 
 Run offline after preparing the bundled world:
     python3 scripts/rome_partial.py --cache /tmp/ignlidar
 
-Do not merge these local surface estimates into the eaves or complete roof
-tables. The remaining returns may cover other volumes of the same footprint.
+Keep the two partial estimates separate from the independently checked
+two-level roof. None of these observations is an eaves measurement.
 """
 import argparse
 import json
@@ -15,6 +15,7 @@ import numpy as np
 import rasterio
 import shapely
 
+import rome_step
 from centre_eaves import inventory, match, protected_tags
 from centre_heights import Building, PBF
 from centre_lidar import SOURCES, checked, sha
@@ -163,11 +164,21 @@ def derive(cache):
     samples = returns(cache, info, ways)
     partial = {}
     for key, polygon in ways.items():
+        if key == rome_step.WAY:
+            continue
         row = measure(polygon, *samples)
         if not row:
             raise ValueError(f'Insufficient partial evidence: {key}')
         partial[key] = dict(row, geometrySHA256=WAYS[key])
-    result = dict(pbf=PBF, cell=CELL, cellSHA256=cells[CELL], sourceSHA256=sha(SOURCES),
+    polygon = ways[rome_step.WAY]
+    step, pieces = rome_step.estimate(polygon, samples, INSET)
+    boxes = {t['cellId']: shapely.box(*t['boundsL93']) for t in manifest['tiles']
+             if t['cellId'] in (CELL, rome_step.NEIGHBOUR)}
+    if len(boxes) != 2 or not shapely.union_all(list(boxes.values())).covers(polygon):
+        raise ValueError('Courtyard outside the reviewed cells')
+    step.update(id=rome_step.WAY, geometrySHA256=WAYS[rome_step.WAY],
+                tiles=rome_step.tiled_meshes(polygon, pieces, boxes))
+    result = dict(step=step, pbf=PBF, cell=CELL, cellSHA256=cells[CELL], sourceSHA256=sha(SOURCES),
                   tiles={TILE: {k: info[k]['sha256'] for k in ('lidar', 'terrain')}},
                   inset=INSET, tolerance=TOLERANCE, partial=partial)
     result['proofSHA256'] = match.digest(result)

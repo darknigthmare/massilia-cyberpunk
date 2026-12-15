@@ -14,7 +14,8 @@ const data = env.c.__SOMA_CENTRE_HEIGHT_DATA__;
 const eaves = env.c.__SOMA_CENTRE_EAVES_DATA__.eaves;
 const lidar = env.c.__SOMA_CENTRE_LIDAR_DATA__;
 const roofs = {...lidar.roofs, ...lidar.annexes};
-const partial = env.c.__SOMA_ROME_PARTIAL_DATA__.partial;
+const {partial, step} = env.c.__SOMA_ROME_PARTIAL_DATA__;
+const steps = new Set();
 const gables = new Map(), observedPartial = new Map();
 const additions = new Set(), profiles = new Map();
 const slopes = new Map(), registered = new Set(), kiosks = new Set();
@@ -53,6 +54,16 @@ for (let i = 0; i < cells.length; i += 6) {
         assert.equal(facts.heightMeters, (top-ground)/10, key);
         assert.equal(facts.heightQuality, 'estimated');
       }
+      if (key === step.id) {
+        assert.equal(source, 'estimated-lidar-step');
+        assert.equal(facts.heightQuality, 'estimated');
+        const level = facts.step78.level, surface = step.surfaces[level];
+        assert.ok(step.tiles[id][level] && !facts.ign78 && !facts.partial78);
+        assert.equal(facts.heightMeters, surface.height);
+        assert.equal(facts.baseAltitudeNGFMeters, surface.groundNGF);
+        assert.ok(!steps.has(id + '/' + level));
+        steps.add(id + '/' + level);
+      }
       if (key in partial) {
         const hint = partial[key];
         assert.equal(source, 'estimated-partial-lidar', key);
@@ -68,7 +79,7 @@ for (let i = 0; i < cells.length; i += 6) {
       }
       if (facts.ign78?.registration) registered.add(key);
       if (facts.kiosk78) kiosks.add(key);
-      if (facts.ign78 || facts.lidar78 || facts.canopy78 || facts.kiosk78 || facts.partial78) {
+      if (facts.ign78 || facts.lidar78 || facts.canopy78 || facts.kiosk78 || facts.partial78 || facts.step78) {
         const [east, north] = geometry.centerL93, vertices = geometry.vertices;
         const median = facts.heightMeters + facts.baseAltitudeNGFMeters;
         const plane = facts.lidar78?.plane;
@@ -100,9 +111,16 @@ for (let i = 0; i < cells.length; i += 6) {
           for (const v of [j, j+9, j+18]) {
             const e = east + vertices[v], n = north - vertices[v+2];
             let top = median;
+            if (facts.step78) {
+              const surface = step.surfaces[facts.step78.level];
+              top = surface.altitude + surface.dx*(e-step.centre[0]) + surface.dy*(n-step.centre[1]);
+              const distance = (e-step.centre[0])*step.normal[0] + (n-step.centre[1])*step.normal[1] - step.offset;
+              assert.ok(facts.step78.level ? distance >= -.00002 : distance <= .00002);
+            }
             if (plane) {
               const signed = plane.dx*(e-plane.east) + plane.dy*(n-plane.north);
-              top = plane.altitude + (ridge ? -Math.abs(signed) : signed);
+              top = plane.altitude + (plane.tiltX ?? 0)*(e-plane.east) + (plane.tiltY ?? 0)*(n-plane.north)
+                + (ridge ? -Math.abs(signed) : signed);
               // Correct vertex heights alone would miss a triangle bridging
               // both slopes. Each face must stay on one side of the ridge.
               if (ridge && Math.abs(signed) > .00002) {
@@ -145,15 +163,19 @@ assert.deepEqual(registered, new Set(Object.keys(env.c.__SOMA_CENTRE_EAVES_DATA_
 assert.deepEqual(new Set(slopes.keys()), new Set(Object.keys(lidar.profiles)));
 assert.equal(slopes.size, 363);
 assert.deepEqual(new Set(gables.keys()), new Set(Object.keys(lidar.gables)));
-assert.equal(gables.size, 942);
+assert.equal(gables.size, 1027);
+const tilted = Object.values(lidar.gables).filter(p => p.tiltX || p.tiltY);
+assert.equal(tilted.length, 85);
 const sharedGables = [...gables.values()].filter(r => r.cells.size > 1).length;
-assert.equal(sharedGables, 62);
+assert.equal(sharedGables, 75);
 for (const [key, ridge] of gables) {
   assert.equal(ridge.sides.size, 2, key);
   assert.ok(ridge.crest.size >= 2, key);
 }
 assert.deepEqual(counts.get('estimated-partial-lidar'), new Set(Object.keys(partial)));
-assert.equal(observedPartial.size, 3);
+assert.equal(observedPartial.size, 2);
+assert.deepEqual(counts.get('estimated-lidar-step'), new Set([step.id]));
+assert.equal(steps.size, 4);
 for (const cells of observedPartial.values()) {
   assert.deepEqual(cells, new Set(['V52-MC-E02-S04', 'V52-MC-E02-S05']));
 }
@@ -161,12 +183,14 @@ assert.deepEqual(kiosks, new Set(['osm/way/1323220765']));
 assert.deepEqual(counts.get('estimated-lidar-roof'), new Set(Object.keys(roofs)));
 assert.deepEqual(counts.get('estimated-lidar-shelter'), new Set(Object.keys(lidar.shelters)));
 assert.deepEqual(new Set(estimates.keys()), new Set(Object.keys(data.estimates)
-  .filter(key => !(key in eaves) && !(key in roofs) && !(key in partial) && key !== lidar.volumes.id)));
+  .filter(key => !(key in eaves) && !(key in roofs) && !(key in partial) && key !== step.id && key !== lidar.volumes.id)));
 for (const part of lidar.volumes.parts) assert.ok(profiles.has(part.ignId));
 log('Triangles supérieurs contrôlés en altitude', checkedTops);
 log('Appariements supplémentaires un pour un', additions.size, 'dont recalés', registered.size);
 log('Plans inclinés LiDAR', slopes.size, 'dont sur plusieurs cellules', [...slopes.values()].filter(n => n > 1).length);
 log('Toits à deux pans LiDAR', gables.size, 'dont sur plusieurs cellules', sharedGables);
+log('Dont deux pentes libres', tilted.length);
+log('Toiture à deux niveaux', step.id, 'surfaces rendues', steps.size);
 log('Hauteurs partielles hors couverture', observedPartial.size, 'sur',
   [...observedPartial.values()].reduce((n, cells) => n + cells.size, 0), 'fragments');
 for (const [source, ids] of counts) log(source, ids.size);

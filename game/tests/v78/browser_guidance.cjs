@@ -3,6 +3,23 @@
 const assert=require('node:assert/strict');
 const {run}=require('./browser_harness.cjs');
 
+async function vehicleLayout(page){
+  return page.evaluate(()=>{
+    const visible=selector=>{
+      const el=document.querySelector(selector);
+      if(!el?.getClientRects().length)return false;
+      const {top,left,right,bottom}=el.getBoundingClientRect();
+      if(top<0||left<0||right>innerWidth||bottom>innerHeight||el.scrollWidth>el.clientWidth+1)
+        throw Error('HUD overflow at '+selector+': '+[left,top,right,bottom,el.scrollWidth,el.clientWidth]);
+      return true;
+    };
+    const panels=['.weapon','#vehicleHud','#v44-vehicle-hud','#v45-fleet-hud','.stats','#v45-route'];
+    const displayed=panels.filter(visible);
+    const text=displayed.map(s=>document.querySelector(s).innerText).join(' ');
+    return {displayed,speeds:(text.match(/km\/h/gi)||[]).length,text,width:innerWidth,height:innerHeight};
+  });
+}
+
 async function scenario(t){
   const {page,step,shot}=t;
   const panel=page.locator('#v45-route');
@@ -81,11 +98,62 @@ async function scenario(t){
     assert(text.includes(result.label)&&text.includes('↑ '+result.meters+' m'),text);
     await shot('port-objective');return {...result,text};
   });
+  await step('a-missed-vehicle-checkpoint-keeps-its-route-and-points-to-a-car',async()=>{
+    const result=await page.evaluate(()=>{
+      const A=window.__SOMA_V45__;
+      if(!A.startRace('port'))throw Error('Port run unavailable');
+      const expected=A.state().raceActive.path[1];
+      if(!enterZone(expected))throw Error('Checkpoint zone unavailable');
+      update(.01);
+      const active=A.state().raceActive;
+      return {expected,zone:zone.id,index:active.index,route:structuredClone(A.state().route),driving:!!state.driving};
+    });
+    assert.equal(result.index,0);assert.equal(result.driving,false);
+    assert.equal(result.zone,result.expected);assert.equal(result.route.targetZone,result.expected);
+    const text=await panel.innerText();assert.match(text,/Sortir puis revenir au volant/);assert.match(text,/\d+ m/);
+    await shot('missed-checkpoint');return {...result,text};
+  });
+  await step('boarding-a-real-car-identifies-a-two-way-exit-before-the-checkpoint',async()=>{
+    const result=await page.evaluate(()=>{
+      const A=window.__SOMA_V45__;
+      const v=zone.vehicles.filter(v=>v.pilotable&&!v.hidden&&!v.ai&&!v.disabled&&!v.police&&v.condition>0&&
+        Math.abs(v.speed??0)<=.45&&(v.y??0)<=.9&&!isFlyingVehicleKind(v.kind)&&!isWaterVehicleKind(v.kind))
+        .sort((a,b)=>Math.hypot(a.x-camera.x,a.z-camera.z)-Math.hypot(b.x-camera.x,b.z-camera.z))[0];
+      if(!v)throw Error('Missing original parked vehicle');
+      Object.assign(camera,{x:v.x,z:v.z});
+      if(!enterVehicle(v))throw Error('Vehicle entry refused');
+      update(.01);
+      const text=document.querySelector('#v45-route').innerText;
+      const gate=zone.portals.find(p=>text.includes(p.code));
+      const back=gate&&WORLD.zones[gate.target].portals.find(p=>p.code===gate.code&&p.target===zone.id);
+      return {index:A.state().raceActive.index,vehicle:v.id,text,gate:gate?.code,
+        twoWay:[gate,back].every(p=>p?.v44VehiclePassable&&p.v53LegalTravel!==false)};
+    });
+    assert.equal(result.index,0);assert(result.twoWay,result.text);
+    assert.match(result.text,/RETOUR REQUIS/);assert.match(result.text,/Sortie/);
+    await shot('checkpoint-exit');return result;
+  });
+  await step('one-road-speedometer-with-visible-fleet-and-vitals',async()=>{
+    await page.waitForFunction(()=>document.getElementById('vehicleHud').classList.contains('on'));
+    const view=await vehicleLayout(page);
+    assert.deepEqual([view.width,view.height],[1280,720]);
+    assert.deepEqual(view.displayed,['#v44-vehicle-hud','#v45-fleet-hud','.stats','#v45-route']);
+    assert.equal(view.speeds,1);assert.match(view.text,/adhérence/i);assert.match(view.text,/boost/i);
+    return view;
+  });
+  await step('dismount-restores-the-standard-hud-and-removes-speed-readouts',async()=>{
+    assert(await page.evaluate(()=>{const ok=exitVehicle();update(.01);return !!ok&&!state.driving;}));
+    await page.waitForFunction(()=>!document.getElementById('vehicleHud').classList.contains('on'));
+    const view=await vehicleLayout(page);
+    assert.deepEqual(view.displayed,['.weapon','.stats','#v45-route']);assert.equal(view.speeds,0);
+    await shot('checkpoint-dismount');return view;
+  });
 }
 
 if(require.main===module)run({scope:'guidance',script:__filename,scenario,
   instrumentation:[
     'The native Explorer starts a fresh campaign. enterZone selects the original Station and Port for bounded checks. The city owner sets a road destination and accepts Act III.',
+    'The native Port run starts before enterZone selects its first checkpoint on foot. A bounded pose at the original parked car exercises enterVehicle. No driven checkpoint is claimed.',
     'The camera faces each existing target and turns a quarter turn. Native update refreshes the actual itinerary panel. No game handler or saved record is replaced.'
   ],
   limits:['Direct distance and relative orientation alone do not show that a path is clear or that a mission was completed.']});

@@ -97,7 +97,8 @@ def main():
     print('Distance de Hausdorff discrète maximale (m)', max(pair[1] for pair in audit.metrics.values()))
     for name, area in audit.areas.most_common():
         print(name, f'{area:.2f} m² ({area / audit.areas.total():.2%})')
-    unresolved = [f for f in audit.unmatched if f['properties']['model_source'] != 'estimated-lidar-roof']
+    sourced = {'estimated-lidar-roof', 'estimated-lidar-step'}
+    unresolved = [f for f in audit.unmatched if f['properties']['model_source'] not in sourced]
     print(len(unresolved), 'objets sans égout apparié ni estimation LiDAR de classe bâtiment')
     for path, features, scope in (
         (args.export_missing, audit.unmatched, 'No matched eaves height. LiDAR-based heights remain estimates.'),

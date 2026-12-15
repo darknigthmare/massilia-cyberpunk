@@ -122,7 +122,27 @@ test('failure cleanup cannot attach stale markings to the next geometry',()=>{
   M.ground(z,v,append(v),'road');M.discard(z);
   z.static=new Float32Array(27);M.finish(z);
   assert.equal(M.inspect(z.static),null);
-  assert.match(M.fragment,/fwidth\(uv\)/);
-  assert.match(M.fragment,/smoothstep\(15\.0,70\.0,distance\(vPos,uCam\)\)/);
-  assert.match(M.fragment,/if \(vFinish78==0\.0\) return original/);
+});
+
+test('each stone reads the same wrapped texel as the original centre sample, even west of the origin',()=>{
+  assert.match(M.fragment,/texelFetch\(uNoise78,ivec2\(floor\(uv\)\)&ivec2\(255\),0\)/);
+  assert.match(M.fragment,/texture\(uNoise78,texels\*\(1\.0\/256\.0\)\)/);
+  for (const uv of [-8021.4,-257,-256.5,-256,-1,-.01,0,.02,255,256.1,2597.75]) {
+    const centre=(Math.floor(uv)+.5)/256;
+    const repeated=(centre-Math.floor(centre))*256;
+    assert.equal((Math.floor(uv)&255)+.5,repeated);
+  }
+});
+
+test('the wall fast path starts beyond every faded contribution and keeps derivatives before branching',()=>{
+  const branch=M.fragment.indexOf('if (rise>max(1.25,0.825+aa))');
+  const derivative=M.fragment.indexOf('vec2 width=fwidth(uv)');
+  assert.ok(derivative>0 && derivative<branch);
+  assert.match(M.fragment,/if \(size>=0\.42\) return 0\.0;/);
+  assert.match(M.fragment,/float visible=1\.0-smoothstep\(0\.13,0\.42,size\)/);
+  assert.match(M.fragment,/base>0\.0\?joints78\(uv,width\):0\.0/);
+  for (const aa of [.005,.1,.45,1,3]) {
+    const rise=Math.max(1.25,.825+aa)+.0001;
+    assert.ok(rise>=.78+aa && Math.abs(rise-.8)>=.025+aa && rise>=1.25);
+  }
 });

@@ -1,4 +1,4 @@
-"""Independent controls for a symmetric gable sampled on a Lambert-93 grid."""
+"""Independent controls for straight ridges sampled on a Lambert-93 grid."""
 from contextlib import redirect_stdout
 from io import StringIO
 import json
@@ -21,6 +21,7 @@ u, v = np.meshgrid(np.arange(-10, 11)/2, np.arange(-8, 9)/2)
 X, Y = EAST + u.ravel(), NORTH + v.ravel()
 DROP = np.abs(.28*(X - EAST - .25) + .084*(Y - NORTH))
 ROOF = 39 - DROP
+TILTED = 39 - .30*np.abs(X - EAST) + .092*(X - EAST) + .032*(Y - NORTH)
 
 
 class GableTests(unittest.TestCase):
@@ -38,6 +39,50 @@ class GableTests(unittest.TestCase):
         self.assertEqual(profile['east'], EAST)
         self.assertEqual(profile['low'], 37.2)
         self.assertEqual(profile['heldP95'], 0.)
+
+    def test_prefer_valid_symmetric_fit_even_if_independent_planes_fit_better(self):
+        z = 39 - .30*np.abs(X - EAST) + .055*(X - EAST)
+        profile = fit_gable(FOOTPRINT, X, Y, z, 22)
+        self.assertNotIn('tiltX', profile)
+        self.assertNotIn('tiltY', profile)
+        self.assertEqual(profile['heldP95'], .166)
+
+    def test_asymmetric_pitches_and_ridge_endpoint_extrema(self):
+        profile = fit_gable(FOOTPRINT, X, Y, TILTED, 22)
+        # The highest point is on the north wall midway between vertices.
+        self.assertEqual(profile, dict(east=EAST, north=NORTH, altitude=39.,
+                                       dx=.30, dy=0., tiltX=.092, tiltY=.032,
+                                       low=36.49, high=39.16, heldP95=0.))
+        self.assertIsNone(fit_gable(FOOTPRINT, X, Y, TILTED, 34.8))
+
+    def test_tilted_off_centre_rotated_ridge_and_sample_order(self):
+        z = ROOF + .08*(X - EAST) + .04*(Y - NORTH)
+        profile = fit_gable(FOOTPRINT, X, Y, z, 22)
+        self.assertEqual(profile, fit_gable(FOOTPRINT, X[::-1], Y[::-1], z[::-1], 22))
+        self.assertEqual(profile['altitude'], 39.021)
+        self.assertEqual(profile['high'], 39.10)
+        x, y = X - profile['east'], Y - profile['north']
+        recovered = (profile['altitude'] + profile['tiltX']*x + profile['tiltY']*y -
+                     np.abs(profile['dx']*x + profile['dy']*y))
+        np.testing.assert_allclose(recovered, z, atol=.001, rtol=0)
+
+    def test_reject_excessive_pitch_imbalance_or_crest_grade(self):
+        for tx, ty in ((.11, .01), (.08, .049)):
+            z = 39 - .30*np.abs(X - EAST) + tx*(X - EAST) + ty*(Y - NORTH)
+            self.assertIsNone(fit_gable(FOOTPRINT, X, Y, z, 22))
+
+    def test_tilted_model_checked_on_held_cells_and_exported_only_once(self):
+        errors = []
+        profile = fit_gable(FOOTPRINT, X, Y, TILTED, 22, errors=errors)
+        self.assertIn('tiltX', profile)
+        self.assertEqual(len(errors), 5)
+        self.assertEqual(errors[0], len(X))
+        self.assertAlmostEqual(errors[2], 0.)
+        held = (X // 2) % 2 + 2*((Y // 2) % 2) == 0
+        self.assertEqual(fit_gable(FOOTPRINT, X, Y, TILTED + .17*held, 22)['heldP95'], .17)
+        errors = []
+        self.assertIsNone(fit_gable(FOOTPRINT, X, Y, TILTED + .19*held, 22, errors=errors))
+        self.assertEqual(errors, [])
 
     def test_block_error_fails_when_pooled_residual_looks_acceptable(self):
         held = np.floor(X/2) % 2 + 2*(np.floor(Y/2) % 2) == 0

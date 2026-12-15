@@ -138,24 +138,24 @@ float noise78(vec2 texels) {
 
 // Stagger the paving courses. Filter the mortar and the narrow bevel in
 // screen space before the joint interval collapses to less than a few pixels.
-float joints78(vec2 uv) {
-  vec2 width=max(fwidth(uv),vec2(0.0001));
+float joints78(vec2 uv,vec2 width) {
+  float size=max(0.0001,max(width.x,width.y));
+  if (size>=0.42) return 0.0;
   uv.x+=0.5*mod(floor(uv.y),2.0);
   vec2 cell=fract(uv);
   vec2 edge=min(cell,1.0-cell);
-  float size=max(width.x,width.y);
   float visible=1.0-smoothstep(0.13,0.42,size);
   float seam=min(edge.x,edge.y);
   float mortar=1.0-smoothstep(0.018-size*0.5,0.018+size*0.5,seam);
   float rim=1.0-smoothstep(0.01,0.045+size,abs(seam-0.041));
-  float stone=textureLod(uNoise78,(floor(uv)+0.5)/256.0,0.0).r-0.5;
+  // One exact texel per stone. Wrap negative Lambert offsets as REPEAT
+  // did at the texel centre of the same 256 by 256 field.
+  float stone=texelFetch(uNoise78,ivec2(floor(uv))&ivec2(255),0).r-0.5;
   return visible*(0.12*stone-0.34*mortar+0.075*rim);
 }
 
-vec3 finish78(vec3 original,float wet) {
-  if (vFinish78==0.0) return original;
+vec3 finish78(vec3 original,float wet,float nearby) {
   vec2 world=vPos.xz+uOrigin78;
-  float nearby=1.0-smoothstep(15.0,70.0,distance(vPos,uCam));
   vec3 surface=vColor;
   if (vFinish78==8.0) {
     // Project along each wall, including oblique and split walls. Local
@@ -166,24 +166,30 @@ vec3 finish78(vec3 original,float wet) {
     float runoff=noise78(wall*vec2(7.3,0.81));
     float rise=vRise78;
     float aa=max(0.005,fwidth(rise));
+    // Evaluate derivatives before branching on the interpolated height.
+    // Above both the antialiased lip and the patina only the plaster remains.
+    vec2 uv=vec2(wall.x/0.68,rise/0.26);
+    vec2 width=fwidth(uv);
+    float tint=1.0+0.14*wash+0.22*render+0.085*runoff;
+    if (rise>max(1.25,0.825+aa)) return mix(original,surface*tint,nearby);
     float base=1.0-smoothstep(0.78-aa,0.78+aa,rise);
     float lip=1.0-smoothstep(0.008,0.025+aa,abs(rise-0.8));
     float patina=(1.0-smoothstep(0.04,1.25,rise))*max(0.0,runoff+0.25);
-    float course=joints78(vec2(wall.x/0.68,rise/0.26));
-    surface*=1.0+0.14*wash+0.22*render+0.085*runoff-0.21*patina;
+    float course=base>0.0?joints78(uv,width):0.0;
+    surface*=tint-0.21*patina;
     surface*=mix(vec3(1.0),vec3(0.70,0.74,0.76)+course,base);
     surface+=lip*vec3(0.055,0.05,0.04);
   } else {
     float grit=noise78(world*67.0);
     float variation=noise78(world*1.18);
-    float flecks=noise78(world*15.5);
+    float flecks=(vFinish78==2.0||vFinish78==4.0)?0.0:noise78(world*15.5);
     if (vFinish78==1.0) {
       // Restrained, cool aggregate on the dark road palette.
       surface*=1.0+0.34*variation+0.39*grit+0.15*flecks;
       surface+=vec3(0.036,0.041,0.045)*max(0.0,grit+flecks*0.45);
     } else if (vFinish78==2.0 || vFinish78==4.0) {
       vec2 size=vFinish78==2.0?vec2(0.32,0.18):vec2(0.72,0.48);
-      surface*=1.0+joints78(world/size)+0.12*variation+0.19*grit;
+      surface*=1.0+joints78(world/size,fwidth(world/size))+0.12*variation+0.19*grit;
     } else if (vFinish78==7.0) {
       surface*=1.0+0.27*variation+0.36*grit+0.24*flecks;
       surface+=vec3(0.038,0.053,0.018)*max(0.0,flecks+grit*0.5);

@@ -59,8 +59,60 @@ function v78LocalGoal45(){
 function v78GPSText45(value){
   return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 }
+// Only an exact tracked driving objective requires a vehicle on entry. A road
+// destination, even at the same coordinates, may just be a personal waypoint.
+function v78TrackedDrive45(){
+  const tracked=V45.tracked,route=V45.route;
+  if(!V45.settings.routePlanner||!V45.settings.operationTracker||!tracked||!route.vehicleOnly||!route.targetZone)return false;
+  if(tracked.kind==='operation'){
+    const op=V45_OPERATION_BY_ID[tracked.id],record=V45.operations[tracked.id],step=op?.steps[record?.step];
+    return record?.status==='active'&&step?.kind==='drive'&&v77OperationStepRoute45(op,step);
+  }
+  if(tracked.kind==='call'){
+    const call=V45_CALL_BY_ID[tracked.id],record=V45.calls[tracked.id];
+    return V45.director.activeCall===tracked.id&&call?.type==='escort'&&record?.status==='active'&&
+      v77RouteMatches45(record.targetZone,`${call.title} · acheminement`,true);
+  }
+  return tracked.kind==='race'&&V45.raceActive?.id===tracked.id&&v77RaceRoute45(V45.raceActive);
+}
+function v78Closest45(points,origin,eligible){
+  let best=null,distance=Infinity;
+  for(const point of points||[]){
+    const d=(point.x-origin.x)**2+(point.z-origin.z)**2;
+    if(d<distance&&eligible(point)){best=point;distance=d;}
+  }
+  return best;
+}
+function v78ParkedCar45(v){
+  return v.pilotable&&!v.hidden&&!v.ai&&!v.disabled&&!v.police&&v.condition>0&&
+    Math.abs(v.speed??0)<=.45&&(v.y??0)<=.9&&!isFlyingVehicleKind(v.kind)&&!isWaterVehicleKind(v.kind);
+}
+function v78ReturnGate45(p){
+  return p.v44VehiclePassable&&p.v53LegalTravel!==false&&WORLD.zones[p.target]?.portals?.some(back=>
+    back.target===zone.id&&back.code===p.code&&back.v44VehiclePassable&&back.v53LegalTravel!==false);
+}
+function v78DriveGuidance45(){
+  if(!v78TrackedDrive45()||V45.route.path[0]!==zone.id)return '';
+  const missed=V45.route.targetZone===zone.id;
+  if(window.__SOMA_V44__?.state()?.settings?.seamlessTravel===false)
+    return '<small>ÉTAPE EN VÉHICULE</small><b>Transitions désactivées</b><span>Options · Activer « Transitions continues »</span>';
+  if(!state.driving){
+    const car=v78Closest45(zone.vehicles,camera,v78ParkedCar45),bearing=v78Bearing45(car);
+    const task=missed?'Sortir puis revenir au volant':'Prendre le volant';
+    const detail=bearing?bearing+' · '+v78GPSText45(car.displayName||'Véhicule routier'):'Chercher un véhicule routier';
+    return `<small>ÉTAPE EN VÉHICULE${bearing?' · ligne directe':''}</small><b>${detail}</b><span>${task}</span>`;
+  }
+  if(!missed)return '';
+  const car=v45CurrentVehicle();
+  if(!car)return '';
+  const gate=v78Closest45(zone.portals,car,v78ReturnGate45),bearing=v78Bearing45(gate);
+  return bearing?`<small>RETOUR REQUIS · ligne directe</small><b>${bearing} · Sortie ${v78GPSText45(gate.code)}</b><span>Sortir puis revenir ici au volant</span>`:
+    '<small>RETOUR REQUIS</small><b>Revenir ici au volant</b><span>Aucun passage aller-retour confirmé</span>';
+}
 function v78Guidance45(info){
   if(!V45.settings.routePlanner||!zone)return '';
+  const drive=v78DriveGuidance45();
+  if(drive)return drive;
   if(info){
     if(zone.id!==V45.route.path[0])return '';
     const portal=info.portal&&zone.portals?.find(p=>p.target===info.next&&p.code===info.portal.code);
@@ -76,6 +128,28 @@ function v78Guidance45(info){
   const label=goal.type==='v45OperationNode'?V45_OPERATION_BY_ID[goal.operationId].steps[goal.step].label:goal.label;
   return `<small>OBJECTIF · en ligne directe</small><b>${bearing} · ${state.driving?'Accès à pied':'À pied'}</b>`+
     `<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v78GPSText45(label)}</span>`;
+}
+// The three existing readouts share one HUD slot. Keep the road computer
+// (including grip and speed limit) or the original flight/backup instruments.
+// CSS follows the live owner flags, including dismounts and restored games.
+function v78VehicleLayout45(){
+  const style=document.createElement('style');
+  style.id='v78-vehicle-layout';
+  style.textContent=`
+    #v72-hud-layout [data-v72-hud-slot="combat"]:has(#vehicleHud.on) .weapon,
+    #v72-hud-layout [data-v72-hud-slot="combat"]:has(#v44-vehicle-hud:not([hidden])) #vehicleHud.on:not(.air),
+    #v72-hud-layout [data-v72-hud-slot="combat"]:has(#vehicleHud.on.air) #v44-vehicle-hud {
+      display:none!important;
+    }
+    #v72-hud-layout #v44-vehicle-hud {padding:7px;gap:7px;}
+    #v72-hud-layout #v44-vehicle-hud .v44-speed {min-width:0;padding:3px 6px;gap:3px;}
+    #v72-hud-layout #v44-vehicle-hud .v44-speed b {font-size:26px;}
+    #v72-hud-layout #v44-vehicle-hud .v44-vehicle-copy {min-width:0;gap:2px;}
+    #v72-hud-layout #v44-vehicle-hud .v44-vehicle-copy strong {font-size:11px;}
+    #v72-hud-layout #v45-fleet-hud {padding:6px 10px;}
+    #v72-hud-layout [data-v72-hud-slot="combat"]:has(#vehicleHud.on) #v45-fleet-hud b {display:none;}
+  `;
+  document.head.appendChild(style);
 }
 window.__SOMA_MISSIONS78__=Object.freeze({traceCall:v78TraceCall45,
   snapshot:()=>({owner:'soma-massilia.city.v45',newPersistenceDomain:false,

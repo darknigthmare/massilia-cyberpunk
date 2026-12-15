@@ -30,6 +30,13 @@ def patch_city(body, runtime):
         "if(route){route.hidden=!V45.settings.routePlanner||!info;window.__SOMA_PERF65__.domSet(route,'innerHTML',info?`<small>ITINÉRAIRE · ${info.hops} couture${info.hops>1?'s':''}</small><b>${WORLD.zones[info.next]?.title||info.next}</b><span>${info.portal?.code||'réseau urbain'} · ${info.label}</span>`:'')}",
         "if(route){const guidance=v78Guidance45(info);route.hidden=!guidance;window.__SOMA_PERF65__.domSet(route,'innerHTML',guidance)}",
         'guide the current hop or local objective in the existing itinerary panel')
+    body = once(body,
+        "if(current===V45.route.targetZone)v45ClearDestination()",
+        "if(current===V45.route.targetZone&&(state.driving||!v78TrackedDrive45()))v45ClearDestination()",
+        'retain the tracked vehicle route after a pedestrian arrival until the actual driven entry')
+    body = once(body,
+        "function v45MakeUI(){", "function v45MakeUI(){v78VehicleLayout45();",
+        'select one vehicle instrument cluster in the native HUD slot')
     return once(body, 'function v45Setup(){', MARKER + '\n' + runtime + '\nfunction v45Setup(){', 'helpers live inside the existing45 owner')
 
 

@@ -120,3 +120,68 @@ test('local call guidance respects manual GPS, arrival, stale nodes and expirati
  c.zone.interactables.push(node);
  c.city.expire(id);assert.equal(view(),'');
 });
+
+function roadCar(fields={}){
+ return {id:'road-test',displayName:'Témoin',kind:'car',x:0,z:12,condition:80,pilotable:true,...fields};
+}
+function changeSector(c,id,car){
+ const from=c.zone.id;
+ c.enter(id);
+ if(car){c.zone.vehicles.push(car);c.state.driving=car.id;}
+ c.city.changed(from,id);
+}
+test('all three escort deliveries guide to a road car and recover an on-foot arrival without paying early',()=>{
+ for(const call of fixture().city.calls.filter(call=>call.type==='escort')){
+  const c=fixture(),view=routeHUD(c),{node,record}=c.call(call.id);
+  c.city.advance(c.zone.id);
+  assert.match(view(),/Appel urbain/);
+  assert(c.city.dialogue(node));
+  const credit=c.state.credits,route=plain(c.city.state().route);
+  c.zone.vehicles.push(roadCar(),...[
+   {ai:true},{hidden:true},{disabled:true},{police:true},{pilotable:false},{kind:'air'},{kind:'boat'},
+   {condition:0},{speed:.5},{y:2}
+  ].map((v,i)=>roadCar({id:'skip'+i,z:1,displayName:'Inéligible',...v})));
+  assert.match(view(),/↑ 12 m · Témoin.*Prendre le volant/);
+  changeSector(c,record.targetZone);
+  assert.equal(record.status,'active');assert.equal(c.state.credits,credit);
+  assert.equal(c.city.state().route.targetZone,record.targetZone);
+  assert.match(view(),/Chercher un véhicule routier.*Sortir puis revenir/);
+  const car=roadCar(),gate=c.zone.portals.find(p=>vehicleKinds.has(p.kind));
+  const back=c.WORLD.zones[gate.target].portals.find(p=>p.code===gate.code);
+  c.zone.vehicles.push(car);c.state.driving=car.id;
+  gate.v44VehiclePassable=true;back.v44VehiclePassable=true;back.v53LegalTravel=false;
+  assert.match(view(),/Aucun passage aller-retour/);
+  back.v53LegalTravel=true;assert(view().includes('Sortie '+gate.code));
+  assert.equal(c.city.state().route.updatedAt,route.updatedAt);
+  changeSector(c,gate.target,car);
+  assert.match(view(),/ITINÉRAIRE/);assert(view().includes(back.code));
+  changeSector(c,record.targetZone,car);
+  assert.equal(record.status,'done');assert.equal(c.state.credits,credit+call.reward);
+  assert.equal(c.city.state().route.targetZone,null);assert.equal(view(),'');
+ }
+});
+test('only the exact tracked delivery owns the recovery, honoring both settings and explicit dismissal',()=>{
+ const c=fixture(),view=routeHUD(c),{record,node}=c.call('corniche-ambulance-privee');
+ c.city.advance(c.zone.id);assert(c.city.dialogue(node));
+ const state=c.city.state(),target=record.targetZone;
+ const actual=plain(state.route);
+ assert(c.city.set(target,actual.label+' personnelle',true));assert.match(view(),/personnelle/);
+ changeSector(c,target);assert.equal(state.route.targetZone,null);assert.equal(view(),'');
+ assert(c.city.set(target,actual.label,true));assert.match(view(),/Sortir puis revenir/);
+ state.settings.operationTracker=false;assert.equal(view(),'');
+ state.settings.operationTracker=true;state.settings.routePlanner=false;assert.equal(view(),'');
+ state.settings.routePlanner=true;c.__SOMA_V44__={state:()=>({settings:{seamlessTravel:false}})};
+ assert.match(view(),/Transitions désactivées/);
+ c.city.clear();assert.equal(view(),'');assert.equal(record.status,'active');
+});
+test('an operation driving step and run checkpoint both survive a pedestrian arrival without advancement',()=>{
+ const c=fixture(),view=routeHUD(c),id='asphalte-fantome';
+ assert(c.city.acceptOperation(id));c.enter('port-exterior');c.city.advance(c.zone.id);
+ const record=c.city.state().operations[id];record.step=1;
+ assert(c.city.traceOperation(id));changeSector(c,'corniche-exterior');
+ assert.equal(record.step,1);assert.match(view(),/Sortir puis revenir/);
+ c.city.clear();c.enter('port-exterior');assert(c.city.startRace('port'));
+ const active=c.city.state().raceActive;
+ changeSector(c,active.path[1]);assert.equal(active.index,0);assert.match(view(),/Sortir puis revenir/);
+ c.city.failRace();assert.equal(c.city.state().route.targetZone,null);assert.equal(view(),'');
+});

@@ -57,6 +57,17 @@ def composite(body):
 def renderer(body):
     # The primary WebGL2 program is anonymous. Keep sign shaders, v69 depth
     # priority, atmosphere, the v65 upload cache and all dynamic draws intact.
+    grain = 'float grain=hash21(floor(vPos.xz*5.0)+floor(vPos.y*3.0));vec3 col=vColor*(.94+grain*.09);'
+    rain = ('float edge=abs(vNormal.y);float wet=uWet*smoothstep(.55,1.0,edge)*'
+            '(.08+.08*sin(vPos.x*.8+vPos.z*.65+uTime*1.7));')
+    band = 'col+=wet*vec3(.25,.43,.48);float band=smoothstep(.96,1.0,abs(sin(vPos.y*6.283)))*.025;col+=band;'
+    # Reuse the original expressions only where their weight is nonzero.
+    # The finish branch uses a flat attribute, never a per-pixel distance
+    # condition around implicit texture derivatives.
+    shading = ('float wet=0.0;if(uWet!=0.0){' + rain.replace('float wet=', 'wet=') + '}'
+               'float nearby=1.0-smoothstep(15.0,70.0,distance(vPos,uCam));vec3 col=vec3(0.0);'
+               'if(vFinish78==0.0||nearby<1.0){' + grain.replace('vec3 col=', 'col=') + band + '}'
+               'if(vFinish78!=0.0)col=finish78(col,wet,nearby);')
     anchors = (
         ('in vec3 aColor;uniform mat4 uVP;',
          'in vec3 aColor;layout(location=3) in float aFinish78;'
@@ -66,8 +77,7 @@ def renderer(body):
          'vPos=aPos;vNormal=v69SurfaceLayer', 'hauteur locale'),
         ('out vec4 outColor;float hash21(',
          'out vec4 outColor;${' + API + '.fragment}float hash21(', 'fragment'),
-        ('col+=band;outColor=vec4(mix(col,uFogColor,',
-         'col+=band;col=finish78(col,wet);outColor=vec4(mix(col,uFogColor,', 'avant brouillard'),
+        (grain + rain + band, shading, 'avant brouillard'),
         ('this.sb=g.createBuffer();this.db=g.createBuffer();',
          API + '.init(this);this.sb=g.createBuffer();this.db=g.createBuffer();', 'programme monde'),
         ('return window.__SOMA_PERF65__.uploadStatic(this,arr)',

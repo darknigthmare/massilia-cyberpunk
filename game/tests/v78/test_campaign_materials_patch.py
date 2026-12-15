@@ -44,10 +44,22 @@ class CampaignMaterialPatchTests(unittest.TestCase):
             self.assertIn(original, after)
         self.assertIn('layout(location=3) in float aFinish78;', after)
         self.assertIn('out vec4 outColor;${' + M.API + '.fragment}', after)
-        self.assertIn('col=finish78(col,wet);outColor=vec4(mix(col,uFogColor,', after)
+        self.assertIn('if(vFinish78!=0.0)col=finish78(col,wet,nearby);outColor=vec4(mix(col,uFogColor,', after)
         self.assertIn('.drawStatic(this);if(dynamicGeo.v.length){window.__SOMA_PERF65__.uploadDynamic(', after)
         self.assertEqual(before[before.index(' resize(){'):before.index('this.bind(this.sb);g.drawArrays(')],
                          after[after.index(' resize(){'):after.index('this.bind(this.sb);'+M.API+'.drawStatic(')])
+
+    def test_legacy_light_and_rain_are_skipped_only_at_zero_weight(self):
+        before, after = renderer(self.parent), renderer(self.html)
+        grain = before[before.index('float grain='):before.index('float edge=abs(vNormal.y);')]
+        rain = before[before.index('float edge=abs(vNormal.y);'):before.index('col+=wet*')]
+        band = before[before.index('col+=wet*'):before.index('outColor=vec4(mix(col,uFogColor,')]
+        self.assertIn('float wet=0.0;if(uWet!=0.0){' + rain.replace('float wet=', 'wet=') + '}', after)
+        self.assertIn('float nearby=1.0-smoothstep(15.0,70.0,distance(vPos,uCam));', after)
+        self.assertIn('if(vFinish78==0.0||nearby<1.0){' + grain.replace('vec3 col=', 'col=') + band + '}', after)
+        self.assertIn('flat out float vFinish78;', after)
+        with self.assertRaises(ValueError):
+            M.renderer(before.replace('float grain=', 'float unexpected='))
 
     def test_only_actual_emissions_are_annotated_after_terrain_and_before_survey_markers(self):
         wall = script(self.html, 'soma-v68-building-renderer')

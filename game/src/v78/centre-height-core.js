@@ -30,6 +30,14 @@
   function references(record, p) {
     if (!bound(record, p)) return null;
     const id = p.canonical_id;
+    const step = hints.step;
+    if (id === step.id && p['soma:geometry_sha256'] === step.geometrySHA256 &&
+        step.tiles[record.cellId] && p.building === 'yes' && p.wall == null &&
+        p['building:levels'] == null && p.min_height == null && p['building:min_level'] == null &&
+        p.layer == null && p.location == null) {
+      return step.surfaces.map((surface, level) =>
+        ({surface, level, mesh: step.tiles[record.cellId][level]}));
+    }
     const volumes = lidar.volumes;
     if (id === volumes.id && record.cellId === 'V52-MC-E05-S01' &&
         p['soma:geometry_sha256'] === volumes.geometrySHA256 &&
@@ -42,15 +50,31 @@
     return validEaves(ref) && iou >= .9 && margin >= .15 && reciprocal >= .15 ? [ref] : null;
   }
 
-  function adjoiningTop(a, b) {
+  function surfaceTop(surface, e, n) {
+    const [x, y] = hints.step.centre;
+    return surface.altitude + surface.dx*(e-x) + surface.dy*(n-y);
+  }
+
+  function adjoiningTop(a, b, extra) {
     const same = (x, y) => x[0] === y[0] && x[1] === y[1];
+    if (extra?.surface) {
+      if (!extra.mesh.interiorWallsL93.some(([u, v]) => same(u, a) && same(v, b))) return null;
+      // Only the upper side emits the exposed riser. The lower plane is level.
+      return surfaceTop(hints.step.surfaces[1-extra.level], ...a);
+    }
     for (const part of lidar.volumes.parts)
       if (part.mesh.interiorWallsL93.some(([u, v]) => same(u, b) && same(v, a)))
         return part.groundAltitude + part.height;
     return null;
   }
 
-  function roofPlan(p, dimension) {
+  function roofPlan(p, dimension, extra) {
+    if (dimension.heightSource === 'estimated-lidar-step') {
+      const surface = extra.surface;
+      return {shape: extra.level ? 'skillion' : 'flat', modelled: true, breakLines: [],
+        eave: dimension.height, reason: 'estimated-lidar-step',
+        heightAt: (e, n) => surfaceTop(surface, e, n) - dimension.groundAltitude};
+    }
     if (dimension.heightSource !== 'estimated-lidar-roof') return null;
     const gable = lidar.gables[p.canonical_id];
     const plane = gable || lidar.profiles[p.canonical_id];
@@ -69,7 +93,8 @@
     const ends = [-scale, scale].map(t => [east - dy*t, north + dx*t]);
     return {shape: 'gabled', modelled: true, reason: 'estimated-lidar-gable',
       eave: gable.low - base, breakLines: [ends], ridgeSide: signed,
-      heightAt: (e, n) => altitude - base - Math.abs(signed(e, n))};
+      heightAt: (e, n) => altitude - base + (gable.tiltX ?? 0)*(e-east) +
+        (gable.tiltY ?? 0)*(n-north) - Math.abs(signed(e, n))};
   }
 
   // Split only the source triangles crossed by the ridge. Reuse their exact
@@ -101,7 +126,7 @@
     return result;
   }
 
-  function adjust(record, p, dimension) {
+  function adjust(record, p, dimension, extra) {
     if (!dimension.valid || dimension.minHeight !== 0 ||
         !['procedural-estimate', 'estimated-from-levels'].includes(dimension.heightSource) ||
         !bound(record, p) || !p.building || p.building === 'roof' ||
@@ -109,6 +134,10 @@
         p.layer != null || p.location != null) return dimension;
 
     const id = p.canonical_id;
+    if (extra?.surface && id === hints.step.id) {
+      return {...dimension, height: extra.surface.height, groundAltitude: extra.surface.groundNGF,
+        heightSource: 'estimated-lidar-step'};
+    }
     if (p.amenity === 'shelter' && p.shelter_type === 'public_transport' &&
         p.building === 'yes' && !p.wall && p['building:levels'] == null) {
       const hint = lidar.shelters[id];
@@ -142,7 +171,14 @@
   }
 
   function describe(facts, p, extra) {
-    if (extra) {
+    if (facts.heightSource === 'estimated-lidar-step') {
+      facts.baseQuality = 'derived-lidar-dtm';
+      facts.roof.quality = 'inferred-lidar-step';
+      facts.heightKind = 'lidar-median';
+      facts.step78 = {level: extra.level, ...extra.surface, centre: hints.step.centre,
+        checked: hints.step.bands.reduce((sum, b) => sum+b.within30cm, 0),
+        total: hints.step.buildingPoints};
+    } else if (extra) {
       facts.ign78 = {id: extra.ignId, iou: extra.iou ?? lidar.volumes.iou,
         parts: extra.mesh ? lidar.volumes.parts.length : 1};
       const registration = ign.registration[facts.id];
