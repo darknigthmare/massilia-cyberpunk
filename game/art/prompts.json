@@ -1,0 +1,117 @@
+{
+  "schema": "massilia-illustrations/1",
+  "model": "gpt-image-2",
+  "style": "Marseille augmentée, cyberpunk méditerranéen : pierre calcaire chaude, tuiles, linge aux fenêtres, mer et mistral, néons cyan, magenta et ambre, pluie minérale, ambiance nocturne. Graphisme in-lore crédible, texte français court et lisible, pas de logo de marque réelle, pas de personnage reconnaissable réel. Toutes les inscriptions et enseignes sont en français ou en provençal, jamais en japonais ou en chinois.",
+  "items": [
+    {
+      "id": "affiche-soma-concessions",
+      "kind": "affiche",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1024x1536",
+      "prompt": "Affiche publicitaire corporate verticale de la mégacorporation SÔMA Concessions, qui loue des augmentations corporelles en concession. Une cadre élégante dont le bras cybernétique chromé corail (#f06f60) brille, tours de verre de l'Euroméditerranée en arrière-plan, design minimaliste luxueux, typographie sans-serif. Texte en grand : « SÔMA CONCESSIONS » et slogan « Votre corps, notre garantie. » petite mention légale en bas : « Bail somatique 36 mois · reprise des membres en cas d'impayé »."
+    },
+    {
+      "id": "affiche-directoire-euromed",
+      "kind": "affiche",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1024x1536",
+      "prompt": "Affiche institutionnelle du Directoire Euromed, autorité de la Corniche Haute : villas blanches et cliniques privées surplombant la mer au crépuscule ambré (#e7ba74), drones de sécurité clinique, jardins suspendus. Style propagande civique rétrofuturiste propre et rassurant. Texte : « DIRECTOIRE EUROMED » et « Un littoral sûr. Une santé méritée. » en bas : « Accès Corniche réservé aux résidents certifiés »."
+    },
+    {
+      "id": "affiche-phocee-libre",
+      "kind": "affiche",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1024x1536",
+      "prompt": "Affiche militante sérigraphiée de Phocée Libre, collectif des dockers et pêcheuses du Vieux-Port Vertical : quais superposés, barques et grues, poing levé tenant un crochet de docker, bassin turquoise (#42d4c6), papier déchiré collé sur un mur de pierre. Style sérigraphie deux couleurs turquoise et noir avec grain. Texte : « PHOCÉE LIBRE » et « Le port appartient à ceux qui le portent. »"
+    },
+    {
+      "id": "affiche-reseau-velours",
+      "kind": "affiche",
+      "faction": "Réseau Velours",
+      "district": "Docks de Velours",
+      "size": "1024x1536",
+      "prompt": "Affiche de spectacle art déco cyberpunk du Réseau Velours, théâtres des Docks de Velours : silhouette d'une artiste sur scène sous projecteurs, rideaux de velours magenta (#df5ca4), entrepôts portuaires reconvertis, ornements dorés néon. Élégant, adulte, non explicite. Texte : « RÉSEAU VELOURS » et « Ce soir : LE CORPS SOUVERAIN » en bas : « Docks de Velours · droits somatiques garantis »."
+    },
+    {
+      "id": "affiche-chirurgiens-de-craie",
+      "kind": "affiche",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1024x1536",
+      "prompt": "Affiche d'atelier des Chirurgiens de Craie d'Aubagne Forge, prothésistes du réemploi : main mécanique reconstruite à partir de pièces récupérées, étincelles de soudure orange (#ff8b43), ateliers des Paluds, poussière de craie blanche, style constructiviste industriel. Texte : « CHIRURGIENS DE CRAIE » et « Rien ne se perd. Tout se greffe. »"
+    },
+    {
+      "id": "affiche-maison-dif",
+      "kind": "affiche",
+      "faction": "Maison d’If",
+      "district": "Prison d’If",
+      "size": "1024x1536",
+      "prompt": "Affiche administrative froide de la Maison d'If, forteresse insulaire de détention subjective : le château d'If dans la brume bleu-gris (#77a8b2), un détenu les yeux couverts d'une visière neurale, horloge qui se dilate. Style affiche officielle ministérielle, austère et inquiétante. Texte : « MAISON D'IF » et « Purgez dix ans en une nuit. » en bas : « Détention subjective · consentement requis »."
+    },
+    {
+      "id": "affiche-choeur-du-mistral",
+      "kind": "affiche",
+      "faction": "Chœur du Mistral",
+      "district": "Calanques Noires",
+      "size": "1024x1536",
+      "prompt": "Affiche mystique et écologiste du Chœur du Mistral, plongeurs et chercheurs des Calanques Noires : falaises calcaires sombres, plongeuse avec scaphandre bioluminescent cyan (#4ab8d2), vent tourbillonnant stylisé, créatures abyssales. Style illustration naturaliste néo-Art nouveau. Texte : « CHŒUR DU MISTRAL » et « Écoute le vent, il se souvient. »"
+    },
+    {
+      "id": "affiche-cellule-null",
+      "kind": "affiche",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1024x1536",
+      "prompt": "Tract clandestin de la Cellule NULL, résistance réfugiée dans le refuge ferroviaire de Station Zéro : pochoir sur béton, symbole Ø glitché cyan (#59d9d2), rails et wagons abandonnés, QR code brouillé, photocopie usée. Style guérilla punk, collage. Texte : « CELLULE NULL » et « Effacez votre bail. Rejoignez la Station Zéro. »"
+    },
+    {
+      "id": "pub-cyberdeck-cortex",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Panneau publicitaire horizontal animé (image fixe) pour le cyberdeck « CORTEX TACTIQUE », augmentation neurale : visage de profil avec circuits magenta et cyan sous la peau, interface holographique, fond de rue marseillaise pluvieuse. Texte : « CORTEX TACTIQUE » et « Voyez avant qu'ils ne bougent. » petit : « Maj+F1 · disponible chez votre concessionnaire SÔMA »."
+    },
+    {
+      "id": "pub-mobilite-belvedere",
+      "kind": "pub",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Publicité horizontale pour le « Service mobilité Belvédère », taxis volants autonomes au-dessus de la Corniche et de Notre-Dame de la Garde la nuit, traînées de lumière ambre et cyan, mer sombre. Style pub automobile premium. Texte : « BELVÉDÈRE MOBILITÉ » et « Au-dessus des embouteillages. Au-dessus de tout. »"
+    },
+    {
+      "id": "pub-marche-lacydon",
+      "kind": "pub",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Enseigne publicitaire de marché de rue pour le « Marché des pièces du Lacydon » : étals superposés de pièces détachées cybernétiques et de poissons, lanternes néon, panneau peint à la main mélangé à des écrans bon marché, ambiance populaire bruyante. Texte : « MARCHÉ DES PIÈCES DU LACYDON » et « Implants d'occasion · poisson du jour · réparation minute »."
+    },
+    {
+      "id": "pub-clinique-corniche",
+      "kind": "pub",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Publicité de clinique de luxe « Clinique du Vallon », Corniche Haute : patient souriant dans un jardin méditerranéen blanc, chirurgien robotique discret, lumière dorée, mais un code-barres tatoué sur le poignet du patient révèle le côté sombre. Texte : « CLINIQUE DU VALLON » et « Renaissez. Paiement en organes accepté. »"
+    },
+    {
+      "id": "keyart-vieux-port-vertical",
+      "kind": "illustration",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Illustration key art panoramique : le Vieux-Port de Marseille transformé en ville verticale cyberpunk la nuit, quais superposés, Notre-Dame de la Garde illuminée au loin, ferry-boats, panneaux publicitaires holographiques cyan magenta ambre, pluie, reflets dans le bassin, foule et véhicules volants. Pas de texte."
+    },
+    {
+      "id": "keyart-station-zero",
+      "kind": "illustration",
+      "district": "Station Zéro",
+      "size": "1536x1024",
+      "prompt": "Illustration d'ambiance : Station Zéro, refuge ferroviaire souterrain de la Cellule NULL, quais de gare abandonnée transformés en campement, wagons aménagés, câbles, lumières cyan bricolées, réfugiés et réparatrices au travail, graffiti Ø. Pas de texte."
+    }
+  ]
+}

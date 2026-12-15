@@ -1,0 +1,142 @@
+{
+  "affiche-cellule-null": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "faction": "Cellule NULL",
+    "district": "Station Zéro",
+    "file": "affiche-cellule-null.webp",
+    "sha256": "5ccc99893235c537336f3a1ac7c5a3a546eff9bee9e3d179805dddd09dec271c",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-chirurgiens-de-craie": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "faction": "Chirurgiens de Craie",
+    "district": "Aubagne Forge",
+    "file": "affiche-chirurgiens-de-craie.webp",
+    "sha256": "fa6e33593d37051b5b1a18804c83586d0711960d08a0870579d4079eb3f30394",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-choeur-du-mistral": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "faction": "Chœur du Mistral",
+    "district": "Calanques Noires",
+    "file": "affiche-choeur-du-mistral.webp",
+    "sha256": "292d876671906b1fd54424218d4e0c16cd9a1da0d537dde93062d8865b3dba18",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-directoire-euromed": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "faction": "Directoire Euromed",
+    "district": "Corniche Haute",
+    "file": "affiche-directoire-euromed.webp",
+    "sha256": "61d953674c2b981f48adcedb427322a8854dfc0000d999b6c2aea2836497bef4",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-maison-dif": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "faction": "Maison d’If",
+    "district": "Prison d’If",
+    "file": "affiche-maison-dif.webp",
+    "sha256": "0a738296e061126abcd156ee4bc8e567a5fed2bbe5ee6282270bbdadebf703c8",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-phocee-libre": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "faction": "Phocée Libre",
+    "district": "Vieux-Port Vertical",
+    "file": "affiche-phocee-libre.webp",
+    "sha256": "8ed376ecb6298f76b4c1808baf12ab61f455ae01aff7815b47b84ebf2eb65ec1",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-reseau-velours": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "faction": "Réseau Velours",
+    "district": "Docks de Velours",
+    "file": "affiche-reseau-velours.webp",
+    "sha256": "07d0ec1a0ed8a00c7925915e3d36c51809275113d7b238c12cd691eadbb0ac03",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-soma-concessions": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "faction": "SÔMA Concessions",
+    "district": "Couronne Phocéenne",
+    "file": "affiche-soma-concessions.webp",
+    "sha256": "2a5b2d561cc1052b4f39c14c93a874c1c216b5b4bac371e3f08569c33f7219b0",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "keyart-station-zero": {
+    "kind": "illustration",
+    "size": "1536x1024",
+    "faction": null,
+    "district": "Station Zéro",
+    "file": "keyart-station-zero.webp",
+    "sha256": "82015d2d8bfa573c1c4d0eb05e3f88c1f4123a9679b96bdab35deb8af76d553a",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "keyart-vieux-port-vertical": {
+    "kind": "illustration",
+    "size": "1536x1024",
+    "faction": null,
+    "district": "Vieux-Port Vertical",
+    "file": "keyart-vieux-port-vertical.webp",
+    "sha256": "0b29ae43a85f9faadc963555ef056dbe8845befea6e861aa3ac7c05314bbd30b",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-clinique-corniche": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "faction": "Directoire Euromed",
+    "district": "Corniche Haute",
+    "file": "pub-clinique-corniche.webp",
+    "sha256": "f6e35dc3b2c50bb3ef00dda0d2657c6e26524b4bdba364f6c1eabd1ada9b2638",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-cyberdeck-cortex": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "faction": "SÔMA Concessions",
+    "district": "Couronne Phocéenne",
+    "file": "pub-cyberdeck-cortex.webp",
+    "sha256": "7a384ad539b8a407193f5197317abecbcf0a0d0f2c9df32ac1a8e5c827ba3945",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-marche-lacydon": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "faction": "Phocée Libre",
+    "district": "Vieux-Port Vertical",
+    "file": "pub-marche-lacydon.webp",
+    "sha256": "40aa7612d33100ea5c0be9c9b7b84aa4b923af8573174df29b73b16c0a60930f",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-mobilite-belvedere": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "faction": "Directoire Euromed",
+    "district": "Corniche Haute",
+    "file": "pub-mobilite-belvedere.webp",
+    "sha256": "d523aef67baa377f1d16856ac0c3cce62810a25613fa9ad749efd75ec3ce88c3",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  }
+}
