@@ -4,6 +4,8 @@
   'use strict';
   const SIZE=256, LAYERS=8, METRES=4;
   const RAW=0, MINERAL=1, CANAL=2, ASPHALT=3, PAVING=4, BAY=5, GLASS=6, TERRACE=7;
+  // Vertex tag 8 shares the baked CANAL layer. Window bays start at 9.
+  const RIDGE=8;
   const fract=x=>x-Math.floor(x);
   const clamp=x=>Math.min(1,Math.max(0,x));
   function random(x,y){
@@ -113,18 +115,33 @@
     }
     for(const {start,end,facts} of geometry?.architecture71?.ranges||[]){
       const material=facts.sourceTags?.['roof:material'];
-      const profile=facts.lidar78?.plane;
+      const profile=facts.lidar78?.plane || facts.step78;
       const slope=profile?Math.hypot(profile.dx,profile.dy):0;
       const x=slope?profile.dx/slope:0,y=slope?profile.dy/slope:1;
-      const across=fract((y*center[0]-x*center[1])/METRES);
-      const along=fract((x*center[0]+y*center[1])/METRES);
+      // Build one metric frame per source roof, not per clipped fragment.
+      // U follows the crest, V climbs each roof face to the shared ridge.
+      // The geometry already splits every triangle crossing that line.
+      const gabled=slope>0 && facts.lidar78?.gabled;
+      const tx=profile?.tiltX??0,ty=profile?.tiltY??0;
+      const acrossTilt=tx*x+ty*y;
+      const alongScale=gabled?Math.hypot(1,tx*y-ty*x):1;
+      const negativeScale=slope?Math.hypot(1,slope+acrossTilt):1;
+      const positiveScale=gabled?Math.hypot(1,slope-acrossTilt):negativeScale;
+      const east=gabled?center[0]-profile.east:center[0];
+      const north=gabled?center[1]-profile.north:center[1];
+      const across=fract((y*east-x*north)*alongScale/METRES);
+      const along=gabled?x*east+y*north:fract((x*east+y*north)*negativeScale/METRES);
       for(let i=start*9;i<end*9;i+=9){
         if(vertices[i+4]>.01){
           const terracotta=material?/^(roof_tiles|tile|tiles|clay)$/i.test(material):
             vertices[i+6]>vertices[i+8]*1.22;
-          pin(i,terracotta?CANAL:TERRACE);
-          f[i+4]=across+(y*vertices[i]+x*vertices[i+2])/METRES;
-          f[i+5]=along+(x*vertices[i]-y*vertices[i+2])/METRES;
+          pin(i,terracotta?(gabled?RIDGE:CANAL):TERRACE);
+          f[i+4]=across+(y*vertices[i]+x*vertices[i+2])*alongScale/METRES;
+          const offset=x*vertices[i]-y*vertices[i+2];
+          if(gabled){
+            const d=along+offset;
+            f[i+5]=-Math.abs(d)*(d<0?negativeScale:positiveScale)/METRES;
+          }else f[i+5]=along+offset*negativeScale/METRES;
         }else if(Math.abs(vertices[i+4])<.01){
           pin(i,MINERAL);
           f[i+4]=Math.abs(vertices[i+3])>.71?f[i+5]:f[i+4];
@@ -136,7 +153,7 @@
       const frame=bayFrame(bay,center);
       const rows=Math.min(99,Math.floor((bay.height-1)/3.05));
       for(let i=bay.start*9;i<bay.end*9;i+=9){
-        pin(i,i<bay.windows*9?8+rows:GLASS);
+        pin(i,i<bay.windows*9?(rows>0?8+rows:MINERAL):GLASS);
         f[i+4]=frame.offset+frame.x*vertices[i]-frame.y*vertices[i+2];
         f[i+5]=(vertices[i+1]-bay.floor)/3.05;
       }
@@ -215,13 +232,25 @@ void main(){
     vec3 dusk=mix(vec3(.92,.64,.52),vec3(.32,.48,.63),smoothstep(0.,.29,h));
     pixel=vec4(mix(dusk,vec3(.07,.19,.34),smoothstep(.22,1.04,h)),1.);return;
   }
-  bool bay=kind>=8;
-  int layer=bay?(uv.y>=0.&&uv.y<float(kind-8)?5:1):kind;
+  bool bay=kind>8;
+  int layer=bay?(uv.y>=0.&&uv.y<float(kind-8)?5:1):(kind==8?2:kind);
   vec2 texel=texture(uMaps,vec3(uv,float(layer))).rg;
   vec3 c=colour;
   if(kind>0){
     c*=texel.r*2.;
     if(layer==2)c*=mix(vec3(.91,.92,1.04),vec3(1.07,1.03,.90),texel.g);
+    if(kind==8){
+      // Rounded clay cap, 26 cm wide with a joint every 40 cm.
+      // Filter both the seam and the silhouette as the ridge recedes.
+      vec2 footprint=max(fwidth(uv)*4.,vec2(.0001));
+      float d=abs(uv.y)*4.;
+      float fade=1.-smoothstep(.055,.22,max(footprint.x,footprint.y));
+      float cap=1.-smoothstep(.13-footprint.y*.5,.13+footprint.y*.5,d);
+      float joint=abs(fract(uv.x*10.+.5)-.5)*.4;
+      float seam=1.-smoothstep(.008-footprint.x*.5,.008+footprint.x*.5,joint);
+      float roll=1.21-.52*smoothstep(.01,.13,d)-.31*seam;
+      c=mix(c,colour*vec3(1.04,.96,.91)*roll,cap*fade);
+    }
     if(layer==3)c+=vec3(.025,.038,.05)*texel.g;
     if(layer==5){
       vec3 shutters=mix(vec3(.37,.87,1.09),vec3(.61,.9,.77),smoothstep(.48,.61,colour.r));
