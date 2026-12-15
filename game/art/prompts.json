@@ -643,307 +643,602 @@
       "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : les souvenirs effacés reviennent en couleurs, slogan barré et remplacé par « Souvenez-vous de qui vous a loué. ». Effet piratage crédible et lisible."
     },
     {
-      "id": "affiche-kagami-shintai",
-      "kind": "affiche",
-      "district": "Akiba-Massilia",
-      "size": "1024x1536",
-      "prompt": "Affiche corporate verticale de Kagami Shintai Industries (鏡身体), zaibatsu d'androïdes : androïde au visage de porcelaine parfaite reflété dans un miroir brisé, chrome lavande (#cbb8ff), élégance froide. Texte : « KAGAMI SHINTAI » « 鏡身体 » et « Votre corps. Enfin à vous. » petit : « propriété définitive · micrologiciel sous licence ».",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Kagami Shintai Industries"
-    },
-    {
-      "id": "affiche-tsukumo",
-      "kind": "affiche",
-      "district": "Akiba-Massilia",
-      "size": "1024x1536",
-      "prompt": "Affiche sérigraphiée du collectif Tsukumo (付喪), réparateurs et netrunners : vieille lampe, radio et prothèse réparées mille fois qui s'éveillent avec des yeux lumineux verts (#7cf0a0), circuits imprimés, style zine. Texte : « TSUKUMO » « 付喪 » et « Ce qu'on répare cent fois finit par avoir une âme. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Tsukumo"
-    },
-    {
-      "id": "affiche-clan-kurogane",
-      "kind": "affiche",
-      "district": "Akiba-Massilia",
-      "size": "1024x1536",
-      "prompt": "Affiche sombre et élégante du Clan Kurogane (黒鉄) : salle de jeu en clair-obscur, jetons dorés (#d4a72c) empilés devant une main prothétique en fer noir posée sur un contrat. Ton grave. Texte : « KUROGANE » « 黒鉄 » et « Tout se gage. Même vous. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Clan Kurogane"
-    },
-    {
-      "id": "affiche-maison-hinode",
-      "kind": "affiche",
-      "district": "Akiba-Massilia",
-      "size": "1024x1536",
-      "prompt": "Affiche chaleureuse de la Maison Hinode (日の出), association de la diaspora : lanternes de papier flottant sur l'eau du Vieux-Port à l'aube, sanctuaire en bois rouge orangé (#ff8a5c), familles. Texte : « MAISON HINODE » « 日の出 » et « Ici, on se souvient de vous. » petit : « Fête des lanternes · Vieux-Port ».",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Maison Hinode"
-    },
-    {
-      "id": "logo-kagami",
+      "id": "logo-kosa",
       "kind": "logo",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Emblème vectoriel plat de la faction « Kagami Shintai Industries » (鏡身体), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #cbb8ff avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « KAGAMI SHINTAI INDUSTRIES » en typographie sobre sous le symbole et les caractères « 鏡身体 ». Symbole : un miroir rond stylisé (kagami) dont le reflet est une silhouette humaine.",
+      "prompt": "Emblème vectoriel plat de « KŌSA — Carrefour des deux rives » (交叉), branche de la faction culturelle KŌSA. Symbole : deux rives stylisées (une vague méditerranéenne et une vague japonaise) reliées par un pont-arche lumineux, en forme de carrefour. Couleur principale #7fd6ff avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « KŌSA — CARREFOUR DES DEUX RIVES » en typographie sobre sous le symbole et les caractères « 交叉 ».",
       "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
-      "faction": "Kagami Shintai Industries",
+      "faction": "KŌSA",
       "background": "transparent",
       "model": "gpt-image-2.6-flare"
     },
     {
-      "id": "logo-tsukumo",
+      "id": "logo-atelier-kintsugi",
       "kind": "logo",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Emblème vectoriel plat de la faction « Tsukumo » (付喪), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #7cf0a0 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « TSUKUMO » en typographie sobre sous le symbole et les caractères « 付喪 ». Symbole : une vieille lanterne en papier rapiécée d'un circuit imprimé et d'une vis, clin d'œil aux objets qui prennent une âme (tsukumogami). Pas de torii.",
+      "prompt": "Emblème vectoriel plat de « Atelier Kintsugi » (金継ぎ), branche de la faction culturelle KŌSA. Symbole : un bol fendu réparé par des veines d'or, une vis et une prothèse de main stylisées dans les fissures. Couleur principale #e7b84a avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « ATELIER KINTSUGI » en typographie sobre sous le symbole et les caractères « 金継ぎ ».",
       "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
-      "faction": "Tsukumo",
+      "faction": "KŌSA",
       "background": "transparent",
       "model": "gpt-image-2.6-flare"
     },
     {
-      "id": "logo-kurogane",
+      "id": "logo-collectif-minuit",
       "kind": "logo",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Emblème vectoriel plat de la faction « Clan Kurogane » (黒鉄), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #d4a72c avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « CLAN KUROGANE » en typographie sobre sous le symbole et les caractères « 黒鉄 ». Symbole : un blason familial (kamon) en fer noir et or, anneau forgé entourant deux dés croisés et une main mécanique stylisée. Pas de torii.",
+      "prompt": "Emblème vectoriel plat de « Collectif Minuit » (ミッドナイト), branche de la faction culturelle KŌSA. Symbole : une rose de dentelle noire et une lune de minuit, motif de dentelle géométrique. Couleur principale #c98bff avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « COLLECTIF MINUIT » en typographie sobre sous le symbole et les caractères « ミッドナイト ».",
       "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
-      "faction": "Clan Kurogane",
+      "faction": "KŌSA",
       "background": "transparent",
       "model": "gpt-image-2.6-flare"
     },
     {
-      "id": "logo-hinode",
+      "id": "logo-circuit-16",
       "kind": "logo",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Emblème vectoriel plat de la faction « Maison Hinode » (日の出), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #ff8a5c avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « MAISON HINODE » en typographie sobre sous le symbole et les caractères « 日の出 ».",
+      "prompt": "Emblème vectoriel plat de « Circuit 16 » (サーキット16), branche de la faction culturelle KŌSA. Symbole : un joystick d'arcade et le chiffre 16 dans un circuit imprimé en forme d'écran. Couleur principale #ff5fa2 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « CIRCUIT 16 » en typographie sobre sous le symbole et les caractères « サーキット16 ».",
       "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
-      "faction": "Maison Hinode",
+      "faction": "KŌSA",
       "background": "transparent",
       "model": "gpt-image-2.6-flare"
     },
     {
-      "id": "portrait-haruka-mizuno",
-      "kind": "portrait",
-      "district": "Akiba-Massilia",
+      "id": "logo-maison-des-saisons",
+      "kind": "logo",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Haruka Mizuno, directrice des ventes Europe de Kagami Shintai, femme marseillaise d'origine japonaise, la cinquantaine, tailleur impeccable, iris optiques lavande discrets, sourire commercial maîtrisé. Éclairage d'accent #cbb8ff. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Kagami Shintai Industries",
-      "npc": "Haruka Mizuno"
+      "prompt": "Emblème vectoriel plat de « Maison des Saisons » (四季の家), branche de la faction culturelle KŌSA. Symbole : quatre feuilles des saisons (cerisier, olivier, érable, pin) en cercle autour d'une théière. Couleur principale #9fd88a avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « MAISON DES SAISONS » en typographie sobre sous le symbole et les caractères « 四季の家 ».",
+      "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
+      "faction": "KŌSA",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare"
     },
     {
-      "id": "portrait-kenji-arakawa",
-      "kind": "portrait",
-      "district": "Akiba-Massilia",
+      "id": "logo-studio-hikari",
+      "kind": "logo",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Kenji « Bobine » Arakawa, maître-réparateur du collectif Tsukumo, homme marseillais d'origine japonaise, quarantaine, loupe binoculaire relevée sur le front, bras prothétique rafistolé de pièces dépareillées, câbles autour du cou. Éclairage d'accent #7cf0a0. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Tsukumo",
-      "npc": "Kenji Arakawa"
+      "prompt": "Emblème vectoriel plat de « Studio Hikari » (光スタジオ), branche de la faction culturelle KŌSA. Symbole : un rayon de lumière traversant un mannequin de couture et une silhouette d'avatar. Couleur principale #ffd36b avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « STUDIO HIKARI » en typographie sobre sous le symbole et les caractères « 光スタジオ ».",
+      "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
+      "faction": "KŌSA",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare"
     },
     {
-      "id": "portrait-sayuri-kuroda",
-      "kind": "portrait",
-      "district": "Akiba-Massilia",
+      "id": "logo-cercle-des-veilleurs",
+      "kind": "logo",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Sayuri Kuroda, cheffe du Clan Kurogane, femme marseillaise d'origine japonaise, soixantaine, cheveux gris tirés, regard calme et dur, main gauche prothétique en fer noir finement gravée. Éclairage d'accent #d4a72c. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Clan Kurogane",
-      "npc": "Sayuri Kuroda"
+      "prompt": "Emblème vectoriel plat de « Cercle des Veilleurs » (見守る輪), branche de la faction culturelle KŌSA. Symbole : une lanterne de veille dans un cercle de mains ouvertes, sans arme. Couleur principale #59d9d2 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « CERCLE DES VEILLEURS » en typographie sobre sous le symbole et les caractères « 見守る輪 ».",
+      "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
+      "faction": "KŌSA",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare"
     },
     {
-      "id": "portrait-akiko-hinode",
+      "id": "affiche-kosa",
+      "kind": "affiche",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Affiche de faction verticale : KŌSA — Carrefour des deux rives (交叉). Une foule adulte mêlée descend les escaliers du Cours Julien : couturière Gothic Lolita, réparateur d'arcade, vieille maîtresse de thé, docker augmenté, joueuse de tambour, médiatrice. Slogan « Deux rives, une voix. » et « 二つの岸、一つの声 ». Ton chaleureux et digne.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "portrait-aiko-laurent",
       "kind": "portrait",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Akiko Hinode, gardienne du sanctuaire de la Maison Hinode, femme marseillaise d'origine japonaise, trentaine, vêtements simples de travail, lanterne de papier à la main, implant mémoriel discret à la tempe. Éclairage d'accent #ff8a5c. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Maison Hinode",
-      "npc": "Akiko Hinode"
+      "prompt": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, fond de rue du Passage Hikari flou : Aiko Laurent, 32 ans, couturière Gothic Lolita du Collectif Minuit, robe structurée noire à dentelle conductrice, ciseaux de tailleur en pendentif, regard déterminé.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA",
+      "npc": "Aiko Laurent"
     },
     {
-      "id": "portrait-kaguya",
+      "id": "portrait-ren-sato",
       "kind": "portrait",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1024x1024",
-      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Kaguya, idole holographique de Kagami Shintai animée par une branche de l'IA VÉNUS : visage stylisé parfait et un peu trop symétrique, lignes de scan, regard qui semble lire le spectateur, troublant plutôt que séduisant, tenue de scène sobre. Éclairage d'accent #cbb8ff et magenta. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Kagami Shintai Industries",
-      "npc": "Kaguya"
+      "prompt": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, fond de rue du Passage Hikari flou : Ren Sato, 38 ans, réparateur de bornes d'arcade de Circuit 16, salopette de technicien, loupe frontale, mains tachées de graisse, tournevis à l'oreille, fatigué mais passionné.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA",
+      "npc": "Ren Sato"
     },
     {
-      "id": "pub-propriete-definitive",
+      "id": "portrait-yuna-mori",
+      "kind": "portrait",
+      "district": "Passage Hikari",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, fond de rue du Passage Hikari flou : Yuna Mori, 29 ans, cosplayeuse et ingénieure du Studio Hikari, prothèse de bras imprimée et décorée qu'elle a conçue, armure de cosplay originale en cours, sourire espiègle.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA",
+      "npc": "Yuna Mori"
+    },
+    {
+      "id": "portrait-kenji-vidal",
+      "kind": "portrait",
+      "district": "Passage Hikari",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, fond de rue du Passage Hikari flou : Kenji Vidal, 45 ans, artisan textile franco-japonais de la Maison des Saisons, haori anti-mistral, mètre ruban, barbe grise courte, calme et patient.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA",
+      "npc": "Kenji Vidal"
+    },
+    {
+      "id": "portrait-mei-tanaka",
+      "kind": "portrait",
+      "district": "Passage Hikari",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, fond de rue du Passage Hikari flou : Mei Tanaka, 34 ans, développeuse de jeux, lunettes de réalité augmentée, sweat techwear, cartouche de jeu ancienne à la main, regard concentré.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA",
+      "npc": "Mei Tanaka"
+    },
+    {
+      "id": "portrait-haru-nakamura",
+      "kind": "portrait",
+      "district": "Passage Hikari",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, fond de rue du Passage Hikari flou : Haru Nakamura, 31 ans, organisateur de tournois d'arcade, veste d'arbitre lumineuse, casque-micro, tablette de score, énergie franche.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA",
+      "npc": "Haru Nakamura"
+    },
+    {
+      "id": "portrait-camille-ishikawa",
+      "kind": "portrait",
+      "district": "Passage Hikari",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, fond de rue du Passage Hikari flou : Camille Ishikawa, 36 ans, médiatrice du Cercle des Veilleurs, manteau sobre, brassard à lanterne, carnet, expression bienveillante et ferme.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA",
+      "npc": "Camille Ishikawa"
+    },
+    {
+      "id": "portrait-noa-fujimoto",
+      "kind": "portrait",
+      "district": "Passage Hikari",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, fond de rue du Passage Hikari flou : Noa Fujimoto, 28 ans, artiste Visual Kei, coiffure sculptée, maquillage de scène, fibres optiques dans la veste, une moitié du visage reflétée en avatar numérique.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA",
+      "npc": "Noa Fujimoto"
+    },
+    {
+      "id": "pub-circuit-16",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité Kagami Shintai : androïde élégant qui tend une clé de cristal au spectateur, showroom immaculé. Texte : « PROPRIÉTÉ DÉFINITIVE » « 永久所有 » et « Fini les baux. Votre corps vous appartient. » petit : « micrologiciel kata sous licence ».",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Kagami Shintai Industries"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « CIRCUIT 16 — Grand Hall » (サーキット16) : salle d'arcade sur cinq étages, tambours, tapis de danse lumineux, guitares, écran rond. Slogan « Cinq étages. Zéro pièce réelle. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-idole-kaguya",
+      "id": "pub-pixel-de-sel",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de concert pour l'idole holographique « KAGUYA » de Kagami : silhouette lumineuse sur scène, foule de bâtons lumineux, sobre. Texte : « KAGUYA · LIVE » « かぐや » et « Elle sait ce que vous voulez. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Kagami Shintai Industries"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « SALLE PIXEL DE SEL » (ピクセル・ド・セル) : rétrogaming et restauration de vieilles bornes, cartouches, écrans cathodiques. Slogan « Ici, les jeux ne meurent pas. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-protocole-musubi",
+      "id": "pub-dome-versus",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité corporate apaisante du « PROTOCOLE MUSUBI » de Kagami : fils rouges lumineux reliant délicatement des poignets de personnes souriantes. Texte : « PROTOCOLE MUSUBI » « 結び » et « Ensemble, en harmonie. » petit : « synchronisation consentie ».",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Kagami Shintai Industries"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « DÔME VERSUS » (ドーム・バーサス) : tournoi de combat virtuel, deux silhouettes de joueurs face à face, tableau de score. Slogan « Règles équitables. Rivaux loyaux. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-rachat-de-bail",
+      "id": "pub-atelier-hikari",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité agressive de Kagami Shintai : contrat SÔMA déchiré en deux, main chromée lavande qui le remplace. Texte : « RACHAT DE BAIL » « 買い取り » et « Endetté chez SÔMA ? Kagami rachète votre corps. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Kagami Shintai Industries"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « ATELIER HIKARI » (光アトリエ) : atelier de cosplay et de fabrication, mannequins, imprimantes, armures originales. Slogan « Fabriquez qui vous voulez être. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-reparation",
+      "id": "pub-marche-des-cartouches",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité artisanale du Passage Tsukumo : établi encombré, prothèse ouverte, fer à souder, lumière verte. Texte : « RÉPARATION TOUT IMPLANT » « 修理 » et « Même ceux que SÔMA a abandonnés. » petit : « Passage Tsukumo · Cours Julien ».",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Tsukumo"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « MARCHÉ DES CARTOUCHES » (カートリッジ市場) : étals de jeux, pièces détachées, figurines mecha et santons de Provence côte à côte. Slogan « Chinez, échangez, réparez. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-laisse-coupee",
+      "id": "pub-galerie-minuit",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité clandestine des Tsukumo : collier lumineux de télécommande corporatiste coupé net par une pince. Texte : « LAISSE COUPÉE » « 解放 » et « Désactivation à distance ? Plus jamais. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Tsukumo"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « GALERIE MINUIT » (ギャラリー・ミッドナイト) : défilé de mode alternative, Gothic Lolita, Ouji, goth romantique français, couture cyber. Slogan « La dentelle est un droit. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-arcade-echo",
+      "id": "pub-rue-des-createurs",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de salle d'arcade rétro des Tsukumo : bornes d'arcade réparées où des échos numériques fantomatiques jouent. Texte : « ARCADE ÉCHO » « エコー » et « Les machines se souviennent de vous. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Tsukumo"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « RUE DES CRÉATEURS » (クリエイター通り) : boutiques streetwear et techwear sur les escaliers du Cours Julien. Slogan « Fait ici. Porté partout. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-salle-de-jeu",
+      "id": "pub-maison-des-saisons",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité néon dorée d'une salle de jeu Kurogane : billes argentées en cascade, rangées de machines, éclat ambre. Texte : « SALLE KUROGANE » « 黒鉄遊技場 » et « La chance, ça se mérite. » petit : « crédit sur gage accepté ».",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Clan Kurogane"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « MAISON DES SAISONS » (四季の家) : salon de thé, textile, arts traditionnels japonais et ateliers provençaux. Slogan « Transmettre, c'est durer. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-gage-somatique",
+      "id": "pub-jardin-des-lanternes",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité froide et dérangeante du « GAGE SOMATIQUE » : vitrine de prêteur sur gage où sont exposés des bras et jambes prothétiques étiquetés. Texte : « GAGE SOMATIQUE » « 質 » et « Laissez-nous un bras. Repartez avec le reste. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Clan Kurogane"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « JARDIN DES LANTERNES » (灯籠の庭) : jardin suspendu, lanternes, bancs, oliviers et érables, événements de saison. Slogan « Un lieu pour se poser. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-eveil-noir",
+      "id": "pub-cafe-des-inventeurs",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de drogue neuronale « ÉVEIL NOIR » : ampoule noire et dorée, pupille dilatée, éclats dorés. Texte : « ÉVEIL NOIR » « 黒覚醒 » et « Une nuit de plus. » petit : « charge neurale non garantie ».",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Clan Kurogane"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « CAFÉ DES INVENTEURS » (発明家カフェ) : rencontres geek, prototypes électroniques sur les tables, plans, café fumant. Slogan « Apportez votre idée, on fournit la soudure. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-fete-des-lanternes",
+      "id": "pub-bibliotheque-des-mondes",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de la « FÊTE DES LANTERNES » de la Maison Hinode : centaines de lanternes flottant sur le Vieux-Port, Notre-Dame-de-la-Garde au loin. Texte : « FÊTE DES LANTERNES » « 灯籠流し » et « Pour les corps perdus et les noms effacés. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Maison Hinode"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « BIBLIOTHÈQUE DES MONDES » (世界の図書館) : rayonnages de mangas et BD fictifs, archives de jeux, liseuses. Slogan « Toutes les histoires ont droit à une étagère. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-cantine-ramen",
+      "id": "pub-studio-avatar",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité chaleureuse d'une cantine de la Maison Hinode : bol de ramen à la bouillabaisse fumant, comptoir de bois. Texte : « RAMEN BOUILLABAISSE » « ラーメン » et « Depuis trois générations au Cours Julien. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Maison Hinode"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « STUDIO AVATAR » (アバター・スタジオ) : capture de mouvement, combinaison à capteurs, double numérique. Slogan « Votre visage vous appartient. » en grand, « Vos droits d'image, par contrat. » en petit.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "pub-archives-memoire",
+      "id": "pub-hall-mecha",
       "kind": "pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de la Maison Hinode pour ses « ARCHIVES DE LA MÉMOIRE » : étagères de souvenirs en verre lumineux, une femme dépose une photo. Texte : « ARCHIVES DE LA MÉMOIRE » « 記憶 » et « Votre corps est loué. Vos souvenirs, non. »",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "faction": "Maison Hinode"
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « HALL MECHA » (メカ・ホール) : exposition de robotique amateur, petits robots de quartier, maquettes géantes. Slogan « Construit à la main, piloté avec le cœur. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "contrepub-propriete-definitive",
+      "id": "pub-scene-frequence",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « SCÈNE FRÉQUENCE » (周波数ステージ) : concert de musique originale, électro française et J-core, foule. Slogan « Deux rives, un tempo. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-clinique-kintsugi",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « CLINIQUE KINTSUGI » (金継ぎクリニック) : prothèses personnalisées aux veines dorées, bras réparé comme une céramique. Slogan « Vos cicatrices sont à vous. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-gare-hikari",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de lieu du Passage Hikari : « GARE HIKARI » (光駅) : station du tram suspendu et des livreurs, quais, plans du réseau. Slogan « Toutes les rives à dix minutes. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-maison-dentelle",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de café du Passage Hikari : « MAISON DENTELLE » (メゾン・ダンテル) : maid café Gothic Lolita, service de thé et pâtisseries françaises, employées et employés adultes en uniforme élégant. Mention « Photo sur consentement. Aucune relation à vendre. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-salon-ouji",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de café du Passage Hikari : « SALON OUJI » (王子サロン) : butler café aristocratique, thé, énigmes, gilets brodés, service adulte non genré. Slogan « Le thé, l'énigme, la conversation. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-cafe-bd-manga",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de café du Passage Hikari : « CAFÉ BD & MANGA » (BD＆マンガ・カフェ) : bande dessinée franco-belge fictive et mangas originaux, lecteurs adultes dans des box. Slogan « Lisez, dessinez, restez. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-cyber-noodle",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de café du Passage Hikari : « CYBER NOODLE » (サイバー・ヌードル) : ramen futuriste, bol fumant, version bouillabaisse et option végétale. Slogan « Bouillon des deux rives. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-cafe-des-deux-rives",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de café du Passage Hikari : « CAFÉ DES DEUX RIVES » (二つの岸カフェ) : bistrot franco-japonais, baby-foot holographique, thé et café, terrasse. Slogan « Le comptoir où tout le monde parle. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-neko-hologram",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de café du Passage Hikari : « NEKO HOLOGRAM » (ネコ・ホログラム) : café aux chats virtuels holographiques, clients adultes souriants. Mention « Tous nos chats sont des hologrammes. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-guinguette-holographique",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de café du Passage Hikari : « GUINGUETTE HOLOGRAPHIQUE » (ホロ・ギャンゲット) : bal populaire et danse électronique, accordéon néon, tapis lumineux. Slogan « Bal musette, version 2197. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-bar-des-boulistes",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche de café du Passage Hikari : « BAR DES BOULISTES 2197 » (ペタンク・バー) : café sportif futuriste, pétanque virtuelle, tournoi. Slogan « Tu tires ou tu pointes ? »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-festival-deux-rives",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche d'événement du Passage Hikari : « FESTIVAL DES DEUX RIVES » (二つの岸フェスティバル) : convention, musique et gastronomie, lanternes et guirlandes provençales. Dates fictives « 21–23 juin 2197 ».",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-coupe-du-mistral",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche d'événement du Passage Hikari : « COUPE DU MISTRAL » (ミストラル杯) : tournoi de pétanque virtuelle et de tambour, trophée original. Mention « Sans paris. Pour l'honneur. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-nuit-des-bornes",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Affiche d'événement du Passage Hikari : « LA NUIT DES BORNES » (アーケードの夜) : festival arcade toute la nuit, rangées de bornes illuminées. Mention « Jetons gratuits. Records locaux. »",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "pub-licence-avatar",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Publicité satirique de SÔMA Concessions : « VOTRE AVATAR, NOTRE LICENCE. » (あなたのアバター、私たちのライセンス). Une cosplayeuse adulte souriante, costume de cosplay original couvrant et non sexualisé (manteau long, col montant), dont le visage numérique porte un code-barres. Petites lignes : « Droits d'image cédés pour 99 ans. Résiliation non prévue. » Ton corporate impeccable et glaçant.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "SÔMA Concessions"
+    },
+    {
+      "id": "pub-convention-securisee",
+      "kind": "pub",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour, sans perspective. Publicité satirique du Directoire Euromed : « CONVENTION SÉCURISÉE. VISAGES SCANNÉS POUR VOTRE CONFORT. » (安心の顔認証). Une foule de cosplayeurs adultes sous des drones bienveillants. Petites lignes : « Données conservées par précaution. » Ton institutionnel rassurant.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "Directoire Euromed"
+    },
+    {
+      "id": "contrepub-licence-avatar",
       "kind": "contre-pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par les Tsukumo : glitch vert, la clé de cristal se révèle être une laisse, slogan barré et remplacé par « Propriété définitive. Comportement loué. » Effet piratage crédible et lisible.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "base": "pub-propriete-definitive",
-      "faction": "Tsukumo"
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par le Studio Hikari : le code-barres sur le visage est barré d'un trait doré façon kintsugi, le slogan est recouvert au pochoir par « MON AVATAR, MON VISAGE. » et « 私の顔は私のもの », avec l'emblème d'un rayon de lumière.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "base": "pub-licence-avatar",
+      "faction": "KŌSA"
     },
     {
-      "id": "contrepub-protocole-musubi",
+      "id": "contrepub-convention-securisee",
       "kind": "contre-pub",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : les fils rouges deviennent des chaînes, sourires figés, slogan barré et remplacé par « Consenti par qui ? » ; symbole Ø. Effet piratage crédible et lisible.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "base": "pub-protocole-musubi",
-      "faction": "Cellule NULL"
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par le Cercle des Veilleurs : les drones sont recouverts de lanternes peintes, le slogan est barré et remplacé à la main par « VENEZ MASQUÉS. ON VEILLE SANS VOUS FICHER. » et « 見守る、記録しない ».",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "base": "pub-convention-securisee",
+      "faction": "KŌSA"
     },
     {
-      "id": "contrepub-gage-somatique",
-      "kind": "contre-pub",
-      "district": "Akiba-Massilia",
+      "id": "borne-doko-mistral",
+      "kind": "borne",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été recouvert par la Maison Hinode : lanternes peintes au pochoir, slogan barré et remplacé par « Votre bras n'est pas une marchandise. » petit : « refuge au sanctuaire Hinode ». Effet crédible et lisible.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "base": "pub-gage-somatique",
-      "faction": "Maison Hinode"
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « DOKO MISTRAL » (ドコ・ミストラル), jeu de rythme au tambour : deux grands tambours stylisés, notes rouges et bleues qui défilent, vagues de mistral.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "contrepub-idole-kaguya",
-      "kind": "contre-pub",
-      "district": "Akiba-Massilia",
+      "id": "borne-step-phocee",
+      "kind": "borne",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par les Tsukumo : le visage de l'idole se décompose en code, slogan barré et remplacé par « Elle sait ce que VOUS voulez. Elle le vend. » Effet piratage crédible et lisible.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
-      "base": "pub-idole-kaguya",
-      "faction": "Tsukumo"
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « STEP PHOCÉE » (ステップ・フォセ), jeu de danse : quatre flèches lumineuses sur un tapis, silhouette dansante, skyline de Marseille.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
     },
     {
-      "id": "chargement-akiba",
+      "id": "borne-orbit-beat",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « ORBIT BEAT » (オービット・ビート), jeu de rythme à écran circulaire : anneau de boutons, notes qui partent du centre, rosace méditerranéenne.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "borne-neon-blocks",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « NEON BLOCKS » (ネオン・ブロックス), puzzle d'assemblage : blocs néon cyan, magenta et ambre qui s'emboîtent.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "borne-mistral-drift",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « MISTRAL DRIFT » (ミストラル・ドリフト), course : bolide futuriste dérapant sur une route littorale fictive des calanques, chrono.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "borne-circuit-null",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « CIRCUIT NULL » (サーキット・ヌル), combat 2D : deux combattants originaux en garde, barre de vie, décor de quais.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "borne-gabian-catch",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « GABIAN CATCH » (ガビアン・キャッチ), UFO catcher : pince au-dessus de peluches de goélands et de petits robots portuaires. Mention « Chances affichées, pince honnête ».",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "borne-mythes-du-mistral",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « MYTHES DU MISTRAL » (ミストラルの神話), jeu de cartes : cinq cartes originales en éventail, créatures du vent et de la mer, compteur d'énergie.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "borne-petanque-2197",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « PÉTANQUE 2197 » (ペタンク2197), simulation sportive d'adresse : boules chromées, cochonnet lumineux, trajectoire en pointillés, platanes.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "mode-gothic-lolita",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende bilingue du style en bas. Élégant, non sexualisé, sans stéréotype. Gothic Lolita 2197 (ゴシック・ロリータ) : robe structurée noire, jupon, dentelle conductrice, coiffe, bijoux de données ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "mode-ouji",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende bilingue du style en bas. Élégant, non sexualisé, sans stéréotype. Ouji phocéen (王子) : veste et gilet aristocratiques à broderie portuaire, pantalon court structuré, accessoires holographiques ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "mode-kimono-futuriste",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende bilingue du style en bas. Élégant, non sexualisé, sans stéréotype. Kimono futuriste (未来の着物) : coupe et obi respectés, fibres lumineuses intégrées, motifs saisonniers méditerranéens ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "mode-techwear-mistral",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende bilingue du style en bas. Élégant, non sexualisé, sans stéréotype. Techwear Mistral (テックウェア) : coupe-vent à membranes, capuche, sangles, régulation climatique ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "mode-lolita-deux-rives",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende bilingue du style en bas. Élégant, non sexualisé, sans stéréotype. Lolita des Deux Rives (二つの岸ロリータ) : silhouette Classic Lolita, motifs maritimes originaux, marinière revisitée ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "mode-haori-du-mistral",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende bilingue du style en bas. Élégant, non sexualisé, sans stéréotype. Haori du Mistral (ミストラル羽織) : haori adapté au vent, membrane anti-mistral, motifs provençaux, pantalon large ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique.",
+      "faction": "KŌSA"
+    },
+    {
+      "id": "chargement-hikari",
       "kind": "chargement",
-      "district": "Akiba-Massilia",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du quartier « Akiba-Massilia » au Cours Julien de Marseille augmentée : escaliers monumentaux couverts d'écrans et de lanternes, passages de pièces détachées, habitants, pluie, de nuit. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte lisible au premier plan.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations."
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du Passage Hikari au Cours Julien la nuit : grands escaliers, terrasses, enseignes verticales bilingues, salle d'arcade illuminée, maid café en dentelle, étal de santons et de figurines, tram suspendu au-dessus, passants adultes variés. Bas de l'image sombre et calme pour la barre de chargement. Aucun texte d'interface.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
     },
     {
-      "id": "keyart-akiba-massilia",
-      "kind": "illustration",
-      "district": "Akiba-Massilia",
+      "id": "keyart-passage-hikari",
+      "kind": "keyart",
+      "district": "Passage Hikari",
       "size": "1536x1024",
-      "prompt": "Illustration key art panoramique : le Cours Julien transformé en Akiba-Massilia, vue plongeante depuis le haut des escaliers, enseignes bilingues japonais/français, vitrines d'androïdes Kagami, salle de jeu Kurogane dorée, sanctuaire Hinode orangé, marché Tsukumo vert, la mer et Notre-Dame-de-la-Garde au loin, nuit pluvieuse.",
-      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations."
+      "prompt": "Key art du quartier « Passage Hikari » (光の通り) : vue plongeante sur les escaliers du Cours Julien transformés, arcades Circuit 16, Galerie Minuit, Maison des Saisons, Jardin des Lanternes, tram suspendu, Notre-Dame de la Garde au loin. Titre « PASSAGE HIKARI » et « 光の通り » lisibles en haut.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
     }
   ]
 }
