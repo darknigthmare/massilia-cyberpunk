@@ -47,7 +47,7 @@ for(let i=2;i<process.argv.length;i+=2){
       await page.click('#codex79Button');
       await page.waitForFunction(()=>{const imgs=[...document.querySelectorAll('#v79-codex img')];
         return !document.getElementById('v79-codex').hidden&&imgs.length>=10&&imgs.every(i=>i.complete);});
-      const o=await page.evaluate(()=>({entries:document.querySelectorAll('#v79-codex nav button').length,
+      const o=await page.evaluate(()=>({entries:document.querySelectorAll('#v79-codex nav button[data-district]').length,
         broken:[...document.querySelectorAll('#v79-codex img')].filter(i=>!i.naturalWidth).map(i=>i.src),
         heading:document.querySelector('#v79-codex article h3').textContent,
         rep:document.querySelector('#v79-codex .rep').textContent}));

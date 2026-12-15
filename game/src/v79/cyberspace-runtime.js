@@ -73,16 +73,14 @@
   function bootOpen(){const boot=document.getElementById('boot');
     return !!boot&&getComputedStyle(boot).display!=='none'&&!boot.classList.contains('hidden');}
   function wrapBoot(id){
-    const button=document.getElementById(id),native=button?.onclick;
-    if(!button||typeof native!=='function'||button.dataset.v79Real)return;
+    const button=document.getElementById(id);
+    if(!button||button.dataset.v79Real)return;
     button.dataset.v79Real='1';
-    // The native handler keeps its save semantics; the player then arrives in real Marseille.
-    button.onclick=function(event){
-      const result=native.call(this,event);
-      // A refused or failed native start keeps its own boot panel and messages.
-      setTimeout(()=>{if(!bootOpen()&&!isReal(root.__SOMA__?.zone))enterReal();},0);
-      return result;
-    };
+    // A listener, not an onclick wrapper: the v37 save layer reassigns onclick
+    // when a save exists. The native handler keeps its save semantics; the player
+    // then arrives in real Marseille. A refused or failed start keeps its boot panel.
+    button.addEventListener('click',()=>setTimeout(()=>{
+      if(!bootOpen()&&!isReal(root.__SOMA__?.zone))enterReal();},0));
   }
   function setup(){
     const {soma,v52,v54}=api();

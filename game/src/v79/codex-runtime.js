@@ -68,28 +68,64 @@
 #v79-codex article .contact img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)}
 #v79-codex .rep{display:inline-block;margin-top:10px;padding:3px 10px;border:1px solid var(--accent);border-radius:12px}
 #v79-codex .close{position:absolute;top:14px;right:18px;background:#12232b;color:inherit;border:1px solid #2a4a52;padding:6px 14px;cursor:pointer}
-#v79-codex .note{color:#8aa3a8;font-size:12px;margin-top:22px}`;
+#v79-codex .note{color:#8aa3a8;font-size:12px;margin-top:22px}
+#v79-codex nav h4{margin:16px 18px 6px;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.14em;color:#8aa3a8;text-transform:uppercase}
+#v79-codex nav button[data-page]{padding:9px 18px;border-left:3px solid transparent}
+#v79-codex nav button[data-page].active{border-left-color:#e7ba74}
+#v79-codex article.page{display:block;max-width:900px}
+#v79-codex article.page h3{color:#e7ba74;margin-bottom:6px}
+#v79-codex article.page h4{margin:22px 0 6px;color:#59d9d2;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+#v79-codex article.page p,#v79-codex article.page li{max-width:72ch}
+#v79-codex article.page ul,#v79-codex article.page ol{padding-left:22px;margin:6px 0}
+#v79-codex article.page li{margin:5px 0}`;
 
+  // Text pages (canon, guide…) registered by other v79 runtimes; render() returns escaped HTML.
+  const PAGES=[];
+  function registerPage(page){
+    if(!page||typeof page.id!=='string'||!/^[a-z0-9-]+$/.test(page.id)||typeof page.label!=='string'||
+      typeof page.render!=='function')throw new TypeError('Page de Codex invalide.');
+    const row=Object.freeze({id:page.id,label:page.label,small:String(page.small||''),render:page.render});
+    const index=PAGES.findIndex(p=>p.id===row.id);
+    if(index>=0)PAGES[index]=row;else PAGES.push(row);
+    if(panel)renderNav();
+    return row.id;
+  }
   let panel=null,selected=null;
-  function build(){
-    panel=document.createElement('div');panel.id='v79-codex';panel.hidden=true;panel.setAttribute('role','dialog');
-    panel.setAttribute('aria-label','Codex des factions');
-    panel.innerHTML='<nav><h2>CODEX DES FACTIONS</h2></nav><article></article><button class="close" type="button">Fermer</button>';
+  function renderNav(){
     const nav=panel.querySelector('nav');
+    nav.innerHTML=PAGES.length?'<h2>CODEX</h2><h4>Néo-Massilia</h4>':'<h2>CODEX DES FACTIONS</h2>';
+    for(const p of PAGES){
+      const b=document.createElement('button');b.type='button';b.dataset.page=p.id;
+      b.innerHTML=`<span>${esc(p.label)}${p.small?`<small>${esc(p.small)}</small>`:''}</span>`;
+      b.onclick=()=>showPage(p.id);nav.appendChild(b);
+    }
+    if(PAGES.length)nav.insertAdjacentHTML('beforeend','<h4>Factions</h4>');
     for(const f of FACTIONS){
       const b=document.createElement('button');b.type='button';b.dataset.district=f.district;
       b.innerHTML=`<img alt="" src="${ART}logo-${f.district}.webp"><span>${esc(f.faction)}<small>${esc(f.place)}</small></span>`;
       b.onclick=()=>show(f.district);nav.appendChild(b);
     }
+    for(const img of nav.querySelectorAll('img'))img.onerror=()=>{img.style.visibility='hidden';};
+    for(const b of nav.querySelectorAll('button'))b.classList.toggle('active',(b.dataset.page||b.dataset.district)===selected);
+  }
+  function build(){
+    panel=document.createElement('div');panel.id='v79-codex';panel.hidden=true;panel.setAttribute('role','dialog');
+    panel.setAttribute('aria-label','Codex de Néo-Massilia');
+    panel.innerHTML='<nav></nav><article></article><button class="close" type="button">Fermer</button>';
+    renderNav();
     panel.querySelector('.close').onclick=close;
-    for(const img of panel.querySelectorAll('img'))img.onerror=()=>{img.style.visibility='hidden';};
     document.body.appendChild(panel);
   }
+  function markActive(){for(const b of panel.querySelectorAll('nav button'))b.classList.toggle('active',(b.dataset.page||b.dataset.district)===selected);}
+  function showPage(id){
+    const p=PAGES.find(row=>row.id===id);if(!p)return false;selected=p.id;markActive();
+    const art=panel.querySelector('article');art.className='page';art.style.removeProperty('--accent');
+    art.innerHTML=p.render();art.scrollTop=0;return true;
+  }
   function show(district){
-    const f=BY_DISTRICT[district]||FACTIONS[0];selected=f.district;
-    for(const b of panel.querySelectorAll('nav button'))b.classList.toggle('active',b.dataset.district===f.district);
+    const f=BY_DISTRICT[district]||FACTIONS[0];selected=f.district;markActive();
     const rep=reputation(f.district),art=panel.querySelector('article');
-    art.style.setProperty('--accent',f.accent);
+    art.className='';art.style.setProperty('--accent',f.accent);
     art.innerHTML=`<img class="poster" alt="Affiche — ${esc(f.faction)}" src="${ART}${f.poster}.webp">
 <div><h3 style="color:${f.accent}">${esc(f.faction)}</h3><div>${esc(f.place)}</div>
 <div class="rep">Réputation du district : ${rep>0?'+':''}${Math.round(rep)} · ${standing(rep)}</div>
@@ -98,9 +134,11 @@
 <p class="note">Illustrations générées et interprétées ; elles ne représentent aucun lieu réel.</p></div>`;
     for(const img of art.querySelectorAll('img'))img.onerror=()=>{img.style.visibility='hidden';};
   }
-  function open(district){
+  function open(target){
     if(!panel)build();
-    panel.hidden=false;show(district||currentDistrict()||selected);
+    panel.hidden=false;
+    const t=target||currentDistrict()||selected;
+    if(!showPage(t))show(t);
     panel.querySelector('.close').focus();
   }
   function close(){if(panel)panel.hidden=true;}
@@ -123,7 +161,7 @@
     document.head.appendChild(style);
     const actions=document.querySelector('#pause .actions');
     if(actions&&!document.getElementById('codex79Button')){
-      const b=document.createElement('button');b.id='codex79Button';b.type='button';b.textContent='Codex des factions';
+      const b=document.createElement('button');b.id='codex79Button';b.type='button';b.textContent='Codex · canon et factions';
       // The 0.66 pause menu sorts buttons into sections when it opens; this one belongs to city & contacts.
       b.dataset.v66Category='city';
       b.onclick=()=>open();actions.appendChild(b);
@@ -137,9 +175,10 @@
       .observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
   }
 
-  root.__SOMA_CODEX79__=Object.freeze({version:'0.79.0',factions:FACTIONS,loadingFor,standing,open,close,isOpen,
+  root.__SOMA_CODEX79__=Object.freeze({version:'0.79.0',factions:FACTIONS,loadingFor,standing,open,close,isOpen,registerPage,
+    pages:()=>PAGES.map(p=>p.id),
     snapshot:()=>({owner:'soma-v79-codex',newPersistenceDomain:false,ephemeral:true,
-      reputationOwner:'state.reputation',factions:FACTIONS.length})});
+      reputationOwner:'state.reputation',factions:FACTIONS.length,pages:PAGES.map(p=>p.id)})});
   if(typeof module!=='undefined'&&module.exports)module.exports=root.__SOMA_CODEX79__;
   else setup();
 })(typeof window!=='undefined'?window:globalThis);

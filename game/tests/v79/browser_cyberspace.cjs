@@ -73,6 +73,20 @@ const view=()=>({zone:window.__SOMA__.zone?.id,real:!!window.__SOMA__.zone?.v52D
       assert.equal(r.ok,false);assert.match(r.reason,/véhicule/);
       assert.equal(await page.evaluate(()=>!!window.__SOMA__.zone?.v52District),true);return r;
     });
+    await step('save-in-cyberspace-then-resume-in-real',async()=>{
+      // With a save, the v37 layer reassigns #continueGame.onclick after load: the real-first start must survive it.
+      await page.evaluate(()=>window.__SOMA_CYBER79__.enterCyberspace());
+      await page.waitForFunction(()=>!window.__SOMA__.zone?.v52District);
+      await page.waitForTimeout(4000);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>window.__SOMA_V79__?.ready&&window.__SOMA_CYBER79__);
+      const loaded=await page.evaluate(()=>window.__SOMA__.zone?.id);
+      assert.equal(await page.evaluate(()=>!!window.__SOMA__.zone?.v52District),false,'the save must hold a cyberspace zone');
+      await page.click('#continueGame');
+      await page.waitForFunction(()=>window.__SOMA__.zone?.v52District,null,{timeout:180000});
+      const o=await page.evaluate(view);assert.equal(o.real,true);assert.equal(o.boot,false);
+      return {loaded,...o};
+    });
     await step('no-runtime-errors',async()=>{
       assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.consoleErrors,[]);assert.deepEqual(report.httpErrors,[]);
       return {pageErrors:0,consoleErrors:0,httpErrors:0};
