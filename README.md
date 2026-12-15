@@ -6,6 +6,8 @@ La v0.78 poursuit **les toitures, les parcours et la continuité du jeu**. Elle 
 
 La campagne embarquée couvre **168 cellules de 250 m, soit 10,5 km² du centre de Marseille**. Le nouveau survol couvre les **92 communes de la métropole Aix-Marseille-Provence**, avec **52 020 secteurs de relief IGN à 5 m**, les objets OSM et **299 391 appariements à des hauteurs IGN de bâtiment**. Le cache métropolitain complet reste hors Git. Sa disponibilité dépend de la machine. Une copie source seule utilise explicitement le centre partiel jusqu’à préparation des données. Les façades, toitures et dimensions encore inconnues restent interprétées : la restitution architecturale complète à 1:1 n’est pas atteinte.
 
+Dans la campagne, le GPS affiche une flèche et la distance directe au passage suivant. Une fois dans le secteur, il peut guider jusqu’à l’interaction suivie. La campagne et le survol utilisent des textures procédurales intégrées pour les façades et les sols. Le survol ajoute des couvertures en tuiles, des volets et des encadrements. Ces finitions sont des interprétations visuelles.
+
 ## Jouer
 
 La publication web utilise [massilia-cyberpunk.vercel.app](https://massilia-cyberpunk.vercel.app/) et sert le même jeu reconstruit avec les données du centre fournies. Le manifeste `/release.json` permet de vérifier le SHA et la version effectivement publiés. [Préparation et contrôle de l’hébergement](hosting/README.md).
@@ -129,9 +131,9 @@ L’ambiance cyberpunk et les sauvegardes v0.68 sont conservées. Les lumières 
 
 ## Fidélité actuelle
 
-Dans le **survol du centre**, 17 920 des 34 986 objets bâtis disposent d’une hauteur à l’égout IGN (51,22 %). Pour 8 241 autres, le jeu estime la hauteur à partir de points LiDAR classés en bâtiment. La couverture cumulée atteint **74,78 %**. Sur 363 toitures, les points permettent également d’estimer la pente.
+Dans le **survol du centre**, 17 920 des 34 986 objets bâtis disposent d’une hauteur à l’égout IGN (51,22 %). Pour 8 241 autres, le jeu estime la hauteur à partir de points LiDAR classés en bâtiment. La couverture cumulée atteint **74,78 %**. Sur **1 305 toitures**, les points permettent également d’estimer la pente, avec 363 toits à un pan et 942 à deux pans.
 
-**Rue de Rome**, 345 objets sur 378 ont une référence à l’égout et 17 une estimation LiDAR, soit **95,77 %** des objets et **99,36 %** de la surface bâtie de la cellule. Les 16 autres hauteurs restent approximatives. La touche **I** indique la source et ses limites. Voir la [méthode et les contrôles du centre](game/README_v78.md#survol-du-centre-et-hauteurs-estimées).
+**Rue de Rome**, 345 objets sur 378 ont une référence à l’égout et 17 une estimation LiDAR, soit **95,77 %** des objets et **99,36 %** de la surface bâtie de la cellule. Les 16 autres hauteurs restent approximatives, dont trois extrapolées à partir d’une partie de toiture. La touche **I** indique la source et ses limites. Voir la [méthode et les contrôles du centre](game/README_v78.md#survol-du-centre-et-hauteurs-estimées).
 
 Après préparation, lancer `python3 -B scripts/centre_fidelity.py` à la racine pour vérifier les empreintes des tuiles et mesurer la couverture des sources du centre. Le rapport déduplique les identifiants OSM, parties de bâtiments comprises. Il classe les trois cellules incomplètes les plus avancées selon deux critères, avec et sans estimations LiDAR. Il donne aussi la part de surface couverte et un objet à examiner par cellule. Un objet à cheval sur plusieurs cellules apparaît dans chacune, une seule fois dans le total. Une absence d’appariement peut être légitime. Conserver les seuils de preuve et les valeurs inconnues.
 

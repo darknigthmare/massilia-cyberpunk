@@ -17,6 +17,7 @@ import shapely
 
 from centre_heights import GAME, PBF, TARGET
 from centre_planes import fit_plane
+from centre_gables import fit_gable
 
 SOURCES = Path(__file__).with_name('centre_lidar_sources.json')
 OUTPUT = GAME / 'src/v78/centre-lidar-data.js'
@@ -93,7 +94,7 @@ class Grid:
         np.minimum.at(self.low, indices, z)
         np.maximum.at(self.high, indices, z)
 
-    def measure(self, footprint, *, profiles=None, key=None):
+    def measure(self, footprint, *, profiles=None, gables=None, key=None, gable_errors=None):
         # Even the furthest corner of a 50 cm pixel stays >39 cm inside.
         interior = footprint.buffer(-.75)
         if interior.is_empty:
@@ -128,6 +129,13 @@ class Grid:
             plane = fit_plane(footprint, x, y, levels, round(ground * 10)/10)
             if plane:
                 profiles[key] = plane
+            elif gables is not None:
+                errors = [] if gable_errors is not None else None
+                gable = fit_gable(footprint, x, y, levels, round(ground * 10)/10, errors=errors)
+                if gable:
+                    gables[key] = gable
+                    if gable_errors is not None:
+                        gable_errors[key] = errors
         return [round(top * 10), round(ground * 10), int(counts[valid].sum()),
                 used, len(i), round((hi-lo) * 10)]
 
@@ -231,7 +239,7 @@ def eligible(tags):
     return 'building:levels' not in tags or str(tags['building:levels']) in tuple('123456789')
 
 
-def derive(cache, download, wfs_cache):
+def derive(cache, download, wfs_cache, *, gable_errors=None):
     from camas_canopies import derive_canopies
     from camas_volumes import derive_volumes
     from centre_eaves import OUTPUT as eaves_file, inventory, match
@@ -256,21 +264,23 @@ def derive(cache, download, wfs_cache):
     points = AnnexPoints(small)
     grid, paths = load_grid(cache, download, points)
     shelters = derive_canopies(*paths['0894-6247'], ways)
-    roofs, profiles = {}, {}
+    roofs, profiles, gables = {}, {}, {}
     for key, geom in candidates.items():
         p = fragments[key][0]
-        row = grid.measure(geom, profiles=profiles, key=key)
+        row = grid.measure(geom, profiles=profiles, gables=gables, key=key, gable_errors=gable_errors)
         levels = int(p.get('building:levels', 0))
         # Reject a low annex, a taller neighbour or old data inconsistent
         # with the declared storey count. OSM explicit heights are excluded.
         if row and (not levels or 2.1 * levels <= (row[0]-row[1])/10 <= 5 * levels + 3):
             roofs[key] = row
     profiles = {k: v for k, v in profiles.items() if k in roofs}
+    gables = {k: v for k, v in gables.items() if k in roofs}
     annexes = points.measure({k: v for k, v in small.items() if k not in roofs}, grid.ground)
-    for name, group in [('roofs', roofs), ('annexes', annexes), ('profiles', profiles), ('shelters', shelters)]:
+    for name, group in [('roofs', roofs), ('annexes', annexes), ('profiles', profiles),
+                        ('gables', gables), ('shelters', shelters)]:
         print(name, len(group), 'Camas', len(camas.intersection(group)))
     return {'pbf': PBF, 'sourcesSHA256': sha(SOURCES), 'eavesProof': proof,
-            'roofs': roofs, 'annexes': annexes, 'profiles': profiles,
+            'roofs': roofs, 'annexes': annexes, 'profiles': profiles, 'gables': gables,
             'shelters': shelters, 'volumes': volumes}
 
 
@@ -287,14 +297,39 @@ def publish(data, write):
         raise ValueError('Viewer data differs from verified derivation')
 
 
+def export_gable_errors(path, gables, errors):
+    """Save cell counts, absolute error sums and means in metres (flat then gable).
+
+    Restrict the comparison to profiles surviving the final storey check.
+    The same folds were used in selection, so this measures internal fit only.
+    """
+    rows = {k: errors[k] for k in sorted(gables)}
+    count = sum(row[0] for row in rows.values())
+    if not count:
+        raise ValueError('No gables for error comparison')
+    flat = sum(row[1] for row in rows.values()) / count
+    gable = sum(row[2] for row in rows.values()) / count
+    with path.open('x', encoding='utf-8') as stream:
+        json.dump(rows, stream, indent=2, allow_nan=False)
+    print(f'Contrôle interne sur {len(rows)} toits retenus, {count} mailles. '
+          f'Écart absolu moyen par maille, médiane plane {flat:.6f} m, deux pans {gable:.6f} m.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', required=True, type=Path, help='Directory for the 32 IGN source files')
     parser.add_argument('--wfs-cache', required=True, type=Path, help='WFS pages from centre_eaves.py')
     parser.add_argument('--download', action='store_true', help='Download missing LiDAR and DTM files')
     parser.add_argument('--write', action='store_true', help='Publish the derived table')
+    parser.add_argument('--gable-errors', type=Path, help='New JSON file for held-out errors by selected roof')
     args = parser.parse_args()
-    publish(derive(args.cache, args.download, args.wfs_cache), args.write)
+    if args.gable_errors and args.gable_errors.exists():
+        parser.error('--gable-errors requires a new file')
+    errors = {} if args.gable_errors else None
+    data = derive(args.cache, args.download, args.wfs_cache, gable_errors=errors)
+    publish(data, args.write)
+    if args.gable_errors:
+        export_gable_errors(args.gable_errors, data['gables'], errors)
 
 
 if __name__ == '__main__':

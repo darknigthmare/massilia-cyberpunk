@@ -57,7 +57,9 @@ def verify(stream):
     for line in stream:
         key, triangles = json.loads(line)
         roofs[key].extend(triangles)
-    expected = 3640 + 1 + 8241 + 4 + 1
+    # Distinct ways only. Single planes and gables are subsets of LiDAR
+    # roofs. The three partial estimates span six fragments altogether.
+    expected = 3640 + 1 + 8241 + 4 + 1 + 3
     if len(roofs) != expected:
         raise ValueError(f'Incomplete centre render: {len(roofs)}/{expected}')
     audit = Audit(roofs)

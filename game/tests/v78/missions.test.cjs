@@ -50,3 +50,73 @@ test('all eight runs now use existing vehicle routes; the other seven endpoint c
 test('an unreachable run gives feedback and leaves saved course, stats and GPS untouched',()=>{
  const c=fixture();c.enter('station-interiorA');const manual=c.manual(),before=plain(c.city.state());assert.equal(c.city.startRace('port'),false);assert.deepEqual(plain(c.city.state()),before);assert.deepEqual(plain(c.city.state().route),manual);assert.match(c.lastAnnouncement,/Run indisponible/);
 });
+
+// Exercise the production HUD refresh with only its destination element mounted.
+function routeHUD(c){
+ const panel={hidden:true,innerHTML:''};
+ c.document.getElementById=id=>id==='v45-route'?panel:null;
+ c.__SOMA_PERF65__={domSet:(node,key,value)=>{node[key]=value;}};
+ c.camera.yaw=0;
+ return ()=>{c.city.refresh();return panel.hidden?'':panel.innerHTML;};
+}
+test('the itinerary follows the actual exit through eight camera headings without writing city state',()=>{
+ const c=fixture(),view=routeHUD(c),gate=c.zone.portals.find(p=>p.target==='station-periphery');
+ assert(c.city.set(gate.target,'Sortie <test> & détour',true));
+ Object.assign(c.camera,{x:gate.x,z:gate.z-20});
+ // The inherited fleet HUD registers a new car on its first frame.
+ c.state.driving='test-car';
+ c.zone.vehicles.push({id:c.state.driving,x:gate.x-7,z:gate.z});
+ view();c.state.driving=null;
+ const record=plain(c.city.state()),saved=[...c.storage];
+ for(const [i,arrow] of [...'↑↖←↙↓↘→↗'].entries()){
+  c.camera.yaw=(8+i)*Math.PI/4;
+  const hud=view();
+  assert(hud.includes(arrow+' 20 m'),hud);
+  assert(hud.includes(gate.code));
+  assert(hud.includes('Sortie &lt;test&gt; &amp; détour'));
+ }
+ c.state.driving='test-car';
+ c.camera.yaw=0;assert.match(view(),/→ 7 m/);
+ c.zone.vehicles.length=0;assert.doesNotMatch(view(),/\d+ m/);
+ c.state.driving=null;
+ c.zone.portals=c.zone.portals.filter(p=>p!==gate);
+ assert.match(view(),/ITINÉRAIRE/);assert.doesNotMatch(view(),/\d+ m/);
+ assert.deepEqual(plain(c.city.state()),record);
+ assert.deepEqual([...c.storage],saved);
+ c.city.state().settings.routePlanner=false;assert.equal(view(),'');
+});
+test('campaign routing switches from each physical portal to the operation node and the turn-in console',()=>{
+ const c=fixture(),view=routeHUD(c),id='asphalte-fantome';
+ assert(c.city.acceptOperation(id));
+ const route=plain(c.city.state().route),record=c.city.state().operations[id];
+ assert(route.path.length>=2);
+ for(const next of route.path.slice(1)){
+  const gate=c.zone.portals.find(p=>p.target===next);
+  assert(gate);
+  Object.assign(c.camera,{x:gate.x-17,z:gate.z});
+  assert.match(view(),/→ 17 m/);
+  c.enter(next);c.city.advance(next);
+ }
+ const node=c.zone.interactables.find(o=>o.operationId===id&&o.step===0);
+ Object.assign(c.camera,{x:node.x,z:node.z+6});
+ assert.match(view(),/OBJECTIF.*↓ 6 m.*Extraire la balise/);
+ c.city.state().settings.operationTracker=false;assert.equal(view(),'');
+ c.city.state().settings.operationTracker=true;
+ record.step=1;c.enter('corniche-exterior');assert.equal(view(),'');
+ record.step=2;assert.equal(view(),'');
+ record.step=3;c.enter('station-exterior');assert.match(view(),/Décider du statut/);
+ record.status='return';assert.match(view(),/Centre des opérations/);
+ record.status='done';assert.equal(view(),'');
+});
+test('local call guidance respects manual GPS, arrival, stale nodes and expiration',()=>{
+ const c=fixture(),view=routeHUD(c),id='port-balise-homme',{node}=c.call(id);
+ c.city.advance(c.zone.id);
+ Object.assign(c.camera,{x:node.x,z:node.z});
+ assert.match(view(),/◎ &lt; 1 m.*Appel urbain/);
+ c.manual();assert.match(view(),/Destination personnelle/);assert.doesNotMatch(view(),/OBJECTIF/);
+ assert(c.city.set(c.zone.id,'Destination personnelle',false));assert.equal(view(),'');
+ c.city.clear();assert.match(view(),/OBJECTIF/);
+ c.zone.interactables=c.zone.interactables.filter(o=>o!==node);assert.equal(view(),'');
+ c.zone.interactables.push(node);
+ c.city.expire(id);assert.equal(view(),'');
+});

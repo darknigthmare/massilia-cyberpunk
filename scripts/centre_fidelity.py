@@ -77,11 +77,12 @@ def priorities(cells, ign):
 
 def viewer_sources(ign, cells, manifest):
     def read(name):
-        module = (GAME / f'src/v78/centre-{name}-data.js').read_text(encoding='utf-8')
+        module = (GAME / f'src/v78/{name}-data.js').read_text(encoding='utf-8')
         return json.loads(module.split('=', 1)[1].removesuffix(';\n'))
 
-    direct, lidar = read('eaves'), read('lidar')
+    direct, lidar, hints = read('centre-eaves'), read('centre-lidar'), read('rome-partial')
     if (direct['pbf'] != manifest['source']['sha256'] or lidar['pbf'] != direct['pbf']
+            or hints['pbf'] != direct['pbf'] or hints['sourceSHA256'] != lidar['sourcesSHA256']
             or direct['worldSHA256'] != manifest['manifestContentSHA256']
             or lidar['eavesProof'] != direct['proofSHA256']):
         raise ValueError('Tables du survol incompatibles avec le centre')
@@ -90,21 +91,25 @@ def viewer_sources(ign, cells, manifest):
     split = {lidar['volumes']['id']}
     roofs = set(lidar['roofs']) | set(lidar['annexes'])
     shelters = set(lidar['shelters'])
-    sources = [ign, eaves, split, roofs, shelters]
+    partial = set(hints['partial'])
+    if any(row['coverageEligible'] is not False for row in hints['partial'].values()):
+        raise ValueError('Une observation partielle a été incluse dans la couverture')
+    sources = [ign, eaves, split, roofs, shelters, partial]
     combined = set().union(*sources)
     if not combined <= buildings or len(combined) != sum(map(len, sources)):
         raise ValueError('Origine de hauteur ambiguë ou absente de l’inventaire')
     registered, slopes = set(direct['registration']), set(lidar['profiles'])
-    if not registered <= eaves or not slopes <= set(lidar['roofs']):
-        raise ValueError('Recalage ou pente sans source de hauteur')
-    return eaves | split, roofs, shelters, registered, slopes
+    gables = set(lidar['gables'])
+    if not registered <= eaves or slopes & gables or not (slopes | gables) <= set(lidar['roofs']):
+        raise ValueError('Recalage ou pente ambiguë ou sans source de hauteur')
+    return eaves | split, roofs, shelters, registered, slopes, gables, partial
 
 
 def report(root):
     manifest = verify_world(root)
     areas, cell_areas = {}, {}
     rows, cells, ign, heights, levels = coverage(tiles(root, manifest), areas, cell_areas)
-    added, roofs, shelters, registered, slopes = viewer_sources(ign, cells, manifest)
+    added, roofs, shelters, registered, slopes, gables, partial = viewer_sources(ign, cells, manifest)
     total = len(set().union(*cells.values()))
     matched = ign | added
     print(f"Centre embarqué — {len(manifest['tiles'])} cellules, "
@@ -121,8 +126,13 @@ def report(root):
                            ('Égout ou toiture LiDAR', matched | roofs)]:
         area = sum(areas[key] for key in sources)
         print(f"{title} — {area:.2f}/{total_area:.2f} m² cumulés ({area/total_area:.2%})")
-    print(f"{len(roofs)} estimations LiDAR, hors {len(shelters)} abris à attribution incertaine.")
-    print(f"{len(registered)} égouts après recalage local, {len(slopes)} pans estimés par LiDAR.")
+    print(f"{len(roofs)} estimations LiDAR, hors {len(shelters)} abris à attribution incertaine "
+          f"et {len(partial)} extrapolations partielles.")
+    print(f"{len(registered)} égouts après recalage local.")
+    shared = sum(sum(key in objects for objects in cells.values()) > 1 for key in gables)
+    print(f"Toits estimés par LiDAR avec pente — {len(slopes | gables)}/{len(roofs)} "
+          f"({len(slopes | gables)/len(roofs):.2%})")
+    print(f"  {len(slopes)} à un pan, {len(gables)} à deux pans dont {shared} sur plusieurs cellules.")
     for title, available in [('Égout IGN', matched), ('Égout ou toiture LiDAR', matched | roofs)]:
         print(title)
         for ratio, cell_id, size, missing in priorities(cells, available)[:3]:
@@ -133,6 +143,9 @@ def report(root):
             print(f"    Surface couverte {covered:.2f}/{sum(area.values()):.2f} m² "
                   f"({covered/sum(area.values()):.2%}), {len(cells[cell_id] & matched)} égouts IGN, "
                   f"{len(cells[cell_id] & roofs)} estimations LiDAR.")
+            local = cells[cell_id]
+            print(f"    Toits LiDAR à un pan {len(local & slopes)}, à deux pans {len(local & gables)}, "
+                  f"extrapolations hors couverture {len(local & partial)}.")
             print(f"    {len(missing & heights)} avec balise height, "
                   f"{len((missing-heights) & levels)} avec étages seuls, "
                   f"{len(missing-heights-levels)} sans ces deux balises.")

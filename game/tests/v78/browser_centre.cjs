@@ -18,6 +18,8 @@ const witnesses = [
   ['605285332', 894279.044, 6246959.636, 34.470, 'estimated-lidar-shelter', 'classe 5'],
   ['69127801', 893556.617, 6245968.635, 42.100, 'ign-bdtopo-height', 'Recalage local', 'V52-MC-E02-S05'],
   ['69140638', 893371.508, 6245991.364, 29.900, 'estimated-lidar-roof', 'Surface LiDAR', 'V52-MC-E02-S05'],
+  ['69140344', 893534.459, 6246139.856, 33.600, 'estimated-lidar-roof', 'Deux pans estimés par LiDAR', 'V52-MC-E02-S05'],
+  ['69130309', 893544.731, 6246148.658, 28.230, 'estimated-partial-lidar', 'Indice LiDAR partiel', 'V52-MC-E02-S05'],
   ['1323220765', 893525.085, 6245927.182, 24.891, 'estimated-nearby-kiosk', 'kiosque voisin', 'V52-MC-E02-S05'],
 ];
 
@@ -64,6 +66,9 @@ run({
         await page.locator('#architecture71-dialog').waitFor({state: 'hidden'});
         const scene = await page.evaluate(() => window.__SOMA_METRO_VIEWER__.snapshot());
         assert.equal(scene.buildFailures, 0);
+        assert.equal(scene.materials.textureBytes, 1398096);
+        assert.equal(scene.materials.vertexStride, 36);
+        assert.equal(scene.materials.disposed, false);
         assert.deepEqual(scene.errors, []);
         assert.deepEqual(scene.webglErrors, []);
         return {pose, selection: result.selection};

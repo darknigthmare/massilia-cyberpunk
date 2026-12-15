@@ -1,0 +1,128 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const M = require('../../src/v78/campaign-materials.js');
+
+function cell(east=892000, north=6250000) {
+  return {v50Record:{boundsL93:[east-125,north-125,east+125,north+125]}};
+}
+
+function append(vertices, heights=[2,2,2]) {
+  const start = vertices.length;
+  for (const y of heights) vertices.push(1,y,3, 0,21,0, 0.18,0.19,0.21);
+  return start;
+}
+
+function renderer() {
+  let enabled=false, created=0, deleted=0;
+  const draws=[];
+  const gl={
+    ARRAY_BUFFER:1, STATIC_DRAW:2, UNSIGNED_BYTE:3, TRIANGLES:4, TEXTURE_2D:5,
+    TEXTURE0:6, TEXTURE1:7, R8:8, RED:9, LINEAR_MIPMAP_LINEAR:10,
+    useProgram(){}, getUniformLocation:(_,name)=>name, uniform1i(_,value){assert.equal(value,1);},
+    createTexture:()=>({}), activeTexture(unit){this.unit=unit;}, bindTexture(){},
+    texImage2D(target, level, format, w, h, border, channel, type, bytes) {
+      assert.equal(this.unit,this.TEXTURE1);
+      assert.deepEqual([format,w,h,channel,type],[this.R8,256,256,this.RED,this.UNSIGNED_BYTE]);
+      this.field=bytes;
+    },
+    texParameteri(){}, generateMipmap(){this.mipmaps=true;},
+    createBuffer:()=>++created, deleteBuffer(){deleted++;}, bindBuffer(_,buffer){this.bound=buffer;},
+    bufferData(target, bytes){assert.equal(this.bound,created);this.bytes=bytes.slice();},
+    vertexAttribPointer(...args){assert.deepEqual(args,[3,1,this.UNSIGNED_BYTE,false,0,0]);},
+    enableVertexAttribArray(i){assert.equal(i,3);enabled=true;},
+    disableVertexAttribArray(i){assert.equal(i,3);enabled=false;},
+    uniform2f(key,x,z){assert.equal(key,'uOrigin78');this.origin=[x,z];},
+    drawArrays(type,start,n){draws.push([enabled,type,start,n]);}
+  };
+  return {gl,sb:'static',draws,stats:()=>({enabled,created,deleted})};
+}
+
+test('masks use actual emitted ranges after clipping, ignoring road paint and appended markers',()=>{
+  const z=cell(), v=[];
+  append(v);
+  for (const layer of ['road','paved','foot','walk','unsealed','base','green','mark']) {
+    const start=append(v);append(v);
+    M.ground(z,v,start,layer);
+  }
+  M.ground(z,v,v.length,'road');
+  append(v);
+  z.static=new Float32Array(v);
+  const source=z.static.slice();
+  M.finish(z);
+  assert.deepEqual(z.static,source);
+  assert.deepEqual(M.inspect(z.static),{origin:[0,0],bytes:54,counts:{
+    untouched:12,wall:0,road:6,paved:6,foot:6,walk:6,unsealed:6,base:6,green:6}});
+  const r=renderer();
+  M.upload(r,z.static);
+  assert.deepEqual([...r.gl.bytes],[0,0,0,...[1,2,3,4,5,6,7,0].flatMap(n=>Array(6).fill(n)),0,0,0]);
+});
+
+test('only mineral walls receive the local plinth, never roofs, glass, cladding or raised bases',()=>{
+  const z=cell(),v=[];
+  for (const tags of [{},{'building:material':' PLASTER '},{min_height:'5'},
+    {'building:min_level':'1'},{'building:material':'metal'},
+    {'building:material':'stone','building:facade:material':'glass'}]) {
+    const start=append(v,[41.25,37.25,37.25,41.25,41.25,37.25]);
+    M.wall(z,v,start,tags);
+  }
+  append(v); // an adjacent roof triangle
+  z.static=new Float32Array(v);
+  M.finish(z);
+  const r=renderer();
+  M.upload(r,z.static);
+  const wall=[16,8,8,16,16,8],raised=wall.map(n=>n+4);
+  assert.deepEqual([...r.gl.bytes],[...wall,...wall,...raised,...raised,...Array(15).fill(0)]);
+  assert.equal(M.inspect(z.static).counts.wall,24);
+});
+
+test('v54 neighbour order, empty gaps and Lambert phase survive activation of the adjacent cell',()=>{
+  const a=cell(),b=cell(892250,6250250),c=cell(892000,6250250);
+  for(const [z,layer] of [[a,'road'],[b,'walk'],[c,'mark']]){
+    const v=[];M.ground(z,v,append(v),layer);
+    z.static=new Float32Array(v);M.finish(z);
+  }
+  const mesh=new Float32Array(81);
+  M.compose([a,c,b],mesh);
+  const r=renderer();
+  M.upload(r,mesh);
+  assert.deepEqual([...r.gl.bytes],[1,1,1,0,0,0,4,4,4]);
+  const {origin:[x,z]}=M.inspect(mesh);
+  const next=new Float32Array(81);
+  M.compose([b,a,c],next);M.upload(r,next);
+  assert.deepEqual([...r.gl.bytes],[4,4,4,1,1,1,0,0,0]);
+  const {origin:[x2,z2]}=M.inspect(next);
+  assert.deepEqual([x+125,z-125],[x2-125,z2+125]);
+  assert.equal(r.stats().created,1);
+});
+
+test('same draw count, zero dynamic mask, no retained GPU mask on leaving the centre',()=>{
+  const z=cell(),v=[],r=renderer();
+  M.init(r);
+  assert.equal(r.gl.field.length,65536);
+  assert.equal(r.gl.unit,r.gl.TEXTURE0);
+  assert.ok(r.gl.mipmaps);
+  const other=renderer();M.init(other);
+  assert.deepEqual(r.gl.field,other.gl.field);
+  M.ground(z,v,append(v),'paved');z.static=new Float32Array(v);M.finish(z);
+  M.upload(r,z.static);r.staticCount=3;
+  for(let i=0;i<2;i++){
+    M.drawStatic(r);
+    assert.equal(r.stats().enabled,false);
+    assert.equal(r.gl.bound,r.sb);
+  }
+  assert.deepEqual(r.gl.origin,[0,0]);
+  M.upload(r,new Float32Array(27));M.drawStatic(r);
+  assert.deepEqual(r.draws,[[true,4,0,3],[true,4,0,3],[false,4,0,3]]);
+  assert.deepEqual(r.stats(),{enabled:false,created:1,deleted:1});
+});
+
+test('failure cleanup cannot attach stale markings to the next geometry',()=>{
+  const z=cell(), v=[];
+  M.ground(z,v,append(v),'road');M.discard(z);
+  z.static=new Float32Array(27);M.finish(z);
+  assert.equal(M.inspect(z.static),null);
+  assert.match(M.fragment,/fwidth\(uv\)/);
+  assert.match(M.fragment,/smoothstep\(15\.0,70\.0,distance\(vPos,uCam\)\)/);
+  assert.match(M.fragment,/if \(vFinish78==0\.0\) return original/);
+});

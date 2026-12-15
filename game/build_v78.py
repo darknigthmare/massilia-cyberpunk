@@ -19,7 +19,8 @@ OUTPUT = ROOT / 'SOMA_MASSILIA_URBAIN_v0_78.html'
 REPORT = ROOT / 'data/v78/BUILD_REPORT.json'
 PARENT_SHA256 = '98bc42719f32d840e5577e6d5062ab9bcd6508969b149b2c0c53f7622ef1ae74'
 VERSION = '0.78.0'
-EXTENSIONS = ('tools.v78_architecture', 'tools.v78_centre', 'tools.v78_missions', 'tools.v78_combat', 'tools.v78_world')
+EXTENSIONS = ('tools.v78_architecture', 'tools.v78_centre', 'tools.v78_missions', 'tools.v78_combat', 'tools.v78_world',
+              'tools.v78_campaign_materials', 'tools.v78_viewer_materials')
 FROZEN_PARENT_SOURCES = {
     **B77.FROZEN_PARENT_SOURCES,
     'build_v77.py': '2996281640ed5fe32b54a17a884f1ec04b7d3f176cd306f18a3ab5740a98d454',
@@ -183,8 +184,8 @@ def build_release():
               'originalFilesVerified': parent_report['originalFilesVerified'],
               'sourceGeometryUnchanged': True, 'sourceAssetsUnchanged': True,
               'renderingModified': True, 'renderedGeometryByteIdenticalToParent': True,
-              'renderingChanges': ['native45-vehicle-guidance'],
-              'campaignGeographicRenderingModified': False,
+              'renderingChanges': ['native45-vehicle-guidance', 'native45-live-bearing', 'campaign-surface-finishes'],
+              'campaignGeographicRenderingModified': True,
               'newGeographicCells': 0,
               'geographicWorld': parent_report['geographicWorld'],
               'worldManifestSHA256': parent_report['worldManifestSHA256'],

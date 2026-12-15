@@ -20,6 +20,18 @@ La campagne physique conserve 168 cellules et 10,5 km² du centre. Le survol ind
 
 Les changements de parcours des missions du monde conceptuel sont du level design ; ils ne déplacent pas les coordonnées ou les routes réelles. Les formes interprétées restent identifiées comme telles et les inconnues ne deviennent pas des relevés.
 
+## Guidage en campagne
+
+Dans le panneau **Itinéraire**, la flèche indique la direction du passage menant au prochain secteur. Les huit directions suivent l’orientation de la caméra. La distance en ligne directe est calculée depuis le véhicule en conduite ou depuis la position du joueur à pied. Elle ne tient pas compte des obstacles ni des détours. La flèche disparaît si les coordonnées sont indisponibles.
+
+Une fois sur place, le panneau **Objectif** indique l’interaction de l’appel ou de l’opération suivie, y compris le retour à la console. Ce guidage local concerne les interactions à pied. Il respecte la destination manuelle, le réglage du GPS et le suivi d’opération. Désactiver le planificateur masque le guidage. Aucun itinéraire ni état de mission supplémentaire n’est enregistré.
+
+## Textures de Marseille
+
+- **Campagne** — Les [matières de campagne](src/v78/campaign-materials.js) différencient enrobé, pavage, trottoirs, chemins, espaces verts, enduits et soubassements. Un octet par sommet statique identifie le traitement. Le champ de bruit partagé occupe 87 381 octets avec ses niveaux de détail. Le relief visuel s’atténue entre 15 et 70 m. La géométrie dynamique, les enseignes, les marquages routiers et les collisions gardent leurs traitements propres.
+- **Survol** — Les [textures procédurales](src/v78/viewer-materials.js) sont calculées localement au démarrage. Le tableau de huit couches RG8 de 256 × 256 texels occupe 1 398 096 octets avec ses neuf niveaux de détail. L’envoi WebGL garde 36 octets par sommet en comprimant les normales. Les positions, les couleurs sources et les triangles d’inspection restent intacts. Les cellules entièrement hors du champ de vision ne sont pas dessinées.
+- **Interprétation** — La cadence des volets et des encadrements reprend celle des fenêtres du modèle. Les toits inclinés par LiDAR orientent les rangs de tuiles selon leur pente. Les enduits, les joints, les ouvertures décoratives, la lumière et le ciel sont des choix artistiques. Ils n’attestent ni les matériaux réels ni le nombre d’étages. Les textures augmentent le travail de rendu, notamment en émulation logicielle.
+
 ## Survol du centre et hauteurs estimées
 
 Dans le **survol indépendant du centre embarqué**, la touche **I** indique l’origine de la hauteur et de l’altitude de base du bâtiment visé. Les 168 cellules couvrent 10,5 km². Les tables sont intégrées au survol, sans téléchargement au démarrage. La campagne, les collisions, le relief affiché, les routes, les sauvegardes et le cache des 92 communes restent inchangés.
@@ -28,16 +40,16 @@ Dans le **survol indépendant du centre embarqué**, la touche **I** indique l�
 
 Les 34 986 identités OSM comprennent les parties de bâtiments. Chaque objet compte une fois dans le centre et une fois dans chaque cellule qu’il traverse. La colonne « avec LiDAR » ajoute aux appariements à l’égout les **estimations** fondées sur des retours classés en bâtiment. Elle exclut les quatre abris sous les arbres. La dernière colonne pondère ces mêmes objets par la surface des emprises découpées à la cellule.
 
-| Périmètre | Égout IGN | Avec LiDAR au [commit précédent](https://github.com/darknigthmare/massilia-cyberpunk/commit/32de1273ccde7923117d3604ab8ea1df4bd0ca76) | Avec LiDAR maintenant | Surface avec ces sources |
+| Périmètre | Égout IGN | Avec LiDAR au [commit 32de127](https://github.com/darknigthmare/massilia-cyberpunk/commit/32de1273ccde7923117d3604ab8ea1df4bd0ca76) | Avec LiDAR maintenant | Surface avec ces sources |
 |---|---:|---:|---:|---:|
 | Centre | 17 920 / 34 986 · 51,22 % | 25 657 / 34 986 · 73,34 % | 26 161 / 34 986 · 74,78 % | 69,91 % |
 | Rue de Rome · E02-S05 | 345 / 378 · 91,27 % | 356 / 378 · 94,18 % | 362 / 378 · 95,77 % | 99,36 % |
 | Le Camas · E05-S01 | 465 / 548 · 84,85 % | 513 / 548 · 93,61 % | 513 / 548 · 93,61 % | 98,59 % |
 | Rue Saint-Pierre · E04-S02 | 571 / 632 · 90,35 % | 584 / 632 · 92,41 % | 588 / 632 · 93,04 % | 99,26 % |
 
-Sur le centre, 13 nouveaux appariements à l’égout remplacent huit estimations LiDAR et cinq autres estimations. Le LiDAR apporte 499 nouveaux objets, soit **504 objets supplémentaires** avec l’une de ces deux sources. Les 363 pans inclinés sont déjà inclus dans les 8 241 estimations LiDAR.
+Sur le centre, 13 nouveaux appariements à l’égout remplacent huit estimations LiDAR et cinq autres estimations. Le LiDAR apporte 499 nouveaux objets, soit **504 objets supplémentaires** avec l’une de ces deux sources. La couverture est inchangée depuis [a0d20a9](https://github.com/darknigthmare/massilia-cyberpunk/commit/a0d20a9ebd85567c8a52c40fa9e85e653c00a941). La part de ces 8 241 estimations LiDAR avec un profil de pente passe de 363 (4,40 %) à **1 305 (15,84 %)**.
 
-**Rue de Rome** gagne 11 références à l’égout, dont sept objets déjà couverts par le LiDAR. Deux bâtiments de couvent utilisent désormais une hauteur médiane estimée de 14,7 m et de 6 m. Les 16 objets sans ces sources occupent 238,53 m² dans la cellule. Quinze utilisent une estimation par surface et un kiosque reprend la hauteur relative d’un voisin.
+**Rue de Rome** gagne 11 références à l’égout, dont sept objets déjà couverts par le LiDAR. Deux bâtiments de couvent utilisent désormais une hauteur médiane estimée de 14,7 m et de 6 m. Les 16 objets sans ces sources occupent 238,53 m² dans la cellule. Douze utilisent une estimation par surface, trois exploitent une portion du toit et un kiosque reprend la hauteur relative d’un voisin.
 
 Ces pourcentages décrivent les sources disponibles. Le calcul des surfaces additionne les aires des fragments de chaque objet. Une superposition de deux objets OSM distincts contribue aux deux aires. Les hauteurs à l’égout indiquent le sommet des murs. Les toits plats à cette cote restent une approximation. Une référence IGN ancienne sans preuve d’égout est conservée et exclue des 17 920. Le compteur général du rendu inclut cette référence. Les hauteurs totales explicites OSM restent prioritaires.
 
@@ -54,8 +66,10 @@ Au Camas, 53 correspondances simples et un immeuble à six volumes complètent l
 - **Estimation LiDAR** — Pour 7 942 emprises, la grille de 50 cm couvre l’intérieur après retrait de 75 cm. Une maille admissible comporte au moins deux points non synthétiques de classe 6, avec un écart vertical maximal de 1,5 m et un terrain valide. Au moins 12 mailles et 70 % des mailles intérieures doivent convenir. La médiane des altitudes moyennes par maille définit la hauteur absolue de référence du toit et la médiane du terrain sa base, au décimètre. La dispersion et la compatibilité avec les niveaux OSM sont contrôlées. Les masques de terrain du jeu restent actifs.
 - **Petites emprises** — 299 objets de moins de 25 m² sans nombre de niveaux utilisent les points directs après un retrait de 20 cm. Il faut au moins 20 points de classe 6, au moins 70 % des retours et une enveloppe couvrant 55 % de l’intérieur. Au moins deux bandes de vol fournissent chacune cinq points et leurs médianes diffèrent au plus de 30 cm. L’écart entre les 10ᵉ et 90ᵉ percentiles reste inférieur ou égal à 80 cm.
 - **Pentes** — Le [calcul du pan](../scripts/centre_planes.py) exige 48 mailles, 90 % de couverture intérieure, une pente de 10 à 60 % et un dénivelé de 0,65 à 5 m. L’écart absolu au 95ᵉ percentile est limité à 15 cm sur les mailles utilisées et à 18 cm en retirant chacun des quatre groupes de blocs de 2 m à tour de rôle. Ces seuils mesurent la cohérence du modèle avec le nuage de 2021. Le haut des murs et le toit utilisent le même plan en Lambert-93, y compris pour les 24 objets à cheval sur plusieurs cellules. Le relevé ne certifie ni la pente réelle ni les détails de toiture.
+- **Deux pans** — Le [calcul des faîtages](../scripts/centre_gables.py) retient 942 toits supplémentaires sur 105 cellules. Il exige au moins 72 mailles utiles et 90 % de couverture intérieure. Les deux versants doivent être observés, avec au moins 15 mailles et 20 % des observations de chaque côté. La régression estime la position du faîtage horizontal et les deux pentes opposées. Quatre groupes de blocs de 2 m sont écartés à tour de rôle pour vérifier la stabilité du modèle et limiter le 95ᵉ percentile des résidus à 18 cm. Chaque triangle traversé est découpé au faîtage. Les murs suivent la même ligne, y compris pour les 62 objets répartis sur plusieurs cellules. Rue de Rome, les objets OSM 69140344 et 69122284 bénéficient de ce profil.
+- **Indices partiels rue de Rome** — Les [trois emprises étudiées](../scripts/rome_partial.py) traversent E02-S04 et E02-S05. Les retours dominants de classe bâtiment sont cohérents sur trois bandes de vol. Les autres points peuvent correspondre à une autre hauteur ou à la végétation. Le jeu extrapole la hauteur de la partie dominante au contour complet, avec une mention dans l’inspecteur. Les objets 69130309, 69141487 et 69141985 passent respectivement de 14,3 à 7,2 m, de 8,7 à 4,1 m et de 14,3 à 2,9 m. Ces hypothèses restent exclues des deux taux de couverture.
 - **Abris du Camas** — Les quatre couvertures passent de 2,7 à 2,5 m. Les 284 retours compatibles sont classés en **végétation haute**. La planéité, l’accord entre deux bandes et l’absence de retours voisins dans la même tranche de hauteur étayent cette interprétation incertaine. L’inspecteur indique sa limite. Les 24 autres abris admissibles du centre restent schématiques à 2,7 m.
-- **Repli local** — La [table de voisinage](../scripts/centre_heights.py) contient toujours 17 698 prédictions. Après priorité aux nouvelles sources, 6 850 sont utilisées. Le modèle prend la médiane de 21 références proches de même type et nombre de niveaux, ou de même classe d’aire sans niveaux déclarés. Les classes retenues comptent au moins 30 témoins et réduisent de plus de 10 % l’erreur absolue moyenne en excluant les cellules communes. Au Camas, tenu à l’écart de la sélection, elle passe de 4,779 à 2,144 m sur 372 références masquées. Ce test ne mesure pas l’erreur réelle sur les bâtiments restants.
+- **Repli local** — La [table de voisinage](../scripts/centre_heights.py) contient toujours 17 698 prédictions. Après priorité aux nouvelles sources, 6 847 sont utilisées. Le modèle prend la médiane de 21 références proches de même type et nombre de niveaux, ou de même classe d’aire sans niveaux déclarés. Les classes retenues comptent au moins 30 témoins et réduisent de plus de 10 % l’erreur absolue moyenne en excluant les cellules communes. Au Camas, tenu à l’écart de la sélection, elle passe de 4,779 à 2,144 m sur 372 références masquées. Ce test ne mesure pas l’erreur réelle sur les bâtiments restants.
 
 ### Reproduire les contrôles
 
@@ -68,7 +82,7 @@ python3 -B -m unittest discover -s scripts -p 'test_*.py'
 node scripts/centre_render.cjs
 ```
 
-Le rapport classe les secteurs selon les deux indicateurs. Le contrôle de rendu parcourt les 168 cellules, vérifie les sources réellement utilisées et les hauteurs des fragments. Avec Playwright, Chromium et le serveur du jeu sur le port 8765, `node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html` vérifie quatorze visées dans le survol natif, dont deux sur le même immeuble.
+Le rapport classe les secteurs selon les deux indicateurs. Le contrôle de rendu parcourt les 168 cellules, vérifie les sources réellement utilisées et les hauteurs des fragments. Avec Playwright, Chromium et le serveur du jeu sur le port 8765, `node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html` vérifie seize visées dans le survol natif, dont deux sur le même immeuble.
 
 Pour les contrôles géographiques optionnels, installer les [dépendances SIG](tools/metropole/requirements.txt) et `laspy==2.7.0` avec `lazrs==0.9.0` dans un environnement Python séparé. Les fichiers de cache restent en dehors du dépôt. Prévoir plus de 3,2 Go de téléchargements et plusieurs Go de mémoire pour un recalcul complet.
 
@@ -79,12 +93,15 @@ python3 -B scripts/check_camas.py --export-missing /tmp/Camas-83.geojson
 python3 -B scripts/check_camas.py --cell V52-MC-E04-S02
 python3 -B scripts/check_camas.py --cell V52-MC-E02-S05 --export-unresolved /tmp/Rome-16.geojson
 python3 -B scripts/centre_eaves.py --cache /tmp/massilia-wfs --download
-python3 -B scripts/centre_lidar.py --cache /tmp/massilia-lidar --wfs-cache /tmp/massilia-wfs --download
+python3 -B scripts/centre_lidar.py --cache /tmp/massilia-lidar --wfs-cache /tmp/massilia-wfs --download --gable-errors /tmp/erreurs-toits.json
+python3 -B scripts/rome_partial.py --cache /tmp/massilia-lidar
 ```
 
 Les générateurs comparent les tables à l’octet par défaut. Retirer `--download` pour rejouer les contrôles hors ligne et utiliser `--write` pour régénérer les modules avant reconstruction. Une modification des sources distantes peut empêcher de retrouver les empreintes publiées.
 
-Le contrôle complet `check_centre_roofs.py` rassemble les fragments des 11 887 objets du centre ayant reçu une hauteur via ces compléments. Sur les 168 cellules, les 66 287 triangles supérieurs ont la cote du modèle et les 11 887 contours réunis correspondent à leur chemin OSM complet. Le rapport intersection sur union minimal vaut 0,999993948. Le contrôle porte sur la fidélité numérique de la conversion et du rendu.
+L’option facultative `--gable-errors` écrit un **nouveau fichier** de comparaison. Chaque ligne par identifiant OSM contient le nombre de mailles, les sommes des écarts absolus en mètres (toit plat puis deux pans) et leurs moyennes dans le même ordre. Pour chaque groupe de blocs de 2 m, on recalcule la médiane et le profil sans ce groupe, puis on mesure les écarts sur les mailles écartées. Sur les 235 516 mailles des 942 toits retenus, l’écart absolu moyen pondéré par maille passe de 45,98 cm à 3,72 cm. Les contrôles ont aussi servi à sélectionner les toitures. Ce résultat mesure la cohérence avec le LiDAR de 2021 sur cette sélection. La précision actuelle de chaque bâtiment reste à vérifier indépendamment.
+
+Le contrôle complet `check_centre_roofs.py` rassemble les fragments des 11 890 objets du centre ayant reçu une hauteur via ces compléments. Sur les 168 cellules, les 72 226 triangles supérieurs ont la cote du modèle et les 11 890 contours réunis correspondent à leur chemin OSM complet. Le rapport intersection sur union minimal vaut 0,999993948. Le contrôle porte sur la fidélité numérique de la conversion et du rendu.
 
 Le contrôle des trois cellules totalise 1 558 comparaisons. Il compare l’union des faces supérieures rendues aux contours OSM découpés à la cellule, contrôle les chevauchements et impose un rapport intersection sur union ≥ 0,999 et une distance de Hausdorff discrète ≤ 1 mm. Ces seuils vérifient la conversion numérique. La précision réelle des sources, des façades, du faîtage et des accès reste inconnue. Les exports exigent un nom libre et conservent les contours **entiers** et l’origine du modèle. `--export-missing` inclut tous les objets estimés sans égout apparié. `--export-unresolved` écarte aussi les toits estimés par points classés en bâtiment. Rue de Rome, il reste ainsi 16 objets sur 33.
 
@@ -112,7 +129,18 @@ Le transfert métrique55 disposait d’un rollback incomplet : une erreur pouvai
 
 La compensation persistante utilise les propriétaires natifs et reste limitée par une éventuelle erreur durable de stockage. Elle ne constitue pas une annulation globale des visites, découvertes et récompenses gérées par les autres systèmes.
 
-## Validation
+## Validation des toitures, des matières et du guidage
+
+Après préparation, ces tests couvrent les deux rendus, les raccords, les passages et les interactions locales. Les deux derniers utilisent le serveur du jeu sur le port 8765, Chromium et Playwright.
+
+```sh
+python3 -B -m unittest discover -s game/tests/v78 -p 'test_*.py'
+node --test --test-concurrency=2 game/tests/v78/*.test.cjs
+node game/tests/v78/browser_guidance.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html
+node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html
+```
+
+## Validation de la livraison initiale v0.78
 
 Lire [AGENTS.md](../AGENTS.md), les propriétaires des systèmes et [VALIDATION.md](../docs/development/VALIDATION.md). Les résultats propres à cette édition sont consignés dans [FEATURE_REPORT.json](data/v78/FEATURE_REPORT.json) : **1 155 tests réussis** (725 JavaScript et 430 Python), sans échec ni saut dans les résultats finaux. Les **29 étapes navigateur** sur trois profils neufs (18 campagne, 7 survol, 4 monde ; 27 noms distincts) sont liées aux sources et scripts réels. Les quatre fichiers HTML/rapports testés sont exactement retrouvés par la préparation complète ; aucun ancien PASS n’est substitué à une exécution courante.
 

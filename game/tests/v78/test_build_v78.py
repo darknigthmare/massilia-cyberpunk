@@ -262,11 +262,11 @@ assert.equal(core.v70.trace,4);assert.equal(root.__SOMA_V78__.snapshot().version
              mock.patch.object(B, 'patch_html', return_value='derived fixture'):
             _, report = B.build_release()
         self.assertTrue(report['renderedGeometryByteIdenticalToParent'])
-        self.assertFalse(report['campaignGeographicRenderingModified'])
+        self.assertTrue(report['campaignGeographicRenderingModified'])
         self.assertTrue(report['sourceGeometryUnchanged'])
         self.assertTrue(report['sourceAssetsUnchanged'])
         self.assertEqual(report['newGeographicCells'], 0)
-        self.assertEqual(report['renderingChanges'], ['native45-vehicle-guidance'])
+        self.assertEqual(report['renderingChanges'], ['native45-vehicle-guidance', 'native45-live-bearing', 'campaign-surface-finishes'])
         self.assertTrue(report['renderingModified'])
 
     def test_atomic_publication_refuses_escape_symlink_and_cleans_failures(self):

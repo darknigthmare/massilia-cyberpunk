@@ -1,7 +1,7 @@
 """Install centre estimates in the independent viewer after the v78 roof patch."""
 from build_v68 import replace_once, rewrite_script
 
-MODULES = ('centre-height-data', 'centre-eaves-data', 'centre-lidar-data', 'centre-height-core')
+MODULES = ('centre-height-data', 'centre-eaves-data', 'centre-lidar-data', 'rome-partial-data', 'centre-height-core')
 
 
 def patch_html(html, scripts):
@@ -30,10 +30,12 @@ def geometry(body):
         if(!dim.valid)continue;'''),
         # Only after the renderer has verified the existing DEM and its mask.
         ("if(dim.heightSource==='ign-bdtopo-height')counts.ignHeightBuildings++;",
-         """if(dim.heightSource==='estimated-lidar-roof')base=dim.groundAltitude;
+         """if(dim.heightSource==='estimated-lidar-roof'||dim.heightSource==='estimated-partial-lidar')base=dim.groundAltitude;
         if(first&&dim.heightSource==='ign-bdtopo-height')counts.ignHeightBuildings++;"""),
         ('}:A.roofPlan(p,dim,canonical);',
          '}:centre.roofPlan(p,dim)??A.roofPlan(p,dim,canonical);'),
+        ('A.roofTriangles(triangles,plan,projector)',
+         'A.roofTriangles(centre.splitRoof(triangles,plan,projector),plan,projector)'),
         ('if(eavesReference)counts.unsurveyedRoofs++;', 'if(first&&eavesReference)counts.unsurveyedRoofs++;'),
         # A shared edge contributes only the exposed riser of the taller
         # section. Never build internal foundations, windows or duplicate faces.
@@ -55,6 +57,7 @@ def inspector(body):
     body = replace_once(body, 'const HEIGHT={', """const HEIGHT={
     'estimated-local-levels':'Estimation selon les niveaux OSM. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
     'estimated-local-area':'Estimation selon la surface au sol. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
+    'estimated-partial-lidar':'Estimation partielle. Hauteur du groupe dominant extrapolée au contour. Volume réel incertain, hors du taux de couverture.',
     'estimated-nearby-kiosk':'Estimation à partir d’un seul kiosque voisin (OSM 69135715). La place Castellane a été réaménagée depuis le LiDAR de 2021. Hauteur réelle inconnue.',
     'estimated-transit-shelter':'Hauteur indicative d’un abri de transport, sans mesure disponible.',
     'estimated-lidar-roof':'Estimation par LiDAR HD IGN 2021. Surface médiane du toit au-dessus du terrain. Égout et faîtage inconnus.',
@@ -66,7 +69,7 @@ def inspector(body):
     body = replace_once(body, "row('Toiture',s.roof.displayedShape",
         """if(s.lidar78?.plane){
           const r=s.lidar78.plane;
-          row('Toiture','Pan estimé par LiDAR · '+Math.round(100*Math.hypot(r.dx,r.dy))+' %',
+          row('Toiture',(s.lidar78.gabled?'Deux pans estimés par LiDAR · ':'Pan estimé par LiDAR · ')+Math.round(100*Math.hypot(r.dx,r.dy))+' %',
             'Du point bas à '+number(r.low)+' NGF au point haut à '+number(r.high)+
             ' NGF. Écart sur les mailles de contrôle au 95ᵉ percentile de '+Math.round(r.heldP95*100)+' cm. Forme non certifiée.');
         }else row('Toiture',s.roof.displayedShape""", 'pente ajustée au nuage de points')
@@ -84,6 +87,12 @@ def inspector(body):
         if(s.lidar78)row('Surface LiDAR · NGF',number(s.lidar78.topNGF),
           s.lidar78.points+' retours classés en bâtiment. '+(s.lidar78.direct?'Enveloppe des points sur ':'Mailles retenues sur ')+
           s.lidar78.coverage+' % de la zone intérieure. Écart P90–P10 de '+number(s.lidar78.spread)+'.');
+        if(s.partial78){
+          const r=s.partial78;
+          row('Indice LiDAR partiel',number(r.topNGF)+' NGF',
+            r.points+' retours sur '+r.totalPoints+' retenus dans '+r.stripCount+' bandes de vol. '+
+            'Enveloppe sur '+r.coverage+' % de la zone intérieure. Autres hauteurs possibles.');
+        }
         if(s.canopy78)row('Indice LiDAR · classe 5',s.canopy78.points+' retours',
           'Deux bandes de vol. Enveloppe des points sur '+Math.round(100*s.canopy78.coverage)+' % de l’abri. Hauteur non certifiée.');
         row('Base du modèle · NGF',""", 'indices IGN et interprétation')

@@ -5,6 +5,9 @@
   const data = root.__SOMA_CENTRE_HEIGHT_DATA__;
   const ign = root.__SOMA_CENTRE_EAVES_DATA__;
   const lidar = root.__SOMA_CENTRE_LIDAR_DATA__;
+  const hints = root.__SOMA_ROME_PARTIAL_DATA__;
+  if (hints.pbf !== data.pbf || data.cells[hints.cell] !== hints.cellSHA256 ||
+      hints.sourceSHA256 !== lidar.sourcesSHA256) throw new Error('Indices partiels incompatibles');
   if (ign.pbf !== data.pbf || lidar.pbf !== data.pbf || lidar.eavesProof !== ign.proofSHA256)
     throw new Error('Sources du centre incompatibles');
 
@@ -49,16 +52,53 @@
 
   function roofPlan(p, dimension) {
     if (dimension.heightSource !== 'estimated-lidar-roof') return null;
-    const plane = lidar.profiles[p.canonical_id];
+    const gable = lidar.gables[p.canonical_id];
+    const plane = gable || lidar.profiles[p.canonical_id];
     if (!plane) return null;
-    // Coordinates are global Lambert-93 even on a clipped fragment. The
-    // native roof and wall builders both sample this function.
     const {east, north, altitude, dx, dy} = plane;
     const base = dimension.groundAltitude;
-    return {shape: 'skillion', modelled: true, reason: 'estimated-lidar-plane',
-      eave: plane.low - base, breakLines: [], heightAt(e, n) {
-        return altitude - base + dx * (e - east) + dy * (n - north);
-      }};
+    const signed = (e, n) => dx * (e - east) + dy * (n - north);
+    if (!gable) return {shape: 'skillion', modelled: true, reason: 'estimated-lidar-plane',
+      eave: plane.low - base, breakLines: [], heightAt: (e, n) => altitude - base + signed(e, n)};
+    // Infinite ridge in the same metric frame for each clipped fragment.
+    // Limit its wall intersection segment to a disc enclosing this fragment.
+    let radius = 1;
+    for (const mesh of p['soma:mesh53']) for (const ring of mesh.ringsL93)
+      for (const [x, y] of ring) radius = Math.max(radius, 1 + Math.hypot(x - east, y - north));
+    const scale = radius / Math.hypot(dx, dy);
+    const ends = [-scale, scale].map(t => [east - dy*t, north + dx*t]);
+    return {shape: 'gabled', modelled: true, reason: 'estimated-lidar-gable',
+      eave: gable.low - base, breakLines: [ends], ridgeSide: signed,
+      heightAt: (e, n) => altitude - base - Math.abs(signed(e, n))};
+  }
+
+  // Split only the source triangles crossed by the ridge. Reuse their exact
+  // intersection vertices on both sides, keeping courtyards and tile cuts.
+  function splitRoof(triangles, plan, projector) {
+    if (!plan.ridgeSide) return triangles;
+    const result = [];
+    for (const tri of triangles) {
+      const d = tri.map(v => plan.ridgeSide(...projector.toMetric(v)));
+      if (Math.min(...d) >= -1e-8 || Math.max(...d) <= 1e-8) {
+        result.push(tri);
+        continue;
+      }
+      const left = [], right = [];
+      for (let i = 0; i < 3; i++) {
+        const j = (i+1)%3, a = tri[i], b = tri[j];
+        if (d[i] <= 1e-8) left.push(a);
+        if (d[i] >= -1e-8) right.push(a);
+        if (d[i]*d[j] < 0 && Math.min(Math.abs(d[i]), Math.abs(d[j])) > 1e-8) {
+          const t = d[i]/(d[i]-d[j]);
+          const point = [a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1])];
+          left.push(point);
+          right.push(point);
+        }
+      }
+      for (const side of [left, right]) for (let i = 2; i < side.length; i++)
+        result.push([side[0], side[i-1], side[i]]);
+    }
+    return result;
   }
 
   function adjust(record, p, dimension) {
@@ -87,6 +127,12 @@
       if (Number.isFinite(ground) && height >= 1.7 && height <= 150)
         return {...dimension, height, groundAltitude: ground / 10, heightSource: 'estimated-lidar-roof'};
     }
+    const partial = hints.partial[id];
+    if (partial && (record.cellId === hints.cell || record.cellId === 'V52-MC-E02-S04') && partial.coverageEligible === false &&
+        p['soma:geometry_sha256'] === partial.geometrySHA256 && p.building === 'yes' &&
+        !p.wall && p['building:levels'] == null)
+      return {...dimension, height: partial.height, groundAltitude: partial.groundNGF,
+        heightSource: 'estimated-partial-lidar'};
     if (!['yes', 'apartments'].includes(p.building)) return dimension;
     const estimate = data.estimates[id];
     if (!Number.isFinite(estimate) || estimate <= .05 || estimate > 1000) return dimension;
@@ -104,17 +150,22 @@
     } else if (facts.heightSource === 'estimated-nearby-kiosk') {
       facts.kiosk78 = {comparisonId: 'osm/way/69135715'};
       facts.sourceTags.craft = p.craft;
+    } else if (facts.heightSource === 'estimated-partial-lidar') {
+      facts.baseQuality = 'derived-lidar-dtm';
+      facts.partial78 = hints.partial[facts.id];
     } else if (facts.heightSource === 'estimated-lidar-roof') {
       const small = lidar.annexes[facts.id];
       const [top, , points, used, total, spread] = small || lidar.roofs[facts.id];
       facts.baseQuality = 'derived-lidar-dtm';
       facts.lidar78 = {class: 6, points, topNGF: top/10, spread: spread/10,
         coverage: small ? used : Math.round(100*used/total), direct: !!small};
-      const plane = lidar.profiles[facts.id];
+      const gable = lidar.gables[facts.id];
+      const plane = gable || lidar.profiles[facts.id];
       if (plane) {
         facts.heightKind = 'lidar-median';
-        facts.roof.quality = 'inferred-lidar-plane';
+        facts.roof.quality = gable ? 'inferred-lidar-gable' : 'inferred-lidar-plane';
         facts.lidar78.plane = plane;
+        facts.lidar78.gabled = !!gable;
       }
     } else if (['estimated-transit-shelter', 'estimated-lidar-shelter'].includes(facts.heightSource)) {
       if (facts.heightSource === 'estimated-lidar-shelter') facts.canopy78 = lidar.shelters[facts.id];
@@ -125,5 +176,5 @@
     }
   }
 
-  root.__SOMA_CENTRE_HEIGHTS__ = Object.freeze({references, adjoiningTop, adjust, roofPlan, describe});
+  root.__SOMA_CENTRE_HEIGHTS__ = Object.freeze({references, adjoiningTop, adjust, roofPlan, splitRoof, describe});
 })(globalThis);

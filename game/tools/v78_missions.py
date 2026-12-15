@@ -26,6 +26,10 @@ def patch_city(body, runtime):
         "path=v45FindRoute(zone.id,target,true);if(path.length<2)return false;",
         "path=v45FindRoute(zone.id,target,true);if(path.length<2){announce('Run indisponible : aucune liaison routière vers son arrivée depuis ce secteur.',4);return false;}",
         'race refusal gives feedback without changing any state')
+    body = once(body,
+        "if(route){route.hidden=!V45.settings.routePlanner||!info;window.__SOMA_PERF65__.domSet(route,'innerHTML',info?`<small>ITINÉRAIRE · ${info.hops} couture${info.hops>1?'s':''}</small><b>${WORLD.zones[info.next]?.title||info.next}</b><span>${info.portal?.code||'réseau urbain'} · ${info.label}</span>`:'')}",
+        "if(route){const guidance=v78Guidance45(info);route.hidden=!guidance;window.__SOMA_PERF65__.domSet(route,'innerHTML',guidance)}",
+        'guide the current hop or local objective in the existing itinerary panel')
     return once(body, 'function v45Setup(){', MARKER + '\n' + runtime + '\nfunction v45Setup(){', 'helpers live inside the existing45 owner')
 
 

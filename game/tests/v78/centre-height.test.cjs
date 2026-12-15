@@ -21,6 +21,7 @@ function render(entry, source, deps = env) {
 
 const ign = env.c.__SOMA_CENTRE_EAVES_DATA__;
 const lidar = env.c.__SOMA_CENTRE_LIDAR_DATA__;
+const hints = env.c.__SOMA_ROME_PARTIAL_DATA__;
 const roofs = {...lidar.roofs, ...lidar.annexes};
 
 test('new tables bind to the same cells and have disjoint sources', () => {
@@ -41,6 +42,16 @@ test('new tables bind to the same cells and have disjoint sources', () => {
   assert.equal(Object.keys(ign.registration).length, 13);
   assert.equal(Object.keys(lidar.annexes).length, 299);
   assert.equal(Object.keys(lidar.profiles).length, 363);
+  assert.equal(Object.keys(lidar.gables).length, 942);
+  for (const [id, gable] of Object.entries(lidar.gables)) {
+    const [, base, , used, total] = lidar.roofs[id];
+    const slope = Math.hypot(gable.dx, gable.dy);
+    assert.ok(!lidar.profiles[id] && !lidar.annexes[id]);
+    assert.ok(used >= 72 && used >= .9 * total && gable.heldP95 <= .18);
+    assert.ok(slope >= .1 && slope <= .6 && gable.low >= base / 10 + 1.7 - .005);
+    assert.ok(Math.abs(gable.high - gable.altitude) < .0051);
+    assert.ok(gable.low < gable.high && gable.high <= base / 10 + 150);
+  }
   for (const [id, profile] of Object.entries(lidar.profiles)) {
     assert.ok(lidar.roofs[id] && profile.low < profile.high && profile.heldP95 <= .18);
   }
@@ -111,9 +122,12 @@ test('Camas preserves matched eaves, detects the new sources and uses the actual
     let top = 0;
     for (let i = start*9; i < end*9; i += 9) {
       if (current.vertices[i+4] < .8) continue;
-      const expected = plane ? plane.altitude + plane.dx * (east + current.vertices[i] - plane.east)
-        + plane.dy * (north - current.vertices[i+2] - plane.north) :
-        facts.heightMeters + facts.baseAltitudeNGFMeters;
+      let expected = facts.heightMeters + facts.baseAltitudeNGFMeters;
+      if (plane) {
+        const projection = plane.dx * (east + current.vertices[i] - plane.east)
+          + plane.dy * (north - current.vertices[i+2] - plane.north);
+        expected = plane.altitude + (facts.lidar78.gabled ? -Math.abs(projection) : projection);
+      }
       assert.ok(Math.abs(current.vertices[i+1] - expected) < .00001, key);
       top++;
     }
@@ -194,7 +208,7 @@ test('Rue de Rome preserves footprints and distinguishes registered eaves, conve
   assert.equal(registered, 11);
   assert.deepEqual(counts, {
     'ign-bdtopo-height': 345, 'estimated-lidar-roof': 17,
-    'estimated-local-area': 15, 'estimated-nearby-kiosk': 1,
+    'estimated-local-area': 12, 'estimated-partial-lidar': 3, 'estimated-nearby-kiosk': 1,
   });
   for (const [id, height, altitude] of [['69135280', 14.7, 41], ['69140638', 6, 29.9]]) {
     const facts = objects.get('osm/way/' + id);
@@ -245,4 +259,117 @@ test('clipped LiDAR slope meets wall tops and continues across the tile seam', (
     return tops;
   });
   assert.ok([...a].filter(p => b.has(p)).length >= 2);
+});
+
+// Check the actual triangles, not just the inspector's description. Compare
+// projected area to the clipped source mesh and collect the shared tile edge.
+function romeRoof(tile, range, feature, seam) {
+  const {facts, start, end} = range;
+  const p = feature.properties;
+  assert.equal(facts.footprint.geometrySHA256, p['soma:geometry_sha256']);
+  assert.equal(facts.architecturalOneToOneCertified, false);
+  assert.equal(facts.roof.surveyed, false);
+  assert.equal(facts.baseQuality, 'derived-lidar-dtm');
+  assert.equal(facts.heightQuality, 'estimated');
+  const gable = lidar.gables[facts.id];
+  const v = tile.vertices, boundary = new Set(), ridge = new Set(), slopes = new Set();
+  let area = 0, peak = -Infinity;
+  for (let i = start*9; i < end*9; i += 27) {
+    if (v[i+4] < .8) continue;
+    const side = [];
+    for (let j = i; j < i+27; j += 9) {
+      const x = tile.centerL93[0] + v[j], y = tile.centerL93[1] - v[j+2], z = v[j+1];
+      const d = gable ? gable.dx*(x-gable.east) + gable.dy*(y-gable.north) : 0;
+      const expected = gable ? gable.altitude - Math.abs(d) : hints.partial[facts.id].topNGF;
+      assert.ok(Math.abs(z - expected) < .00002, facts.id);
+      if (Math.abs(y-seam) < .00002) boundary.add([x,z].map(n => n.toFixed(3)).join(','));
+      if (gable) {
+        if (Math.abs(d) < .00002) ridge.add([x,y].map(n => n.toFixed(3)).join(','));
+        else slopes.add(Math.sign(d));
+      }
+      peak = Math.max(peak, z);
+      side.push(d);
+    }
+    // No face may bridge both slopes, even when the ridge hits a tile edge.
+    assert.ok(Math.min(...side) >= -.00002 || Math.max(...side) <= .00002);
+    area += Math.abs((v[i+9]-v[i])*(v[i+20]-v[i+2]) - (v[i+18]-v[i])*(v[i+11]-v[i+2])) / 2;
+  }
+  const footprint = p['soma:mesh53'].reduce((sum, mesh) => sum + mesh.areaM2, 0);
+  assert.ok(Math.abs(area-footprint) < .005, facts.id);
+  if (gable) {
+    assert.deepEqual(facts.lidar78.plane, gable);
+    assert.equal(facts.lidar78.gabled, true);
+    assert.equal(facts.heightKind, 'lidar-median');
+    assert.equal(facts.roof.quality, 'inferred-lidar-gable');
+    assert.equal(facts.baseAltitudeNGFMeters, roofs[facts.id][1]/10);
+    assert.equal(slopes.size, 2);
+    assert.ok(ridge.size >= 2);
+    assert.ok(Math.abs(peak-gable.altitude) < .00002);
+  }
+  return boundary;
+}
+
+test('Rue de Rome keeps both roof slopes and three partial estimates continuous across S04/S05', () => {
+  const source = H.installed(['V52-MC-E02-S04', 'V52-MC-E02-S05'], world);
+  const seam = source.entries[0].tile.boundsL93[1];
+  const shared = 'osm/way/69122284', whole = 'osm/way/69140344';
+  const expected = {'osm/way/69130309': 7.223, 'osm/way/69141487': 4.056, 'osm/way/69141985': 2.916};
+  assert.deepEqual(Object.keys(hints.partial).sort(), Object.keys(expected).sort());
+  assert.equal(hints.pbf, data.pbf);
+  assert.equal(hints.sourceSHA256, lidar.sourcesSHA256);
+  assert.equal(hints.cellSHA256, data.cells[hints.cell]);
+  const [north, south] = source.entries.map((entry, index) => {
+    const tile = render(entry, source);
+    const ranges = new Map(tile.architecture71.ranges.map(r => [r.facts.id, r]));
+    const features = new Map(entry.layers.vector.featureCollection.features.map(f => [f.id, f]));
+    const edge = new Map();
+    for (const id of [shared, ...Object.keys(expected)]) {
+      const range = ranges.get(id), {facts} = range;
+      edge.set(id, romeRoof(tile, range, features.get(id), seam));
+      if (id === shared) continue;
+      const hint = hints.partial[id];
+      assert.deepEqual(facts.partial78, hint);
+      assert.equal(facts.heightSource, 'estimated-partial-lidar');
+      assert.equal(facts.heightMeters, expected[id]);
+      assert.equal(facts.baseAltitudeNGFMeters, hint.groundNGF);
+      assert.equal(hint.geometrySHA256, facts.footprint.geometrySHA256);
+      assert.equal(hint.coverageEligible, false);
+      assert.ok(!facts.lidar78 && !facts.ign78 && !roofs[id] && !ign.eaves[id]);
+      assert.ok(hint.points < hint.buildingPoints && hint.buildingPoints <= hint.totalPoints);
+      assert.equal(hint.strips.reduce((sum, band) => sum + band.points, 0), hint.points);
+      assert.ok(hint.stripCount >= 3 && hint.stripRange <= .3);
+      assert.ok(hint.p10NGF <= hint.topNGF && hint.topNGF <= hint.p90NGF);
+    }
+    if (index === 1) {
+      const range = ranges.get(whole);
+      assert.equal(range.facts.baseAltitudeNGFMeters, 18.1);
+      assert.equal(range.facts.lidar78.topNGF, 33.6);
+      assert.equal(range.facts.lidar78.plane.altitude, 34.551);
+      romeRoof(tile, range, features.get(whole), seam);
+    }
+    return edge;
+  });
+  for (const [id, points] of north) {
+    assert.equal(points.size, id === shared ? 3 : 2);
+    assert.deepEqual(points, south.get(id));
+  }
+});
+
+test('partial observations never override explicit heights, unrelated ways or changed geometry', () => {
+  const {adjust} = env.c.__SOMA_CENTRE_HEIGHTS__;
+  const record = H.installed([hints.cell], world).entries[0].layers.vector;
+  for (const key of Object.keys(hints.partial)) {
+    const p = record.featureCollection.features.find(f => f.id === key).properties;
+    const dimension = Object.freeze(env.F.dimension(p, 8));
+    assert.equal(adjust(record, p, dimension).heightSource, 'estimated-partial-lidar');
+    for (const change of [{'soma:geometry_sha256': 'changed'}, {building: 'kiosk'},
+                          {wall: 'no'}, {'building:levels': '2'}, {height: '12'}]) {
+      assert.notEqual(adjust(record, {...p, ...change}, dimension).heightSource, 'estimated-partial-lidar');
+    }
+    for (const source of ['osm-height', 'ign-bdtopo-height']) {
+      const measured = {...dimension, heightSource: source};
+      assert.equal(adjust(record, p, measured), measured);
+    }
+    assert.equal(adjust({...record, contentSHA256: 'changed'}, p, dimension), dimension);
+  }
 });
