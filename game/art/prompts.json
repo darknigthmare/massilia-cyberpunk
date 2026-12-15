@@ -641,6 +641,309 @@
       "faction": "Cellule NULL",
       "size": "1536x1024",
       "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : les souvenirs effacés reviennent en couleurs, slogan barré et remplacé par « Souvenez-vous de qui vous a loué. ». Effet piratage crédible et lisible."
+    },
+    {
+      "id": "affiche-kagami-shintai",
+      "kind": "affiche",
+      "district": "Akiba-Massilia",
+      "size": "1024x1536",
+      "prompt": "Affiche corporate verticale de Kagami Shintai Industries (鏡身体), zaibatsu d'androïdes : androïde au visage de porcelaine parfaite reflété dans un miroir brisé, chrome lavande (#cbb8ff), élégance froide. Texte : « KAGAMI SHINTAI » « 鏡身体 » et « Votre corps. Enfin à vous. » petit : « propriété définitive · micrologiciel sous licence ».",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Kagami Shintai Industries"
+    },
+    {
+      "id": "affiche-tsukumo",
+      "kind": "affiche",
+      "district": "Akiba-Massilia",
+      "size": "1024x1536",
+      "prompt": "Affiche sérigraphiée du collectif Tsukumo (付喪), réparateurs et netrunners : vieille lampe, radio et prothèse réparées mille fois qui s'éveillent avec des yeux lumineux verts (#7cf0a0), circuits imprimés, style zine. Texte : « TSUKUMO » « 付喪 » et « Ce qu'on répare cent fois finit par avoir une âme. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Tsukumo"
+    },
+    {
+      "id": "affiche-clan-kurogane",
+      "kind": "affiche",
+      "district": "Akiba-Massilia",
+      "size": "1024x1536",
+      "prompt": "Affiche sombre et élégante du Clan Kurogane (黒鉄) : salle de jeu en clair-obscur, jetons dorés (#d4a72c) empilés devant une main prothétique en fer noir posée sur un contrat. Ton grave. Texte : « KUROGANE » « 黒鉄 » et « Tout se gage. Même vous. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Clan Kurogane"
+    },
+    {
+      "id": "affiche-maison-hinode",
+      "kind": "affiche",
+      "district": "Akiba-Massilia",
+      "size": "1024x1536",
+      "prompt": "Affiche chaleureuse de la Maison Hinode (日の出), association de la diaspora : lanternes de papier flottant sur l'eau du Vieux-Port à l'aube, sanctuaire en bois rouge orangé (#ff8a5c), familles. Texte : « MAISON HINODE » « 日の出 » et « Ici, on se souvient de vous. » petit : « Fête des lanternes · Vieux-Port ».",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Maison Hinode"
+    },
+    {
+      "id": "logo-kagami",
+      "kind": "logo",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat de la faction « Kagami Shintai Industries » (鏡身体), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #cbb8ff avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « KAGAMI SHINTAI INDUSTRIES » en typographie sobre sous le symbole et les caractères « 鏡身体 ». Symbole : un miroir rond stylisé (kagami) dont le reflet est une silhouette humaine.",
+      "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
+      "faction": "Kagami Shintai Industries",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-tsukumo",
+      "kind": "logo",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat de la faction « Tsukumo » (付喪), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #7cf0a0 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « TSUKUMO » en typographie sobre sous le symbole et les caractères « 付喪 ». Symbole : une vieille lanterne en papier rapiécée d'un circuit imprimé et d'une vis, clin d'œil aux objets qui prennent une âme (tsukumogami). Pas de torii.",
+      "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
+      "faction": "Tsukumo",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-kurogane",
+      "kind": "logo",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat de la faction « Clan Kurogane » (黒鉄), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #d4a72c avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « CLAN KUROGANE » en typographie sobre sous le symbole et les caractères « 黒鉄 ». Symbole : un blason familial (kamon) en fer noir et or, anneau forgé entourant deux dés croisés et une main mécanique stylisée. Pas de torii.",
+      "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
+      "faction": "Clan Kurogane",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-hinode",
+      "kind": "logo",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat de la faction « Maison Hinode » (日の出), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #ff8a5c avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « MAISON HINODE » en typographie sobre sous le symbole et les caractères « 日の出 ».",
+      "style": "Identité graphique de faction pour l'interface d'un jeu : emblème seul, centré, isolé, vectoriel plat, contours nets, aucun décor, aucune scène, aucune rue, aucun halo, aucun effet de pixel, fond entièrement transparent. Aucun logo de marque réelle.",
+      "faction": "Maison Hinode",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "portrait-haruka-mizuno",
+      "kind": "portrait",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Haruka Mizuno, directrice des ventes Europe de Kagami Shintai, femme marseillaise d'origine japonaise, la cinquantaine, tailleur impeccable, iris optiques lavande discrets, sourire commercial maîtrisé. Éclairage d'accent #cbb8ff. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Kagami Shintai Industries",
+      "npc": "Haruka Mizuno"
+    },
+    {
+      "id": "portrait-kenji-arakawa",
+      "kind": "portrait",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Kenji « Bobine » Arakawa, maître-réparateur du collectif Tsukumo, homme marseillais d'origine japonaise, quarantaine, loupe binoculaire relevée sur le front, bras prothétique rafistolé de pièces dépareillées, câbles autour du cou. Éclairage d'accent #7cf0a0. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Tsukumo",
+      "npc": "Kenji Arakawa"
+    },
+    {
+      "id": "portrait-sayuri-kuroda",
+      "kind": "portrait",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Sayuri Kuroda, cheffe du Clan Kurogane, femme marseillaise d'origine japonaise, soixantaine, cheveux gris tirés, regard calme et dur, main gauche prothétique en fer noir finement gravée. Éclairage d'accent #d4a72c. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Clan Kurogane",
+      "npc": "Sayuri Kuroda"
+    },
+    {
+      "id": "portrait-akiko-hinode",
+      "kind": "portrait",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Akiko Hinode, gardienne du sanctuaire de la Maison Hinode, femme marseillaise d'origine japonaise, trentaine, vêtements simples de travail, lanterne de papier à la main, implant mémoriel discret à la tempe. Éclairage d'accent #ff8a5c. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Maison Hinode",
+      "npc": "Akiko Hinode"
+    },
+    {
+      "id": "portrait-kaguya",
+      "kind": "portrait",
+      "district": "Akiba-Massilia",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Kaguya, idole holographique de Kagami Shintai animée par une branche de l'IA VÉNUS : visage stylisé parfait et un peu trop symétrique, lignes de scan, regard qui semble lire le spectateur, troublant plutôt que séduisant, tenue de scène sobre. Éclairage d'accent #cbb8ff et magenta. Fond flou des escaliers néon du Cours Julien la nuit. Style peinture numérique réaliste et soignée. Aucun texte.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Kagami Shintai Industries",
+      "npc": "Kaguya"
+    },
+    {
+      "id": "pub-propriete-definitive",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité Kagami Shintai : androïde élégant qui tend une clé de cristal au spectateur, showroom immaculé. Texte : « PROPRIÉTÉ DÉFINITIVE » « 永久所有 » et « Fini les baux. Votre corps vous appartient. » petit : « micrologiciel kata sous licence ».",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Kagami Shintai Industries"
+    },
+    {
+      "id": "pub-idole-kaguya",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de concert pour l'idole holographique « KAGUYA » de Kagami : silhouette lumineuse sur scène, foule de bâtons lumineux, sobre. Texte : « KAGUYA · LIVE » « かぐや » et « Elle sait ce que vous voulez. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Kagami Shintai Industries"
+    },
+    {
+      "id": "pub-protocole-musubi",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité corporate apaisante du « PROTOCOLE MUSUBI » de Kagami : fils rouges lumineux reliant délicatement des poignets de personnes souriantes. Texte : « PROTOCOLE MUSUBI » « 結び » et « Ensemble, en harmonie. » petit : « synchronisation consentie ».",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Kagami Shintai Industries"
+    },
+    {
+      "id": "pub-rachat-de-bail",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité agressive de Kagami Shintai : contrat SÔMA déchiré en deux, main chromée lavande qui le remplace. Texte : « RACHAT DE BAIL » « 買い取り » et « Endetté chez SÔMA ? Kagami rachète votre corps. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Kagami Shintai Industries"
+    },
+    {
+      "id": "pub-reparation",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité artisanale du Passage Tsukumo : établi encombré, prothèse ouverte, fer à souder, lumière verte. Texte : « RÉPARATION TOUT IMPLANT » « 修理 » et « Même ceux que SÔMA a abandonnés. » petit : « Passage Tsukumo · Cours Julien ».",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Tsukumo"
+    },
+    {
+      "id": "pub-laisse-coupee",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité clandestine des Tsukumo : collier lumineux de télécommande corporatiste coupé net par une pince. Texte : « LAISSE COUPÉE » « 解放 » et « Désactivation à distance ? Plus jamais. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Tsukumo"
+    },
+    {
+      "id": "pub-arcade-echo",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de salle d'arcade rétro des Tsukumo : bornes d'arcade réparées où des échos numériques fantomatiques jouent. Texte : « ARCADE ÉCHO » « エコー » et « Les machines se souviennent de vous. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Tsukumo"
+    },
+    {
+      "id": "pub-salle-de-jeu",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité néon dorée d'une salle de jeu Kurogane : billes argentées en cascade, rangées de machines, éclat ambre. Texte : « SALLE KUROGANE » « 黒鉄遊技場 » et « La chance, ça se mérite. » petit : « crédit sur gage accepté ».",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Clan Kurogane"
+    },
+    {
+      "id": "pub-gage-somatique",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité froide et dérangeante du « GAGE SOMATIQUE » : vitrine de prêteur sur gage où sont exposés des bras et jambes prothétiques étiquetés. Texte : « GAGE SOMATIQUE » « 質 » et « Laissez-nous un bras. Repartez avec le reste. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Clan Kurogane"
+    },
+    {
+      "id": "pub-eveil-noir",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de drogue neuronale « ÉVEIL NOIR » : ampoule noire et dorée, pupille dilatée, éclats dorés. Texte : « ÉVEIL NOIR » « 黒覚醒 » et « Une nuit de plus. » petit : « charge neurale non garantie ».",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Clan Kurogane"
+    },
+    {
+      "id": "pub-fete-des-lanternes",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de la « FÊTE DES LANTERNES » de la Maison Hinode : centaines de lanternes flottant sur le Vieux-Port, Notre-Dame-de-la-Garde au loin. Texte : « FÊTE DES LANTERNES » « 灯籠流し » et « Pour les corps perdus et les noms effacés. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Maison Hinode"
+    },
+    {
+      "id": "pub-cantine-ramen",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité chaleureuse d'une cantine de la Maison Hinode : bol de ramen à la bouillabaisse fumant, comptoir de bois. Texte : « RAMEN BOUILLABAISSE » « ラーメン » et « Depuis trois générations au Cours Julien. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Maison Hinode"
+    },
+    {
+      "id": "pub-archives-memoire",
+      "kind": "pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour. Publicité de la Maison Hinode pour ses « ARCHIVES DE LA MÉMOIRE » : étagères de souvenirs en verre lumineux, une femme dépose une photo. Texte : « ARCHIVES DE LA MÉMOIRE » « 記憶 » et « Votre corps est loué. Vos souvenirs, non. »",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "faction": "Maison Hinode"
+    },
+    {
+      "id": "contrepub-propriete-definitive",
+      "kind": "contre-pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par les Tsukumo : glitch vert, la clé de cristal se révèle être une laisse, slogan barré et remplacé par « Propriété définitive. Comportement loué. » Effet piratage crédible et lisible.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "base": "pub-propriete-definitive",
+      "faction": "Tsukumo"
+    },
+    {
+      "id": "contrepub-protocole-musubi",
+      "kind": "contre-pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : les fils rouges deviennent des chaînes, sourires figés, slogan barré et remplacé par « Consenti par qui ? » ; symbole Ø. Effet piratage crédible et lisible.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "base": "pub-protocole-musubi",
+      "faction": "Cellule NULL"
+    },
+    {
+      "id": "contrepub-gage-somatique",
+      "kind": "contre-pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été recouvert par la Maison Hinode : lanternes peintes au pochoir, slogan barré et remplacé par « Votre bras n'est pas une marchandise. » petit : « refuge au sanctuaire Hinode ». Effet crédible et lisible.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "base": "pub-gage-somatique",
+      "faction": "Maison Hinode"
+    },
+    {
+      "id": "contrepub-idole-kaguya",
+      "kind": "contre-pub",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par les Tsukumo : le visage de l'idole se décompose en code, slogan barré et remplacé par « Elle sait ce que VOUS voulez. Elle le vend. » Effet piratage crédible et lisible.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations.",
+      "base": "pub-idole-kaguya",
+      "faction": "Tsukumo"
+    },
+    {
+      "id": "chargement-akiba",
+      "kind": "chargement",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du quartier « Akiba-Massilia » au Cours Julien de Marseille augmentée : escaliers monumentaux couverts d'écrans et de lanternes, passages de pièces détachées, habitants, pluie, de nuit. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte lisible au premier plan.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations."
+    },
+    {
+      "id": "keyart-akiba-massilia",
+      "kind": "illustration",
+      "district": "Akiba-Massilia",
+      "size": "1536x1024",
+      "prompt": "Illustration key art panoramique : le Cours Julien transformé en Akiba-Massilia, vue plongeante depuis le haut des escaliers, enseignes bilingues japonais/français, vitrines d'androïdes Kagami, salle de jeu Kurogane dorée, sanctuaire Hinode orangé, marché Tsukumo vert, la mer et Notre-Dame-de-la-Garde au loin, nuit pluvieuse.",
+      "style": "Marseille augmentée en 2197, quartier japonais du Cours Julien (« Akiba-Massilia ») : escaliers et terrasses du Cours Julien, pierre calcaire chaude, street art marseillais, passages couverts d'écrans, câbles, lanternes, néons cyan, magenta et ambre, pluie minérale, nuit. Graphisme in-lore crédible. Inscriptions bilingues : japonais correct (kanji et kana) pour l'ambiance des enseignes, et français lisible pour le texte principal du joueur. Aucun logo de marque réelle, aucune personne réelle, pas de caricature ni de cliché exotique : des habitants marseillais d'origine japonaise depuis trois générations."
     }
   ]
 }

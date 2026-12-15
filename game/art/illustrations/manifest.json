@@ -29,6 +29,18 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "affiche-clan-kurogane": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "base": null,
+    "npc": null,
+    "faction": "Clan Kurogane",
+    "district": "Akiba-Massilia",
+    "file": "affiche-clan-kurogane.webp",
+    "sha256": "1c3a81cfd6d81e092992f706934a1ce6dc98f3a44f78f6a2136731243aa43f48",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "affiche-directoire-euromed": {
     "kind": "affiche",
     "size": "1024x1536",
@@ -39,6 +51,18 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "affiche-kagami-shintai": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "base": null,
+    "npc": null,
+    "faction": "Kagami Shintai Industries",
+    "district": "Akiba-Massilia",
+    "file": "affiche-kagami-shintai.webp",
+    "sha256": "af5d9490724828addd7239561986dfb45893d65416b2adc4361df1dc7be0307a",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "affiche-maison-dif": {
     "kind": "affiche",
     "size": "1024x1536",
@@ -46,6 +70,18 @@
     "district": "Prison d’If",
     "file": "affiche-maison-dif.webp",
     "sha256": "0a738296e061126abcd156ee4bc8e567a5fed2bbe5ee6282270bbdadebf703c8",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-maison-hinode": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "base": null,
+    "npc": null,
+    "faction": "Maison Hinode",
+    "district": "Akiba-Massilia",
+    "file": "affiche-maison-hinode.webp",
+    "sha256": "a4d3bceddf4d9dcfe270a16f4adf0c693788e5ee15425014a69afa760b4d2287",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -76,6 +112,30 @@
     "district": "Couronne Phocéenne",
     "file": "affiche-soma-concessions.webp",
     "sha256": "2a5b2d561cc1052b4f39c14c93a874c1c216b5b4bac371e3f08569c33f7219b0",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "affiche-tsukumo": {
+    "kind": "affiche",
+    "size": "1024x1536",
+    "base": null,
+    "npc": null,
+    "faction": "Tsukumo",
+    "district": "Akiba-Massilia",
+    "file": "affiche-tsukumo.webp",
+    "sha256": "b74ae3c1d711ae819f649ebc178296b27486df4fc27b724bdd5693e67ae5c252",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "chargement-akiba": {
+    "kind": "chargement",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": null,
+    "district": "Akiba-Massilia",
+    "file": "chargement-akiba.webp",
+    "sha256": "326d518bfb716ba1229ddb24df092960b4e5e00f9ce0ba261833f95dfa60a76d",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -235,6 +295,30 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "contrepub-gage-somatique": {
+    "kind": "contre-pub",
+    "size": "1536x1024",
+    "base": "pub-gage-somatique",
+    "npc": null,
+    "faction": "Maison Hinode",
+    "district": "Akiba-Massilia",
+    "file": "contrepub-gage-somatique.webp",
+    "sha256": "5af14a358ce914b4e54eae02881820bcdb62dce9d0ff5e0994fe59e628c81e8b",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "contrepub-idole-kaguya": {
+    "kind": "contre-pub",
+    "size": "1536x1024",
+    "base": "pub-idole-kaguya",
+    "npc": null,
+    "faction": "Tsukumo",
+    "district": "Akiba-Massilia",
+    "file": "contrepub-idole-kaguya.webp",
+    "sha256": "a3056d6442fef451a499975ba1f9bb3a22610638a9ab3e4db7c571d5758ea80b",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "contrepub-mobilite-belvedere": {
     "kind": "contre-pub",
     "size": "1536x1024",
@@ -256,6 +340,30 @@
     "district": null,
     "file": "contrepub-neo-massilia-simulee.webp",
     "sha256": "b6d9cc4ed7e87142394c5107076a965462dcd9cba3982f7457574b55b478bcb1",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "contrepub-propriete-definitive": {
+    "kind": "contre-pub",
+    "size": "1536x1024",
+    "base": "pub-propriete-definitive",
+    "npc": null,
+    "faction": "Tsukumo",
+    "district": "Akiba-Massilia",
+    "file": "contrepub-propriete-definitive.webp",
+    "sha256": "c361bfd2068de8e1ccc9a892c0103e7cede51597fc141c88007bf3f5945d8724",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "contrepub-protocole-musubi": {
+    "kind": "contre-pub",
+    "size": "1536x1024",
+    "base": "pub-protocole-musubi",
+    "npc": null,
+    "faction": "Cellule NULL",
+    "district": "Akiba-Massilia",
+    "file": "contrepub-protocole-musubi.webp",
+    "sha256": "a667d3f808caec3819029b40a74763f3d11f955f411906dfdfd298608d13c183",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -292,6 +400,18 @@
     "district": null,
     "file": "contrepub-tampon-mnesique.webp",
     "sha256": "e0a5d386d9513dd9be29c5331c7f869a35700a35626c6babd2339edb63e68038",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "keyart-akiba-massilia": {
+    "kind": "illustration",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": null,
+    "district": "Akiba-Massilia",
+    "file": "keyart-akiba-massilia.webp",
+    "sha256": "86a87af99b9c5a3a3e36fcebbd694c2e22b0797aa60cd814479a2ddf21fbde49",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -363,6 +483,18 @@
     "model": "gpt-image-2.6-flare",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "logo-hinode": {
+    "kind": "logo",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Maison Hinode",
+    "district": "Akiba-Massilia",
+    "file": "logo-hinode.webp",
+    "sha256": "b10623e345e3b9bd801fe26b7a726558646e81083bdc92e4f8e702c0379a2c47",
+    "model": "gpt-image-2.6-flare",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "logo-if": {
     "kind": "logo",
     "size": "1024x1024",
@@ -372,6 +504,30 @@
     "district": "Prison d’If",
     "file": "logo-if.webp",
     "sha256": "fd31f75e0afc05055693240c4784f8851adfb2205a0b844f34dc3306b2a41142",
+    "model": "gpt-image-2.6-flare",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "logo-kagami": {
+    "kind": "logo",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Kagami Shintai Industries",
+    "district": "Akiba-Massilia",
+    "file": "logo-kagami.webp",
+    "sha256": "fa1ea22c1fa9883616a7adc424f2604b53bb4cf26d6089c5f69f4153b68b0178",
+    "model": "gpt-image-2.6-flare",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "logo-kurogane": {
+    "kind": "logo",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Clan Kurogane",
+    "district": "Akiba-Massilia",
+    "file": "logo-kurogane.webp",
+    "sha256": "489e60b1eca2e27390993f7120a19887d6a78cde50e1398ddbf0348e7bf70385",
     "model": "gpt-image-2.6-flare",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -399,6 +555,18 @@
     "model": "gpt-image-2.6-flare",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "logo-tsukumo": {
+    "kind": "logo",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Tsukumo",
+    "district": "Akiba-Massilia",
+    "file": "logo-tsukumo.webp",
+    "sha256": "f5a77518f2328ef2c7a161bfb4387f8f92d546e395ad8467ef00e7b6069daca2",
+    "model": "gpt-image-2.6-flare",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "logo-velours": {
     "kind": "logo",
     "size": "1024x1024",
@@ -420,6 +588,18 @@
     "district": "Prison d’If",
     "file": "portrait-aicha-ben-salem.webp",
     "sha256": "296ee0fb8ce503b17cefb8fcbc91ee309515c18d8008d3367d3cfd683bc44efe",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "portrait-akiko-hinode": {
+    "kind": "portrait",
+    "size": "1024x1024",
+    "base": null,
+    "npc": "Akiko Hinode",
+    "faction": "Maison Hinode",
+    "district": "Akiba-Massilia",
+    "file": "portrait-akiko-hinode.webp",
+    "sha256": "763c45537beee8b165941a2d55aba9a6b100706abbb3aea5361a34507039961e",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -447,6 +627,18 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "portrait-haruka-mizuno": {
+    "kind": "portrait",
+    "size": "1024x1024",
+    "base": null,
+    "npc": "Haruka Mizuno",
+    "faction": "Kagami Shintai Industries",
+    "district": "Akiba-Massilia",
+    "file": "portrait-haruka-mizuno.webp",
+    "sha256": "9b81002d3fd03bd14bec453937edcba1c8440240fc3f94faf4df2a0126b68c2b",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "portrait-jeanne-doria": {
     "kind": "portrait",
     "size": "1024x1024",
@@ -456,6 +648,30 @@
     "district": "Notre-Dame Relais",
     "file": "portrait-jeanne-doria.webp",
     "sha256": "750ee4eccac6f40c9ebbc596d6ba58984547ed26ede4eb66869fdf6b5310111c",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "portrait-kaguya": {
+    "kind": "portrait",
+    "size": "1024x1024",
+    "base": null,
+    "npc": "Kaguya",
+    "faction": "Kagami Shintai Industries",
+    "district": "Akiba-Massilia",
+    "file": "portrait-kaguya.webp",
+    "sha256": "2fd807b64a1aec85fa1a47b91902e0c3a7fd65655d3c13ae293c120929731b33",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "portrait-kenji-arakawa": {
+    "kind": "portrait",
+    "size": "1024x1024",
+    "base": null,
+    "npc": "Kenji Arakawa",
+    "faction": "Tsukumo",
+    "district": "Akiba-Massilia",
+    "file": "portrait-kenji-arakawa.webp",
+    "sha256": "6e283a4412d2ab3e98cb7a3ee4487e21a04dca1540ea2fad82fa979cde801944",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -480,6 +696,18 @@
     "district": "Station Zéro",
     "file": "portrait-mireille-cassar.webp",
     "sha256": "64b6252c8e71d9c5a766280f85dae536d9b4db99961d9c0b6692773aebd2a24d",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "portrait-sayuri-kuroda": {
+    "kind": "portrait",
+    "size": "1024x1024",
+    "base": null,
+    "npc": "Sayuri Kuroda",
+    "faction": "Clan Kurogane",
+    "district": "Akiba-Massilia",
+    "file": "portrait-sayuri-kuroda.webp",
+    "sha256": "da629090a745ec9e0acd2c571b5de7bb61b5665989271e910941db7ac29295d4",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -516,6 +744,30 @@
     "district": "Calanques Noires",
     "file": "portrait-ysee-arnaud.webp",
     "sha256": "a64e05c47f5400105b80fdb48a83f8ba8a47b29e4b584a05d45fb4b5331b26d1",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-arcade-echo": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Tsukumo",
+    "district": "Akiba-Massilia",
+    "file": "pub-arcade-echo.webp",
+    "sha256": "5defebd21d806c6a9e55631e2ecf0efbc6c7c34098b49e9914a7255d8169714f",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-archives-memoire": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Maison Hinode",
+    "district": "Akiba-Massilia",
+    "file": "pub-archives-memoire.webp",
+    "sha256": "a31e274c56f91fd4896f67282d861d461b1a419f4a7fdd76b85adcdd9472cfd0",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -564,6 +816,18 @@
     "district": "Couronne Phocéenne",
     "file": "pub-cadastre-des-corps.webp",
     "sha256": "d456d9334487f8931368dfa032fd8fbf331ac663fd06c2118b1ff4c50e6b975c",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-cantine-ramen": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Maison Hinode",
+    "district": "Akiba-Massilia",
+    "file": "pub-cantine-ramen.webp",
+    "sha256": "38e63cf4b277a87397e1977eeb6e45aadeac387d345e591c34d38a3ee843cdf9",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -695,6 +959,42 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "pub-eveil-noir": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Clan Kurogane",
+    "district": "Akiba-Massilia",
+    "file": "pub-eveil-noir.webp",
+    "sha256": "eabe9b4b1477d0d33fdf1768fad82b2cc06d0232d67a658b6ed44714df85a3e6",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-fete-des-lanternes": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Maison Hinode",
+    "district": "Akiba-Massilia",
+    "file": "pub-fete-des-lanternes.webp",
+    "sha256": "3bf781782dda8a025cebf6606068bc3285adad6761206e6dc18831d709f81009",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-gage-somatique": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Clan Kurogane",
+    "district": "Akiba-Massilia",
+    "file": "pub-gage-somatique.webp",
+    "sha256": "2a7d89d4b4b912b4142fe365629bd19c5b7e126af5ef006a40d7a28c20587531",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "pub-gel-somatique": {
     "kind": "pub",
     "size": "1536x1024",
@@ -704,6 +1004,30 @@
     "district": "Aubagne Forge",
     "file": "pub-gel-somatique.webp",
     "sha256": "24b9bec037a8bc73f46309171c2c67a24286c66713e955feee21770f17e5ae89",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-idole-kaguya": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Kagami Shintai Industries",
+    "district": "Akiba-Massilia",
+    "file": "pub-idole-kaguya.webp",
+    "sha256": "5965abcdf2c0365679a9082421c2625e208314345fc8f88ed4e4960efffb1aba",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-laisse-coupee": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Tsukumo",
+    "district": "Akiba-Massilia",
+    "file": "pub-laisse-coupee.webp",
+    "sha256": "62e74a155e9e8f664bedfa03c73e1c9698d1d1f02b5060db6d632a6815030019",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -787,6 +1111,18 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "pub-propriete-definitive": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Kagami Shintai Industries",
+    "district": "Akiba-Massilia",
+    "file": "pub-propriete-definitive.webp",
+    "sha256": "e0952e77e9c4764731fb1b26428b302d2f058ef8fd8f2dc5aac22f8eff2eb0b0",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "pub-protheses-reemploi": {
     "kind": "pub",
     "size": "1536x1024",
@@ -796,6 +1132,30 @@
     "district": "Aubagne Forge",
     "file": "pub-protheses-reemploi.webp",
     "sha256": "ce641e91e7598782fb62e8cecdb7c303a6dab253efdcb7e24725caff2073cdf0",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-protocole-musubi": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Kagami Shintai Industries",
+    "district": "Akiba-Massilia",
+    "file": "pub-protocole-musubi.webp",
+    "sha256": "4af1d90577cc28433b5daa450f61664417d84f614d7e6e8262922612b19c19db",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-rachat-de-bail": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Kagami Shintai Industries",
+    "district": "Akiba-Massilia",
+    "file": "pub-rachat-de-bail.webp",
+    "sha256": "8c2660cdb2c2454e6226e20f6b2ef7ca30c9d13104025aff19d22debeac964f9",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -820,6 +1180,18 @@
     "district": "Couronne Phocéenne",
     "file": "pub-recouvrement-amiable.webp",
     "sha256": "65e922405941aa173676ee4825e8ca4c5d502f3bb666db646930bc88ea38f5bf",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-reparation": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Tsukumo",
+    "district": "Akiba-Massilia",
+    "file": "pub-reparation.webp",
+    "sha256": "f20cf4c0289ff6df8cebf21dd93ef7d419e978c959bb36f6c73b55378f1ba55c",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -856,6 +1228,18 @@
     "district": "Docks de Velours",
     "file": "pub-revue-velours.webp",
     "sha256": "912d9259591ba280050d33c26d1a0a9f68aa16d9edfc1b03f1aa75e535c3b255",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "pub-salle-de-jeu": {
+    "kind": "pub",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "Clan Kurogane",
+    "district": "Akiba-Massilia",
+    "file": "pub-salle-de-jeu.webp",
+    "sha256": "299477578da52844d94239d2f23cd49514dc987b10bea21e271de5081219087c",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },

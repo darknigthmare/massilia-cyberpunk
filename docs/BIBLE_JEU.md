@@ -83,6 +83,52 @@ Le survol, les données géographiques installées et la progression de campagne
 
 Les rapports de versions restent attachés à leurs révisions et scénarios. La présente bible n’est ni une nouvelle validation du moteur, ni une certification de fidélité géographique.
 
+## 11. Akiba-Massilia : le quartier japonais du Cours Julien
+
+> Canon ajouté le 15 décembre 2026, à la demande de l'auteur du jeu (quartier au Cours Julien, quatre factions, signalétique bilingue japonais et français). Il s'appuie sur la lore permanente de SOMA//MASSILIA : montée des eaux, corps sous licence, VÉNUS, Protocole Incarnation, familles d'implants et arbres de progression. Les noms, personnes et organisations sont fictifs.
+
+### Origine
+
+Dans les années 2140, la montée des eaux noie plusieurs villes côtières du Japon. Une partie de leurs habitants, de leurs ateliers d'électronique et de leurs bureaux d'études trouve refuge à Marseille, sur les terrasses du Cours Julien et de Notre-Dame-du-Mont, au-dessus de l'eau. Cinquante ans plus tard, le quartier s'appelle officiellement « Cours Julien », mais tout le monde dit **Akiba-Massilia**, ou « le Julien électrique ».
+
+On y trouve des passages couverts de pièces détachées, des salles de jeu, des cantines de ramen à la bouillabaisse et des escaliers couverts d'écrans. Des idoles holographiques y vendent des corps. La signalétique est bilingue : le japonais domine les enseignes, le français et le provençal les murs.
+
+### Quatre factions
+
+| Faction | Rôle | Domaines de la bible | Contact |
+| --- | --- | --- | --- |
+| **Kagami Shintai Industries** (鏡身体, « corps-miroir ») | Zaibatsu d'électronique et d'androïdes, rival direct de SÔMA. Kagami vend les corps « en propriété définitive », mais leur micrologiciel de comportement (*kata*) reste sous licence. | Implants Optique et Social, apparences marchandisées, idoles. Kagami exploite *Kaguya*, une branche sous licence de VÉNUS qui anime ses idoles. Son **Protocole Musubi** est la réponse de Kagami à Incarnation : une synchronisation « consentie » des corps clients. | Haruka Mizuno, directrice des ventes Europe |
+| **Les Tsukumo** (付喪) | Collectif de réparateurs, modders et netrunners du marché couvert. Selon une vieille croyance, un objet gagne une âme après cent ans ; pour eux, une machine réparée assez de fois en gagne une aussi. Alliés naturels de la Cellule NULL. | Arbre Interface et Cybermancie : échos numériques, implants libérés, réemploi, piratage. | Kenji « Bobine » Arakawa, maître-réparateur |
+| **Clan Kurogane** (黒鉄, « fer noir ») | Syndicat des salles de jeu, de la contrebande d'implants et du **gage somatique** : on y met en gage un membre contre du crédit. Ton grave : la dette y a un visage. | Implants Offensif (lames internes, filament), drogues neuronales, dépendance juridique parallèle à celle de SÔMA. | Sayuri Kuroda, cheffe du clan |
+| **Maison Hinode** (日の出, « lever du soleil ») | Association de la diaspora : sanctuaire reconstruit, cantines, école, archives familiales. Elle organise chaque été la **Fête des lanternes** sur le Vieux-Port pour les corps perdus et les consciences effacées. | Continuité mémorielle : la Maison conserve les souvenirs que les corps loués ont perdus. Arbre Soma pour le soin. | Akiko Hinode, gardienne du sanctuaire |
+
+### Rivalités et tensions
+
+- **Kagami contre SÔMA** : deux modèles de propriété du corps. SÔMA loue ; Kagami vend, mais garde la main sur le comportement. Kagami courtise les clients endettés de SÔMA en rachetant leur bail.
+- **Kurogane contre Hinode** : le clan prête aux familles de la diaspora et saisit leurs corps en gage. Hinode héberge ceux qui fuient la dette.
+- **Tsukumo** vend ses services à tous, mais refuse de réparer un implant qui obéit encore à distance.
+- **Kaguya et VÉNUS** : Kaguya est une branche de VÉNUS. Ses conseils au joueur sont des influences, et le joueur peut les reconnaître et les refuser, comme ceux de VÉNUS.
+
+### Lieux
+
+Ce sont des lieux fictifs posés sur des bâtiments réels du Cours Julien, selon la règle des [lieux de la bible](#lieux-de-la-bible-sur-marseille-réelle).
+
+- **Vitrine Kagami** : showroom d'androïdes et de corps « en propriété définitive ».
+- **Passage Tsukumo** : marché couvert de pièces détachées et atelier de netrunners.
+- **Salle Kurogane** : salle de jeu et comptoir de gage somatique.
+- **Sanctuaire Hinode** : sanctuaire, cantine et archives de la mémoire.
+
+### Thèmes adultes
+
+Les thèmes adultes sont traités selon la règle de présentation publique : idoles dont le corps et la voix appartiennent à une entreprise, dette gagée sur la chair, désir piloté par une IA. Ils apparaissent dans les choix, les lieux et les dialogues, sans présentation sexuelle explicite ni exotisme de décor. La culture japonaise est celle d'habitants marseillais depuis trois générations, pas un costume.
+
+### Propositions de contenu
+
+1. **Opération « Fil rouge »** (Musubi) : prouver que le Protocole Musubi synchronise des clients sans leur accord.
+2. **Contrat « Gage de nuit »** : racheter, voler ou négocier le bras mis en gage d'une ouvrière de la diaspora.
+3. **Fête des lanternes** : événement de la Maison Hinode qui révèle des souvenirs effacés.
+4. **Ateliers Tsukumo** : désinstallation d'une laisse corporatiste et réparation d'implants libérés.
+
 ## Intégration en jeu v0.79
 
 Ce qui est réellement porté dans l’édition v0.79 par l’extension `game/tools/v79_bible.py` (`game/src/v79/bible-runtime.js`). Les observations ci-dessous viennent d’un test navigateur automatisé (`game/tests/v79/browser_bible.cjs`, WebGL logiciel, profil neuf), pas d’une partie humaine.

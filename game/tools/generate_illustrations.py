@@ -25,7 +25,8 @@ def generate(spec, style, model):
     """Génère une image ; `base` (id existant) la dérive par l'endpoint d'édition."""
     fields = {
         "model": spec.get("model", model),
-        "prompt": f"{spec['prompt']}\n\nDirection artistique : {style}",
+        # A per-item "style" (e.g. the bilingual Akiba-Massilia quarter) replaces the global one.
+        "prompt": f"{spec['prompt']}\n\nDirection artistique : {spec.get('style', style)}",
         "size": spec["size"],
         "quality": "high",
         "output_format": "webp",

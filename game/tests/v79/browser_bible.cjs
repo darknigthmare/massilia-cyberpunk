@@ -46,7 +46,8 @@ for(let i=2;i<process.argv.length;i+=2){
       await page.goto(opts.url,{waitUntil:'domcontentloaded'});
       await start();
       const s=await page.evaluate(()=>window.__SOMA_BIBLE79__.snapshot());
-      assert.equal(s.newPersistenceDomain,false);assert.deepEqual(s.codexPages,['canon','guide']);
+      assert.equal(s.newPersistenceDomain,false);// Other extensions (landmarks) may register further Codex pages after these two.
+      assert.deepEqual(s.codexPages.slice(0,2),['canon','guide']);
       assert.deepEqual(s.options,{uiTextScale:1,highContrast:false,reduceMotion:false,attackCues:true});return s;
     });
     await step('codex-canon-tab-readable',async()=>{
