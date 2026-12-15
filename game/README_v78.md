@@ -14,6 +14,26 @@ python3 lancer.py --no-browser
 
 Sous Windows, utiliser `LANCER_JEU.cmd`. La préparation du jeu livré ne télécharge pas de données géographiques. Les outils GIS et Node.js restent facultatifs pour jouer. Après préparation, `python3 game/tools/serve_v78.py --no-browser --port 8790` sert la campagne et le survol courants.
 
+## Vie de quartier et commandes
+
+Au démarrage, les flèches parcourent les huit commandes de l’accueil. **Entrée** valide la sélection. Choisissez **Explorer Marseille réelle** pour rejoindre le centre ou **Reprendre** pour retrouver la campagne. Le survol reste une vue indépendante.
+
+| En jeu | Commande | Effet |
+| --- | --- | --- |
+| À pied | **Fin** ou **Détails** | Alterner entre la visière allégée et toutes les lectures. Le guidage actif reste visible. |
+| Inventaire | **I** | Lire le poids et le volume occupés, le contenu du sac et les équipements portés. |
+| Conversation | **E**, puis **Demander son chemin** | Un passant disponible désigne un repère proche pendant quatre secondes. Les distances sont à vol d’oiseau. |
+| Police municipale | **Échap → Objets trouvés**, ou **J → Terrain** | Accepter un dossier à pied, dans une rue dégagée. |
+| Véhicule routier | **↑** à partir de 10 km/h, instruments affichés | Mémoriser la vitesse actuelle. Chaque pression suivante sur **↑** ou **↓** ajuste la consigne de 5 km/h. |
+
+**La tournée des objets trouvés.** Rejoignez la balise turquoise et utilisez **E**. Revenez à la borne ambre au départ. Comparez les témoignages avec l’indice trouvé sur l’objet. Une erreur laisse la possibilité de reprendre la comparaison. Si un autre personnage est plus proche, rouvrez **Objets trouvés** à proximité de la balise. L’itinéraire GPS existant reste prioritaire. L’appareil photo, la mallette et le carnet ont chacun leur propriétaire. La progression du bureau dure le temps de la session. Quitter le secteur rend le dossier actif au bureau.
+
+**Sur la route.** Le régulateur agit sur l’accélération et laisse la priorité au conducteur. Il laisse ralentir le véhicule sur son élan quand on réduit la consigne. Freiner, mettre le jeu en pause, changer de secteur, quitter le véhicule ou masquer les instruments coupe la consigne. La fonction est réservée aux trajets routiers.
+
+**Dans la rue.** Jusqu’à trois duos de passants ordinaires se rapprochent sur les trottoirs proches. Les conversations s’interrompent sous une pluie soutenue. Les voitures civiles ont des vitres inclinées, des roues animées par le déplacement et des feux qui varient avec l’heure. Les véhicules éloignés conservent leurs modèles simplifiés. Le ciel de la campagne suit la perspective de la caméra, l’heure et la brume. Il s’agit d’une interprétation artistique.
+
+L’[illustration d’accueil](data/v78/harbour.webp) a été générée pour ce jeu avec le générateur d’images d’OpenAI. Elle représente un Vieux-Port fictif. Le titre vectoriel, les commandes et les indicateurs sont dessinés par le jeu. Le fichier WebP et la [feuille de style](data/v78/terminal.css) sont intégrés dans la campagne hors ligne. Cette mise à jour conserve les données géographiques du centre et le domaine de sauvegarde existant.
+
 ## Portée
 
 La campagne physique conserve 168 cellules et 10,5 km² du centre. Le survol indépendant utilise les données installées des 92 communes ; une copie Git seule annonce le centre partiel. Le cache métropolitain lourd reste hors Git. La restitution architecturale complète à 1:1 et la traversée physique de toute la métropole restent à réaliser.
@@ -151,19 +171,40 @@ Le transfert métrique55 disposait d’un rollback incomplet : une erreur pouvai
 
 La compensation persistante utilise les propriétaires natifs et reste limitée par une éventuelle erreur durable de stockage. Elle ne constitue pas une annulation globale des visites, découvertes et récompenses gérées par les autres systèmes.
 
-## Validation des toitures, des matières et du guidage
+## Validation de la campagne, des matières et du guidage
 
-Après préparation, ces tests couvrent les deux rendus, les raccords, les passages et les interactions locales. Les trois derniers utilisent le serveur du jeu sur le port 8765, Chromium et Playwright.
+Après préparation, ces tests couvrent les deux rendus, les raccords, les passages et les interactions locales. Les six derniers utilisent le serveur du jeu sur le port 8765, Chromium et Playwright.
 
 ```sh
 python3 -B -m unittest discover -s game/tests/v78 -p 'test_*.py'
 node --test --test-concurrency=2 game/tests/v78/*.test.cjs
+node game/tests/v78/browser_harbour.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 200000
+node game/tests/v78/browser_neighbourhood.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 200000
+node game/tests/v78/browser_return.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 200000
 node game/tests/v78/browser_guidance.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html
 node game/tests/v78/browser_port.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html
 node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html
 ```
 
+Le [contrôle de l’accueil](tests/v78/browser_harbour.cjs) utilise quatre formats d’écran, ouvre la campagne au clavier, contrôle la visière, l’inventaire et les trois restitutions, puis compare des échantillons WebGL du ciel. Les marches utilisent le déplacement du moteur avec orientation automatique vers la balise. Le [contrôle de quartier](tests/v78/browser_neighbourhood.cjs) place la caméra près d’un passant puis sur une moto à l’arrêt pour isoler les interactions et les consignes de vitesse. Le [contrôle de reprise](tests/v78/browser_return.cjs) vérifie que le jeu conserve la progression de la campagne sans enregistrer la consigne de conduite, le mode de visière ou le dossier temporaire. Ces essais utilisent des profils locaux jetables.
+
 Le scénario de guidage place la moto à chaque passage pour tester les indications de direction. Le [scénario de conduite du Port](tests/v78/browser_port.cjs) sélectionne le premier point à pied puis démarre la moto à 12 m de NM-0031. Il enchaîne trois passages avec les touches W, S, Espace et W par pas de 1/60 s. Après le retour en marche arrière, le freinage couvre les 1,1 s de délai avant la reprise. La moto rejoint ensuite NM-0048 et NM-0041 avec les commandes de direction, d’accélération et de freinage par pas de 1/30 s. Les coordonnées intermédiaires servent de cibles de pilotage. La position et la vitesse restent sous le contrôle du moteur. Le test vérifie les quatre points, l’absence de choc, le gain de 280 crédits, la victoire et l’arrêt du guidage. Il distingue l’usure environnementale de la Corniche des dégâts par collision. Le chronomètre mesure le temps simulé depuis un départ préparé dans le garage.
+
+### Résultats de la mise à jour des rues
+
+La campagne vérifiée fait 67 969 025 octets, soit 604 385 octets de plus que la révision `eccac78` (+0,90 %). L’empreinte SHA-256 du survol est inchangée. Les 27 fichiers d’origine et les 168 cellules du centre ont été conservés.
+
+| Contrôle | Résultat observé |
+| --- | --- |
+| Python | 79 réussites sur 79 |
+| JavaScript | 120 réussites sur 121, un test de six toitures ignoré en l’absence du cache métropolitain complet |
+| Accueil, inventaire et service municipal | 7 étapes sur 7, huit commandes sur quatre formats d’écran et trois objets restitués |
+| Quartier et conduite | 4 étapes sur 4, trois repères proposés, consignes de 18, 23 puis 18 km/h et désactivation au freinage |
+| Reprise de la partie | 4 étapes sur 4, même secteur et mêmes crédits après rechargement, dossier temporaire remis à zéro |
+| Guidage | 12 étapes sur 12, un seul compteur de vitesse |
+| Boucle du Port | 3 étapes sur 3, quatre points de contrôle, cinq franchissements sans collision et 280 crédits en 39,58 secondes simulées |
+
+Ces cinq scénarios utilisent Chromium 156 et WebGL logiciel. Ils contrôlent des séquences précises. Ils ne mesurent ni la fréquence d’images sur un GPU de joueur ni l’achèvement de toute la campagne. Le scénario géographique séparé `browser_centre.cjs` n’a pas été relancé pour cette mise à jour de la campagne.
 
 ## Validation de la livraison initiale v0.78
 

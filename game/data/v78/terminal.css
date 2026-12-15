@@ -1,0 +1,172 @@
+/* Vieux-Port. The full-screen art stays behind the native title actions. */
+body.soma-v66 :is(#boot,#pause)[data-harbour] {
+  --foam: #67f6d4;
+  --ivory: #fff7e6;
+  --ink: #06121c;
+  --edge: clamp(24px, 7.6vw, 150px);
+  --type: "Liberation Sans", Arial, sans-serif;
+  --mono: "Liberation Mono", monospace;
+  color:var(--ivory);
+}
+body.soma-v66 #boot.open[data-harbour] {
+  position:fixed!important; inset:0!important; align-items:start!important; justify-items:start!important;
+  display:block!important; padding:0!important; overflow:auto!important;
+  background:linear-gradient(90deg, #020b19e8 0%, #05101eb5 24%, #05111d20 57%, transparent 85%),
+    linear-gradient(0deg,#020a16f7,transparent 24%), #031224 url("@HARBOUR@") 83% center/cover no-repeat!important;
+}
+body.soma-v66 #boot[data-harbour] .panel.v34-boot-panel {
+  background:none!important; border:0!important; box-shadow:none!important; clip-path:none!important;
+  width:100%!important; max-width:none!important; height:auto!important; min-height:100%!important;
+  max-height:none!important; display:flex!important; flex-direction:column; justify-content:center;
+  padding:clamp(62px,10vh,140px) var(--edge) clamp(96px,14vh,185px)!important;
+  overflow:visible!important; margin:0!important; position:relative; transform:none!important;
+}
+body.soma-v66 #boot[data-harbour] :is(.boot-panel,.v34-boot-copy,.v34-boot-foot,h1)::before,
+body.soma-v66 #boot[data-harbour] :is(.boot-panel,.v34-boot-copy,.v34-boot-foot,h1)::after,
+body.soma-v66 #boot[data-harbour] :is(.v66-boot-kicker,.v34-lead) { display:none!important }
+body.soma-v66 #boot[data-harbour] .v34-boot-copy {
+  display:flex!important; background:none!important; flex-flow:column; align-items:start;
+  width:min(100%,520px)!important; max-width:none!important; margin:0!important; padding:0!important;
+  position:static!important; text-align:left!important; border:0!important;
+}
+body.soma-v66 #boot[data-harbour] .v34-boot-copy h1 {
+  order:-1; color:var(--ivory)!important; font-size:0!important; display:block!important;
+  width:clamp(300px,min(36vw,57vh),510px)!important; max-width:100%!important;
+  margin:0!important; padding:0!important; transform:none!important;
+}
+#boot[data-harbour] h1 svg { display:block; width:100%; overflow:visible }
+body #boot[data-harbour] .v34-eyebrow {
+  margin:clamp(14px,2.1vh,25px) 0 clamp(25px,6.8vh,84px)!important;
+  color:#e4ebee!important; font:500 clamp(10px,.83vw,13px)/1.45 var(--mono)!important; letter-spacing:.14em!important;
+}
+body #boot[data-harbour] .v34-edition {
+  position:absolute!important; top:clamp(20px,4.2vh,54px); left:var(--edge);
+  color:var(--foam)!important; padding:0!important; margin:0!important; border:0!important;
+  background:none!important; font:700 12px var(--mono)!important; letter-spacing:.12em!important;
+}
+body #boot[data-harbour] .v34-edition::before {
+  content:""; display:inline-block; width:28px; height:10px; transform:skewX(-25deg);
+  background:repeating-linear-gradient(90deg, var(--foam) 0 4px,transparent 4px 7px); margin-right:12px;
+}
+body #boot[data-harbour] .v34-edition span {
+  border:0!important; font:inherit!important; padding:0!important; color:inherit!important; background:none!important;
+}
+body #boot[data-harbour] #v34-boot-actions {
+  width:clamp(320px,31vw,440px)!important; max-width:100%!important;
+  display:grid!important; grid-template-columns:1fr!important; gap:3px!important;
+  padding:0!important; margin:0!important;
+}
+body.soma-v66 #boot[data-harbour] #v34-boot-actions button {
+  position:relative; display:flex; align-items:center; justify-content:start;
+  width:100%!important; min-height:clamp(44px,6.1vh,64px)!important; margin:0!important;
+  padding:8px 18px 8px 5px!important; border:0!important; border-radius:0!important;
+  background:linear-gradient(90deg,#04132180,transparent)!important;
+  font:700 clamp(15px,1.21vw,21px)/1.2 var(--type)!important; letter-spacing:.045em!important;
+  text-align:left!important; text-transform:uppercase!important; color:#f1f5f2!important;
+  text-shadow:0 1px 5px #031022!important; box-shadow:none!important;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)!important;
+  transition:padding-left .16s ease,color .16s,background-color .16s;
+}
+body #boot[data-harbour] #v34-boot-actions button::before {
+  box-sizing:border-box; content:""; flex:0 0 7px; height:7px; width:7px;
+  margin:0 19px 0 3px; border:1px solid #84d6ce; transform:rotate(45deg);
+}
+body.soma-v66 #boot[data-harbour] #v34-boot-actions button:is([data-current],:focus-visible):enabled {
+  background:var(--foam)!important; padding-left:19px!important; color:var(--ink)!important;
+  text-shadow:none!important; outline:0!important;
+}
+body #boot[data-harbour] #v34-boot-actions button:is([data-current],:focus-visible)::before {
+  background:var(--ink); border-color:var(--ink);
+}
+#boot[data-harbour] #v34-boot-actions button[data-current]::after {
+  content:""; display:block; width:20px; height:13px; margin-left:auto;
+  background:currentColor; clip-path:polygon(0 44%,75% 44%,50% 0,65% 0,100% 50%,65% 100%,50% 100%,75% 56%,0 56%);
+}
+#boot[data-harbour] #v34-boot-actions button:disabled { opacity:.55!important }
+body #boot[data-harbour] #v54-boot-status {
+  width:100%; margin:clamp(12px,2.5vh,32px) 0 0!important; padding:0!important;
+  max-width:395px!important; color:#afc2cc!important; font:11px/1.6 var(--mono)!important;
+}
+body #boot[data-harbour] .v34-boot-secondary, body #boot[data-harbour] .v34-boot-foot {
+  position:absolute!important; bottom:max(3.2vh,16px)!important; display:flex!important; flex-wrap:wrap;
+  align-items:center; gap:clamp(12px,2.2vw,40px)!important; padding:0!important; margin:0!important;
+  background:none!important; border:0!important; width:auto!important; max-width:none!important;
+}
+body #boot[data-harbour] .v34-boot-secondary { left:var(--edge)!important; right:auto!important }
+body #boot[data-harbour] .v34-boot-secondary button {
+  display:flex; align-items:center; gap:10px; min-height:44px!important; padding:0!important;
+  color:#e6eeef!important; font:600 14px var(--type)!important;
+  background:none!important; border:0!important; letter-spacing:0!important; text-transform:none!important;
+}
+#boot[data-harbour] .v34-boot-secondary svg { width:20px; color:var(--foam) }
+body #boot[data-harbour] .v34-boot-secondary button:is(:hover,:focus-visible) { color:var(--foam)!important }
+body #boot[data-harbour] .v34-boot-foot {
+  right:var(--edge)!important; left:auto!important; min-height:44px;
+  color:#cfdce3!important; font:12px var(--mono)!important; text-transform:none!important;
+}
+#boot[data-harbour] kbd {
+  padding:4px 7px; background:#05152588; border:1px solid #bfd4e488; border-radius:3px;
+  font:13px var(--mono); color:white;
+}
+body #pause[data-harbour] .panel.v34-art-panel {
+  background:linear-gradient(125deg,#0d2530fa,#04121dfa 60%)!important;
+  border:1px solid #7ccdc94a!important; border-top:2px solid var(--foam)!important;
+  max-height:94vh!important; padding:clamp(18px,3vw,36px)!important; max-width:min(94vw,990px)!important;
+}
+body #pause[data-harbour] .v34-art-band { display:none!important }
+body #pause[data-harbour] .v34-art-panel h2 {
+  margin:0 0 18px!important; font:900 34px/1 var(--type)!important; color:var(--ivory)!important;
+  text-transform:uppercase; letter-spacing:.01em!important;
+}
+#pause[data-harbour] h2::after { content:"// MASSILIA"; color:var(--foam); font:14px var(--mono); margin-left:14px }
+body.soma-v66 #pause[data-harbour] .actions.v66-player-menu {
+  grid-template-columns:1fr 1fr!important; gap:12px!important;
+}
+#pause[data-harbour] .actions > :not(button) { grid-column:1/-1 }
+#pause[data-harbour] .v66-pause-context { gap:14px; padding:14px; border:0; background:#020b1399 }
+#pause[data-harbour] .v66-pause-context span { display:block; margin-bottom:5px; letter-spacing:.1em; color:#94adbe }
+#pause[data-harbour] .v66-pause-context small { display:inline-block; margin-left:12px; font-size:11px }
+#pause[data-harbour] .v66-pause-context strong { color:var(--ivory); font:700 16px var(--type) }
+#pause[data-harbour] .v66-section-button { border-color:#47717588!important; background:#18485b29!important }
+#pause[data-harbour] .v66-section-copy b { font:700 14px var(--type); letter-spacing:.045em }
+#pause[data-harbour] .v66-section-copy small { line-height:1.55; color:#a0b7bf }
+#pause[data-harbour] .v66-section-icon { color:var(--foam) }
+body #pause[data-harbour] .actions > button {
+  min-height:48px!important; letter-spacing:.045em!important; font:700 16px var(--type)!important;
+  text-transform:uppercase; border:1px solid var(--foam)!important; color:var(--foam)!important; background:#072330!important;
+}
+body #pause[data-harbour] .actions > button.v66-resume {
+  color:var(--ink)!important; background:var(--foam)!important;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);
+}
+body #pause[data-harbour] .actions button:is(:hover,:focus-visible) { background:#173942!important; border-color:var(--foam)!important }
+body #pause[data-harbour] .actions button.v66-resume:is(:hover,:focus-visible) { background:#bcffef!important }
+@media (max-width:1150px) {
+  body #boot[data-harbour] .v34-boot-foot { display:none!important }
+}
+@media (max-height:680px) {
+  body.soma-v66 #boot[data-harbour] .v34-boot-copy h1 { width:265px!important }
+  body #boot[data-harbour] .v34-eyebrow { margin:10px 0 22px!important }
+  body.soma-v66 #boot[data-harbour] .panel.v34-boot-panel { padding-top:56px!important; padding-bottom:84px!important }
+}
+@media (max-width:780px) {
+  body.soma-v66 #boot[data-harbour] { --edge:6vw }
+  body.soma-v66 #boot[data-harbour] .panel.v34-boot-panel {
+    padding-bottom:22px!important; background:linear-gradient(90deg,#04132370,transparent),linear-gradient(0deg,#03101cf2,transparent 85%)!important;
+  }
+  body #boot[data-harbour] .v34-boot-secondary {
+    position:static!important; gap:0 22px!important; margin-top:20px!important;
+  }
+  body #boot[data-harbour] .v34-boot-secondary button { font-size:13px!important }
+  body #boot[data-harbour] .v34-eyebrow { letter-spacing:.05em!important }
+  body.soma-v66 #pause[data-harbour] .actions.v66-player-menu { grid-template-columns:1fr!important }
+}
+@media (max-width:480px) {
+  body #boot[data-harbour] #v34-boot-actions { width:100%!important }
+  body.soma-v66 #boot[data-harbour] #v34-boot-actions button {
+    font-size:clamp(13px,3.55vw,15px)!important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body #boot[data-harbour] button { transition:none!important; animation:none!important }
+}

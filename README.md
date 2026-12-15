@@ -8,6 +8,10 @@ La campagne embarquée couvre **168 cellules de 250 m, soit 10,5 km² du centre 
 
 Dans la campagne, le GPS affiche une flèche et la distance directe au passage suivant. Une fois dans le secteur, il peut guider jusqu’à l’interaction suivie. Si une étape exige une arrivée en véhicule, le GPS conserve le point manqué à pied et aide à trouver un véhicule puis une sortie pour revenir. À proximité du passage, il indique la manœuvre et, pour le retour immédiat, le temps à attendre avant de repartir. La caméra de poursuite se rapproche au franchissement pour garder le véhicule visible. Les façades de campagne associent enduit ocré et soubassements en calcaire. La campagne et le survol utilisent des textures procédurales intégrées pour les façades et les sols. Le survol ajoute des couvertures en tuiles, des volets et des encadrements. Ces finitions sont des interprétations visuelles.
 
+### Au fil des rues
+
+La [visière, la conduite et les activités de quartier](game/README_v78.md#vie-de-quartier-et-commandes) se découvrent depuis **Explorer Marseille réelle**. Utilisez **Fin** pour régler les informations à pied, **E** pour demander votre chemin à un passant ou **Échap → Objets trouvés** pour retrouver les propriétaires de trois objets. Sur la route, **↑** active le régulateur dès 10 km/h.
+
 ## Jouer
 
 La publication web utilise [massilia-cyberpunk.vercel.app](https://massilia-cyberpunk.vercel.app/) et sert le même jeu reconstruit avec les données du centre fournies. Le manifeste `/release.json` permet de vérifier le SHA et la version effectivement publiés. [Préparation et contrôle de l’hébergement](hosting/README.md).
