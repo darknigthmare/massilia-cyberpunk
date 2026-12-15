@@ -32,6 +32,8 @@ def geometry(body):
         ("if(dim.heightSource==='ign-bdtopo-height')counts.ignHeightBuildings++;",
          """if(dim.heightSource==='estimated-lidar-roof')base=dim.groundAltitude;
         if(first&&dim.heightSource==='ign-bdtopo-height')counts.ignHeightBuildings++;"""),
+        ('}:A.roofPlan(p,dim,canonical);',
+         '}:centre.roofPlan(p,dim)??A.roofPlan(p,dim,canonical);'),
         ('if(eavesReference)counts.unsurveyedRoofs++;', 'if(first&&eavesReference)counts.unsurveyedRoofs++;'),
         # A shared edge contributes only the exposed riser of the taller
         # section. Never build internal foundations, windows or duplicate faces.
@@ -53,14 +55,32 @@ def inspector(body):
     body = replace_once(body, 'const HEIGHT={', """const HEIGHT={
     'estimated-local-levels':'Estimation selon les niveaux OSM. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
     'estimated-local-area':'Estimation selon la surface au sol. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
+    'estimated-nearby-kiosk':'Estimation à partir d’un seul kiosque voisin (OSM 69135715). La place Castellane a été réaménagée depuis le LiDAR de 2021. Hauteur réelle inconnue.',
     'estimated-transit-shelter':'Hauteur indicative d’un abri de transport, sans mesure disponible.',
     'estimated-lidar-roof':'Estimation par LiDAR HD IGN 2021. Surface médiane du toit au-dessus du terrain. Égout et faîtage inconnus.',
     'estimated-lidar-shelter':'Abri estimé sous les arbres. Les retours LiDAR sont classés en végétation haute. Attribution incertaine.',
     """, 'distinguer les estimations des mesures')
+    body = replace_once(body, "row(s.heightKind==='eaves'?",
+        "row(s.heightKind==='lidar-median'?'Hauteur médiane du modèle':s.heightKind==='eaves'?",
+        'hauteur médiane sous pente')
+    body = replace_once(body, "row('Toiture',s.roof.displayedShape",
+        """if(s.lidar78?.plane){
+          const r=s.lidar78.plane;
+          row('Toiture','Pan estimé par LiDAR · '+Math.round(100*Math.hypot(r.dx,r.dy))+' %',
+            'Du point bas à '+number(r.low)+' NGF au point haut à '+number(r.high)+
+            ' NGF. Écart sur les mailles de contrôle au 95ᵉ percentile de '+Math.round(r.heldP95*100)+' cm. Forme non certifiée.');
+        }else row('Toiture',s.roof.displayedShape""", 'pente ajustée au nuage de points')
     body = replace_once(body, "row('Base du modèle · NGF',",
         """if(s.ign78)row('IGN BD TOPO',s.ign78.id,
-          (s.ign78.parts>1?'Un des six volumes interprétés dans le contour OSM. Recouvrement global ':'Recouvrement des emprises ')+
+          (s.ign78.parts>1?'Un des six volumes interprétés dans le contour OSM. Recouvrement global ':
+            s.ign78.registration?'Recouvrement après recalage local ':'Recouvrement des emprises ')+
           (s.ign78.iou*100).toFixed(2)+' % (intersection sur union).');
+        if(s.ign78?.registration){
+          const r=s.ign78.registration;
+          row('Recalage local',number(Math.hypot(r.dx,r.dy))+' · '+r.controls.length+' témoins',
+            'Recouvrement initial de '+(r.originalIoU*100).toFixed(1)+' %. Contour OSM conservé. '+
+            'Altitude IGN par '+r.method.toLowerCase()+', précision indiquée de '+number(r.precision)+'.');
+        }
         if(s.lidar78)row('Surface LiDAR · NGF',number(s.lidar78.topNGF),
           s.lidar78.points+' retours classés en bâtiment. '+(s.lidar78.direct?'Enveloppe des points sur ':'Mailles retenues sur ')+
           s.lidar78.coverage+' % de la zone intérieure. Écart P90–P10 de '+number(s.lidar78.spread)+'.');

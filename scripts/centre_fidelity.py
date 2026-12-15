@@ -21,7 +21,7 @@ def tiles(root, manifest):
         yield pair
 
 
-def coverage(pairs, areas=None):
+def coverage(pairs, areas=None, cell_areas=None):
     buildings, ign, roof, roads, widths = set(), set(), set(), set(), set()
     cells, levels, heights = {}, set(), set()
     for vector, surfaces in pairs:
@@ -32,9 +32,14 @@ def coverage(pairs, areas=None):
                 key = props["canonical_id"]
                 buildings.add(key)
                 local.add(key)
-                if areas is not None:
+                if areas is not None or cell_areas is not None:
                     # A clipped fragment contributes its own area exactly once.
-                    areas[key] = areas.get(key, 0) + sum(mesh['areaM2'] for mesh in props['soma:mesh53'])
+                    area = sum(mesh['areaM2'] for mesh in props['soma:mesh53'])
+                    if areas is not None:
+                        areas[key] = areas.get(key, 0) + area
+                    if cell_areas is not None:
+                        local_area = cell_areas.setdefault(vector['cellId'], {})
+                        local_area[key] = local_area.get(key, 0) + area
                 if props.get("building:levels"):
                     levels.add(key)
                 if props.get("height"):
@@ -89,14 +94,17 @@ def viewer_sources(ign, cells, manifest):
     combined = set().union(*sources)
     if not combined <= buildings or len(combined) != sum(map(len, sources)):
         raise ValueError('Origine de hauteur ambiguë ou absente de l’inventaire')
-    return eaves | split, roofs, shelters
+    registered, slopes = set(direct['registration']), set(lidar['profiles'])
+    if not registered <= eaves or not slopes <= set(lidar['roofs']):
+        raise ValueError('Recalage ou pente sans source de hauteur')
+    return eaves | split, roofs, shelters, registered, slopes
 
 
 def report(root):
     manifest = verify_world(root)
-    areas = {}
-    rows, cells, ign, heights, levels = coverage(tiles(root, manifest), areas)
-    added, roofs, shelters = viewer_sources(ign, cells, manifest)
+    areas, cell_areas = {}, {}
+    rows, cells, ign, heights, levels = coverage(tiles(root, manifest), areas, cell_areas)
+    added, roofs, shelters, registered, slopes = viewer_sources(ign, cells, manifest)
     total = len(set().union(*cells.values()))
     matched = ign | added
     print(f"Centre embarqué — {len(manifest['tiles'])} cellules, "
@@ -114,11 +122,17 @@ def report(root):
         area = sum(areas[key] for key in sources)
         print(f"{title} — {area:.2f}/{total_area:.2f} m² cumulés ({area/total_area:.2%})")
     print(f"{len(roofs)} estimations LiDAR, hors {len(shelters)} abris à attribution incertaine.")
+    print(f"{len(registered)} égouts après recalage local, {len(slopes)} pans estimés par LiDAR.")
     for title, available in [('Égout IGN', matched), ('Égout ou toiture LiDAR', matched | roofs)]:
         print(title)
         for ratio, cell_id, size, missing in priorities(cells, available)[:3]:
             print(f"  {cell_id} — {size-len(missing)}/{size} ({ratio:.2%}), "
                   f"reste {len(missing)}, exemple {min(missing)}")
+            area = cell_areas[cell_id]
+            covered = sum(value for key, value in area.items() if key in available)
+            print(f"    Surface couverte {covered:.2f}/{sum(area.values()):.2f} m² "
+                  f"({covered/sum(area.values()):.2%}), {len(cells[cell_id] & matched)} égouts IGN, "
+                  f"{len(cells[cell_id] & roofs)} estimations LiDAR.")
             print(f"    {len(missing & heights)} avec balise height, "
                   f"{len((missing-heights) & levels)} avec étages seuls, "
                   f"{len(missing-heights-levels)} sans ces deux balises.")

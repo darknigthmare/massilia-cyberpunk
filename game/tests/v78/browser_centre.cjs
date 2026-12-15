@@ -10,11 +10,15 @@ const witnesses = [
   ['68964348', 894185.349, 6247143.032, 35.900, 'ign-bdtopo-height', 'Structure ouverte'],
   ['68983397', 894136.705, 6246970.052, 62.300, 'ign-bdtopo-height', 'BATIMENT0000000266957745'],
   ['68983397', 894133.743, 6246994.162, 53.400, 'ign-bdtopo-height', 'BATIMENT0000000266957751'],
+  ['68970423', 894138.483, 6247135.002, 51.300, 'estimated-lidar-roof', 'Pan estimé par LiDAR'],
   ['68984342', 894105.326, 6247121.411, 56.100, 'estimated-lidar-roof', 'Surface LiDAR'],
   ['68963766', 894123.215, 6247124.055, 34.900, 'estimated-lidar-roof', 'Enveloppe des points'],
   ['68991485', 894105.444, 6247078.704, 47.658, 'estimated-local-levels', 'Estimation selon les niveaux'],
   ['68989052', 894134.768, 6247134.185, 41.445, 'estimated-local-area', 'Estimation selon la surface'],
   ['605285332', 894279.044, 6246959.636, 34.470, 'estimated-lidar-shelter', 'classe 5'],
+  ['69127801', 893556.617, 6245968.635, 42.100, 'ign-bdtopo-height', 'Recalage local', 'V52-MC-E02-S05'],
+  ['69140638', 893371.508, 6245991.364, 29.900, 'estimated-lidar-roof', 'Surface LiDAR', 'V52-MC-E02-S05'],
+  ['1323220765', 893525.085, 6245927.182, 24.891, 'estimated-nearby-kiosk', 'kiosque voisin', 'V52-MC-E02-S05'],
 ];
 
 run({
@@ -31,17 +35,17 @@ run({
       await page.evaluate(() => window.__SOMA_METRO_VIEWER__.ready());
       return page.evaluate(() => window.__SOMA_METRO_VIEWER__.snapshot().mode);
     });
-    for (const [id, east, north, top, source, label] of witnesses) {
+    for (const [id, east, north, top, source, label, cell = 'V52-MC-E05-S01'] of witnesses) {
       const suffix = id === '68983397' ? '-' + label : '';
       await step('inspect-osm-way-' + id + suffix, async () => {
         const pose = [east, north - 40 / Math.tan(1.5), top + 40];
         assert(await page.evaluate(p => window.__SOMA_METRO_VIEWER__.teleportMetric(...p), pose));
         await page.evaluate(() => window.__SOMA_METRO_VIEWER__.ready());
-        await page.waitForFunction(() => {
+        await page.waitForFunction(cellId => {
           const s = window.__SOMA_METRO_VIEWER__.snapshot();
-          return s.targetIds.includes('V52-MC-E05-S01') && !s.pendingGeometry &&
+          return s.targetIds.includes(cellId) && !s.pendingGeometry &&
             s.geometry.meshes && !s.cache.running && !s.cache.queued;
-        });
+        }, cell);
         await page.locator('#scene').dispatchEvent('mousedown');
         await page.evaluate(() => {
           const yaw = window.__SOMA_METRO_VIEWER__.snapshot().camera.yaw;

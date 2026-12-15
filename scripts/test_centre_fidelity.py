@@ -32,9 +32,10 @@ class CentreTest(unittest.TestCase):
             return ({"cellId": cell, "featureCollection": {"features": [{"properties": p}]}},
                     {"buildings": {}, "roadMetadata": {}})
 
-        areas = {}
-        rows, *_ = coverage([tile("west", 18), tile("east", 31)], areas)
+        areas, cell_areas = {}, {}
+        rows, *_ = coverage([tile("west", 18), tile("east", 31)], areas, cell_areas)
         self.assertEqual(areas, {"shared": 49})
+        self.assertEqual(cell_areas, {"west": {"shared": 18}, "east": {"shared": 31}})
         self.assertEqual(next(iter(rows.values())), (0, 1))
 
     def test_exclude_complete_and_empty_then_rank_by_ratio(self):

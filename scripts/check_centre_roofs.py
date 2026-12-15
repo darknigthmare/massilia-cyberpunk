@@ -57,7 +57,7 @@ def verify(stream):
     for line in stream:
         key, triangles = json.loads(line)
         roofs[key].extend(triangles)
-    expected = 3627 + 1 + 7750 + 4
+    expected = 3640 + 1 + 8241 + 4 + 1
     if len(roofs) != expected:
         raise ValueError(f'Incomplete centre render: {len(roofs)}/{expected}')
     audit = Audit(roofs)

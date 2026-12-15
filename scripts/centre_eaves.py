@@ -227,7 +227,12 @@ def derive(cache, download):
         occupied.add(ident)
         eaves[key] = [row['height'], row['groundAltitude'], ident, row['iou'],
                       row['margin'], row['reciprocalMargin']]
-    data = dict(pbf=manifest['source']['sha256'], cells=cells, eaves=eaves,
+    from rome_eaves import registered_eaves
+    registered, registration = registered_eaves(dataset, fragments, native, protected | set(eaves), occupied)
+    if set(registered) != set(registration) or set(registered).intersection(eaves):
+        raise ValueError('Unexpected local registration')
+    eaves.update(registered)
+    data = dict(registration=registration, pbf=manifest['source']['sha256'], cells=cells, eaves=eaves,
                 date=IGN_DATE, provider='IGN', layer=wfs.TYPE_NAME, endpoint=wfs.ENDPOINT, bbox=BBOX,
                 license=receipt['license'], crs='EPSG:2154', units='m', verticalDatum='NGF-IGN69',
                 heightKind='eaves', roofSurveyed=False, ignSourceSHA256=digest,

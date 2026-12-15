@@ -1,4 +1,4 @@
-"""Derive flat roof proxies from IGN HD returns inside complete OSM ways.
+"""Estimate roof heights and slopes from IGN HD returns inside complete OSM ways.
 
 Optional, offline. A classified return is evidence of a surface, not an eaves
 measurement. Do not alter OSM footprints or the v69 terrain and height proofs.
@@ -15,7 +15,8 @@ import numpy as np
 import rasterio
 import shapely
 
-from centre_heights import GAME, PBF, TARGET, Building
+from centre_heights import GAME, PBF, TARGET
+from centre_planes import fit_plane
 
 SOURCES = Path(__file__).with_name('centre_lidar_sources.json')
 OUTPUT = GAME / 'src/v78/centre-lidar-data.js'
@@ -53,7 +54,7 @@ class Grid:
         self.low = np.full((SIDE, SIDE), 2**31 - 1, np.int32)
         self.high = np.full((SIDE, SIDE), -2**31, np.int32)
 
-    def load(self, tile, laz, dtm):
+    def load(self, tile, laz, dtm, annexes=None):
         x, y = (int(k) * 1000 for k in tile.split('-'))
         row, col = 2 * (ORIGIN[1] - y), 2 * (x - ORIGIN[0])
         with rasterio.open(dtm) as r:
@@ -71,6 +72,8 @@ class Grid:
             seen = 0
             for p in src.chunk_iterator(1_000_000):
                 seen += len(p)
+                if annexes is not None:
+                    annexes.add(p)
                 roof = (p.classification == 6) & (p.withheld == 0) & (p.synthetic == 0)
                 self.add(p.X[roof], p.Y[roof], p.Z[roof])
             if seen != h.point_count:
@@ -90,7 +93,7 @@ class Grid:
         np.minimum.at(self.low, indices, z)
         np.maximum.at(self.high, indices, z)
 
-    def measure(self, footprint):
+    def measure(self, footprint, *, profiles=None, key=None):
         # Even the furthest corner of a 50 cm pixel stays >39 cm inside.
         interior = footprint.buffer(-.75)
         if interior.is_empty:
@@ -119,39 +122,67 @@ class Grid:
         height = top - ground
         if not 2 <= height <= 150 or hi - lo > min(7, max(2.5, .35 * height)):
             return None
+        if profiles is not None and key and used >= .9 * len(i):
+            x = ORIGIN[0] + nodes[1][valid]/2
+            y = ORIGIN[1] - nodes[0][valid]/2
+            plane = fit_plane(footprint, x, y, levels, round(ground * 10)/10)
+            if plane:
+                profiles[key] = plane
         return [round(top * 10), round(ground * 10), int(counts[valid].sum()),
                 used, len(i), round((hi-lo) * 10)]
 
 
-def small_roofs(paths, ways):
-    """Direct returns for small Camas annexes narrower than the raster filter."""
-    if not ways:
-        return {}
-    bounds = np.asarray(shapely.total_bounds(list(ways.values())))
-    query = laspy.copc.Bounds(bounds[:2], bounds[2:])
-    samples = []
-    for tile in ('0894-6247', '0894-6248'):
-        laz, dtm = paths[tile]
-        with laspy.CopcReader.open(laz) as source:
-            p = source.query(query)
-        with rasterio.open(dtm) as r:
-            terrain = r.read(1, masked=True).filled(np.nan)
-            i = np.floor((r.bounds.top - np.asarray(p.y)) * 2).astype(int)
-            j = np.floor((np.asarray(p.x) - r.bounds.left) * 2).astype(int)
-            # Exclude the narrow outer strip with no local DTM node.
-            valid = ((p.withheld == 0) & (p.synthetic == 0) &
-                     (i >= 0) & (i < 2000) & (j >= 0) & (j < 2000))
-            samples.append(np.column_stack((p.x[valid], p.y[valid], p.z[valid],
-                            p.classification[valid], p.point_source_id[valid],
-                            terrain[i[valid], j[valid]])))
-    x, y, z, classes, strips, ground = np.vstack(samples).T
+class AnnexPoints:
+    """Index raw returns near small footprints without retaining the full cloud.
+
+    The one-metre mask only accelerates candidate selection. Final membership
+    uses each unrounded XY position and the complete inset OSM polygon.
+    """
+    def __init__(self, ways):
+        self.mask = np.zeros((SIDE//2, SIDE//2), dtype=bool)
+        self.chunks = []
+        for geom in ways.values():
+            w, s, e, n = geom.bounds
+            i, j = int(ORIGIN[1]-n), int(w-ORIGIN[0])
+            self.mask[max(0,i):int(ORIGIN[1]-s)+1, max(0,j):int(e-ORIGIN[0])+1] = True
+
+    def add(self, points):
+        i = (ORIGIN[1]*100 - points.Y) // 100
+        j = (points.X - ORIGIN[0]*100) // 100
+        size = len(self.mask)
+        valid = ((i >= 0) & (i < size) & (j >= 0) & (j < size) &
+                 (points.withheld == 0) & (points.synthetic == 0))
+        selected, = np.where(valid)
+        selected = selected[self.mask[i[selected], j[selected]]]
+        if len(selected):
+            self.chunks.append(np.column_stack((
+                points.X[selected], points.Y[selected], points.Z[selected],
+                points.classification[selected], points.point_source_id[selected])))
+
+    def measure(self, ways, ground):
+        if not self.chunks:
+            return {}
+        samples = np.vstack(self.chunks)
+        x, y, z, classes, strips = samples[np.argsort(samples[:, 0])].T
+        # Read the shared DTM only once all adjacent tiles have been loaded.
+        i = (ORIGIN[1]*100 - y + 25) // 50
+        j = (x - ORIGIN[0]*100 + 25) // 50
+        inside = (i >= 0) & (i < SIDE) & (j >= 0) & (j < SIDE)
+        terrain = np.full(len(i), np.nan)
+        terrain[inside] = ground[i[inside], j[inside]]
+        return small_roofs(ways, x/100, y/100, z/100, classes, strips, terrain)
+
+
+def small_roofs(ways, x, y, z, classes, strips, ground):
+    """Assess small roofs using direct points sorted by easting."""
     derived = {}
     for key, footprint in ways.items():
         core = footprint.buffer(-.2)
         if core.is_empty:
             continue
         w, s, e, n = core.bounds
-        idx, = np.where((x >= w) & (x <= e) & (y >= s) & (y <= n))
+        idx = np.arange(np.searchsorted(x, w), np.searchsorted(x, e, side='right'))
+        idx = idx[(y[idx] >= s) & (y[idx] <= n)]
         idx = idx[shapely.contains_xy(core, x[idx], y[idx])]
         roof = idx[classes[idx] == 6]
         if len(roof) < 20 or len(roof) < .7 * len(idx) or not np.isfinite(ground[roof]).all():
@@ -169,7 +200,7 @@ def small_roofs(paths, ways):
     return derived
 
 
-def load_grid(cache, download):
+def load_grid(cache, download, annexes):
     sources = json.loads(SOURCES.read_bytes())['tiles']
     if set(sources) != TILES:
         raise ValueError('Incomplete centre tile set')
@@ -178,13 +209,29 @@ def load_grid(cache, download):
         laz = checked(cache / (tile + '.copc.laz'), info['lidar'], download)
         dtm = checked(cache / (tile + '.tif'), info['terrain'], download)
         paths[tile] = (laz, dtm)
-        if grid.load(tile, laz, dtm) != info['points']:
+        if grid.load(tile, laz, dtm, annexes) != info['points']:
             raise ValueError(f'Point count changed: {tile}')
         print(f'{i}/{len(TILES)} {tile}', flush=True)
     return grid, paths
 
 
-def derive(grid, paths, wfs_cache):
+def eligible(tags):
+    """Restrict LiDAR to simple buildings after the common priority filter."""
+    if tags.get('building') not in {
+        'yes', 'apartments', 'convent', 'house', 'residential', 'office',
+        'school', 'university', 'hotel', 'retail', 'garage', 'garages',
+        'commercial', 'service', 'industrial', 'detached', 'kiosk', 'shed',
+    }:
+        return False
+    if any(k in tags for k in ('amenity', 'power', 'heritage', 'historic', 'man_made', 'tourism')):
+        return False
+    if 'wall' in tags:
+        return (tags['building'] == 'yes' and tags['wall'] == 'no' and
+                'building:levels' not in tags)
+    return 'building:levels' not in tags or str(tags['building:levels']) in tuple('123456789')
+
+
+def derive(cache, download, wfs_cache):
     from camas_canopies import derive_canopies
     from camas_volumes import derive_volumes
     from centre_eaves import OUTPUT as eaves_file, inventory, match
@@ -203,26 +250,28 @@ def derive(grid, paths, wfs_cache):
     if any(part['ignId'] in occupied for part in volumes['parts']):
         raise ValueError('Building volume already matched elsewhere')
     volumes['geometrySHA256'] = fragments[volumes['id']][0]['soma:geometry_sha256']
+    candidates = {k: v for k, v in ways.items() if k != volumes['id'] and eligible(fragments[k][0])}
+    small = {k: v for k, v in candidates.items()
+             if v.area < 25 and 'building:levels' not in fragments[k][0]}
+    points = AnnexPoints(small)
+    grid, paths = load_grid(cache, download, points)
     shelters = derive_canopies(*paths['0894-6247'], ways)
-    roofs, small = {}, {}
-    for key, geom in ways.items():
+    roofs, profiles = {}, {}
+    for key, geom in candidates.items():
         p = fragments[key][0]
-        obj = Building(key, p, p['soma:geometry_sha256'], area=geom.area)
-        if key == volumes['id'] or not obj.group():
-            continue
-        row = grid.measure(geom)
-        levels = int(obj.tags.get('building:levels', 0))
+        row = grid.measure(geom, profiles=profiles, key=key)
+        levels = int(p.get('building:levels', 0))
         # Reject a low annex, a taller neighbour or old data inconsistent
         # with the declared storey count. OSM explicit heights are excluded.
         if row and (not levels or 2.1 * levels <= (row[0]-row[1])/10 <= 5 * levels + 3):
             roofs[key] = row
-        elif key in camas and geom.area < 16 and not levels:
-            small[key] = geom
-    annexes = small_roofs(paths, small)
-    for name, group in [('roofs', roofs), ('annexes', annexes), ('shelters', shelters)]:
+    profiles = {k: v for k, v in profiles.items() if k in roofs}
+    annexes = points.measure({k: v for k, v in small.items() if k not in roofs}, grid.ground)
+    for name, group in [('roofs', roofs), ('annexes', annexes), ('profiles', profiles), ('shelters', shelters)]:
         print(name, len(group), 'Camas', len(camas.intersection(group)))
     return {'pbf': PBF, 'sourcesSHA256': sha(SOURCES), 'eavesProof': proof,
-            'roofs': roofs, 'annexes': annexes, 'shelters': shelters, 'volumes': volumes}
+            'roofs': roofs, 'annexes': annexes, 'profiles': profiles,
+            'shelters': shelters, 'volumes': volumes}
 
 
 def publish(data, write):
@@ -245,8 +294,7 @@ def main():
     parser.add_argument('--download', action='store_true', help='Download missing LiDAR and DTM files')
     parser.add_argument('--write', action='store_true', help='Publish the derived table')
     args = parser.parse_args()
-    grid, paths = load_grid(args.cache, args.download)
-    publish(derive(grid, paths, args.wfs_cache), args.write)
+    publish(derive(args.cache, args.download, args.wfs_cache), args.write)
 
 
 if __name__ == '__main__':

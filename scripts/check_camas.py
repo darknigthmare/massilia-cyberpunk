@@ -24,7 +24,7 @@ RECEIPT = ROOT / 'game/data/v69/OSM_SOURCE_RECEIPT.json'
 # Top cells for eaves and for eaves + classified LiDAR. Each consists
 # exclusively of closed ways in this pinned extract.
 CELLS = {'V52-MC-E05-S01': (548, 83), 'V52-MC-E04-S02': (632, 61),
-         'V52-MC-E02-S05': (378, 44)}
+         'V52-MC-E02-S05': (378, 33)}
 
 
 class FootprintAudit(osmium.SimpleHandler):
@@ -75,6 +75,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cell', default='V52-MC-E05-S01', choices=CELLS)
     parser.add_argument('--export-missing', type=Path, help='New GeoJSON file, full OSM outlines')
+    parser.add_argument('--export-unresolved', type=Path,
+                        help='New GeoJSON file, estimated ways without a class-6 LiDAR roof')
     args = parser.parse_args()
     receipt = json.loads(RECEIPT.read_bytes())
     with PBF.open('rb') as stream:
@@ -95,14 +97,21 @@ def main():
     print('Distance de Hausdorff discrète maximale (m)', max(pair[1] for pair in audit.metrics.values()))
     for name, area in audit.areas.most_common():
         print(name, f'{area:.2f} m² ({area / audit.areas.total():.2%})')
-    if args.export_missing:
-        collection = {'type': 'FeatureCollection', 'features': audit.unmatched,
+    unresolved = [f for f in audit.unmatched if f['properties']['model_source'] != 'estimated-lidar-roof']
+    print(len(unresolved), 'objets sans égout apparié ni estimation LiDAR de classe bâtiment')
+    for path, features, scope in (
+        (args.export_missing, audit.unmatched, 'No matched eaves height. LiDAR-based heights remain estimates.'),
+        (args.export_unresolved, unresolved, 'No matched eaves height or roof estimate from class-6 returns.'),
+    ):
+        if not path:
+            continue
+        collection = {'type': 'FeatureCollection', 'features': features,
                       'attribution': receipt['attribution'], 'license': receipt['license'],
                       'sourceSHA256': receipt['sha256'], 'date': receipt['osmSnapshotTimestampUTC'],
-                      'scope': 'Full OSM ways intersecting the tile. No matched eaves height. LiDAR-based heights remain estimates.'}
-        with args.export_missing.open('x', encoding='utf-8') as stream:
+                      'scope': 'Full OSM ways intersecting the tile. ' + scope}
+        with path.open('x', encoding='utf-8') as stream:
             json.dump(collection, stream, allow_nan=False, ensure_ascii=False)
-        print(len(audit.unmatched), 'contours exportés dans', args.export_missing)
+        print(len(features), 'contours exportés dans', path)
 
 
 if __name__ == '__main__':

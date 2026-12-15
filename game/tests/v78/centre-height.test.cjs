@@ -35,9 +35,15 @@ test('new tables bind to the same cells and have disjoint sources', () => {
     ids.add(id);
     assert.ok(height > .05 && Number.isFinite(base) && overlap >= .9 && margin >= .15 && reciprocal >= .15);
   }
-  assert.equal(ids.size, 3627);
+  assert.equal(ids.size, 3640);
   for (const part of lidar.volumes.parts) assert.ok(!ids.has(part.ignId));
-  assert.equal(Object.keys(roofs).length, 7750);
+  assert.equal(Object.keys(roofs).length, 8241);
+  assert.equal(Object.keys(ign.registration).length, 13);
+  assert.equal(Object.keys(lidar.annexes).length, 299);
+  assert.equal(Object.keys(lidar.profiles).length, 363);
+  for (const [id, profile] of Object.entries(lidar.profiles)) {
+    assert.ok(lidar.roofs[id] && profile.low < profile.high && profile.heldP95 <= .18);
+  }
   for (const [top, ground, points, used, total] of Object.values(lidar.roofs)) {
     assert.ok(top > ground && used >= 12 && used >= .7*total && used <= total && points >= 2*used);
   }
@@ -100,10 +106,14 @@ test('Camas preserves matched eaves, detects the new sources and uses the actual
       }
     }
     // Check every upward triangle, including each separately picked section.
-    const expected = facts.heightMeters + facts.baseAltitudeNGFMeters;
+    const plane = facts.lidar78?.plane;
+    const [east, north] = current.centerL93;
     let top = 0;
     for (let i = start*9; i < end*9; i += 9) {
-      if (current.vertices[i+4] < .99) continue;
+      if (current.vertices[i+4] < .8) continue;
+      const expected = plane ? plane.altitude + plane.dx * (east + current.vertices[i] - plane.east)
+        + plane.dy * (north - current.vertices[i+2] - plane.north) :
+        facts.heightMeters + facts.baseAltitudeNGFMeters;
       assert.ok(Math.abs(current.vertices[i+1] - expected) < .00001, key);
       top++;
     }
@@ -154,4 +164,85 @@ test('reject other data, test fixtures and priority dimensions', () => {
     const priority = {...d, heightSource};
     assert.equal(adjust(layers.vector, p, priority), priority);
   }
+});
+
+test('Rue de Rome preserves footprints and distinguishes registered eaves, convents and the recent kiosk', () => {
+  const source = H.installed(['V52-MC-E02-S05', 'V52-MC-E03-S05', 'V52-MC-E03-S06'], world);
+  const before = render(source.entries[0], source, H.environment(false));
+  const prior = new Map(before.architecture71.ranges.map(r => [r.facts.id, r.facts]));
+  const current = render(source.entries[0], source);
+  const objects = new Map(current.architecture71.ranges.map(r => [r.facts.id, r.facts]));
+  assert.equal(objects.size, 378);
+  assert.equal(current.counts.ignHeightBuildings, 345);
+  assert.equal(current.counts.estimatedBuildings, 33);
+  const counts = {};
+  let registered = 0;
+  for (const [key, facts] of objects) {
+    assert.equal(facts.footprint.geometrySHA256, prior.get(key).footprint.geometrySHA256);
+    counts[facts.heightSource] = (counts[facts.heightSource] || 0) + 1;
+    const shift = facts.ign78?.registration;
+    if (!shift) continue;
+    registered++;
+    assert.deepEqual(shift, ign.registration[key]);
+    assert.ok(!shift.controls.includes(key));
+    assert.ok(new Set(shift.controls).size >= 9);
+    assert.ok(shift.originalIoU < facts.ign78.iou && facts.ign78.iou > .97);
+    assert.ok(shift.boundaryError < .07);
+    assert.equal(facts.heightKind, 'eaves');
+    assert.equal(facts.architecturalOneToOneCertified, false);
+  }
+  assert.equal(registered, 11);
+  assert.deepEqual(counts, {
+    'ign-bdtopo-height': 345, 'estimated-lidar-roof': 17,
+    'estimated-local-area': 15, 'estimated-nearby-kiosk': 1,
+  });
+  for (const [id, height, altitude] of [['69135280', 14.7, 41], ['69140638', 6, 29.9]]) {
+    const facts = objects.get('osm/way/' + id);
+    assert.equal(facts.sourceTags.building, 'convent');
+    assert.equal(facts.heightQuality, 'estimated');
+    assert.equal(facts.heightMeters, height);
+    assert.equal(facts.lidar78.topNGF, altitude);
+  }
+  const kiosk = objects.get('osm/way/1323220765');
+  const neighbour = source.entries[2].layers.surfaces.buildings[kiosk.kiosk78.comparisonId];
+  assert.equal(neighbour.ignId, 'BATIMENT0000000266947066');
+  assert.equal(kiosk.heightMeters, neighbour.height);
+  assert.equal(kiosk.heightQuality, 'estimated');
+  assert.equal(kiosk.baseAltitudeNGFMeters, prior.get(kiosk.id).baseAltitudeNGFMeters);
+  assert.ok(!kiosk.ign78 && !kiosk.lidar78);
+  const next = render(source.entries[1], source);
+  const others = new Set(next.architecture71.ranges
+    .filter(r => r.facts.ign78?.registration).map(r => r.facts.id));
+  for (const [id, facts] of objects) if (facts.ign78?.registration) others.add(id);
+  assert.deepEqual(others, new Set(Object.keys(ign.registration)));
+});
+
+test('clipped LiDAR slope meets wall tops and continues across the tile seam', () => {
+  const source = H.installed(['V52-MC-E04-N01', 'V52-MC-E04-N02'], world);
+  const id = 'osm/way/373701555';
+  const [a, b] = source.entries.map(entry => {
+    const tile = render(entry, source);
+    const {facts, start, end} = tile.architecture71.ranges.find(r => r.facts.id === id);
+    const plane = facts.lidar78.plane;
+    assert.equal(facts.roof.quality, 'inferred-lidar-plane');
+    assert.equal(facts.roof.surveyed, false);
+    assert.deepEqual(plane, lidar.profiles[id]);
+    const v = tile.vertices, tops = new Set(), walls = new Set();
+    for (let i = start*9; i < end*9; i += 9) {
+      const x = tile.centerL93[0] + v[i], y = tile.centerL93[1] - v[i+2];
+      const z = plane.altitude + plane.dx*(x - plane.east) + plane.dy*(y - plane.north);
+      const key = [x, y, v[i+1]].map(n => n.toFixed(3)).join(',');
+      if (v[i+4] > .8) {
+        assert.ok(Math.abs(v[i+1] - z) < .00002);
+        tops.add(key);
+      } else if (v[i+1] > facts.baseAltitudeNGFMeters + 1) {
+        assert.ok(Math.abs(v[i+1] - z) < .00002);
+        walls.add(key);
+      }
+    }
+    assert.ok(walls.size >= 2);
+    for (const point of walls) assert.ok(tops.has(point));
+    return tops;
+  });
+  assert.ok([...a].filter(p => b.has(p)).length >= 2);
 });

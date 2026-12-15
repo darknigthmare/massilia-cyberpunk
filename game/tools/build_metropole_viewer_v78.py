@@ -100,7 +100,9 @@ def build_release(source_html=None, expected_sha=None):
               'renderedGeometryByteIdenticalToParent': False,
               'renderingChanges': ['source-pyramidal-roof-profile', 'centre-osm-wall-no',
                                    'centre-local-height-estimates', 'centre-transit-shelters',
-                                   'centre-ign-eaves', 'centre-lidar-roofs', 'camas-six-volumes'],
+                                   'centre-ign-eaves', 'centre-lidar-roofs', 'camas-six-volumes',
+                                   'rome-local-registration', 'centre-lidar-annexes',
+                                   'centre-lidar-planes', 'castellane-kiosk'],
               'newPersistenceDomain': False, 'campaignPersistenceLoaded': False,
               'navigationLoadedOnDemand': True, 'completeMetropole': False,
               'certifiedOneToOne': False, 'inputs': before}

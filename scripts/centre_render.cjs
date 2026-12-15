@@ -15,6 +15,7 @@ const eaves = env.c.__SOMA_CENTRE_EAVES_DATA__.eaves;
 const lidar = env.c.__SOMA_CENTRE_LIDAR_DATA__;
 const roofs = {...lidar.roofs, ...lidar.annexes};
 const additions = new Set(), profiles = new Map();
+const slopes = new Map(), registered = new Set(), kiosks = new Set();
 const estimates = new Map(), open = new Set(), shelters = new Set();
 const counts = new Map();
 const exportFaces = process.argv.includes('--footprints');
@@ -50,17 +51,29 @@ for (let i = 0; i < cells.length; i += 6) {
         assert.equal(facts.heightMeters, (top-ground)/10, key);
         assert.equal(facts.heightQuality, 'estimated');
       }
-      if (facts.ign78 || facts.lidar78 || facts.canopy78) {
+      if (facts.ign78?.registration) registered.add(key);
+      if (facts.kiosk78) kiosks.add(key);
+      if (facts.ign78 || facts.lidar78 || facts.canopy78 || facts.kiosk78) {
         const [east, north] = geometry.centerL93, vertices = geometry.vertices;
-        const top = facts.heightMeters + facts.baseAltitudeNGFMeters;
+        const median = facts.heightMeters + facts.baseAltitudeNGFMeters;
+        const plane = facts.lidar78?.plane;
+        if (plane) {
+          assert.equal(facts.roof.quality, 'inferred-lidar-plane');
+          assert.equal(facts.roof.surveyed, false);
+          assert.deepEqual(plane, lidar.profiles[key]);
+          slopes.set(key, (slopes.get(key) || 0) + 1);
+        }
         let upward = 0;
         const triangles = [];
         for (let j = start*9; j < end*9; j += 27) {
-          if (vertices[j+4] < .99) continue;
+          // A gradient up to 0.60 gives an upward normal above 0.85.
+          if (vertices[j+4] < .8) continue;
           const triangle = [];
           for (const v of [j, j+9, j+18]) {
+            const e = east + vertices[v], n = north - vertices[v+2];
+            const top = plane ? plane.altitude + plane.dx*(e-plane.east) + plane.dy*(n-plane.north) : median;
             assert.ok(Math.abs(vertices[v+1] - top) < .00002, key);
-            if (exportFaces) triangle.push([east + vertices[v], north - vertices[v+2]]);
+            if (exportFaces) triangle.push([e, n]);
           }
           if (exportFaces) triangles.push(triangle);
           upward++;
@@ -87,13 +100,17 @@ for (let i = 0; i < cells.length; i += 6) {
 }
 
 assert.deepEqual(additions, new Set(Object.keys(eaves)));
+assert.deepEqual(registered, new Set(Object.keys(env.c.__SOMA_CENTRE_EAVES_DATA__.registration)));
+assert.deepEqual(new Set(slopes.keys()), new Set(Object.keys(lidar.profiles)));
+assert.deepEqual(kiosks, new Set(['osm/way/1323220765']));
 assert.deepEqual(counts.get('estimated-lidar-roof'), new Set(Object.keys(roofs)));
 assert.deepEqual(counts.get('estimated-lidar-shelter'), new Set(Object.keys(lidar.shelters)));
 assert.deepEqual(new Set(estimates.keys()), new Set(Object.keys(data.estimates)
   .filter(key => !(key in eaves) && !(key in roofs) && key !== lidar.volumes.id)));
 for (const part of lidar.volumes.parts) assert.ok(profiles.has(part.ignId));
 log('Triangles supérieurs contrôlés en altitude', checkedTops);
-log('Appariements supplémentaires un pour un', additions.size);
+log('Appariements supplémentaires un pour un', additions.size, 'dont recalés', registered.size);
+log('Plans inclinés LiDAR', slopes.size, 'dont sur plusieurs cellules', [...slopes.values()].filter(n => n > 1).length);
 for (const [source, ids] of counts) log(source, ids.size);
 log('Hauteurs estimées par comparaison locale', estimates.size);
 log('Structures ouvertes wall=no', open.size);

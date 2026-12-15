@@ -47,10 +47,24 @@
     return null;
   }
 
+  function roofPlan(p, dimension) {
+    if (dimension.heightSource !== 'estimated-lidar-roof') return null;
+    const plane = lidar.profiles[p.canonical_id];
+    if (!plane) return null;
+    // Coordinates are global Lambert-93 even on a clipped fragment. The
+    // native roof and wall builders both sample this function.
+    const {east, north, altitude, dx, dy} = plane;
+    const base = dimension.groundAltitude;
+    return {shape: 'skillion', modelled: true, reason: 'estimated-lidar-plane',
+      eave: plane.low - base, breakLines: [], heightAt(e, n) {
+        return altitude - base + dx * (e - east) + dy * (n - north);
+      }};
+  }
+
   function adjust(record, p, dimension) {
     if (!dimension.valid || dimension.minHeight !== 0 ||
         !['procedural-estimate', 'estimated-from-levels'].includes(dimension.heightSource) ||
-        !bound(record, p) || !['yes', 'apartments'].includes(p.building) ||
+        !bound(record, p) || !p.building || p.building === 'roof' ||
         p.min_height != null || p['building:min_level'] != null ||
         p.layer != null || p.location != null) return dimension;
 
@@ -61,6 +75,11 @@
       return {...dimension, height: hint?.height ?? 2.7, openStructure: true,
         heightSource: hint ? 'estimated-lidar-shelter' : 'estimated-transit-shelter'};
     }
+    // The 2021 returns here belong to the former layout of Castellane.
+    // Use only the relative eaves height of a nearby kiosk as a visual proxy.
+    if (id === 'osm/way/1323220765' && p.building === 'kiosk' &&
+        p.craft === 'key_cutter' && !p.wall && p['building:levels'] == null)
+      return {...dimension, height: 2.8, heightSource: 'estimated-nearby-kiosk'};
     const roof = lidar.roofs[id] || lidar.annexes[id];
     if (roof) {
       const [top, ground] = roof;
@@ -68,6 +87,7 @@
       if (Number.isFinite(ground) && height >= 1.7 && height <= 150)
         return {...dimension, height, groundAltitude: ground / 10, heightSource: 'estimated-lidar-roof'};
     }
+    if (!['yes', 'apartments'].includes(p.building)) return dimension;
     const estimate = data.estimates[id];
     if (!Number.isFinite(estimate) || estimate <= .05 || estimate > 1000) return dimension;
     const source = dimension.heightSource === 'estimated-from-levels'
@@ -79,12 +99,23 @@
     if (extra) {
       facts.ign78 = {id: extra.ignId, iou: extra.iou ?? lidar.volumes.iou,
         parts: extra.mesh ? lidar.volumes.parts.length : 1};
+      const registration = ign.registration[facts.id];
+      if (registration) facts.ign78.registration = registration;
+    } else if (facts.heightSource === 'estimated-nearby-kiosk') {
+      facts.kiosk78 = {comparisonId: 'osm/way/69135715'};
+      facts.sourceTags.craft = p.craft;
     } else if (facts.heightSource === 'estimated-lidar-roof') {
       const small = lidar.annexes[facts.id];
       const [top, , points, used, total, spread] = small || lidar.roofs[facts.id];
       facts.baseQuality = 'derived-lidar-dtm';
       facts.lidar78 = {class: 6, points, topNGF: top/10, spread: spread/10,
         coverage: small ? used : Math.round(100*used/total), direct: !!small};
+      const plane = lidar.profiles[facts.id];
+      if (plane) {
+        facts.heightKind = 'lidar-median';
+        facts.roof.quality = 'inferred-lidar-plane';
+        facts.lidar78.plane = plane;
+      }
     } else if (['estimated-transit-shelter', 'estimated-lidar-shelter'].includes(facts.heightSource)) {
       if (facts.heightSource === 'estimated-lidar-shelter') facts.canopy78 = lidar.shelters[facts.id];
       facts.sourceTags.amenity = p.amenity;
@@ -94,5 +125,5 @@
     }
   }
 
-  root.__SOMA_CENTRE_HEIGHTS__ = Object.freeze({references, adjoiningTop, adjust, describe});
+  root.__SOMA_CENTRE_HEIGHTS__ = Object.freeze({references, adjoiningTop, adjust, roofPlan, describe});
 })(globalThis);
