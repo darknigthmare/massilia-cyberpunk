@@ -20,7 +20,15 @@
   const FACTIONS=Object.freeze({
     couronne:'SÔMA Concessions',corniche:'Directoire Euromed',port:'Phocée Libre',velours:'Réseau Velours',
     forge:'Chirurgiens de Craie',if:'Maison d’If',calanques:'Chœur du Mistral',station:'Cellule NULL'});
-  const RIVALS=Object.freeze({couronne:'station',station:'couronne'});
+  /* Cultural factions without a native district (KŌSA, Passage Hikari, Cours Julien): the v37
+   * validator only accepts district keys in state.reputation (knownKeys), so their standing lives
+   * in one record of the generic state.flags owner (same owner as the origin). Same scale and
+   * bound. KŌSA is a cultural reputation, distinct from territorial control: it has no rival. */
+  const EXTRA_FLAG='factions79.reputation';
+  const EXTRA=Object.freeze({kosa:'KŌSA'});
+  const ALL=Object.freeze({...FACTIONS,...EXTRA});
+  // First rival first: rivalOf keeps the historical SÔMA/NULL answer.
+  const RIVALS=Object.freeze({couronne:Object.freeze(['station']),station:Object.freeze(['couronne'])});
   const ORIGIN_REPUTATION=3;
   // Starting contact = an existing NARRATIVE message thread of the district (opened with its 'base' entry).
   const ORIGINS=Object.freeze([
@@ -39,7 +47,10 @@
     {district:'calanques',thread:'ysee-arnaud',contact:'Ysée Arnaud',debt:26,
      text:'Plongée et recherche dans les falaises. Le Chœur du Mistral vous a appris à écouter.'},
     {district:'station',thread:'naima-khel',contact:'Naïma Khel',debt:42,
-     text:'Bail effacé, refuge à Station Zéro. NULL vous protège ; SÔMA réclame toujours son actif.'}
+     text:'Bail effacé, refuge à Station Zéro. NULL vous protège ; SÔMA réclame toujours son actif.'},
+    // Passage Hikari (Cours Julien): no native message thread for Camille Ishikawa; she is met at the Jardin des Lanternes.
+    {district:'hikari',faction:'kosa',label:'Passage Hikari',thread:null,contact:'Camille Ishikawa',portrait:'portrait-camille-ishikawa',debt:30,
+     text:'Vous avez grandi entre les escaliers du Cours Julien et les bornes de Circuit 16. KŌSA vous connaît ; personne ne vous y recrute.'}
   ].map(Object.freeze));
   const ORIGIN_BY_DISTRICT=Object.freeze(Object.fromEntries(ORIGINS.map(o=>[o.district,o])));
 
@@ -47,25 +58,31 @@
   function num(v){return Number.isFinite(v)?v:0;}
   function clampRep(v){return Math.max(-LIMIT,Math.min(LIMIT,Math.round(v)));}
   function tierOf(value){const v=num(value);return TIERS.find(t=>v<=t.max)||TIERS[TIERS.length-1];}
-  function rivalOf(district){return RIVALS[district]||null;}
+  function rivalsOf(district){return RIVALS[district]||[];}
+  function rivalOf(district){return rivalsOf(district)[0]||null;}
+  function isExtra(key){return Object.prototype.hasOwnProperty.call(EXTRA,key);}
+  function readExtra(flags){const r=flags?.[EXTRA_FLAG],out={};
+    for(const k of Object.keys(EXTRA)){const v=r&&typeof r==='object'?r[k]:undefined;out[k]=Number.isFinite(v)?clampRep(v):0;}return out;}
+  // One view over both owners: native districts from state.reputation, the cultural extras from state.flags.
+  function view(s){return {...(s?.reputation||{}),...readExtra(s?.flags)};}
   // A gain with one rival costs half of it (rounded up) with the other; losses do not help the rival.
   function planAdjust(reputation,district,delta){
     const d=Math.round(num(delta)),rep=reputation||{},changes=[];
     if(!d||typeof district!=='string')return changes;
     changes.push({district,before:num(rep[district]),after:clampRep(num(rep[district])+d)});
-    const rival=rivalOf(district);
-    if(rival&&d>0){const cost=Math.ceil(d/2);changes.push({district:rival,before:num(rep[rival]),after:clampRep(num(rep[rival])-cost),rivalry:true});}
+    if(d>0)for(const rival of rivalsOf(district)){const cost=Math.ceil(d/2);changes.push({district:rival,before:num(rep[rival]),after:clampRep(num(rep[rival])-cost),rivalry:true});}
     return changes;
   }
   function priceShift(value){const t=tierOf(value);return t.price==null?0:t.price;}
   function serviceRefusal(district,value){
     const t=tierOf(value);if(t.service)return '';
-    return `${FACTIONS[district]||'Ce district'} refuse de vous servir (réputation ${t.label}).`;
+    return `${ALL[district]||'Ce district'} refuse de vous servir (réputation ${t.label}).`;
   }
   function readOrigin(flags){const d=flags?.[ORIGIN_FLAG];return ORIGIN_BY_DISTRICT[d]?d:UNKNOWN;}
+  // An origin's reputation goes to its own faction (o.faction, e.g. Passage Hikari -> KŌSA) or district.
   function originPlan(district){
     const o=ORIGIN_BY_DISTRICT[district];if(!o)return null;
-    return {district,flag:ORIGIN_FLAG,debt:o.debt,reputation:ORIGIN_REPUTATION,token:o.thread+':base'};
+    return {district,faction:o.faction||district,flag:ORIGIN_FLAG,debt:o.debt,reputation:ORIGIN_REPUTATION,token:o.thread?o.thread+':base':null};
   }
 
   // ---- Runtime over the live owners ----
@@ -73,8 +90,8 @@
   function state(){return soma()?.state||null;}
   function persist(){try{root.__SOMA_V34_SAVE__?.schedule?.();}catch{}}
   function standing(district){
-    const value=num(state()?.reputation?.[district]),t=tierOf(value);
-    return {district,faction:FACTIONS[district]||null,value,tier:t.id,label:t.label};
+    const value=num(view(state())[district]),t=tierOf(value);
+    return {district,faction:ALL[district]||null,value,tier:t.id,label:t.label};
   }
 
   let toast=null,toastTimer=0,toastLines=[],lastState=null,lastTiers={};
@@ -88,26 +105,30 @@
       const row=document.createElement('div');row.className=l.up?'up':'down';
       row.innerHTML=`<img alt="" src="${ART}logo-${l.district}.webp"><span><b></b><small></small></span>`;
       row.querySelector('img').onerror=function(){this.style.visibility='hidden';};
-      row.querySelector('b').textContent=FACTIONS[l.district]||l.district;
+      row.querySelector('b').textContent=ALL[l.district]||l.district;
       row.querySelector('small').textContent=l.text;return row;}));
     toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;},4200);
   }
   function syncTiers(silent){
     const s=state();if(!s?.reputation)return;
     if(s!==lastState){lastState=s;silent=true;} // load / new continuity: resync without notice
-    for(const d of Object.keys(FACTIONS)){
-      const v=num(s.reputation[d]),t=tierOf(v).id,prev=lastTiers[d];
+    const all=view(s);
+    for(const d of Object.keys(ALL)){
+      const v=num(all[d]),t=tierOf(v).id,prev=lastTiers[d];
       if(!silent&&prev&&prev.tier!==t)notifyTier(d,prev.value,v);
       lastTiers[d]={tier:t,value:v};
     }
   }
   function adjust(district,delta,reason=''){
     const s=state();if(!s)return {ok:false,reason:'Partie non chargée.'};
-    if(!FACTIONS[district]&&!(s.reputation&&district in s.reputation))return {ok:false,reason:'District inconnu.'};
+    if(!ALL[district]&&!(s.reputation&&district in s.reputation))return {ok:false,reason:'District inconnu.'};
     if(!s.reputation)s.reputation={};
     syncTiers(false);
-    const changes=planAdjust(s.reputation,district,delta);
-    for(const c of changes){s.reputation[c.district]=c.after;notifyTier(c.district,c.before,c.after);}
+    const changes=planAdjust(view(s),district,delta);
+    for(const c of changes){
+      if(isExtra(c.district)){s.flags??={};s.flags[EXTRA_FLAG]={...readExtra(s.flags),[c.district]:c.after};}
+      else s.reputation[c.district]=c.after;
+      notifyTier(c.district,c.before,c.after);}
     syncTiers(true);
     if(changes.length)persist();
     return {ok:true,reason:String(reason||''),changes};
@@ -150,13 +171,14 @@
     if(!plan){s.flags[ORIGIN_FLAG]=UNKNOWN;persist();close();return {ok:true,origin:UNKNOWN};}
     s.flags[ORIGIN_FLAG]=district;
     s.debt=Math.max(0,Math.min(100,plan.debt));
-    const rep=adjust(district,plan.reputation,'origine');
-    try{root.addMessageToken?.(plan.token);}catch{}
+    const rep=adjust(plan.faction,plan.reputation,'origine');
+    if(plan.token)try{root.addMessageToken?.(plan.token);}catch{}
     persist();close();
     return {ok:true,origin:district,debt:s.debt,changes:rep.changes};
   }
   let modal=null;
   function portraitFor(o){
+    if(o.portrait)return ART+o.portrait+'.webp';
     try{const p=root.__SOMA_CHARACTERS36__?.portrait?.(o.thread);if(typeof p==='string'&&p)return p;}catch{}
     return ART+'logo-'+o.district+'.webp';
   }
@@ -168,13 +190,13 @@
     const grid=modal.querySelector('.v79-origin-grid');
     for(const o of ORIGINS){
       const b=document.createElement('button');b.type='button';b.dataset.origin=o.district;
-      const rival=rivalOf(o.district);
-      b.innerHTML=`<img class="p" alt=""><img class="l" alt="" src="${ART}logo-${o.district}.webp"><b></b><small class="c"></small><span></span><small class="e"></small>`;
+      const fac=o.faction||o.district,rivals=rivalsOf(fac);
+      b.innerHTML=`<img class="p" alt=""><img class="l" alt="" src="${ART}logo-${fac}.webp"><b></b><small class="c"></small><span></span><small class="e"></small>`;
       b.querySelector('.p').src=portraitFor(o);
-      b.querySelector('b').textContent=FACTIONS[o.district];
+      b.querySelector('b').textContent=o.label?o.label+' · '+ALL[fac]:ALL[fac];
       b.querySelector('.c').textContent='Contact : '+o.contact;
       b.querySelector('span').textContent=o.text;
-      b.querySelector('.e').textContent=`Réputation +${ORIGIN_REPUTATION}`+(rival?` · ${FACTIONS[rival]} −${Math.ceil(ORIGIN_REPUTATION/2)}`:'')+` · dette ${o.debt}`;
+      b.querySelector('.e').textContent=`${o.faction?ALL[fac]+' ':'Réputation '}+${ORIGIN_REPUTATION}`+rivals.map(r=>` · ${ALL[r]} −${Math.ceil(ORIGIN_REPUTATION/2)}`).join('')+` · dette ${o.debt}`;
       b.onclick=()=>applyOrigin(o.district);
       grid.appendChild(b);
     }
@@ -225,7 +247,7 @@
 #v79-faction-toast small{display:block;color:#8aa3a8}
 .v79-shop-standing{display:block;color:#e7ba74}
 #origin79 .v79-origin-lead{color:#b9cfd2}
-#origin79 .v79-origin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#origin79 .v79-origin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #origin79 .v79-origin-grid button{display:grid;grid-template-columns:56px 1fr 30px;gap:2px 10px;text-align:left;padding:10px;background:#0b1c24;
  border:1px solid #2a4a52;color:#d8e4e6;cursor:pointer;font:13px/1.35 system-ui,sans-serif}
 #origin79 .v79-origin-grid button:hover,#origin79 .v79-origin-grid button:focus{border-color:#df5ca4;background:#12232b}
@@ -246,12 +268,14 @@
     syncTiers(true);setInterval(()=>{wrapShop();syncTiers(false);},500);
   }
 
-  const API=Object.freeze({version:'0.79.0',tiers:TIERS,factions:FACTIONS,origins:ORIGINS,ORIGIN_FLAG,UNKNOWN,
-    tierOf,rivalOf,planAdjust,priceShift,serviceRefusal,readOrigin,originPlan,
+  const API=Object.freeze({version:'0.79.0',tiers:TIERS,factions:FACTIONS,extraFactions:EXTRA,allFactions:ALL,EXTRA_FLAG,
+    origins:ORIGINS,ORIGIN_FLAG,UNKNOWN,
+    tierOf,rivalOf,rivalsOf,readExtra,planAdjust,priceShift,serviceRefusal,readOrigin,originPlan,
     standing,adjust,origin,applyOrigin,openOrigin:open,closeOrigin:close,isOriginOpen:isOpen,
     snapshot:()=>({owner:'soma-v79-factions',newPersistenceDomain:false,reputationOwner:'state.reputation',
       originOwner:'state.flags["'+ORIGIN_FLAG+'"]',debtOwner:'state.debt',origin:origin(),
-      standings:Object.fromEntries(Object.keys(FACTIONS).map(d=>[d,standing(d)]))})});
+      extraOwner:'state.flags["'+EXTRA_FLAG+'"]',
+      standings:Object.fromEntries(Object.keys(ALL).map(d=>[d,standing(d)]))})});
   root.__SOMA_FACTIONS79__=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
   else setup();

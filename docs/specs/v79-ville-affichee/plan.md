@@ -14,6 +14,7 @@ Une seule édition, livrée par lots internes vérifiés dans l'ordre. Chaque lo
 | 6 | F10 origine du protagoniste | `v79_factions` (origine) | Fait (navigateur, voir README_v79) |
 | 7 | F9 Acte IV, SÔMA antagoniste | `v79_act4` | Fait (navigateur, voir README_v79) |
 | bible | Bible du jeu en jeu : Canon, guide, détection, accessibilité, fiche de mission | `v79_bible` | Fait (navigateur) |
+| hikari | Passage Hikari au Cours Julien (bible partagée) et bornes d'arcade jouables | `v79_arcade`, `v79_hikari` | Fait (navigateur, voir BIBLE_JEU §11) |
 | 8 | Rapport `FEATURE_REPORT.json`, `README_v79.md`, README racine | — | À faire |
 
 ## Lot 2 — piste technique

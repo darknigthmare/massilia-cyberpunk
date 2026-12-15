@@ -60,6 +60,16 @@
     ['Revenir et livrer','Rapportez les preuves au centre des opérations de Station Zéro. Le paiement n’est versé qu’une fois ; la réputation du district et vos talents en gardent la trace.']
   ].map(([title,text])=>Object.freeze({title,text})));
 
+  // Canon sections added by other v79 runtimes (e.g. the Passage Hikari, docs/BIBLE_JEU.md §11).
+  const EXTRA=[];
+  function addCanonSection(sec){
+    if(!sec||typeof sec.id!=='string'||typeof sec.title!=='string'||!Array.isArray(sec.entries)||
+      !sec.entries.every(e=>e&&typeof e.title==='string'&&typeof e.text==='string'&&(e.status==='jeu'||e.status==='proposition')))
+      throw new TypeError('Section de canon invalide.');
+    const row=Object.freeze({id:sec.id,title:sec.title,lead:String(sec.lead||''),source:String(sec.source||''),
+      entries:Object.freeze(sec.entries.map(e=>Object.freeze({title:e.title,status:e.status,text:e.text})))});
+    const i=EXTRA.findIndex(x=>x.id===row.id);if(i>=0)EXTRA[i]=row;else EXTRA.push(row);return row.id;
+  }
   const TAG={jeu:'<span class="v79-tag jeu">En jeu</span>',proposition:'<span class="v79-tag prop">Proposition</span>'};
   function canonHTML(){
     const c=CANON;
@@ -71,6 +81,7 @@
 <h4>Deux Marseille</h4>${c.worlds.map(s=>`<p><b>${esc(s.title)}</b> ${TAG[s.status]}<br>${esc(s.text)}</p>`).join('')}
 <h4>Voies de l’opérateur</h4><p class="v79-legend">Les cinq voies du brief sont des façons de jouer, pas des classes verrouillées. Correspondances vérifiées dans les systèmes actuels :</p>
 <ul>${c.paths.map(p=>`<li><b>${esc(p.name)}</b> ${TAG[p.status]} — ${esc(p.intent)}<br><small>${esc(p.inGame)}</small></li>`).join('')}</ul>
+${EXTRA.map(x=>`<h4>${esc(x.title)}</h4>${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.entries.map(e=>`<p><b>${esc(e.title)}</b> ${TAG[e.status]}<br>${esc(e.text)}</p>`).join('')}${x.source?`<p class="note">${esc(x.source)}</p>`:''}`).join('')}
 <h4>Thèmes</h4><p>${esc(c.themes)}</p>
 <p class="note">Source : docs/BIBLE_JEU.md §1–3. Cette page ne valide aucune fonction de jeu au-delà de ce qui est indiqué « En jeu ».</p>`;
   }
@@ -188,7 +199,7 @@
       reprise:'L’étape atteinte et le paiement unique sont suivis par la continuité de la ville (v45) ; une partie rechargée reprend à l’étape atteinte.'};
   }
 
-  const API_PURE={canon:CANON,guide:GUIDE,canonHTML,guideHTML,TEXT_SCALES,OPTION_KEYS,normalizeOptions,coerceOption,
+  const API_PURE={canon:CANON,guide:GUIDE,canonHTML,addCanonSection,guideHTML,TEXT_SCALES,OPTION_KEYS,normalizeOptions,coerceOption,
     DETECTION,detectionState,FIELDS,LABELS,missionSheet,sheetHTML,operationSpec};
   if(typeof module!=='undefined'&&module.exports){module.exports=API_PURE;return;}
 
@@ -338,7 +349,7 @@ body.v79-high-contrast #v42-posture-hud,body.v79-high-contrast #v79-cyber-badge{
     setInterval(()=>{watch();syncAttackEdge();syncDetection();},250);
   }
 
-  root.__SOMA_BIBLE79__=Object.freeze({version:'0.79.0',canon:CANON,guide:GUIDE,FIELDS,
+  root.__SOMA_BIBLE79__=Object.freeze({version:'0.79.0',canon:CANON,guide:GUIDE,FIELDS,addCanonSection,canonSections:()=>EXTRA.map(x=>x.id),
     options,setOption,missionSheet,sheetForOperation,
     openCanon:()=>root.__SOMA_CODEX79__?.open('canon'),openGuide:()=>root.__SOMA_CODEX79__?.open('guide'),
     detection:()=>lastDetection||null,

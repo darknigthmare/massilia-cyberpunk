@@ -98,6 +98,18 @@ ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
   - La carte M ne marque pas ces lieux : son repère d'affichage est interne à la v0.62 gelée.
 - **Pubs** : 32 publicités et 10 contre-pubs, au moins 3 par district, couvrent tous les domaines de la bible : corps loués, sommeil, simulation, mémoire, cadastre, logement, assurance, citoyenneté, justice, réemploi, spiritualité, transport, alimentation et spectacle. Chaque panneau tire une pub stable du lot de son district.
 
+- **Passage Hikari au Cours Julien (`v79_hikari`)** : le quartier franco-japonais des bibles partagées (branche `docs/shared-universe-bible`), posé au Cours Julien au lieu de Joliette/Vieux-Port à la demande de l'auteur. Détail et limites : [BIBLE_JEU.md §11](../docs/BIBLE_JEU.md).
+  - 4 cellules réelles (`V52-MC-55`, `E02-S03`, `E03-S03`, `E03-S02`) : bandeau « 光小路 PASSAGE HIKARI », écran de chargement, panneaux du quartier.
+  - 24 enseignes bilingues japonais/français sur des bâtiments réels sans nom OSM ; 8 lieux masquent le bâtiment réel (mêmes règles que les lieux de la bible), les autres sont des enseignes seules.
+  - Faction culturelle KŌSA et ses 6 branches (réputation `state.flags["factions79.reputation"].kosa`, Codex, origine « Passage Hikari »).
+  - 8 habitants adultes (points de dialogue avec portrait), 20 contrats `hikari-*` issus des 32 quêtes de la bible, cafés, capsules gratuites, 9 événements à horaires, catalogue de mode (proposition : pas de système de tenue).
+  - 2 publicités satiriques (SÔMA, Directoire) piratables par Contre-pub.
+  - État : `state.flags.hikari79`.
+- **Arcade (`v79_arcade`)** : bornes en plein écran, temps de jeu figé, retour à la même position.
+  - 10 bornes jouables : Doko Mistral, Step Phocée, Orbit Beat, Tambours du Mistral (moteur de rythme commun, musiques originales synthétisées), Neon Blocks, Mistral Drift, Circuit NULL, Gabian Catch, Mythes du Mistral, Pétanque 2197.
+  - Catalogue dédoublonné de 73 entrées ; les autres sont des fiches « en restauration » ou « prochainement ».
+  - Jetons fictifs gratuits, aucun pari ni paiement. Records : `state.flags['arcade79.records']`.
+
 ## Validation
 
 ```sh
@@ -113,6 +125,8 @@ node game/tests/v79/browser_netrun.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA
 node game/tests/v79/browser_soma.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_act4.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_landmarks.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_arcade.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_hikari.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 ```
 
 Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.

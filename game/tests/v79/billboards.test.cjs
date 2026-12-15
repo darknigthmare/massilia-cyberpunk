@@ -8,15 +8,19 @@ const codex=require('../../src/v79/codex-runtime.js');
 const GAME=path.resolve(__dirname,'../..');
 const manifest=JSON.parse(fs.readFileSync(path.join(GAME,'art/illustrations/manifest.json'),'utf8'));
 
+function freshBillboards(){const k=require.resolve('../../src/v79/billboards-runtime.js');delete require.cache[k];const B=require(k);delete require.cache[k];return B;}
+
 test('catalogue matches manifest.json and the Codex',()=>{
   for(const f of codex.factions){assert.equal(bb.AFFICHES[f.district],f.poster);assert.equal(bb.FACTION[f.poster],f.faction);}
-  const pubs=Object.keys(manifest).filter(k=>manifest[k].kind==='pub').sort();
+  // Pictures of registered pools (Passage Hikari) are checked by their owner's tests.
+  const own=k=>manifest[k].district!=='Passage Hikari';
+  const pubs=Object.keys(manifest).filter(k=>manifest[k].kind==='pub'&&own(k)).sort();
   assert.deepEqual(bb.PUBS.map(p=>p.image).sort(),pubs);
   for(const p of bb.PUBS){
     const f=codex.factions.find(f=>f.district===p.district);assert.equal(manifest[p.image].district,f.place);
     assert.equal(bb.FACTION[p.image],manifest[p.image].faction);
   }
-  const counters=Object.keys(manifest).filter(k=>manifest[k].kind==='contre-pub');
+  const counters=Object.keys(manifest).filter(k=>manifest[k].kind==='contre-pub'&&own(k));
   assert.deepEqual(Object.entries(bb.COUNTER).sort(),counters.map(k=>[manifest[k].base,k]).sort());
   for(const id of [...Object.values(bb.AFFICHES),...pubs,...counters])
     assert(fs.existsSync(path.join(GAME,'art/illustrations',manifest[id].file)),id);
@@ -117,4 +121,30 @@ test('pubsOnly overlays (conceptual box buildings) only carry ads',()=>{
   assert.equal(list.length,2);assert(list.every(b=>bb.kindOf(b.baseImage)==='pub'));
   const couronne=bb.PUBS.filter(p=>p.district==='couronne').map(p=>p.image);
   assert(list.every(b=>couronne.includes(b.baseImage)));
+});
+
+test('registered pools: dense real cells within the texture budget, other districts unchanged',()=>{
+  const B=freshBillboards();
+  assert.throws(()=>B.registerCells(['x'],'nope'));
+  assert.throws(()=>B.registerPool('demo',[{image:'pub-bail-eveil',faction:'x',title:'x'}]),'district ads cannot be re-registered');
+  assert.throws(()=>B.registerPool('demo',[{image:'bad id',faction:'x',title:'x'}]));
+  const entries=['a','b','c','d','e','f','g'].map(k=>({image:'pub-demo-'+k,faction:'Démo',title:'Publicité — Démo '+k+' · デモ'}));
+  entries.push({image:'affiche-demo',faction:'Démo',title:'Affiche — Démo'});entries[0].counter='contrepub-demo-a';
+  assert.equal(B.registerPool('demo',entries).length,8);
+  assert.equal(B.COUNTER['pub-demo-a'],'contrepub-demo-a');assert.match(B.titleOf('pub-demo-b'),/デモ/);assert.equal(B.FACTION['affiche-demo'],'Démo');
+  for(const d of ['port','station','relais'])assert(!/demo/.test(B.pubFor(d,'seed')),d);
+  const pool=B.poolImages('demo','geo:V52-MC-55');
+  assert.equal(pool.length,B.POOL_IMAGES);assert(B.POOL_IMAGES<B.MAX_TEXTURES,'one slot left for a hacked variant');
+  assert.equal(new Set(pool).size,pool.length);assert.deepEqual(pool,B.poolImages('demo','geo:V52-MC-55'));assert.equal(B.poolImages('other','x'),null);
+  assert.throws(()=>B.registerCells(['V52-MC-55'],'demo',8,{images:['pub-bail-eveil']}),'explicit picks come from the pool');
+  assert.throws(()=>B.registerCells(['V52-MC-55'],'demo',8,{images:entries.slice(0,6).map(e=>e.image)}),'at most POOL_IMAGES');
+  B.registerCells(['V52-MC-55'],'demo',8,{images:['pub-demo-a','affiche-demo'],exclude:['b3']});
+  assert.deepEqual(B.cells()['V52-MC-55'],{pool:'demo',max:8,images:['pub-demo-a','affiche-demo'],exclude:['b3']});
+  // Walls along a street: 8 long walls spread apart.
+  const polys=[],roads=[];
+  for(let i=0;i<8;i++){const x=-105+i*30;polys.push({id:'b'+i,ring:[[x,0],[x+12,0],[x+12,10],[x,10],[x,0]]});}
+  roads.push({x:0,z:-4,length:240,angle:0,width:6});
+  const list=B.overlayBillboards({id:'geo:V52-MC-55',w:250,h:250,district:'station'},polys,roads,()=>12,{max:8,images:pool});
+  assert(list.length>=6,'dense layout');assert(new Set(list.map(i=>i.baseImage)).size<=B.POOL_IMAGES);
+  assert(list.every(i=>pool.includes(i.baseImage)&&i.panel.y-i.panel.h/2>=12+3.4-1e-9));
 });

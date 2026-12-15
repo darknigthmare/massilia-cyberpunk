@@ -439,8 +439,10 @@
     const st=t.stage;
     // Red zones own a persistent v33 garrison and cyber dives are not physical: no collectors there.
     const physical=!String(z.id).startsWith('v32-red-')&&!z.v32Hostile&&!(g('v27IsCyber')?.());
-    if(physical&&shouldDispatch(st,z.district)&&dispatchedZone!==z.id&&!s.driving&&s.health>0){dispatchedZone=z.id;dispatch();}
-    if(st!=='default'&&myCollectors(z).length)recallCollectors();
+    // A refuge declared by another runtime (registerRefuge) holds the collectors back.
+    const refuge=refugeHere();
+    if(physical&&!refuge&&shouldDispatch(st,z.district)&&dispatchedZone!==z.id&&!s.driving&&s.health>0){dispatchedZone=z.id;dispatch();}
+    if((st!=='default'||refuge)&&myCollectors(z).some(q=>q.health>0))recallCollectors(refuge?refuge+' · les recouvreurs SÔMA restent dehors.':undefined);
     const rec=s.contracts?.[CONTRACT_ID];
     // One GPS attempt per zone and contract step: the player may clear the trace at will.
     const attempt=rec&&`${z.id}|${rec.status}:${rec.step}`;
@@ -469,12 +471,18 @@
     setInterval(()=>{try{loop();}catch(e){API.lastError=String(e?.message||e);}},500);
   }
 
+  /* Refuges declared by other runtimes: fn() -> place label when the player stands in it, else
+   * a falsy value. No refuge is declared by default. */
+  const REFUGES=[];
+  function registerRefuge(fn){if(typeof fn!=='function')throw new TypeError('Refuge invalide.');REFUGES.push(fn);return REFUGES.length;}
+  function refugeHere(){for(const fn of REFUGES){try{const r=fn();if(r)return String(r);}catch{}}return '';}
   const API={version:'0.79.0',FLAG,CONFIG,CONTRACT,CONTRACT_ID,MISSION_SHEET,ADS,RENEGOTIATIONS,
     fresh,normalize,hourNow,itemDebt,stage,hoursLeft,warningVisible,markWarned,finance,pay,settle,settleCost,renegotiate,flee,tick,
     collectorCount,shouldDispatch,isNullTract,isTractPoster,
     lastError:null,
     lease:()=>readLease(),open:openLease,
     financeHere:doFinance,payNow:()=>doPay(false),settleNow:()=>doPay(true),renegotiateNow:doRenegotiate,fleeNow:doFlee,
+    registerRefuge,refuge:refugeHere,
     scan,trace,dispatch,recallCollectors,collectors:()=>myCollectors(root.__SOMA__?.zone).map(q=>({id:q.id,x:q.x,z:q.z,state:q.state,health:q.health,homeX:q.homeX,homeZ:q.homeZ})),
     vendorOffers,
     snapshot:()=>({owner:'soma-v79-soma',newPersistenceDomain:false,leaseOwner:`state.flags['${FLAG}'] + state.debt`,

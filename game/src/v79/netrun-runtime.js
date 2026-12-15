@@ -63,6 +63,12 @@
     if(c.energy<PROGRAM.cost)return 'insufficient-energy';
     return '';
   }
+  /* Resolvers registered by other runtimes: (target {baseImage,district,title}) -> null or
+   * {deltas:[{district,delta}], label, refusal?:string}. The first non-null answer wins; a
+   * refusal is checked before the channel starts (nothing paid). */
+  const RESOLVERS=[];
+  function registerEffects(fn){if(typeof fn!=='function')throw new TypeError('Résolveur de contre-pub invalide.');RESOLVERS.push(fn);return RESOLVERS.length;}
+  function custom(target){for(const fn of RESOLVERS){try{const r=fn(target);if(r)return r;}catch{}}return null;}
   /* Pure: which reputations move. NULL (station) or Phocée Libre (port) gain, SÔMA (couronne) loses. */
   function reputationDeltas(district){
     return [{district:district==='port'?'port':'station',delta:EFFECTS.gain},{district:EFFECTS.soma,delta:EFFECTS.loss}];
@@ -107,7 +113,7 @@
     const b=billboards();
     if(b){
       return (b.list()||[]).filter(i=>i&&(!i.zoneId||i.zoneId===zone.id)).map(i=>({id:String(i.id),x:Number(i.x??i.position?.x),z:Number(i.z??i.position?.z),
-        normal:i.normal&&[i.normal.x,i.normal.z].every(finite)?{x:i.normal.x,z:i.normal.z}:null,district:i.district||zone.district,title:String(i.title||i.faction||'Publicité'),hackable:!!i.hackable,hacked:!!i.hacked,visual:true,source:'billboards'}));
+        normal:i.normal&&[i.normal.x,i.normal.z].every(finite)?{x:i.normal.x,z:i.normal.z}:null,district:i.district||zone.district,baseImage:i.baseImage||null,title:String(i.title||i.faction||'Publicité'),hackable:!!i.hackable,hacked:!!i.hacked,visual:true,source:'billboards'}));
     }
     const posters=g('NARRATIVE')?.posters||{},set=hacked.get(zone.id);
     return (zone.interactables||[]).filter(o=>o?.type==='poster').map(o=>{const p=posters[o.contentId]||{};
@@ -135,6 +141,8 @@
   function begin(source='api'){
     const target=aimed(),why=refusal(context(target));
     if(why){counts.refused++;say(REASONS[why]||'Intrusion indisponible.');return {ok:false,reason:why};}
+    const own=custom(target);
+    if(own?.refusal){counts.refused++;say(String(own.refusal),3);return {ok:false,reason:'custom-refusal'};}
     const {zone,state,camera}=live();
     channel={targetId:target.id,source,elapsed:0,x:camera.x,z:camera.z,health:state.health,zone,zoneId:zone.id,state};
     counts.started++;tone(360,.08);say('CONTRE-PUB · liaison avec '+target.title,1.6);
@@ -169,18 +177,19 @@
     if(target.source==='billboards')visual=billboards()?.setHacked(target.id,true)===true;
     else{if(!hacked.has(zone.id))hacked.set(zone.id,new Set());hacked.get(zone.id).add(target.id);}
     const key=zone.id+':'+target.id,first=!rewarded.has(key);let owner='none';
+    const own=custom(target);
     if(first){
       rewarded.add(key);
       // The factions owner may already apply the SÔMA/NULL rivalry: never move a district twice.
       const moved=new Set();
-      for(const r of reputationDeltas(target.district)){if(moved.has(r.district))continue;
+      for(const r of own?.deltas||reputationDeltas(target.district)){if(moved.has(r.district))continue;
         const out=adjustReputation(r.district,r.delta,'contre-pub '+target.title);owner=out.owner||out;for(const d of out.moved||[])moved.add(d);}
     }
     const heat=g('raisePoliceHeat');if(typeof heat==='function')heat(EFFECTS.heat,EFFECTS.heatReason);
     root.__SOMA_V37_SAVE__?.schedule?.();
     last={id:target.id,title:target.title,visual,reputation:first?owner:'already-rewarded',district:target.district};
     flash();tone(220,.18);tone(660,.12,.09);
-    say('CONTRE-PUB · '+target.title+' détournée'+(visual?'':' · aucun panneau illustré ici')+(first?' · NULL/Phocée Libre +1 · SÔMA −1':''),3);
+    say('CONTRE-PUB · '+target.title+' détournée'+(visual?'':' · aucun panneau illustré ici')+(first?' · '+(own?.label||'NULL/Phocée Libre +1 · SÔMA −1'):''),3);
     return true;
   }
   function tone(freq,len,delay=0){
@@ -271,7 +280,7 @@
       effects:{blind:+(hacks[q.id]?.blind||0),lock:+(hacks[q.id]?.lock||0),jam:+(hacks[q.id]?.jam||0)}}));
   }
 
-  const API=Object.freeze({version:'0.79.0',PROGRAM,EFFECTS,REASONS,AD_CATEGORIES,pickTarget,refusal,reputationDeltas,stepChannel,
+  const API=Object.freeze({version:'0.79.0',PROGRAM,EFFECTS,REASONS,AD_CATEGORIES,pickTarget,refusal,reputationDeltas,stepChannel,registerEffects,
     tickCooldown,sightPoint,adCategory,begin,abort:reason=>abort(reason||'api'),target:()=>aimed(),
     status:()=>({channel:channel&&{targetId:channel.targetId,elapsed:channel.elapsed,duration:PROGRAM.channel,source:channel.source},cooldown,message,last}),
     snapshot:()=>({owner:'soma-v79-netrun',newPersistenceDomain:false,energyOwner:'__SOMA_V42__ cyberdeck (debitEnergy)',

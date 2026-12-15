@@ -41,7 +41,8 @@ for(let i=2;i<process.argv.length;i+=2){
       const o=await page.evaluate(()=>window.__SOMA_LANDMARKS79__.snapshot());
       assert.equal(o.objectHook,true);assert.equal(o.real,false);assert.equal(o.newPersistenceDomain,false);return o;
     });
-    const ids=await page.evaluate(()=>window.__SOMA_LANDMARKS79__.LANDMARKS.map(l=>l.id));
+    // Sign-only places (Passage Hikari enseignes) mask nothing: they are checked by browser_hikari.cjs.
+    const ids=await page.evaluate(()=>window.__SOMA_LANDMARKS79__.LANDMARKS.filter(l=>!l.signOnly).map(l=>l.id));
     const only=opts.only?opts.only.split(','):ids;
     for(const id of only){
       await step('landmark-'+id,async()=>{
@@ -49,7 +50,8 @@ for(let i=2;i<process.argv.length;i+=2){
         const ok=await page.evaluate(cell=>window.__SOMA_V54__.enter(cell),lm.cell);assert(ok,'cell entry '+lm.cell);
         await page.waitForFunction(cell=>window.__SOMA__.zone?.v52CellId===cell,lm.cell);
         await page.waitForFunction(id=>{const r=window.__SOMA_LANDMARKS79__.list().find(l=>l.id===id);
-          return r.zones.some(z=>z.cell===r.cell&&z.masked&&z.sign&&z.stand);},id,{timeout:120000});
+          // Neighbour cells stream in after the primary one; the runtime masks each on its next 250 ms tick.
+          return r.zones.some(z=>z.cell===r.cell&&z.masked&&z.sign&&z.stand)&&r.zones.every(z=>!z.valid||z.masked);},id,{timeout:120000});
         const o=await page.evaluate(id=>{
           const L=window.__SOMA_LANDMARKS79__,S=window.__SOMA__,z=S.zone,r=L.list().find(l=>l.id===id),here=r.zones.find(q=>q.cell===r.cell);
           const T=window.__SOMA_TERRAIN56__,ground=(x,y)=>T?.activeFor?.(z)?T.ground(z,x,y):0;
@@ -71,7 +73,9 @@ for(let i=2;i<process.argv.length;i+=2){
         },id);
         report.lastObservation=o;
         assert(o.zones.every(q=>q.valid&&q.masked),'every fragment masked');
-        assert.equal(o.realName,lm.realName,'OSM name of the recovered building');
+        // An unnamed OSM building is described as such (« OSM sans nom »), never given an invented name.
+        if(o.realName===null)assert.match(lm.realName,/OSM sans nom/,'unnamed building declared');
+        else assert.equal(o.realName,lm.realName,'OSM name of the recovered building');
         assert(o.colliderUnderSign>=1&&o.blockedBehindWall&&o.standFree,'collider = real footprint, E point outside');
         const f=o.frags.filter(q=>q.role==='target').reduce((a,b)=>(b.area||0)>(a.area||0)?b:a);
         assert(Number.isFinite(o.standGround),'ground known at the E point');
@@ -95,8 +99,10 @@ for(let i=2;i<process.argv.length;i+=2){
         return o;
       });
     }
-    await step('e-fiche-and-dive',async()=>{
-      const id=only[0];
+    // Places registered with dive:false (Passage Hikari) have no cyberspace zone: the dive check uses the first divable one.
+    const divable=await page.evaluate(ids=>ids.filter(id=>window.__SOMA_LANDMARKS79__.LANDMARKS.find(l=>l.id===id).dive!==false),only);
+    if(divable.length)await step('e-fiche-and-dive',async()=>{
+      const id=divable[0];
       const lm=await page.evaluate(id=>window.__SOMA_LANDMARKS79__.LANDMARKS.find(l=>l.id===id),id);
       if(await page.evaluate(()=>window.__SOMA__.zone?.v52CellId)!==lm.cell){await page.evaluate(c=>window.__SOMA_V54__.enter(c),lm.cell);
         await page.waitForFunction(id=>window.__SOMA_LANDMARKS79__.list().find(l=>l.id===id).zones.some(z=>z.stand),id);}
@@ -125,9 +131,9 @@ for(let i=2;i<process.argv.length;i+=2){
     await step('codex-page-lieux',async()=>{
       await page.evaluate(()=>{openModal('pause');window.__SOMA_CODEX79__.open('lieux');});
       await page.waitForTimeout(800);
-      const o=await page.evaluate(()=>({pages:window.__SOMA_CODEX79__.pages(),items:document.querySelectorAll('#v79-codex article li').length,
+      const o=await page.evaluate(()=>({pages:window.__SOMA_CODEX79__.pages(),items:document.querySelectorAll('#v79-codex article li').length,count:window.__SOMA_LANDMARKS79__.LANDMARKS.length,
         text:document.querySelector('#v79-codex article').textContent.slice(0,600)}));
-      assert(o.pages.includes('lieux'));assert.equal(o.items,10);assert.match(o.text,/Recouvre/);
+      assert(o.pages.includes('lieux'));assert.equal(o.items,o.count);assert.match(o.text,/Recouvre/);
       await shot('codex-lieux');
       await page.evaluate(()=>{window.__SOMA_CODEX79__.close();closeModals();});return o;
     });

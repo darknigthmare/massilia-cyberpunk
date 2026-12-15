@@ -32,7 +32,7 @@ Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. S
 ## En cours : v0.79 — La ville affichée
 
 - **Marseille réelle d'abord** : « Entrer dans Marseille », « Reprendre » et « Nouvelle continuité » mènent à la vraie carte du centre. L'ancienne ville conceptuelle devient un cyberespace accessible depuis le menu Pause.
-- **Illustrations in-lore** : 43 affiches, publicités, contre-pubs piratées, logos, portraits et écrans de chargement générés par IA. Ce sont des interprétations artistiques.
+- **Illustrations in-lore** : 141 affiches, publicités, contre-pubs piratées, logos, portraits et écrans de chargement générés par IA. Ce sont des interprétations artistiques.
 - **Codex des factions** : menu Pause, section « Ville & contacts ». Il présente les 8 factions avec leur affiche, leur contact et la réputation du district.
 - **Écran de chargement illustré** : la préparation d'un accès affiche le district courant et une astuce.
 - **Panneaux 3D** : affiches de faction et publicités illustrées dans la ville. Dans les cellules réelles, ce sont des panneaux fictifs, sans collision.
@@ -42,6 +42,7 @@ Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. S
 - **Acte IV « Le bail du réel »** : l'enquête contre SÔMA Concessions, avec une fin qui dépend des réputations.
 - **Lieux de la bible** : Station Zéro, le siège SÔMA et 8 autres lieux du canon remplacent visuellement des bâtiments réels de Marseille. Ils sont marqués comme fiction, ont une fiche, permettent de plonger dans le cyberespace et peuvent être retirés par une option.
 - **Pubs in-lore** : 32 publicités et 10 contre-pubs, réparties sur tous les districts.
+- **Passage Hikari** : le quartier franco-japonais de la bible partagée, au Cours Julien. Faction culturelle KŌSA, 24 enseignes bilingues, habitants, quêtes, cafés, événements et 10 bornes d'arcade jouables.
 - **Bible en jeu** : Canon et guide dans le Codex, ligne Détection dans le HUD, options d'accessibilité.
 
 [Guide de la v0.79](game/README_v79.md).

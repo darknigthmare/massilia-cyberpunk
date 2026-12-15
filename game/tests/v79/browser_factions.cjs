@@ -41,7 +41,7 @@ const core=()=>{const s=window.__SOMA__.state;return {origin:window.__SOMA_FACTI
       const o=await page.evaluate(()=>({cards:document.querySelectorAll('#origin79 [data-origin]').length,
         portraits:[...document.querySelectorAll('#origin79 .p')].filter(i=>i.complete&&i.naturalWidth>0).length,
         ...(()=>{const s=window.__SOMA__.state;return {flag:s.flags['origin.district']??null,real:!!window.__SOMA__.zone?.v52District};})()}));
-      assert.equal(o.cards,8);assert.equal(o.flag,null);assert.equal(o.real,true);
+      assert.equal(o.cards,9);assert.equal(o.flag,null);assert.equal(o.real,true);
       await page.screenshot({path:path.join(opts.output,'origin-choice.png')});return o;
     });
     await step('choose-couronne-applies-state',async()=>{

@@ -13,7 +13,7 @@
   const SETTING='showRealPlaces';
   const MAX_TEXTURES=6,TEX_W=1024,TEX_H=512,DISCOVERY_RADIUS=45,HUD_RADIUS=140,WINDOW_CAP=14000;
   // Faction accents, contacts and art follow the v79 Codex (district -> faction).
-  const FACTIONS=Object.freeze({
+  const FACTIONS=({
     station:{faction:'Cellule NULL',accent:'#59d9d2',contact:'Mireille Cassar',role:'coordination tactique NULL',portrait:'portrait-mireille-cassar',poster:'affiche-cellule-null'},
     couronne:{faction:'SÔMA Concessions',accent:'#f06f60',contact:'Éva Giraud',role:'juriste dissidente',portrait:'portrait-eva-giraud',poster:'affiche-soma-concessions'},
     velours:{faction:'Réseau Velours',accent:'#df5ca4',contact:'Sofia Amari',role:'régisseuse du Réseau Velours',portrait:'portrait-sofia-amari',poster:'affiche-reseau-velours'},
@@ -32,7 +32,7 @@
   });
   /* Canon places (conceptual zones keep their own titles and stories in the cyberspace).
    * target: OSM id of the real building recovered; cell: real cell carrying sign and E point. */
-  const LANDMARKS=Object.freeze([
+  const LANDMARKS=([
     {id:'station-zero',art:'pub-cles-null',name:'Station Zéro',district:'station',zone:'station-exterior',style:'hall',
      target:'osm/way/67708158',realName:'Gare de Marseille-Saint-Charles',cell:'V52-MC-14',
      lore:'Les quais réquisitionnés de Saint-Charles sont devenus le refuge de ceux qui ont effacé leur bail. Ici, la Cellule NULL accueille, répare, et rend aux corps un nom qui n’appartient à aucun contrat. Les trains ne partent plus ; les gens, si.'},
@@ -64,8 +64,28 @@
      target:'osm/relation/2725425',realName:'Hôpital Européen',cell:'V52-MC-W02-N05',
      lore:'La clinique du Directoire Euromed. Les soins y sont excellents et certifiés, pour ceux dont le dossier mérite d’être soigné. À l’accueil, on vérifie la solvabilité avant le pouls.'}
   ]);
-  const BY_TARGET=Object.freeze(Object.fromEntries(LANDMARKS.map(l=>[l.target,l])));
-  const BY_ID=Object.freeze(Object.fromEntries(LANDMARKS.map(l=>[l.id,l])));
+  const BY_TARGET=Object.fromEntries(LANDMARKS.map(l=>[l.target,l]));
+  const BY_ID=Object.fromEntries(LANDMARKS.map(l=>[l.id,l]));
+  /* Other v79 runtimes add their own places with the same rule (e.g. the Passage Hikari). Must run
+   * before the target cells are built (recording happens while a cell builds). Optional fields:
+   * jp (second sign line), dive:false (no cyberspace zone), signOnly:true (shop sign on the real
+   * building: nothing masked, no fictional volume, no crown), choices(lm) -> extra fiche choices,
+   * lines(lm) -> extra fiche lines, ops(lm) -> operation rows for fiche and Codex. */
+  function register(places,factions){
+    for(const [k,f] of Object.entries(factions||{})){
+      if(FACTIONS[k])continue;
+      if(!f||!/^#[0-9a-f]{6}$/i.test(f.accent||'')||!f.faction||!f.contact||!f.portrait)throw new TypeError('Faction de lieu invalide : '+k);
+      FACTIONS[k]=Object.freeze({...f});
+    }
+    const added=[];
+    for(const raw of places||[]){
+      const lm=Object.freeze({...raw});
+      if(!lm.id||BY_ID[lm.id]||!/^osm\/(way|relation)\/\d+$/.test(lm.target||'')||BY_TARGET[lm.target]||!/^V52-MC-/.test(lm.cell||'')||
+        !FACTIONS[lm.district]||!STYLES[lm.style]||!lm.name||!lm.realName)throw new TypeError('Lieu invalide : '+(lm.id||'?'));
+      LANDMARKS.push(lm);BY_ID[lm.id]=lm;BY_TARGET[lm.target]=lm;added.push(lm.id);
+    }
+    return added;
+  }
 
   // ---------------------------------------------------------------- pure helpers
   function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -191,7 +211,7 @@
   function zoneTitle(zones,id){return zones?.[id]?.title||id;}
   function codexHTML(rows,real){
     const lines=rows.map(r=>`<li><b style="color:${esc(r.accent)}">${esc(r.name)}</b> · ${esc(r.faction)}<br>
-<small>Cellule réelle ${esc(r.cell)} · Recouvre : ${esc(r.realName)} (${esc(r.target)}) · Cyberespace : ${esc(r.zoneTitle)}</small>${r.ops.length?`<br><small>${r.ops.map(o=>esc(operationLine(o))).join('<br>')}</small>`:''}</li>`).join('');
+<small>Cellule réelle ${esc(r.cell)} · ${r.signOnly?'Enseigne sur':'Recouvre'} : ${esc(r.realName)} (${esc(r.target)})${r.zoneTitle?` · Cyberespace : ${esc(r.zoneTitle)}`:''}</small>${r.ops.length?`<br><small>${r.ops.map(o=>esc(operationLine(o))).join('<br>')}</small>`:''}</li>`).join('');
     return `<h3>Lieux de Néo-Massilia sur Marseille réelle</h3>
 <p>Ces lieux du canon recouvrent des bâtiments réels choisis dans les 168 cellules du centre. Ce sont des <b>surcouches de fiction</b> : le bâtiment réel garde son identité OpenStreetMap, son emprise, ses altitudes et sa collision ; seul son rendu est remplacé.</p>
 <p>${real?'<b>Lieux réels affichés</b> : les surcouches sont retirées.':'Les surcouches sont affichées.'} <button type="button" data-v79-landmarks-toggle>${real?'Afficher les lieux de fiction':'Afficher les lieux réels'}</button></p>
@@ -244,7 +264,7 @@
       const end=g.v.length;let info=z.__lm79;
       if(!info||info.g!==g)info=z.__lm79={g,ranges:[],frags:[],static:null,masked:false};
       const fps=(z.v50Footprints||[]).slice(fpStart).filter(f=>f.sourceId===id);
-      if(end>start)info.ranges.push({landmark:lm.id,sourceId:id,start,end,fp:fingerprint(g.v,start,end)});
+      if(end>start&&!lm.signOnly)info.ranges.push({landmark:lm.id,sourceId:id,start,end,fp:fingerprint(g.v,start,end)});
       const m=typeof mesh==='function'?mesh():mesh;
       if(m&&fps.length){
         const T=root.__SOMA_TERRAIN56__,active=!!T?.activeFor?.(z),datum=active?T.buildingDatum?.(z,p,id):null;
@@ -302,7 +322,7 @@
     if(!info?.frags.length)return d;
     const parts=[];
     for(const lm of LANDMARKS){
-      const all=info.frags.filter(f=>f.landmark===lm.id);if(!all.length)continue;d.landmarks.add(lm.id);
+      const all=info.frags.filter(f=>f.landmark===lm.id);if(!all.length)continue;d.landmarks.add(lm.id);if(lm.signOnly)continue;
       // Parts inside the outline raise its volume (their colliders lie inside the outline's).
       const targets=all.filter(f=>f.role==='target'),top=Math.max(...all.map(f=>f.top));
       for(const f of targets.length?targets:all)parts.push(overlayGeometry({...f,top},lm));
@@ -317,7 +337,7 @@
       const probe=(x,zz)=>!inRings(main.mesh.rings,x,zz)&&!soma()?.blockedIn?.(z.id,x,zz,.38);
       const pick=chooseSignWall(main.mesh,probe);
       d.signs.push({landmark:lm.id,realName:main.realName,sourceId:main.sourceId,sign:pick?signPanel(pick.wall,groundAt(z,pick.stand[0],pick.stand[1],main.ground),main.top):null,
-        stand:pick?pick.stand:null,crown:crownPanel(main),ground:main.ground,top:main.top,bottom:main.bottom,height:main.height});
+        stand:pick?pick.stand:null,crown:lm.signOnly?null:crownPanel(main),ground:main.ground,top:main.top,bottom:main.bottom,height:main.height});
     }
     return d;
   }
@@ -352,12 +372,21 @@
     x.fillStyle='#f1f7f6';x.textBaseline='middle';x.textAlign='left';
     let size=82;x.font=`700 ${size}px system-ui,sans-serif`;const room=TEX_W-(logo?260:50)-30;
     while(x.measureText(lm.name.toUpperCase()).width>room&&size>40){size-=4;x.font=`700 ${size}px system-ui,sans-serif`;}
+    if(lm.jp){
+      // Bilingual sign: Japanese line first (CJK system font), French name below.
+      x.font=`700 76px "Noto Sans CJK JP","IPAGothic","WenQuanYi Zen Hei",system-ui,sans-serif`;x.fillText(lm.jp,logo?250:40,80);
+      size=60;x.font=`700 ${size}px system-ui,sans-serif`;while(x.measureText(lm.name.toUpperCase()).width>room&&size>32){size-=4;x.font=`700 ${size}px system-ui,sans-serif`;}
+      x.fillText(lm.name.toUpperCase(),logo?250:40,158);
+      x.font='600 28px system-ui,sans-serif';x.fillStyle=acc;x.fillText(f.faction,logo?252:42,214);
+    }else{
     x.fillText(lm.name.toUpperCase(),logo?250:40,108);
     x.font='600 34px system-ui,sans-serif';x.fillStyle=acc;x.fillText(f.faction,logo?252:42,190);
+    }
     x.shadowBlur=26;x.textAlign='center';
     if(logo){x.globalAlpha=.85;x.drawImage(logo,TEX_W/2-75,262,150,150);x.globalAlpha=1;}
     size=64;x.font=`800 ${size}px system-ui,sans-serif`;while(x.measureText(lm.name.toUpperCase()).width>TEX_W-40&&size>30){size-=4;x.font=`800 ${size}px system-ui,sans-serif`;}
     x.fillStyle=acc;x.fillText(lm.name.toUpperCase(),TEX_W/2,logo?460:384);
+    if(lm.jp&&!logo){x.font=`700 72px "Noto Sans CJK JP","IPAGothic","WenQuanYi Zen Hei",system-ui,sans-serif`;x.fillText(lm.jp,TEX_W/2,300);}
     return {canvas:c,logo:!!logo};
   }
   function texture(lm){
@@ -424,6 +453,12 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
       }
     }
     for(const i of [0,1,2])g.disableVertexAttribArray(i);
+    // Texture budget: only the MAX_TEXTURES nearest places draw their holograms this frame.
+    if(new Set(holo.map(h=>h.lm.id)).size>MAX_TEXTURES){
+      const near=new Map();for(const h of holo){const d=Math.hypot(h.v[0]-cam.x,h.v[2]-cam.z);if(!(near.get(h.lm.id)<=d))near.set(h.lm.id,d);}
+      const keep=new Set([...near].sort((a,b)=>a[1]-b[1]).slice(0,MAX_TEXTURES).map(e=>e[0]));
+      for(let i=holo.length-1;i>=0;i--)if(!keep.has(holo[i].lm.id))holo.splice(i,1);
+    }
     if(holo.length){
       const H=S.gl.holoLoc;g.useProgram(S.gl.holo);g.uniformMatrix4fv(H.vp,false,vp);g.uniform3fv(H.cam,eye);g.uniform1f(H.fog,weather.fog);
       g.uniform3fv(H.fogColor,weather.fogColor);g.uniform1i(H.tex,0);g.activeTexture(g.TEXTURE0);
@@ -458,11 +493,13 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
   }
   function context(lm){
     const ops=root.__SOMA_V45__?.operations,contracts=ev('CONTRACTS');
-    return {ops:operationsFor(lm.zone,Array.isArray(ops)?ops:[],Array.isArray(contracts)?contracts:[]),
+    let own=null;try{own=typeof lm.ops==='function'?lm.ops(lm):null;}catch(e){err(e);}
+    return {ops:Array.isArray(own)?own:operationsFor(lm.zone,Array.isArray(ops)?ops:[],Array.isArray(contracts)?contracts:[]),
       zoneTitle:zoneTitle(soma()?.world?.zones,lm.zone),f:FACTIONS[lm.district]};
   }
   function dive(id){
     const lm=BY_ID[id],s=soma();if(!lm||!s)return {ok:false,reason:'Lieu inconnu.'};
+    if(lm.dive===false)return {ok:false,reason:'Ce lieu n’a pas de zone dans le cyberespace.'};
     const st=s.state||{},why=diveRefusal({busy:S.busy,alive:(st.health||0)>0&&!st.recovery?.pending,driving:!!st.driving});
     if(why){root.announce?.(why,3);return {ok:false,reason:why};}
     if(!s.world?.zones?.[lm.zone])return {ok:false,reason:'Zone du cyberespace absente.'};
@@ -475,10 +512,13 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
     const lm=BY_ID[id],show=root.showDialogue||ev('showDialogue');if(!lm||typeof show!=='function')return false;
     const c=context(lm),real=S.realNames?.[lm.id]||lm.realName;
     const text=[lm.lore,`Faction : ${c.f.faction} · contact : ${c.f.contact}, ${c.f.role}.`,
+      ...(()=>{try{return typeof lm.lines==='function'?(lm.lines(lm)||[]).map(String):[];}catch(e){err(e);return [];}})(),
       ...c.ops.slice(0,4).map(operationLine),...(c.ops.length>4?[`… et ${c.ops.length-4} autre(s) opération(s) ou contrat(s) dans cette zone (Codex › Lieux).`]:[]),
+      lm.signOnly?`Enseigne fictive posée sur : ${real} (${lm.target}, cellule ${lm.cell}). Le bâtiment réel reste affiché ; « Afficher les lieux réels » (Options) retire l’enseigne.`:
       `Recouvre : ${real} (${lm.target}, cellule ${lm.cell}). Lieu de fiction posé sur un bâtiment réel ; « Afficher les lieux réels » (Options) retire la surcouche.`];
     const choices=[];
-    if(soma()?.world?.zones?.[lm.zone])choices.push({label:`Plonger dans ${c.zoneTitle}`,tone:'cyberespace',action:()=>dive(lm.id)});
+    try{if(typeof lm.choices==='function')choices.push(...(lm.choices(lm)||[]));}catch(e){err(e);}
+    if(lm.dive!==false&&soma()?.world?.zones?.[lm.zone])choices.push({label:`Plonger dans ${c.zoneTitle}`,tone:'cyberespace',action:()=>dive(lm.id)});
     choices.push({label:'Fermer'});
     show(lm.name,text,choices,c.f.faction,'LIEU');
     decorate(lm,c);return true;
@@ -507,7 +547,7 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
       const d=Math.hypot(p[0]+shift[0]-cam.x,p[1]+shift[1]-cam.z);if(d<HUD_RADIUS&&(!best||d<best.d))best={s,d,z};}
     if(!best){hud.hidden=true;return;}
     const lm=BY_ID[best.s.landmark],f=FACTIONS[lm.district];hud.hidden=false;hud.style.borderLeftColor=f.accent;
-    const text=`◆ ${lm.name} · ${f.faction}`,small=`fiction · recouvre ${best.s.realName||lm.realName}`;
+    const text=`◆ ${lm.name} · ${f.faction}`,small=`fiction · ${lm.signOnly?'enseigne sur':'recouvre'} ${best.s.realName||lm.realName}`;
     if(hud.dataset.key!==lm.id){hud.dataset.key=lm.id;hud.innerHTML=`${esc(text)}<br><small style="opacity:.75">${esc(small)}</small>`;}
     if(best.d<DISCOVERY_RADIUS&&!S.discovered.has(lm.id)){S.discovered.add(lm.id);root.announce?.('Lieu découvert — '+lm.name+' · '+f.faction,4);}
   }
@@ -533,7 +573,7 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
   function codexRows(){
     const zones=soma()?.world?.zones;
     return LANDMARKS.map(lm=>{const c=context(lm);return {name:lm.name,faction:c.f.faction,accent:c.f.accent,cell:lm.cell,
-      realName:S.realNames?.[lm.id]||lm.realName,target:lm.target,zoneTitle:zoneTitle(zones,lm.zone),ops:c.ops};});
+      realName:S.realNames?.[lm.id]||lm.realName,target:lm.target,signOnly:!!lm.signOnly,zoneTitle:lm.dive===false?null:zoneTitle(zones,lm.zone),ops:c.ops};});
   }
   function installObject(){
     const base=ev('objectDialogue');if(typeof base!=='function')return false;
@@ -590,7 +630,7 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
   const API={version:VERSION,SETTING,LANDMARKS,FACTIONS,STYLES,MAX_TEXTURES,BY_TARGET,
     hash,hex,landmarkFor,showReal,collapseRange,restoreRange,fingerprint,sameFingerprint,inRings,wallsOf,overlayGeometry,
     chooseSignWall,signPanel,crownPanel,operationsFor,operationLine,codexHTML,diveRefusal,
-    list,snapshot,setRealPlaces,showFiche,dive,nearest:nearestLandmark,
+    list,snapshot,setRealPlaces,showFiche,dive,nearest:nearestLandmark,register,
     // Debug/measurement switch only (not persisted): hides the fictional pass, keeps the mask.
     setEnabled:on=>{S.disabled=!on;root.__SOMA_PERF65__?.gate?.invalidate?.();return !S.disabled;}};
   root.__SOMA_LANDMARKS79__=API;

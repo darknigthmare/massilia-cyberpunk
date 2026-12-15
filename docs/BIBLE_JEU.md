@@ -83,51 +83,60 @@ Le survol, les données géographiques installées et la progression de campagne
 
 Les rapports de versions restent attachés à leurs révisions et scénarios. La présente bible n’est ni une nouvelle validation du moteur, ni une certification de fidélité géographique.
 
-## 11. Akiba-Massilia : le quartier japonais du Cours Julien
+## 11. Passage Hikari (光小路) : le carrefour franco-japonais du Cours Julien
 
-> Canon ajouté le 15 décembre 2026, à la demande de l'auteur du jeu (quartier au Cours Julien, quatre factions, signalétique bilingue japonais et français). Il s'appuie sur la lore permanente de SOMA//MASSILIA : montée des eaux, corps sous licence, VÉNUS, Protocole Incarnation, familles d'implants et arbres de progression. Les noms, personnes et organisations sont fictifs.
+> Canon repris des bibles partagées de l’univers (branche `docs/shared-universe-bible`, `docs/shared-universe/` : `KOSA_HIKARI_CULTURE_BIBLE.md` lot 08, `HIKARI_ARCADE_CONCEPT_BIBLE.md` lot 09, `HIKARI_LEISURE_CAFE_BIBLE.md` lot 10, `HIKARI_MASSILIA_CULTURE_BIBLE.md` lot 11, `MODERN_INTEGRATION_CONTRACT.md` lot 13). Il remplace la proposition « Akiba-Massilia » du 15 décembre 2026 (quatre factions Kagami, Tsukumo, Kurogane, Hinode), qui n’est plus canon. Les noms, personnes, organisations, jeux et marques sont fictifs ; tous les personnages nommés sont adultes.
 
-### Origine
+### Écart de lieu
 
-Dans les années 2140, la montée des eaux noie plusieurs villes côtières du Japon. Une partie de leurs habitants, de leurs ateliers d'électronique et de leurs bureaux d'études trouve refuge à Marseille, sur les terrasses du Cours Julien et de Notre-Dame-du-Mont, au-dessus de l'eau. Cinquante ans plus tard, le quartier s'appelle officiellement « Cours Julien », mais tout le monde dit **Akiba-Massilia**, ou « le Julien électrique ».
+Les bibles placent le Passage Hikari à la jonction **Joliette / Vieux-Port**, accessible par tram et passerelles. Le jeu le pose au **Cours Julien** et à Notre-Dame-du-Mont, à la demande de l’auteur. La fiction du quartier (halles de calcaire, tours d’électronique, terrasses, ruelles commerçantes) est conservée ; seule l’implantation change.
 
-On y trouve des passages couverts de pièces détachées, des salles de jeu, des cantines de ramen à la bouillabaisse et des escaliers couverts d'écrans. Des idoles holographiques y vendent des corps. La signalétique est bilingue : le japonais domine les enseignes, le français et le provençal les murs.
+### KŌSA — Carrefour des deux rives
 
-### Quatre factions
+KŌSA est un réseau de coopératives franco-japonaises : artisans, développeurs, commerçants, familles et associations culturelles, nés des échanges portuaires, migrations et partenariats technologiques entre Marseille et le Japon au XXIIᵉ siècle. Ce n’est **pas une enclave** : on y vit et on y adhère quelle que soit son origine, et ses habitants ne partagent ni les mêmes opinions ni la même faction. Ses valeurs sont débattues (autonomie créative, préservation des archives, accès à la technologie, droit à l’apparence), ses tensions internes concrètes (licences de personnages virtuels, commercialisation de la tradition, surveillance des salles, accès aux ateliers). KŌSA n’est pas criminelle par défaut ; les conflits viennent des intérêts et des choix, jamais de l’origine. Sa réputation est **culturelle**, distincte du contrôle territorial, sans bonus biologique ni ethnique. Les sept factions historiques restent intactes.
 
-| Faction | Rôle | Domaines de la bible | Contact |
-| --- | --- | --- | --- |
-| **Kagami Shintai Industries** (鏡身体, « corps-miroir ») | Zaibatsu d'électronique et d'androïdes, rival direct de SÔMA. Kagami vend les corps « en propriété définitive », mais leur micrologiciel de comportement (*kata*) reste sous licence. | Implants Optique et Social, apparences marchandisées, idoles. Kagami exploite *Kaguya*, une branche sous licence de VÉNUS qui anime ses idoles. Son **Protocole Musubi** est la réponse de Kagami à Incarnation : une synchronisation « consentie » des corps clients. | Haruka Mizuno, directrice des ventes Europe |
-| **Les Tsukumo** (付喪) | Collectif de réparateurs, modders et netrunners du marché couvert. Selon une vieille croyance, un objet gagne une âme après cent ans ; pour eux, une machine réparée assez de fois en gagne une aussi. Alliés naturels de la Cellule NULL. | Arbre Interface et Cybermancie : échos numériques, implants libérés, réemploi, piratage. | Kenji « Bobine » Arakawa, maître-réparateur |
-| **Clan Kurogane** (黒鉄, « fer noir ») | Syndicat des salles de jeu, de la contrebande d'implants et du **gage somatique** : on y met en gage un membre contre du crédit. Ton grave : la dette y a un visage. | Implants Offensif (lames internes, filament), drogues neuronales, dépendance juridique parallèle à celle de SÔMA. | Sayuri Kuroda, cheffe du clan |
-| **Maison Hinode** (日の出, « lever du soleil ») | Association de la diaspora : sanctuaire reconstruit, cantines, école, archives familiales. Elle organise chaque été la **Fête des lanternes** sur le Vieux-Port pour les corps perdus et les consciences effacées. | Continuité mémorielle : la Maison conserve les souvenirs que les corps loués ont perdus. Arbre Soma pour le soin. | Akiko Hinode, gardienne du sanctuaire |
+| Branche | Fonction | Relation |
+| --- | --- | --- |
+| Atelier Kintsugi (金継ぎ) | réparation et artisanat augmenté | Chirurgiens de Craie |
+| Collectif Minuit (ミッドナイト) | modes alternatives, défilés | Réseau Velours |
+| Circuit 16 (サーキット16) | arcades et préservation vidéoludique | Phocée Libre |
+| Maison des Saisons (四季の家) | arts traditionnels et transmission | indépendance |
+| Studio Hikari (光スタジオ) | cosplay, avatars et fabrication | coopération commerciale |
+| Cercle des Veilleurs (見守る輪) | sécurité communautaire et médiation | Directoire Euromed, relation variable |
 
-### Rivalités et tensions
+### Le quartier et ses seize lieux
 
-- **Kagami contre SÔMA** : deux modèles de propriété du corps. SÔMA loue ; Kagami vend, mais garde la main sur le comportement. Kagami courtise les clients endettés de SÔMA en rachetant leur bail.
-- **Kurogane contre Hinode** : le clan prête aux familles de la diaspora et saisit leurs corps en gage. Hinode héberge ceux qui fuient la dette.
-- **Tsukumo** vend ses services à tous, mais refuse de réparer un implant qui obéit encore à distance.
-- **Kaguya et VÉNUS** : Kaguya est une branche de VÉNUS. Ses conseils au joueur sont des influences, et le joueur peut les reconnaître et les refuser, comme ceux de VÉNUS.
+Jour : commerces, ateliers, cafés. Nuit : compétitions, concerts, défilés, marché de pièces. Les lieux de tradition sont des espaces vivants, pas des décors exotiques. H01 Circuit 16 Grand Hall (arcade multijeux, cinq étages), H02 Salle Pixel de Sel (rétrogaming), H03 Dôme Versus (tournois), H04 Atelier Hikari (cosplay et fabrication), H05 Marché des Cartouches, H06 Galerie Minuit (Gothic Lolita et mode alternative), H07 Rue des Créateurs (streetwear), H08 Maison des Saisons (textile, thé, ateliers), H09 Jardin des Lanternes, H10 Café des Inventeurs, H11 Bibliothèque des Mondes, H12 Studio Avatar (capture de mouvement, identité numérique), H13 Hall Mecha (robotique amateur), H14 Scène Fréquence, H15 Clinique Kintsugi (prothèses personnalisées), H16 Gare Hikari (transport et livraison).
 
-### Lieux
+### Habitants
 
-Ce sont des lieux fictifs posés sur des bâtiments réels du Cours Julien, selon la règle des [lieux de la bible](#lieux-de-la-bible-sur-marseille-réelle).
+Huit adultes portent les arcs du quartier : Aiko Laurent (couturière Gothic Lolita), Ren Sato (réparateur de bornes), Yuna Mori (cosplayeuse et ingénieure), Kenji Vidal (artisan textile), Mei Tanaka (développeuse), Haru Nakamura (organisateur de tournois), Camille Ishikawa (médiatrice), Noa Fujimoto (artiste Visual Kei).
 
-- **Vitrine Kagami** : showroom d'androïdes et de corps « en propriété définitive ».
-- **Passage Tsukumo** : marché couvert de pièces détachées et atelier de netrunners.
-- **Salle Kurogane** : salle de jeu et comptoir de gage somatique.
-- **Sanctuaire Hinode** : sanctuaire, cantine et archives de la mémoire.
+### Loisirs, cafés et bornes
 
-### Thèmes adultes
+- **Arcades** : jeux originaux du lot 09 (rythme, course, combat, puzzle, tir coopératif, pétanque futuriste…), en mode libre sans jeton payant, sans pari et sans récompense aléatoire payante.
+- **Cafés** (lots 10–11) : cafés à thème et maid ou butler **non sexualisés** (service, costume et politesse de métier ; le personnel peut refuser une photo), salons de thé, cafés de jeux, cantines fusion. Prix fictifs, options végétales.
+- **Collections** : santons, monuments, mechas, véhicules, mascottes et BD-manga ; capsules **sans achat aléatoire**, choix direct possible, échange des doublons.
+- **Événements** : marché de cartes, ateliers textiles, exposition mecha, convention cosplay, Coupe du Mistral, Festival des Deux Rives, défilé Minuit, Nuit des bornes, karaoké — à horaires annoncés, avec une alternative si on les manque.
+- **Modes** : Gothic, Classic, Sweet et Punk Lolita, Ouji, Visual Kei, kimono et yukata futuristes, techwear… (22 styles, plus 12 styles locaux du lot 11), quatre tenues par style. La Lolita est une sous-culture vestimentaire, sans sexualisation ni présentation infantilisante ; les costumes ne donnent aucune capacité.
 
-Les thèmes adultes sont traités selon la règle de présentation publique : idoles dont le corps et la voix appartiennent à une entreprise, dette gagée sur la chair, désir piloté par une IA. Ils apparaissent dans les choix, les lieux et les dialogues, sans présentation sexuelle explicite ni exotisme de décor. La culture japonaise est celle d'habitants marseillais depuis trois générations, pas un costume.
+### Quêtes de la bible
 
-### Propositions de contenu
+Trente-deux entrées : HK01–HK12 (lot 08), HC01–HC10 (lot 10) et MX01–MX10 (lot 11). Plusieurs racontent la même histoire (la borne historique HK01 et MX05, la Coupe du Mistral HK03 et MX02, les cartes de la criée HC02, HC07 et MX08…) ; le jeu les dédoublonne.
 
-1. **Opération « Fil rouge »** (Musubi) : prouver que le Protocole Musubi synchronise des clients sans leur accord.
-2. **Contrat « Gage de nuit »** : racheter, voler ou négocier le bras mis en gage d'une ouvrière de la diaspora.
-3. **Fête des lanternes** : événement de la Maison Hinode qui révèle des souvenirs effacés.
-4. **Ateliers Tsukumo** : désinstallation d'une laisse corporatiste et réparation d'implants libérés.
+### En jeu
+
+Constaté dans l’édition de développement par `game/tests/v79/browser_hikari.cjs` (WebGL logiciel, profil neuf, caméra et choix pilotés par script : pas une partie humaine). Extension `game/tools/v79_hikari.py`, script `game/src/v79/hikari-runtime.js`.
+
+- **Quartier** : quatre cellules réelles du Cours Julien (`V52-MC-55`, `V52-MC-E02-S03`, `V52-MC-E03-S03`, `V52-MC-E03-S02`) affichent le bandeau « 光小路 PASSAGE HIKARI · Cours Julien », l’écran de chargement `chargement-hikari` et des panneaux du quartier (5 images par cellule, dont 2 publicités satiriques piratables).
+- **Lieux** : 24 enseignes bilingues japonais et français sur 24 bâtiments réels sans nom OSM. Huit lieux (H01, H03, H06, H08, H09, H12, H15, H16) masquent le bâtiment réel et le recouvrent d’un volume sur la même emprise ; les 8 autres lieux et 8 cafés sont des enseignes seules, le bâtiment réel reste affiché. Les 8 cafés restants sont des salles d’un lieu. Aucune collision, rue ni donnée OSM ou IGN n’est modifiée. La touche E ouvre la fiche (lore, habitants, salles, bornes, événements, contrats) ; chaque lieu a sa page dans le Codex.
+- **KŌSA** : réputation dans `state.flags["factions79.reputation"].kosa` (propriétaire : `__SOMA_FACTIONS79__`), carte Codex avec les six branches et leurs relations, origine « Passage Hikari » au choix d’origine. Pas de recrutement. Paliers Favorable : réparation de blindage payante à la Clinique Kintsugi ou à l’Atelier Hikari, cérémonie du thé une fois par jour ; Allié : écharpe des Deux Rives.
+- **Habitants** : les 8 PNJ sont des points de dialogue avec portrait à leur lieu (pas de modèle 3D) ; leur réplique suit l’avancement de leurs quêtes.
+- **Quêtes** : les 32 entrées deviennent 20 contrats v20 `hikari-*` (étapes physiques dans les cellules, alternatives, paiement unique par le reçu natif, fiche `missionSheet` valide). Vérifié de bout en bout pour « La dernière borne » : 220 crédits versés une fois, KŌSA +1, second versement refusé, conservé après rechargement.
+- **Loisirs** : boucle de café (menu, paiement, table, photo avec accord, repos léger plafonné, souvenir), capsule gratuite quotidienne au contenu affiché avant de la prendre, choix direct et échange des doublons, 9 événements à horaires de jeu annoncés avec alternative. Bornes : le catalogue du module arcade v79 (`__SOMA_ARCADE79__`) est proposé dans le lieu de chaque borne ; une borne jouable s’ouvre depuis la fiche (constaté : Doko Mistral au Circuit 16), une borne en restauration reste une fiche. Le module (`game/src/v79/arcade-*.js`, test `browser_arcade.cjs`) rend dix bornes jouables : Doko Mistral, Step Phocée, Orbit Beat et Tambours du Mistral (moteur de rythme commun, fenêtres ±35/75/120 ms, musiques originales synthétisées), Neon Blocks, Mistral Drift, Circuit NULL, Gabian Catch (pince sans taux caché), Mythes du Mistral (règles CA04) et Pétanque 2197 ; les 73 entrées dédoublonnées du catalogue restent sinon des fiches « en restauration » ou « prochainement ». Records dans `state.flags['arcade79.records']`. Une première réussite (`firstClear`) donne une seule fois KŌSA +1 et un objet ; ce versement est vérifié avec un résultat de fin de partie simulé, pas avec une partie jouée. Sans module arcade, la fiche le dit.
+- **Contre-publicités** : pirater la publicité « Licence avatar » (contre-pub du Studio Hikari) donne KŌSA +1 et SÔMA −1 ; « Convention sécurisée » (contre-pub du Cercle des Veilleurs), KŌSA +1 et Directoire −1.
+- **Sauvegarde** : un seul enregistrement `state.flags.hikari79` dans la sauvegarde native (aucun domaine ni clé de stockage ajoutés) ; une ancienne sauvegarde reçoit un enregistrement vide explicite.
+- **Proposition, non construit** : intérieurs des lieux, PNJ animés, mini-jeux de café, atelier de cosplay, tenues portables (le jeu n’a pas de système d’apparence : les modes sont un catalogue du Codex).
 
 ## Intégration en jeu v0.79
 

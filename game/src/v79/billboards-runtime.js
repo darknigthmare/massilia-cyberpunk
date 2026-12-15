@@ -14,15 +14,20 @@
   const AFFICHES=Object.freeze({couronne:'affiche-soma-concessions',corniche:'affiche-directoire-euromed',
     port:'affiche-phocee-libre',velours:'affiche-reseau-velours',forge:'affiche-chirurgiens-de-craie',
     if:'affiche-maison-dif',calanques:'affiche-choeur-du-mistral',station:'affiche-cellule-null'});
-  const FACTION=Object.freeze({'affiche-soma-concessions':'SÔMA Concessions','affiche-directoire-euromed':'Directoire Euromed',
+  const FACTION_BASE=Object.freeze({'affiche-soma-concessions':'SÔMA Concessions','affiche-directoire-euromed':'Directoire Euromed',
     'affiche-phocee-libre':'Phocée Libre','affiche-reseau-velours':'Réseau Velours','affiche-chirurgiens-de-craie':'Chirurgiens de Craie',
     'affiche-maison-dif':'Maison d’If','affiche-choeur-du-mistral':'Chœur du Mistral','affiche-cellule-null':'Cellule NULL',
     "pub-assurance-continuite":"Directoire Euromed","pub-bail-eveil":"SÔMA Concessions","pub-bail-somatique":"SÔMA Concessions","pub-cadastre-des-corps":"SÔMA Concessions","pub-cantine-zero":"Cellule NULL","pub-cellule-neurale":"SÔMA Concessions","pub-citoyennete-premium":"Directoire Euromed","pub-cles-null":"Cellule NULL","pub-clinique-corniche":"Directoire Euromed","pub-club-entrepot":"Réseau Velours","pub-cyberdeck-cortex":"SÔMA Concessions","pub-desinstallation-puces":"Chirurgiens de Craie","pub-detention-remuneree":"Maison d’If","pub-eau-calanques":"Chœur du Mistral","pub-emploi-corps":"SÔMA Concessions","pub-gel-somatique":"Chirurgiens de Craie","pub-location-emotions":"Réseau Velours","pub-marche-lacydon":"Phocée Libre","pub-mobilite-belvedere":"Directoire Euromed","pub-navette-frioul":"Phocée Libre","pub-neo-massilia-simulee":"SÔMA Concessions","pub-noyau-venus":"SÔMA Concessions","pub-peche-sans-puce":"Phocée Libre","pub-protheses-reemploi":"Chirurgiens de Craie","pub-radio-canebiere":"Phocée Libre","pub-recouvrement-amiable":"SÔMA Concessions","pub-residence-vallon":"Directoire Euromed","pub-retraite-mistral":"Chœur du Mistral","pub-revue-velours":"Réseau Velours","pub-securite-trame":"Directoire Euromed","pub-tampon-mnesique":"SÔMA Concessions","pub-voisins-vigilants":"Maison d’If"});
   // In-lore ads and the district that runs them (manifest.json "district").
-  const PUBS=Object.freeze([{image:"pub-assurance-continuite",district:"corniche"},{image:"pub-bail-eveil",district:"couronne"},{image:"pub-bail-somatique",district:"couronne"},{image:"pub-cadastre-des-corps",district:"couronne"},{image:"pub-cantine-zero",district:"station"},{image:"pub-cellule-neurale",district:"couronne"},{image:"pub-citoyennete-premium",district:"corniche"},{image:"pub-cles-null",district:"station"},{image:"pub-clinique-corniche",district:"corniche"},{image:"pub-club-entrepot",district:"velours"},{image:"pub-cyberdeck-cortex",district:"couronne"},{image:"pub-desinstallation-puces",district:"forge"},{image:"pub-detention-remuneree",district:"if"},{image:"pub-eau-calanques",district:"calanques"},{image:"pub-emploi-corps",district:"couronne"},{image:"pub-gel-somatique",district:"forge"},{image:"pub-location-emotions",district:"velours"},{image:"pub-marche-lacydon",district:"port"},{image:"pub-mobilite-belvedere",district:"corniche"},{image:"pub-navette-frioul",district:"port"},{image:"pub-neo-massilia-simulee",district:"couronne"},{image:"pub-noyau-venus",district:"couronne"},{image:"pub-peche-sans-puce",district:"port"},{image:"pub-protheses-reemploi",district:"forge"},{image:"pub-radio-canebiere",district:"port"},{image:"pub-recouvrement-amiable",district:"couronne"},{image:"pub-residence-vallon",district:"corniche"},{image:"pub-retraite-mistral",district:"calanques"},{image:"pub-revue-velours",district:"velours"},{image:"pub-securite-trame",district:"corniche"},{image:"pub-tampon-mnesique",district:"couronne"},{image:"pub-voisins-vigilants",district:"if"}]);
+  const PUBS_BASE=Object.freeze([{image:"pub-assurance-continuite",district:"corniche"},{image:"pub-bail-eveil",district:"couronne"},{image:"pub-bail-somatique",district:"couronne"},{image:"pub-cadastre-des-corps",district:"couronne"},{image:"pub-cantine-zero",district:"station"},{image:"pub-cellule-neurale",district:"couronne"},{image:"pub-citoyennete-premium",district:"corniche"},{image:"pub-cles-null",district:"station"},{image:"pub-clinique-corniche",district:"corniche"},{image:"pub-club-entrepot",district:"velours"},{image:"pub-cyberdeck-cortex",district:"couronne"},{image:"pub-desinstallation-puces",district:"forge"},{image:"pub-detention-remuneree",district:"if"},{image:"pub-eau-calanques",district:"calanques"},{image:"pub-emploi-corps",district:"couronne"},{image:"pub-gel-somatique",district:"forge"},{image:"pub-location-emotions",district:"velours"},{image:"pub-marche-lacydon",district:"port"},{image:"pub-mobilite-belvedere",district:"corniche"},{image:"pub-navette-frioul",district:"port"},{image:"pub-neo-massilia-simulee",district:"couronne"},{image:"pub-noyau-venus",district:"couronne"},{image:"pub-peche-sans-puce",district:"port"},{image:"pub-protheses-reemploi",district:"forge"},{image:"pub-radio-canebiere",district:"port"},{image:"pub-recouvrement-amiable",district:"couronne"},{image:"pub-residence-vallon",district:"corniche"},{image:"pub-retraite-mistral",district:"calanques"},{image:"pub-revue-velours",district:"velours"},{image:"pub-securite-trame",district:"corniche"},{image:"pub-tampon-mnesique",district:"couronne"},{image:"pub-voisins-vigilants",district:"if"}]);
+  const PUBS=PUBS_BASE;
   // manifest.json: contrepub-*.base -> contrepub-*.
-  const COUNTER=Object.freeze({"pub-bail-eveil":"contrepub-bail-eveil","pub-bail-somatique":"contrepub-bail-somatique","pub-clinique-corniche":"contrepub-clinique-corniche","pub-cyberdeck-cortex":"contrepub-cyberdeck-cortex","pub-detention-remuneree":"contrepub-detention-remuneree","pub-mobilite-belvedere":"contrepub-mobilite-belvedere","pub-neo-massilia-simulee":"contrepub-neo-massilia-simulee","pub-residence-vallon":"contrepub-residence-vallon","affiche-soma-concessions":"contrepub-soma-concessions","pub-tampon-mnesique":"contrepub-tampon-mnesique"});
-  const TITLES=Object.freeze({"pub-assurance-continuite":"Publicité — Assurance continuité","pub-bail-eveil":"Publicité — Bail d'éveil","pub-bail-somatique":"Publicité — Bail somatique","pub-cadastre-des-corps":"Publicité — Cadastre des corps","pub-cantine-zero":"Publicité — Cantine zéro","pub-cellule-neurale":"Publicité — Cellule neurale","pub-citoyennete-premium":"Publicité — Citoyenneté premium","pub-cles-null":"Publicité — Effacez votre ombre","pub-clinique-corniche":"Publicité — Clinique de la Corniche","pub-club-entrepot":"Publicité — Entrepôt 7","pub-cyberdeck-cortex":"Publicité — Cyberdeck Cortex","pub-desinstallation-puces":"Publicité — Désinstallation de puces","pub-detention-remuneree":"Publicité — Détention rémunérée","pub-eau-calanques":"Publicité — Eau des calanques","pub-emploi-corps":"Publicité — Corps disponibles","pub-gel-somatique":"Publicité — Gel de réparation somatique","pub-location-emotions":"Publicité — Location d'émotions","pub-marche-lacydon":"Publicité — Marché du Lacydon","pub-mobilite-belvedere":"Publicité — Mobilité Belvédère","pub-navette-frioul":"Publicité — Navette lacydon – frioul","pub-neo-massilia-simulee":"Publicité — Néo-massilia simulée","pub-noyau-venus":"Publicité — Noyau vénus","pub-peche-sans-puce":"Publicité — Pêche du jour","pub-protheses-reemploi":"Publicité — Prothèses de réemploi","pub-radio-canebiere":"Publicité — Radio canebière 88.2","pub-recouvrement-amiable":"Publicité — Sôma recouvrement","pub-residence-vallon":"Publicité — Résidence vallon","pub-retraite-mistral":"Publicité — Retraite du chœur","pub-revue-velours":"Publicité — La revue somatique","pub-securite-trame":"Publicité — Trame sécurité","pub-tampon-mnesique":"Publicité — Tampon mnésique","pub-voisins-vigilants":"Publicité — Voisins vigilants 2.0"});
+  const COUNTER_BASE=Object.freeze({"pub-bail-eveil":"contrepub-bail-eveil","pub-bail-somatique":"contrepub-bail-somatique","pub-clinique-corniche":"contrepub-clinique-corniche","pub-cyberdeck-cortex":"contrepub-cyberdeck-cortex","pub-detention-remuneree":"contrepub-detention-remuneree","pub-mobilite-belvedere":"contrepub-mobilite-belvedere","pub-neo-massilia-simulee":"contrepub-neo-massilia-simulee","pub-residence-vallon":"contrepub-residence-vallon","affiche-soma-concessions":"contrepub-soma-concessions","pub-tampon-mnesique":"contrepub-tampon-mnesique"});
+  const TITLES_BASE=Object.freeze({"pub-assurance-continuite":"Publicité — Assurance continuité","pub-bail-eveil":"Publicité — Bail d'éveil","pub-bail-somatique":"Publicité — Bail somatique","pub-cadastre-des-corps":"Publicité — Cadastre des corps","pub-cantine-zero":"Publicité — Cantine zéro","pub-cellule-neurale":"Publicité — Cellule neurale","pub-citoyennete-premium":"Publicité — Citoyenneté premium","pub-cles-null":"Publicité — Effacez votre ombre","pub-clinique-corniche":"Publicité — Clinique de la Corniche","pub-club-entrepot":"Publicité — Entrepôt 7","pub-cyberdeck-cortex":"Publicité — Cyberdeck Cortex","pub-desinstallation-puces":"Publicité — Désinstallation de puces","pub-detention-remuneree":"Publicité — Détention rémunérée","pub-eau-calanques":"Publicité — Eau des calanques","pub-emploi-corps":"Publicité — Corps disponibles","pub-gel-somatique":"Publicité — Gel de réparation somatique","pub-location-emotions":"Publicité — Location d'émotions","pub-marche-lacydon":"Publicité — Marché du Lacydon","pub-mobilite-belvedere":"Publicité — Mobilité Belvédère","pub-navette-frioul":"Publicité — Navette lacydon – frioul","pub-neo-massilia-simulee":"Publicité — Néo-massilia simulée","pub-noyau-venus":"Publicité — Noyau vénus","pub-peche-sans-puce":"Publicité — Pêche du jour","pub-protheses-reemploi":"Publicité — Prothèses de réemploi","pub-radio-canebiere":"Publicité — Radio canebière 88.2","pub-recouvrement-amiable":"Publicité — Sôma recouvrement","pub-residence-vallon":"Publicité — Résidence vallon","pub-retraite-mistral":"Publicité — Retraite du chœur","pub-revue-velours":"Publicité — La revue somatique","pub-securite-trame":"Publicité — Trame sécurité","pub-tampon-mnesique":"Publicité — Tampon mnésique","pub-voisins-vigilants":"Publicité — Voisins vigilants 2.0"});
+  // Mutable views: pools registered by other runtimes (registerPool) add their own pictures.
+  const FACTION={...FACTION_BASE};
+  const COUNTER={...COUNTER_BASE};
+  const TITLES={...TITLES_BASE};
   const ASPECT=im=>/^affiche-|^contrepub-soma/.test(im)?2/3:3/2; // width / height
 
   function hash(text){let h=2166136261;for(const c of String(text))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
@@ -96,7 +101,8 @@
   function overlayBillboards(zone,polygons,roads,groundAt,opt={}){
     const spots=wallSpots(polygons,roads,{w:zone.w,h:zone.h},zone.id,opt.max||MAX_OVERLAYS),list=[];
     spots.forEach((s,i)=>{
-      const image=i%2&&!opt.pubsOnly?afficheFor(zone.district,zone.id+i):pubFor(zone.district,zone.id+i+(opt.pubsOnly?':'+i:''));
+      const image=opt.images?opt.images[i%opt.images.length]:
+        i%2&&!opt.pubsOnly?afficheFor(zone.district,zone.id+i):pubFor(zone.district,zone.id+i+(opt.pubsOnly?':'+i:''));
       // Unknown ground (NoData) -> no overlay rather than a guessed altitude.
       const raw=groundAt?groundAt(s.x+s.nx*.8,s.z+s.nz*.8):0,base=raw==null?NaN:Number(raw);if(!Number.isFinite(base))return;
       const size=kindOf(image)==='pub'?fit(image,3.9,2.6):fit(image,1.9,2.85);
@@ -137,7 +143,41 @@
       if(Array.isArray(outer)&&outer.length>=4)out.push({ring:outer,id:c.sourceId||c.id||('b'+out.length)});}
     return out;
   }
+  /* Pools and real cells registered by other runtimes (e.g. the Passage Hikari, Cours Julien):
+   * registerPool(id,[{image,faction,title,counter?}]) declares pictures that are not district
+   * ads; registerCells(cells,pool,max,{images,exclude}) gives those cells a denser layout drawn
+   * from at most POOL_IMAGES distinct pictures (the 6-texture budget keeps a slot for a hacked
+   * variant). images: explicit stable pick for those cells; exclude: building ids left bare
+   * (e.g. buildings already carrying a fictional place). */
+  const POOL_IMAGES=5,POOLS=new Map(),CELLS=new Map();
+  const IMAGE_RE=/^(pub|affiche)-[a-z0-9-]+$/,COUNTER_RE=/^contrepub-[a-z0-9-]+$/;
+  function registerPool(id,entries){
+    if(typeof id!=='string'||!/^[a-z0-9-]+$/.test(id)||!Array.isArray(entries)||!entries.length)throw new TypeError('Lot de panneaux invalide.');
+    for(const e of entries)if(!e||!IMAGE_RE.test(e.image||'')||FACTION_BASE[e.image]||TITLES_BASE[e.image]||PUBS_BASE.some(p=>p.image===e.image)||
+      typeof e.faction!=='string'||typeof e.title!=='string'||(e.counter!=null&&!COUNTER_RE.test(e.counter)))throw new TypeError('Image de lot invalide : '+(e?.image||'?'));
+    for(const e of entries){FACTION[e.image]=e.faction;TITLES[e.image]=e.title;if(e.counter)COUNTER[e.image]=e.counter;}
+    POOLS.set(id,Object.freeze(entries.map(e=>e.image)));S.builtZone=null;return POOLS.get(id).slice();
+  }
+  function poolImages(pool,seed){
+    const all=POOLS.get(pool);if(!all)return null;
+    return all.slice().sort((a,b)=>hash(seed+':'+a)-hash(seed+':'+b)).slice(0,POOL_IMAGES);
+  }
+  function registerCells(cells,pool,max=8,opt={}){
+    if(!Array.isArray(cells)||!cells.every(c=>typeof c==='string')||!POOLS.has(pool))throw new TypeError('Cellules de panneaux invalides.');
+    const images=opt.images==null?null:opt.images;
+    if(images&&(!Array.isArray(images)||!images.length||images.length>POOL_IMAGES||!images.every(i=>POOLS.get(pool).includes(i))))
+      throw new TypeError('Sélection de panneaux invalide.');
+    const exclude=new Set(Array.isArray(opt.exclude)?opt.exclude.map(String):[]);
+    for(const c of cells)CELLS.set(c,{pool,max:Math.max(1,Math.min(10,Math.round(max)||8)),images:images?images.slice():null,exclude});
+    S.builtZone=null;return [...CELLS.keys()];
+  }
   function build(zone){
+    const cell=zone.v52District&&CELLS.get(zone.v52CellId);
+    if(cell){
+      const T=root.__SOMA_TERRAIN56__,ground=(x,z)=>T?.activeFor?.(zone)?T.ground(zone,x,z):0;
+      const polys=polygonsOf(zone).filter(p=>!cell.exclude.has(String(p.id)));
+      return {list:overlayBillboards(zone,polys,zone.roads||[],ground,{max:cell.max,images:cell.images||poolImages(cell.pool,zone.id)}),skipped:[]};
+    }
     if(zone.v52District){
       const T=root.__SOMA_TERRAIN56__,ground=(x,z)=>T?.activeFor?.(zone)?T.ground(zone,x,z):0; // flat cell: y=0 like the native floor
       return {list:overlayBillboards(zone,polygonsOf(zone),zone.roads||[],ground),skipped:[]};
@@ -224,7 +264,7 @@ precision highp float;in vec2 t;in float dist;uniform sampler2D tex;uniform floa
     return {id:it.id,zoneId:S.zoneId,district:zone?.district||null,faction:FACTION[it.baseImage]||null,kind:kindOf(it.baseImage),
       image,baseImage:it.baseImage,title:titleOf(it.baseImage),position:{x:p.x,y:p.y,z:p.z},x:p.x,y:p.y,z:p.z,
       normal:{x:p.nx,z:p.nz},width:p.w,height:p.h,hacked:!!S.hacked.get(it.id),hackable:!!COUNTER[it.baseImage],
-      source:it.source,posterId:it.posterId,fictionalOverlay:it.source==='overlay'||it.source==='wall',
+      pool:CELLS.get(zone?.v52CellId)?.pool||null,building:it.building||null,source:it.source,posterId:it.posterId,fictionalOverlay:it.source==='overlay'||it.source==='wall',
       loaded:S.textures.has(image),failed:S.failed.has(image)};}
   function syncZone(){const z=root.__SOMA__?.zone;if(z&&(z!==S.zone||z.static!==S.static)&&gl())prepare(z);}
   function list(){syncZone();return S.items.map(publicItem);}
@@ -250,6 +290,8 @@ precision highp float;in vec2 t;in float dist;uniform sampler2D tex;uniform floa
   function setup(){if(!install())setTimeout(setup,200);}
 
   const API=Object.freeze({version:'0.79.0',ART,MAX_TEXTURES,MAX_SIDE,MAX_OVERLAYS,AFFICHES,PUBS,COUNTER,FACTION,
+    POOL_IMAGES,poolImages,registerPool,registerCells,pools:()=>Object.fromEntries([...POOLS].map(([k,v])=>[k,v.slice()])),
+    cells:()=>Object.fromEntries([...CELLS].map(([k,v])=>[k,{pool:v.pool,max:v.max,images:v.images,exclude:[...v.exclude]}])),
     hash,kindOf,pubFor,afficheFor,titleOf,fit,kioskFace,conceptualBillboards,inside,wallSpots,overlayBillboards,quad,facing,scaled,
     list,setHacked,nearest,snapshot,setEnabled});
   root.__SOMA_BILLBOARDS79__=API;

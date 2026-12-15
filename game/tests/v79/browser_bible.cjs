@@ -59,8 +59,9 @@ for(let i=2;i<process.argv.length;i+=2){
         const r=a.getBoundingClientRect(),p=getComputedStyle(a.querySelector('p'));
         return{heading:a.querySelector('h3').textContent,text:a.innerText,width:r.width,fontSize:p.fontSize,color:p.color,
           factions:document.querySelectorAll('#v79-codex nav button[data-district]').length,
+          expected:8+window.__SOMA_CODEX79__.groups().reduce((n,g)=>n+g.factions.length,0),
           active:document.querySelector('#v79-codex nav button.active')?.dataset.page};});
-      assert.equal(o.heading,'Canon de Néo-Massilia');assert.equal(o.factions,8);assert.equal(o.active,'canon');
+      assert.equal(o.heading,'Canon de Néo-Massilia');assert.equal(o.factions,o.expected);assert.equal(o.active,'canon');
       for(const w of ['Station Zéro','Cellule NULL','Vénus','2197','Exécuteur','Cybermancie','Marseille réelle','simulée','Proposition'])
         assert(o.text.includes(w),'canon lacks '+w);
       assert(parseFloat(o.fontSize)>=14,'canon text too small');

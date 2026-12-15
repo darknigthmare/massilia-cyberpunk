@@ -16,17 +16,29 @@ test('tiers follow the existing reputation scale and agree with the codex thresh
   for(let v=-8;v<=8;v++)assert.equal(codex.standing(v),codexLabel[f.tierOf(v).id],String(v));
 });
 
-test('SÔMA and NULL are exclusive rivals; other factions have none',()=>{
+test('SÔMA and NULL are exclusive rivals; other factions, KŌSA included, have none',()=>{
   assert.equal(f.rivalOf('couronne'),'station');assert.equal(f.rivalOf('station'),'couronne');
-  assert.equal(f.rivalOf('port'),null);
+  assert.deepEqual(f.rivalsOf('couronne'),['station']);
+  assert.equal(f.rivalOf('port'),null);assert.equal(f.rivalOf('kosa'),null);
   assert.deepEqual(f.planAdjust({couronne:0,station:1},'couronne',3),[
     {district:'couronne',before:0,after:3},{district:'station',before:1,after:-1,rivalry:true}]);
   assert.deepEqual(f.planAdjust({station:0},'station',1).map(c=>c.after),[1,-1]);
   // A loss never helps the rival; unrelated districts stay alone.
   assert.equal(f.planAdjust({couronne:0,station:0},'couronne',-2).length,1);
   assert.equal(f.planAdjust({},'port',2).length,1);
+  assert.equal(f.planAdjust({},'kosa',2).length,1);
   assert.equal(f.planAdjust({},'port',0).length,0);
   assert.equal(f.planAdjust({port:99},'port',5)[0].after,100);
+});
+
+test('KŌSA (cultural reputation) lives in one state.flags record with explicit defaults',()=>{
+  assert.deepEqual(Object.keys(f.extraFactions),['kosa']);
+  assert.equal(f.EXTRA_FLAG,'factions79.reputation');
+  assert.deepEqual(f.readExtra(undefined),{kosa:0});
+  assert.deepEqual(f.readExtra({'factions79.reputation':{kosa:400,kagami:3}}),{kosa:100});
+  assert.deepEqual(f.readExtra({'factions79.reputation':{kosa:'x'}}),{kosa:0});
+  assert(fs.existsSync(path.join(GAME,'art/illustrations/logo-kosa.webp')),'logo-kosa');
+  assert.match(f.serviceRefusal('kosa',-6),/KŌSA refuse de vous servir/);
 });
 
 test('tier effects: prices shift and a hostile faction refuses service',()=>{
@@ -36,13 +48,16 @@ test('tier effects: prices shift and a hostile faction refuses service',()=>{
   assert.equal(f.serviceRefusal('couronne',-4),'');
 });
 
-test('origins cover the eight codex factions with existing art and a bounded debt',()=>{
-  assert.deepEqual(f.origins.map(o=>o.district).sort(),codex.factions.map(x=>x.district).sort());
+test('origins cover the eight codex factions plus the Passage Hikari, with existing art and a bounded debt',()=>{
+  assert.deepEqual(f.origins.map(o=>o.district).sort(),[...codex.factions.map(x=>x.district),'hikari'].sort());
+  const art=id=>manifest[id]||fs.existsSync(path.join(GAME,'art/illustrations',id+'.webp'));
   for(const o of f.origins){
-    assert(manifest['logo-'+o.district],o.district);
+    assert(art('logo-'+(o.faction||o.district)),o.district);
     assert(Number.isInteger(o.debt)&&o.debt>=0&&o.debt<=100);
-    assert.equal(f.originPlan(o.district).token,o.thread+':base');
+    assert.equal(f.originPlan(o.district).token,o.thread?o.thread+':base':null);
   }
+  const h=f.originPlan('hikari');assert.equal(h.faction,'kosa');assert.equal(h.token,null);
+  assert(art('portrait-camille-ishikawa'),'portrait-camille-ishikawa');
   assert.equal(f.originPlan('relais'),null);
 });
 
