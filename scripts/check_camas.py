@@ -4,6 +4,7 @@ Optional GIS dependencies are pinned in game/tools/metropole/requirements.txt.
 Export full WGS84 outlines so later source matching need not rely on tile clips.
 """
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -20,7 +21,13 @@ PBF = ROOT / 'game/data/source/Marseille.osm.pbf'
 RECEIPT = ROOT / 'game/data/v69/OSM_SOURCE_RECEIPT.json'
 
 
-class Camas(osmium.SimpleHandler):
+# Top cells for eaves and for eaves + classified LiDAR. Each consists
+# exclusively of closed ways in this pinned extract.
+CELLS = {'V52-MC-E05-S01': (548, 83), 'V52-MC-E04-S02': (632, 61),
+         'V52-MC-E02-S05': (378, 44)}
+
+
+class FootprintAudit(osmium.SimpleHandler):
     def __init__(self, scene):
         super().__init__()
         self.scene = scene
@@ -28,6 +35,7 @@ class Camas(osmium.SimpleHandler):
         self.project = Transformer.from_crs(4326, 2154, always_xy=True).transform
         self.metrics = {}
         self.unmatched = []
+        self.areas = Counter()
 
     def way(self, way):
         key = f'osm/way/{way.id}'
@@ -41,6 +49,9 @@ class Camas(osmium.SimpleHandler):
         rendered = unary_union([Polygon(t) for t in row['triangles']])
         if source.is_empty or rendered.is_empty or not rendered.is_valid:
             raise ValueError(f'Emprise absente ou invalide : {key}')
+        if abs(sum(Polygon(t).area for t in row['triangles']) - rendered.area) > .001:
+            raise ValueError(f'Superposition de toitures : {key}')
+        self.areas[row['source']] += source.area
         overlap = source.intersection(rendered).area / source.union(rendered).area
         gap = source.boundary.hausdorff_distance(rendered.boundary)
         # Numerical tolerance for local Float32 render coordinates only.
@@ -62,29 +73,33 @@ class Camas(osmium.SimpleHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cell', default='V52-MC-E05-S01', choices=CELLS)
     parser.add_argument('--export-missing', type=Path, help='New GeoJSON file, full OSM outlines')
     args = parser.parse_args()
     receipt = json.loads(RECEIPT.read_bytes())
     with PBF.open('rb') as stream:
         if hashlib.file_digest(stream, 'sha256').hexdigest() != receipt['sha256']:
             raise ValueError('Extrait OSM différent du reçu')
-    scene = json.loads(subprocess.check_output(['node', 'scripts/camas_roofs.cjs'], cwd=ROOT))
+    scene = json.loads(subprocess.check_output(['node', 'scripts/camas_roofs.cjs', args.cell], cwd=ROOT))
     if scene['source'] != receipt['sha256']:
         raise ValueError('Le monde du survol ne correspond pas au PBF vérifié')
-    audit = Camas(scene)
+    expected, missing = CELLS[args.cell]
+    audit = FootprintAudit(scene)
     audit.apply_file(str(PBF), locations=True)
-    if audit.metrics.keys() != scene['roofs'].keys() or len(audit.metrics) != 548:
-        raise ValueError('Inventaire des objets du Camas incomplet')
-    if len(audit.unmatched) != 137:
+    if audit.metrics.keys() != scene['roofs'].keys() or len(audit.metrics) != expected:
+        raise ValueError('Inventaire des objets incomplet')
+    if len(audit.unmatched) != missing:
         raise ValueError('La couverture des hauteurs a changé, vérifier les sources')
-    print(f"{scene['cell']} — {len(audit.metrics)}/548 emprises conformes à l’extrait (100 %)")
+    print(f"{scene['cell']} — {len(audit.metrics)}/{expected} emprises conformes à l’extrait (100 %)")
     print('IoU minimale', min(pair[0] for pair in audit.metrics.values()))
     print('Distance de Hausdorff discrète maximale (m)', max(pair[1] for pair in audit.metrics.values()))
+    for name, area in audit.areas.most_common():
+        print(name, f'{area:.2f} m² ({area / audit.areas.total():.2%})')
     if args.export_missing:
         collection = {'type': 'FeatureCollection', 'features': audit.unmatched,
                       'attribution': receipt['attribution'], 'license': receipt['license'],
                       'sourceSHA256': receipt['sha256'], 'date': receipt['osmSnapshotTimestampUTC'],
-                      'scope': 'Full OSM ways intersecting the tile. Heights are unknown.'}
+                      'scope': 'Full OSM ways intersecting the tile. No matched eaves height. LiDAR-based heights remain estimates.'}
         with args.export_missing.open('x', encoding='utf-8') as stream:
             json.dump(collection, stream, allow_nan=False, ensure_ascii=False)
         print(len(audit.unmatched), 'contours exportés dans', args.export_missing)

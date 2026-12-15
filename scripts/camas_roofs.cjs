@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const H = require('../game/tests/v78/architecture-fixture.cjs');
-const cell = 'V52-MC-E05-S01';
+const cell = process.argv[2] || 'V52-MC-E05-S01';
 const world = path.join(H.game, 'data/v69/world');
 const manifest = JSON.parse(fs.readFileSync(path.join(world, 'manifest.json')));
 const target = manifest.tiles.find(t => t.cellId === cell);
@@ -32,8 +32,18 @@ for (const {start, end, facts} of geometry.architecture71.ranges) {
     if (v[i + 4] <= 0) continue;
     triangles.push([i, i + 9, i + 18].map(j => [east + v[j], north - v[j + 2]]));
   }
-  assert.ok(triangles.length && !roofs[facts.id], facts.id);
-  roofs[facts.id] = {triangles, source: facts.heightSource, estimated: facts.heightQuality === 'estimated'};
+  assert.ok(triangles.length, facts.id);
+  const row = roofs[facts.id] ??= {triangles: [], source: facts.heightSource,
+    estimated: facts.heightQuality === 'estimated', parts: []};
+  assert.ok(!row.parts.length || facts.ign78?.parts === 6, facts.id);
+  assert.equal(row.source, facts.heightSource);
+  row.parts.push({height: facts.heightMeters, base: facts.baseAltitudeNGFMeters, ign: facts.ign78?.id});
+  row.triangles.push(...triangles);
 }
 assert.deepEqual(Object.keys(roofs).sort(), buildings.sort());
+if (cell === 'V52-MC-E05-S01') {
+  const volumes = roofs['osm/way/68983397'].parts;
+  assert.equal(volumes.length, 6);
+  assert.equal(new Set(volumes.map(p => p.ign)).size, 6);
+}
 process.stdout.write(JSON.stringify({cell, bounds: target.boundsL93, roofs, source: manifest.source.sha256}));

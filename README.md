@@ -129,7 +129,7 @@ L’ambiance cyberpunk et les sauvegardes v0.68 sont conservées. Les lumières 
 
 ## Fidélité actuelle
 
-Le **survol du centre** exploite désormais les hauteurs de bâtiments comparables pour 17 698 estimations. À Camas, 411 objets sur 548 disposent d’une hauteur IGN appariée (75 %). Les 137 autres gardent une hauteur estimée. La touche **I** distingue les sources et les approximations. Voir la [méthode et les contrôles du centre](game/README_v78.md#survol-du-centre-et-hauteurs-estimées).
+Dans le **survol du centre**, 17 907 des 34 986 objets bâtis disposent d’une hauteur à l’égout IGN (51,18 %). Pour 7 750 autres, le jeu estime la hauteur à partir de points LiDAR classés en bâtiment. Au Camas, 465 objets sur 548 ont une référence à l’égout, dont un immeuble à six volumes. La touche **I** indique la source et les limites de chaque hauteur. Voir la [méthode et les contrôles du centre](game/README_v78.md#survol-du-centre-et-hauteurs-estimées).
 
 Après préparation, lancer `python3 -B scripts/centre_fidelity.py` à la racine pour vérifier les empreintes des tuiles et mesurer la couverture des sources du centre. Le rapport déduplique les identifiants OSM, parties de bâtiments comprises. Il indique les trois cellules incomplètes les plus proches de 100 % d’appariements IGN à l’égout, avec un objet à examiner par cellule. Un objet à cheval sur plusieurs cellules apparaît dans chacune, une seule fois dans le total. Une absence d’appariement peut être légitime. Conserver les seuils de preuve et les valeurs inconnues.
 

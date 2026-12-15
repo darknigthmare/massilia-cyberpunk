@@ -6,10 +6,15 @@ const {run} = require('./browser_harness.cjs');
 
 const witnesses = [
   ['68978421', 894316.868, 6246994.237, 54.500, 'ign-bdtopo-height', 'Référence IGN'],
-  ['68971757', 894324.421, 6247133.029, 53.239, 'estimated-local-levels', 'Estimation selon les niveaux'],
-  ['68988105', 894083.082, 6246967.000, 53.336, 'estimated-local-area', 'Estimation selon la surface'],
-  ['68964348', 894185.349, 6247143.032, 40.168, 'estimated-local-area', 'Structure ouverte'],
-  ['605285332', 894279.044, 6246959.636, 34.670, 'estimated-transit-shelter', 'Couverture simplifiée'],
+  ['68971757', 894324.421, 6247133.029, 54.000, 'ign-bdtopo-height', 'BATIMENT'],
+  ['68964348', 894185.349, 6247143.032, 35.900, 'ign-bdtopo-height', 'Structure ouverte'],
+  ['68983397', 894136.705, 6246970.052, 62.300, 'ign-bdtopo-height', 'BATIMENT0000000266957745'],
+  ['68983397', 894133.743, 6246994.162, 53.400, 'ign-bdtopo-height', 'BATIMENT0000000266957751'],
+  ['68984342', 894105.326, 6247121.411, 56.100, 'estimated-lidar-roof', 'Surface LiDAR'],
+  ['68963766', 894123.215, 6247124.055, 34.900, 'estimated-lidar-roof', 'Enveloppe des points'],
+  ['68991485', 894105.444, 6247078.704, 47.658, 'estimated-local-levels', 'Estimation selon les niveaux'],
+  ['68989052', 894134.768, 6247134.185, 41.445, 'estimated-local-area', 'Estimation selon la surface'],
+  ['605285332', 894279.044, 6246959.636, 34.470, 'estimated-lidar-shelter', 'classe 5'],
 ];
 
 run({
@@ -27,7 +32,8 @@ run({
       return page.evaluate(() => window.__SOMA_METRO_VIEWER__.snapshot().mode);
     });
     for (const [id, east, north, top, source, label] of witnesses) {
-      await step('inspect-osm-way-' + id, async () => {
+      const suffix = id === '68983397' ? '-' + label : '';
+      await step('inspect-osm-way-' + id + suffix, async () => {
         const pose = [east, north - 40 / Math.tan(1.5), top + 40];
         assert(await page.evaluate(p => window.__SOMA_METRO_VIEWER__.teleportMetric(...p), pose));
         await page.evaluate(() => window.__SOMA_METRO_VIEWER__.ready());
@@ -48,7 +54,8 @@ run({
         assert.equal(result.selection?.id, 'osm/way/' + id);
         assert.equal(result.selection.heightSource, source);
         assert.ok((await page.locator('#architecture71-dialog').innerText()).includes(label));
-        await t.shot('centre-' + id);
+        assert.ok(Math.abs(result.selection.baseAltitudeNGFMeters + result.selection.heightMeters - top) < .002);
+        await t.shot('centre-' + id + suffix);
         await page.keyboard.press('i');
         await page.locator('#architecture71-dialog').waitFor({state: 'hidden'});
         const scene = await page.evaluate(() => window.__SOMA_METRO_VIEWER__.snapshot());

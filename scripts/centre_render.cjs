@@ -11,8 +11,15 @@ const html = fs.readFileSync(path.join(H.game, 'metropole-viewer-v78.html'), 'ut
 const env = H.environment(true, html);
 const deps = {geo: env.G, terrain: env.T, fidelity: env.F, architecture: env.A};
 const data = env.c.__SOMA_CENTRE_HEIGHT_DATA__;
+const eaves = env.c.__SOMA_CENTRE_EAVES_DATA__.eaves;
+const lidar = env.c.__SOMA_CENTRE_LIDAR_DATA__;
+const roofs = {...lidar.roofs, ...lidar.annexes};
+const additions = new Set(), profiles = new Map();
 const estimates = new Map(), open = new Set(), shelters = new Set();
 const counts = new Map();
+const exportFaces = process.argv.includes('--footprints');
+const log = exportFaces ? console.error : console.log;
+let checkedTops = 0;
 let maxVertices = 0;
 
 for (let i = 0; i < cells.length; i += 6) {
@@ -24,12 +31,50 @@ for (let i = 0; i < cells.length; i += 6) {
     const geometry = env.V.buildTile(entry, deps, options);
     assert.ok(geometry.vertices.every(Number.isFinite), id);
     maxVertices = Math.max(maxVertices, geometry.vertices.length / 9);
-    for (const {facts} of geometry.architecture71.ranges) {
+    for (const {facts, start, end} of geometry.architecture71.ranges) {
       const key = facts.id, source = facts.heightSource;
       if (!counts.has(source)) counts.set(source, new Set());
       counts.get(source).add(key);
       if (facts.appearance.wallSource === 'osm-wall-no') open.add(key);
-      if (source === 'estimated-transit-shelter') shelters.add(key);
+      if (facts.appearance.wallSource === 'modelled-shelter') shelters.add(key);
+      if (facts.ign78?.parts === 1) {
+        const [height, base, id] = eaves[key];
+        assert.equal(facts.heightMeters, height, key);
+        assert.equal(facts.baseAltitudeNGFMeters, base, key);
+        assert.equal(facts.ign78.id, id);
+        additions.add(key);
+      }
+      if (source === 'estimated-lidar-roof') {
+        const [top, ground] = roofs[key];
+        assert.equal(facts.baseAltitudeNGFMeters, ground/10, key);
+        assert.equal(facts.heightMeters, (top-ground)/10, key);
+        assert.equal(facts.heightQuality, 'estimated');
+      }
+      if (facts.ign78 || facts.lidar78 || facts.canopy78) {
+        const [east, north] = geometry.centerL93, vertices = geometry.vertices;
+        const top = facts.heightMeters + facts.baseAltitudeNGFMeters;
+        let upward = 0;
+        const triangles = [];
+        for (let j = start*9; j < end*9; j += 27) {
+          if (vertices[j+4] < .99) continue;
+          const triangle = [];
+          for (const v of [j, j+9, j+18]) {
+            assert.ok(Math.abs(vertices[v+1] - top) < .00002, key);
+            if (exportFaces) triangle.push([east + vertices[v], north - vertices[v+2]]);
+          }
+          if (exportFaces) triangles.push(triangle);
+          upward++;
+        }
+        assert.ok(upward > 0, key);
+        checkedTops += upward;
+        if (exportFaces) process.stdout.write(JSON.stringify([key, triangles]) + '\n');
+      }
+      if (facts.ign78 || facts.lidar78) {
+        const part = facts.ign78?.id || key;
+        const signature = [key, source, facts.heightMeters, facts.baseAltitudeNGFMeters];
+        if (profiles.has(part)) assert.deepEqual(profiles.get(part), signature);
+        profiles.set(part, signature);
+      }
       if (source.startsWith('estimated-local-')) {
         assert.equal(facts.heightQuality, 'estimated');
         assert.equal(facts.heightMeters, data.estimates[key], key);
@@ -38,12 +83,19 @@ for (let i = 0; i < cells.length; i += 6) {
     }
   }
   const done = Math.min(i + 6, cells.length);
-  console.log(`Cellules contrôlées : ${done}/${cells.length} (${(done * 100 / cells.length).toFixed(1)} %)`);
+  log(`Cellules contrôlées : ${done}/${cells.length} (${(done * 100 / cells.length).toFixed(1)} %)`);
 }
 
-assert.deepEqual(new Set(estimates.keys()), new Set(Object.keys(data.estimates)));
-for (const [source, ids] of counts) console.log(source, ids.size);
-console.log('Hauteurs estimées par comparaison locale', estimates.size);
-console.log('Structures ouvertes wall=no', open.size);
-console.log('Abris de transport simplifiés', shelters.size);
-console.log('Maximum de sommets par cellule', maxVertices);
+assert.deepEqual(additions, new Set(Object.keys(eaves)));
+assert.deepEqual(counts.get('estimated-lidar-roof'), new Set(Object.keys(roofs)));
+assert.deepEqual(counts.get('estimated-lidar-shelter'), new Set(Object.keys(lidar.shelters)));
+assert.deepEqual(new Set(estimates.keys()), new Set(Object.keys(data.estimates)
+  .filter(key => !(key in eaves) && !(key in roofs) && key !== lidar.volumes.id)));
+for (const part of lidar.volumes.parts) assert.ok(profiles.has(part.ignId));
+log('Triangles supérieurs contrôlés en altitude', checkedTops);
+log('Appariements supplémentaires un pour un', additions.size);
+for (const [source, ids] of counts) log(source, ids.size);
+log('Hauteurs estimées par comparaison locale', estimates.size);
+log('Structures ouvertes wall=no', open.size);
+log('Abris de transport simplifiés', shelters.size);
+log('Maximum de sommets par cellule', maxVertices);

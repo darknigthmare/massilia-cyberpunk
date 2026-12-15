@@ -22,32 +22,36 @@ Les changements de parcours des missions du monde conceptuel sont du level desig
 
 ## Survol du centre et hauteurs estimées
 
-Cette extension concerne le survol indépendant du centre embarqué. Elle conserve les emprises découpées, le relief, les bases NGF, les 14 279 appariements à l’égout de la livraison v0.69, les hauteurs OSM explicites et les références antérieures valides. La campagne et ses collisions sont inchangées. Le bouton d’inspection ou la touche **I** précise l’origine de la hauteur visée.
+Dans le **survol indépendant du centre embarqué**, la touche **I** indique l’origine de la hauteur et de l’altitude de base du bâtiment visé. Les 168 cellules couvrent 10,5 km². Les tables sont intégrées au survol, sans téléchargement au démarrage. La campagne, les collisions, le relief affiché, les routes, les sauvegardes et le cache des 92 communes restent inchangés.
 
-Dans la cellule **V52-MC-E05-S01** au Camas, le survol affiche 548 objets bâtis, parties comprises.
+### Couverture des sources
 
-| Origine de la hauteur | Objets |
-|---|---:|
-| Référence IGN appariée à l’égout | 411 |
-| Estimation locale par nombre de niveaux OSM | 59 |
-| Estimation locale par classe de surface au sol | 73 |
-| Abri de transport avec hauteur indicative | 4 |
-| Estimation antérieure par niveaux, faute de comparables suffisants | 1 |
+Les 34 986 identités OSM comprennent les parties de bâtiments. Chaque objet compte une fois dans le centre et une fois dans chaque cellule qu’il traverse. La colonne « avec LiDAR » ajoute aux appariements à l’égout les **estimations** fondées sur des retours classés en bâtiment. Elle exclut les quatre abris sous les arbres. La dernière colonne pondère ces mêmes objets par la surface des emprises découpées à la cellule.
 
-La couverture des hauteurs IGN reste **75 %**. Les 132 estimations locales remplacent un calcul uniforme par niveau ou une variation fondée sur l’identifiant. Elles n’ajoutent aucun relevé. L’immeuble de neuf niveaux `osm/way/68983397` conserve le modèle précédent.
+| Périmètre | Égout IGN avant | Égout IGN actuel | Avec LiDAR | Surface avec ces sources |
+|---|---:|---:|---:|---:|
+| Centre | 14 279 / 34 986 · 40,81 % | 17 907 / 34 986 · 51,18 % | 25 657 / 34 986 · 73,34 % | 68,91 % |
+| Rue Saint-Pierre · E04-S02 | 471 / 632 · 74,53 % | 571 / 632 · 90,35 % | 584 / 632 · 92,41 % | 98,25 % |
+| Rue de Rome · E02-S05 | 249 / 378 · 65,87 % | 334 / 378 · 88,36 % | 356 / 378 · 94,18 % | 96,56 % |
+| Le Camas · E05-S01 | 411 / 548 · 75,00 % | 465 / 548 · 84,85 % | 513 / 548 · 93,61 % | 98,59 % |
 
-Dans le centre, 5 111 objets simples `building=yes` avec `wall=no` sont rendus comme des couvertures à deux faces, dont 65 à Camas. Le traitement exclut les usages ambigus, les parties et les bâtiments à étages. Il ne prouve aucun passage physique. Les 28 abris de transport admissibles sont représentés par une couverture schématique à 2,7 m. L’usage est fourni par OSM, la hauteur est un choix de représentation. Les supports et les parois ne sont pas documentés.
+Ces pourcentages décrivent les sources disponibles. Le calcul des surfaces additionne les aires des fragments de chaque objet. Une superposition de deux objets OSM distincts contribue aux deux aires. Les hauteurs à l’égout indiquent le sommet des murs. Les toits plats à cette cote restent une approximation. Une référence IGN ancienne sans preuve d’égout est conservée et exclue des 17 907. Le compteur général du rendu inclut cette référence. Les hauteurs totales explicites OSM restent prioritaires.
 
-### Méthode et limites
+Au Camas, 53 correspondances simples et un immeuble à six volumes complètent les 411 appariements existants. Parmi les 83 autres objets, 48 utilisent des estimations LiDAR, 30 une estimation locale par surface et quatre une estimation d’abri. Le dernier utilise les niveaux et le voisinage. Parmi les 5 111 couvertures ouvertes `wall=no` du centre, 65 se trouvent au Camas. Les supports, l’accès et les collisions ne se déduisent pas de cette indication.
 
-- **Sources** — © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, [extrait du 18 septembre 2026](data/v69/OSM_SOURCE_RECEIPT.json). IGN BD TOPO, 15 juin 2026, Licence Ouverte 2.0, [appariements embarqués](data/v69/building-height-matches.json.gz). Les deux empreintes et les liaisons par cellule sont contrôlées à la dérivation.
-- **Échantillonnage** — Chaque identité OSM compte une fois. Le centre de surface et l’aire proviennent des triangles des fragments embarqués en Lambert-93. On retient les 21 plus proches références comparables, à type et nombre de niveaux identiques ou, sans niveaux, à type et classe d’aire identiques (seuils 25, 50, 100, 200 et 400 m²). Les objets sans murs ont leurs propres classes. La médiane donne une hauteur de modèle. L’altitude de sol des voisins n’est jamais transférée.
-- **Sélection** — Pour valider chaque prédiction, on retire les objets partageant au moins une cellule avec le témoin. Seules les classes ayant au moins 30 témoins et une baisse de plus de 10 % de l’erreur absolue moyenne sont retenues. Les objets de la cellule de Camas sont exclus de cette sélection. Pour générer les estimations de production, toutes les références admissibles de la classe sont disponibles.
-- **Contrôle à Camas** — Sur les 372 références de classes retenues, masquées à la prédiction, l’écart absolu moyen à la hauteur IGN passe de 4,779 m à 2,144 m. Cette comparaison porte sur la hauteur relative à l’égout. Elle ne donne pas l’erreur réelle des objets sans mesure, l’altitude exacte d’un sommet de toit ou une précision de façade. Les bâtiments sans appariement peuvent différer de l’échantillon de contrôle.
+### Appariements, terrain et limites
+
+- **Contours** — © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, [extrait du 18 septembre 2026](data/v69/OSM_SOURCE_RECEIPT.json). Les chemins fermés du PBF sont reprojetés en Lambert-93. Le générateur contrôle l’ordre des nœuds et l’union des fragments préparés, même lorsque la découpe a laissé un contour de murs ouvert. Les emprises incomplètes sont écartées.
+- **Égouts** — IGN BD TOPO, Licence Ouverte 2.0. Les [références de juin 2026](data/v69/building-height-matches.json.gz) sont conservées. Le [complément WFS](../scripts/centre_eaves.py) du 15 décembre 2026 couvre 49 744 bâtiments distincts, avec une marge autour du centre. Il ajoute 3 627 appariements directs, avec intersection sur union ≥ 90 % et marges dans les deux sens ≥ 15 points. Les références déjà employées, les parties et les cas ambigus sont protégés. Le modèle utilise la hauteur IGN et l’altitude minimale du sol NGF-IGN69 fournies par la source.
+- **Immeuble de neuf niveaux** — Pour [OSM 68983397](https://www.openstreetmap.org/way/68983397), l’union des six emprises IGN recouvre le contour OSM avec un rapport intersection sur union de 99,52 %. Le [découpage](../scripts/camas_volumes.py) prolonge les cinq limites communes jusqu’au bord OSM et conserve la cour. Les écarts au contour IGN de chaque partie restent bornés à 10 cm, une tolérance géométrique. Les hauteurs à l’égout varient de 21,1 à 29,9 m. Chaque partie peut être visée séparément. Les murs mitoyens n’affichent que la différence de niveau.
+- **Toitures** — [LiDAR HD](https://www.data.gouv.fr/datasets/nuages-de-points-lidar-hd) et [modèle numérique de terrain](https://www.data.gouv.fr/datasets/mnt-lidar-hd) IGN, Licence Ouverte 2.0, acquisition de juin à octobre 2021, classement automatique IGN_AUTO_V5, édition du 14 mars 2025. La [liste des sources](../scripts/centre_lidar_sources.json) conserve URL, dates et SHA-256. Les 16 fichiers COPC livrent 482 615 414 points, contre 482 655 812 au catalogue. Le recalcul vérifie le nombre livré. Le bâti a pu changer entre les millésimes.
+- **Estimation LiDAR** — Pour 7 745 emprises, la grille de 50 cm couvre l’intérieur après retrait de 75 cm. Une maille admissible comporte au moins deux points non synthétiques de classe 6, avec un écart vertical maximal de 1,5 m et un terrain valide. Au moins 12 mailles et 70 % des mailles intérieures doivent convenir. La médiane des altitudes moyennes par maille définit le dessus du modèle et la médiane du terrain sa base, au décimètre. La dispersion et la compatibilité avec les niveaux OSM sont contrôlées. Cinq petites annexes du Camas utilisent des points directs sur au moins deux bandes de vol, avec contrôle de la couverture spatiale. Les masques de terrain du jeu restent actifs.
+- **Abris du Camas** — Les quatre couvertures passent de 2,7 à 2,5 m. Les 284 retours compatibles sont classés en **végétation haute**. La planéité, l’accord entre deux bandes et l’absence de retours voisins dans la même tranche de hauteur étayent cette interprétation incertaine. L’inspecteur indique sa limite. Les 24 autres abris admissibles du centre restent schématiques à 2,7 m.
+- **Repli local** — La [table de voisinage](../scripts/centre_heights.py) contient toujours 17 698 prédictions. Après priorité aux nouvelles sources, 7 141 sont utilisées. Le modèle prend la médiane de 21 références proches de même type et nombre de niveaux, ou de même classe d’aire sans niveaux déclarés. Les classes retenues comptent au moins 30 témoins et réduisent de plus de 10 % l’erreur absolue moyenne en excluant les cellules communes. Au Camas, tenu à l’écart de la sélection, elle passe de 4,779 à 2,144 m sur 372 références masquées. Ce test ne mesure pas l’erreur réelle sur les bâtiments restants.
 
 ### Reproduire les contrôles
 
-Depuis la racine, après préparation du jeu, avec Python standard et Node.js :
+Après préparation du jeu, lancer depuis la racine avec Python standard et Node.js.
 
 ```sh
 python3 -B scripts/centre_fidelity.py
@@ -56,19 +60,25 @@ python3 -B -m unittest discover -s scripts -p 'test_*.py'
 node scripts/centre_render.cjs
 ```
 
-La commande `centre_heights.py` recalcule et compare la table embarquée sans écriture. L’option `--write` la régénère explicitement avant reconstruction. La commande `centre_render.cjs` produit les géométries natives des 168 cellules une par une et vérifie que chaque estimation prévue est utilisée. Les tests de la v0.78 contrôlent aussi les fragments de part et d’autre des limites de cellule.
+Le rapport classe les secteurs selon les deux indicateurs. Le contrôle de rendu parcourt les 168 cellules, vérifie les sources réellement utilisées et les hauteurs des fragments. Avec Playwright, Chromium et le serveur du jeu sur le port 8765, `node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html` vérifie dix visées dans le survol natif, dont deux sur le même immeuble.
 
-Avec Playwright et Chromium installés et le serveur du jeu sur le port 8765, `node game/tests/v78/browser_centre.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html` vérifie le monde embarqué dans un profil neuf. Cinq visées préparées passent par la sélection de triangles et le panneau d’inspection réels. Les rapports historiques de la v0.78 décrivent la livraison antérieure à cette extension.
-
-### Contrôler les contours du Camas
-
-La commande optionnelle suivante utilise les versions d’osmium, pyproj et shapely du [fichier GIS](tools/metropole/requirements.txt). Elle vérifie le PBF embarqué et les 548 identités de la cellule, reconstruit les contours OSM originaux en Lambert-93, les découpe à la limite du secteur et les compare à l’union des faces supérieures des maillages produits par le survol. Elle échoue si le rapport intersection / union descend sous 0,999 ou si la distance de Hausdorff discrète entre les contours dépasse 1 mm. Ces seuils testent la conversion numérique. La précision des données par rapport au terrain réel reste inconnue.
+Pour les contrôles géographiques optionnels, installer les [dépendances SIG](tools/metropole/requirements.txt) et `laspy==2.7.0` avec `lazrs==0.9.0` dans un environnement Python séparé. Les fichiers de cache restent en dehors du dépôt. Prévoir plus de 3,2 Go de téléchargements et plusieurs Go de mémoire pour un recalcul complet.
 
 ```sh
-python3 -B scripts/check_camas.py --export-missing /tmp/Camas-137.geojson
+python3 -B -m unittest discover -s scripts/gis_tests -p 'test_*.py'
+python3 -B scripts/check_centre_roofs.py
+python3 -B scripts/check_camas.py --export-missing /tmp/Camas-83.geojson
+python3 -B scripts/check_camas.py --cell V52-MC-E04-S02
+python3 -B scripts/check_camas.py --cell V52-MC-E02-S05
+python3 -B scripts/centre_eaves.py --cache /tmp/massilia-wfs --download
+python3 -B scripts/centre_lidar.py --cache /tmp/massilia-lidar --wfs-cache /tmp/massilia-wfs --download
 ```
 
-Sans option, la vérification ne crée aucun fichier. L’export requiert un nom libre et conserve les **contours entiers** des objets sans hauteur mesurée, y compris au-delà de la cellule, pour les comparer à d’autres sources. Le champ `model_source` décrit l’estimation utilisée. Aucune valeur estimée n’est exportée comme hauteur OSM.
+Les générateurs comparent les tables à l’octet par défaut. Retirer `--download` pour rejouer les contrôles hors ligne et utiliser `--write` pour régénérer les modules avant reconstruction. Une modification des sources distantes peut empêcher de retrouver les empreintes publiées.
+
+Le contrôle complet `check_centre_roofs.py` rassemble les fragments des 11 382 objets modifiés depuis le survol précédent. Sur les 168 cellules, les 64 368 triangles supérieurs ont la cote du modèle et les 11 382 contours réunis correspondent à leur chemin OSM complet. Le rapport intersection sur union minimal vaut 0,999994982. Le contrôle porte sur la fidélité numérique de la conversion et du rendu.
+
+Le contrôle des trois cellules totalise 1 558 comparaisons. Il compare l’union des faces supérieures rendues aux contours OSM découpés à la cellule, contrôle les chevauchements et impose un rapport intersection sur union ≥ 0,999 et une distance de Hausdorff discrète ≤ 1 mm. Ces seuils vérifient la conversion numérique. La précision réelle des sources, des façades, du faîtage et des accès reste inconnue. L’export optionnel exige un nom libre et conserve les contours **entiers** sans égout apparié et l’origine du modèle, y compris pour les estimations LiDAR.
 
 ## Toitures renseignées dans OSM
 

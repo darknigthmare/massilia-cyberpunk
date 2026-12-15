@@ -1,7 +1,7 @@
 """Install centre estimates in the independent viewer after the v78 roof patch."""
 from build_v68 import replace_once, rewrite_script
 
-MODULES = ('centre-height-data', 'centre-height-core')
+MODULES = ('centre-height-data', 'centre-eaves-data', 'centre-lidar-data', 'centre-height-core')
 
 
 def patch_html(html, scripts):
@@ -9,15 +9,44 @@ def patch_html(html, scripts):
 
 
 def geometry(body):
-    body = replace_once(body,
-        'const dim=A.roofDimensions(p,F.dimension(p,fallback,ref));if(!dim.valid)continue;',
-        '''const originalDim=A.roofDimensions(p,F.dimension(p,fallback,ref));
-        const dim=ref?originalDim:root.__SOMA_CENTRE_HEIGHTS__.adjust(record,p,originalDim);
-        if(!dim.valid)continue;''',
-        'estimation locale après les hauteurs documentées')
-    return replace_once(body, 'inspection71.push({start:startVertex71,',
-        '''root.__SOMA_CENTRE_HEIGHTS__.describe(facts,p);
-          inspection71.push({start:startVertex71,''', 'origine des hauteurs du centre')
+    # The parent owns the OSM height priority, terrain mask, wall and roof
+    # generation. Reuse its eaves path, including the IGN source ground.
+    patches = (
+        ("const meshes=p['soma:mesh53']||[];", "const outline=p['soma:mesh53']||[];"),
+        ('counts.unknownFootprintAreaM2+=meshes.reduce', 'counts.unknownFootprintAreaM2+=outline.reduce'),
+        ('const eavesReference=referenceAllowed&&ownBinding',
+         'const originalEaves=referenceAllowed&&ownBinding'),
+        ('const ref=eavesReference||legacyReference?candidate:null;',
+         '''const centre=root.__SOMA_CENTRE_HEIGHTS__;
+        const additions=referenceAllowed&&!candidate?centre.references(record,p):null;
+        for(const extra of additions||[null]){
+        const meshes=extra?.mesh?[extra.mesh]:outline;
+        const first=!extra||extra===additions[0];
+        const eavesReference=originalEaves||!!extra;
+        const ref=extra||(originalEaves||legacyReference?candidate:null);'''),
+        ('const dim=A.roofDimensions(p,F.dimension(p,fallback,ref));if(!dim.valid)continue;',
+         '''const originalDim=A.roofDimensions(p,F.dimension(p,fallback,ref));
+        const dim=ref?originalDim:centre.adjust(record,p,originalDim);
+        if(!dim.valid)continue;'''),
+        # Only after the renderer has verified the existing DEM and its mask.
+        ("if(dim.heightSource==='ign-bdtopo-height')counts.ignHeightBuildings++;",
+         """if(dim.heightSource==='estimated-lidar-roof')base=dim.groundAltitude;
+        if(first&&dim.heightSource==='ign-bdtopo-height')counts.ignHeightBuildings++;"""),
+        ('if(eavesReference)counts.unsurveyedRoofs++;', 'if(first&&eavesReference)counts.unsurveyedRoofs++;'),
+        # A shared edge contributes only the exposed riser of the taller
+        # section. Never build internal foundations, windows or duplicate faces.
+        ('const ha=base+plan.heightAt(...aa),hb=base+plan.heightAt(...bb),floor=base+dim.minHeight;',
+         '''const step=extra?.mesh?centre.adjoiningTop(aa,bb):null;
+            const ha=base+plan.heightAt(...aa),hb=base+plan.heightAt(...bb),floor=step??(base+dim.minHeight);
+            if(step!==null&&step>=ha)continue;'''),
+        ('counts.sourceWallSegments++;', 'if(step!==null)continue;\n            counts.sourceWallSegments++;'),
+        ('inspection71.push({start:startVertex71,', '''centre.describe(facts,p,extra);
+          inspection71.push({start:startVertex71,'''),
+        ('}counts.buildings++;', '}if(first)counts.buildings++;\n        }'),
+    )
+    for old, new in patches:
+        body = replace_once(body, old, new, 'hauteurs et volumes du centre ' + old[:24])
+    return body
 
 
 def inspector(body):
@@ -25,7 +54,22 @@ def inspector(body):
     'estimated-local-levels':'Estimation selon les niveaux OSM. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
     'estimated-local-area':'Estimation selon la surface au sol. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
     'estimated-transit-shelter':'Hauteur indicative d’un abri de transport, sans mesure disponible.',
+    'estimated-lidar-roof':'Estimation par LiDAR HD IGN 2021. Surface médiane du toit au-dessus du terrain. Égout et faîtage inconnus.',
+    'estimated-lidar-shelter':'Abri estimé sous les arbres. Les retours LiDAR sont classés en végétation haute. Attribution incertaine.',
     """, 'distinguer les estimations des mesures')
+    body = replace_once(body, "row('Base du modèle · NGF',",
+        """if(s.ign78)row('IGN BD TOPO',s.ign78.id,
+          (s.ign78.parts>1?'Un des six volumes interprétés dans le contour OSM. Recouvrement global ':'Recouvrement des emprises ')+
+          (s.ign78.iou*100).toFixed(2)+' % (intersection sur union).');
+        if(s.lidar78)row('Surface LiDAR · NGF',number(s.lidar78.topNGF),
+          s.lidar78.points+' retours classés en bâtiment. '+(s.lidar78.direct?'Enveloppe des points sur ':'Mailles retenues sur ')+
+          s.lidar78.coverage+' % de la zone intérieure. Écart P90–P10 de '+number(s.lidar78.spread)+'.');
+        if(s.canopy78)row('Indice LiDAR · classe 5',s.canopy78.points+' retours',
+          'Deux bandes de vol. Enveloppe des points sur '+Math.round(100*s.canopy78.coverage)+' % de l’abri. Hauteur non certifiée.');
+        row('Base du modèle · NGF',""", 'indices IGN et interprétation')
+    body = replace_once(body, "s.baseQuality==='matched-source-base'?",
+        """s.baseQuality==='derived-lidar-dtm'?'Médiane du terrain IGN LiDAR HD sous les points retenus.':
+        s.baseQuality==='matched-source-base'?""", 'distinguer le terrain LiDAR')
     return replace_once(body, "else row('Façade',MATERIAL",
         """else if(s.appearance.wallSource==='modelled-shelter')row('Abri de transport','Couverture simplifiée',
           'Usage déclaré dans OSM. Parois et supports inconnus, non représentés.');

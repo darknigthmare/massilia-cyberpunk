@@ -21,7 +21,7 @@ def tiles(root, manifest):
         yield pair
 
 
-def coverage(pairs):
+def coverage(pairs, areas=None):
     buildings, ign, roof, roads, widths = set(), set(), set(), set(), set()
     cells, levels, heights = {}, set(), set()
     for vector, surfaces in pairs:
@@ -32,6 +32,9 @@ def coverage(pairs):
                 key = props["canonical_id"]
                 buildings.add(key)
                 local.add(key)
+                if areas is not None:
+                    # A clipped fragment contributes its own area exactly once.
+                    areas[key] = areas.get(key, 0) + sum(mesh['areaM2'] for mesh in props['soma:mesh53'])
                 if props.get("building:levels"):
                     levels.add(key)
                 if props.get("height"):
@@ -54,8 +57,6 @@ def coverage(pairs):
         "Objets bâtis avec balise OSM roof:shape": (len(roof), len(buildings)),
         "Voies du registre routier avec largeur OSM valide": (len(widths), len(roads)),
     }
-
-
     return rows, cells, ign, heights, levels
 
 
@@ -69,20 +70,58 @@ def priorities(cells, ign):
     return sorted(ranked, key=lambda row: (-row[0], row[1]))
 
 
+def viewer_sources(ign, cells, manifest):
+    def read(name):
+        module = (GAME / f'src/v78/centre-{name}-data.js').read_text(encoding='utf-8')
+        return json.loads(module.split('=', 1)[1].removesuffix(';\n'))
+
+    direct, lidar = read('eaves'), read('lidar')
+    if (direct['pbf'] != manifest['source']['sha256'] or lidar['pbf'] != direct['pbf']
+            or direct['worldSHA256'] != manifest['manifestContentSHA256']
+            or lidar['eavesProof'] != direct['proofSHA256']):
+        raise ValueError('Tables du survol incompatibles avec le centre')
+    buildings = set().union(*cells.values())
+    eaves = set(direct['eaves'])
+    split = {lidar['volumes']['id']}
+    roofs = set(lidar['roofs']) | set(lidar['annexes'])
+    shelters = set(lidar['shelters'])
+    sources = [ign, eaves, split, roofs, shelters]
+    combined = set().union(*sources)
+    if not combined <= buildings or len(combined) != sum(map(len, sources)):
+        raise ValueError('Origine de hauteur ambiguë ou absente de l’inventaire')
+    return eaves | split, roofs, shelters
+
+
 def report(root):
     manifest = verify_world(root)
-    rows, cells, ign, heights, levels = coverage(tiles(root, manifest))
+    areas = {}
+    rows, cells, ign, heights, levels = coverage(tiles(root, manifest), areas)
+    added, roofs, shelters = viewer_sources(ign, cells, manifest)
+    total = len(set().union(*cells.values()))
+    matched = ign | added
     print(f"Centre embarqué — {len(manifest['tiles'])} cellules, "
           f"{manifest['coverage']['areaOfCellsKm2']} km²")
-    for label, (count, total) in rows.items():
-        percent = f"{100 * count / total:.2f} %" if total else "non mesurable"
-        print(f"{label} : {count}/{total} ({percent}), reste {total - count}")
-    for ratio, cell_id, total, missing in priorities(cells, ign)[:3]:
-        print(f"{cell_id} — IGN {total - len(missing)}/{total} ({ratio:.2%}), "
-              f"à examiner {len(missing)}, exemple {min(missing)}")
-        print(f"  Sans appariement IGN : {len(missing & heights)} avec balise height, "
-              f"{len((missing - heights) & levels)} avec étages seuls, "
-              f"{len(missing - heights - levels)} sans ces deux balises.")
+    print(f"Égouts v0.69 — {len(ign)}/{total} ({len(ign)/total:.2%}), "
+          f"survol v0.78 +{len(added)} dont un objet à six volumes")
+    rows['Objets bâtis avec hauteur à l’égout appariée IGN'] = len(matched), total
+    rows['Égout ou estimation par points LiDAR de classe bâtiment'] = len(matched | roofs), total
+    for label, (count, size) in rows.items():
+        percent = f"{100 * count / size:.2f} %" if size else "non mesurable"
+        print(f"{label} : {count}/{size} ({percent}), reste {size - count}")
+    total_area = sum(areas.values())
+    for title, sources in [('Égouts v0.69', ign), ('Égouts actuels', matched),
+                           ('Égout ou toiture LiDAR', matched | roofs)]:
+        area = sum(areas[key] for key in sources)
+        print(f"{title} — {area:.2f}/{total_area:.2f} m² cumulés ({area/total_area:.2%})")
+    print(f"{len(roofs)} estimations LiDAR, hors {len(shelters)} abris à attribution incertaine.")
+    for title, available in [('Égout IGN', matched), ('Égout ou toiture LiDAR', matched | roofs)]:
+        print(title)
+        for ratio, cell_id, size, missing in priorities(cells, available)[:3]:
+            print(f"  {cell_id} — {size-len(missing)}/{size} ({ratio:.2%}), "
+                  f"reste {len(missing)}, exemple {min(missing)}")
+            print(f"    {len(missing & heights)} avec balise height, "
+                  f"{len((missing-heights) & levels)} avec étages seuls, "
+                  f"{len(missing-heights-levels)} sans ces deux balises.")
     print("Ces taux mesurent la présence de sources. Ils ne certifient ni la "
           "géométrie rendue ni la couverture des 92 communes.")
 

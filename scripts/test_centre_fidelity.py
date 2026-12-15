@@ -26,6 +26,17 @@ class CentreTest(unittest.TestCase):
         self.assertEqual(heights, set())
         self.assertEqual(levels, {"a"})
 
+    def test_areas_are_summed_across_clipped_fragments(self):
+        def tile(cell, size):
+            p = {"soma:layer": "buildings", "canonical_id": "shared", "soma:mesh53": [{"areaM2": size}]}
+            return ({"cellId": cell, "featureCollection": {"features": [{"properties": p}]}},
+                    {"buildings": {}, "roadMetadata": {}})
+
+        areas = {}
+        rows, *_ = coverage([tile("west", 18), tile("east", 31)], areas)
+        self.assertEqual(areas, {"shared": 49})
+        self.assertEqual(next(iter(rows.values())), (0, 1))
+
     def test_exclude_complete_and_empty_then_rank_by_ratio(self):
         cells = {"empty": set(), "full": {1}, "b": {1, 3},
                  "a": {2, 4}, "c": {1, 2, 3}}

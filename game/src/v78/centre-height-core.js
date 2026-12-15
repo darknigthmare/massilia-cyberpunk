@@ -1,35 +1,92 @@
-/* Only the independent flyover. Preserve the authoritative height, terrain
- * and clipped footprint owners, and never turn a prediction into an IGN row. */
+/* Additional centre observations belong to the independent flyover only.
+ * A LiDAR surface proxy never becomes a surveyed eaves reference. */
 (function (root) {
   'use strict';
   const data = root.__SOMA_CENTRE_HEIGHT_DATA__;
+  const ign = root.__SOMA_CENTRE_EAVES_DATA__;
+  const lidar = root.__SOMA_CENTRE_LIDAR_DATA__;
+  if (ign.pbf !== data.pbf || lidar.pbf !== data.pbf || lidar.eavesProof !== ign.proofSHA256)
+    throw new Error('Sources du centre incompatibles');
+
+  function bound(record, p) {
+    return record.sourceReceipt?.sha256 === data.pbf && !record.testOnly &&
+      !record.v53Synthetic && !record.v50Synthetic && !!record.contentSHA256 &&
+      data.cells[record.cellId] === record.contentSHA256 &&
+      ign.cells[record.cellId] === record.contentSHA256 &&
+      p.height == null && p['building:part'] == null &&
+      p['roof:height'] == null && p['roof:shape'] == null;
+  }
+
+  function validEaves({height, groundAltitude, ignId}) {
+    return Number.isFinite(height) && height > .05 && height <= 1000 &&
+      Number.isFinite(groundAltitude) && /^BATIMENT\d+$/.test(ignId);
+  }
+
+  // One building may have several eaves. Each part is picked separately,
+  // while counts and the source outline still refer to the same OSM way.
+  function references(record, p) {
+    if (!bound(record, p)) return null;
+    const id = p.canonical_id;
+    const volumes = lidar.volumes;
+    if (id === volumes.id && record.cellId === 'V52-MC-E05-S01' &&
+        p['soma:geometry_sha256'] === volumes.geometrySHA256 &&
+        volumes.iou >= .995 && volumes.parts.length === 6 && volumes.parts.every(validEaves))
+      return volumes.parts;
+    const row = ign.eaves[id];
+    if (!row) return null;
+    const [height, groundAltitude, ignId, iou, margin, reciprocal] = row;
+    const ref = {height, groundAltitude, ignId, iou};
+    return validEaves(ref) && iou >= .9 && margin >= .15 && reciprocal >= .15 ? [ref] : null;
+  }
+
+  function adjoiningTop(a, b) {
+    const same = (x, y) => x[0] === y[0] && x[1] === y[1];
+    for (const part of lidar.volumes.parts)
+      if (part.mesh.interiorWallsL93.some(([u, v]) => same(u, b) && same(v, a)))
+        return part.groundAltitude + part.height;
+    return null;
+  }
 
   function adjust(record, p, dimension) {
     if (!dimension.valid || dimension.minHeight !== 0 ||
         !['procedural-estimate', 'estimated-from-levels'].includes(dimension.heightSource) ||
-        record.sourceReceipt?.sha256 !== data.pbf || record.testOnly ||
-        record.v53Synthetic || record.v50Synthetic || !record.contentSHA256 ||
-        data.cells[record.cellId] !== record.contentSHA256 ||
-        !['yes', 'apartments'].includes(p.building) || p.height != null ||
-        p['building:part'] != null || p['roof:height'] != null ||
-        p['roof:shape'] != null || p.min_height != null || p['building:min_level'] != null ||
+        !bound(record, p) || !['yes', 'apartments'].includes(p.building) ||
+        p.min_height != null || p['building:min_level'] != null ||
         p.layer != null || p.location != null) return dimension;
 
-    // A transit shelter is not an apartment block. Model only a low canopy.
-    // Its clearance and supports have not been surveyed.
+    const id = p.canonical_id;
     if (p.amenity === 'shelter' && p.shelter_type === 'public_transport' &&
         p.building === 'yes' && !p.wall && p['building:levels'] == null) {
-      return {...dimension, height: 2.7, openStructure: true, heightSource: 'estimated-transit-shelter'};
+      const hint = lidar.shelters[id];
+      return {...dimension, height: hint?.height ?? 2.7, openStructure: true,
+        heightSource: hint ? 'estimated-lidar-shelter' : 'estimated-transit-shelter'};
     }
-    const estimate = data.estimates[p.canonical_id];
+    const roof = lidar.roofs[id] || lidar.annexes[id];
+    if (roof) {
+      const [top, ground] = roof;
+      const height = (top - ground) / 10;
+      if (Number.isFinite(ground) && height >= 1.7 && height <= 150)
+        return {...dimension, height, groundAltitude: ground / 10, heightSource: 'estimated-lidar-roof'};
+    }
+    const estimate = data.estimates[id];
     if (!Number.isFinite(estimate) || estimate <= .05 || estimate > 1000) return dimension;
     const source = dimension.heightSource === 'estimated-from-levels'
       ? 'estimated-local-levels' : 'estimated-local-area';
     return {...dimension, height: estimate, heightSource: source};
   }
 
-  function describe(facts, p) {
-    if (facts.heightSource === 'estimated-transit-shelter') {
+  function describe(facts, p, extra) {
+    if (extra) {
+      facts.ign78 = {id: extra.ignId, iou: extra.iou ?? lidar.volumes.iou,
+        parts: extra.mesh ? lidar.volumes.parts.length : 1};
+    } else if (facts.heightSource === 'estimated-lidar-roof') {
+      const small = lidar.annexes[facts.id];
+      const [top, , points, used, total, spread] = small || lidar.roofs[facts.id];
+      facts.baseQuality = 'derived-lidar-dtm';
+      facts.lidar78 = {class: 6, points, topNGF: top/10, spread: spread/10,
+        coverage: small ? used : Math.round(100*used/total), direct: !!small};
+    } else if (['estimated-transit-shelter', 'estimated-lidar-shelter'].includes(facts.heightSource)) {
+      if (facts.heightSource === 'estimated-lidar-shelter') facts.canopy78 = lidar.shelters[facts.id];
       facts.sourceTags.amenity = p.amenity;
       facts.sourceTags.shelter_type = p.shelter_type;
       facts.appearance.wallSource = 'modelled-shelter';
@@ -37,5 +94,5 @@
     }
   }
 
-  root.__SOMA_CENTRE_HEIGHTS__ = Object.freeze({adjust, describe});
+  root.__SOMA_CENTRE_HEIGHTS__ = Object.freeze({references, adjoiningTop, adjust, describe});
 })(globalThis);
