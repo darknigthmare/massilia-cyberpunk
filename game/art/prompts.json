@@ -112,6 +112,263 @@
       "district": "Station Zéro",
       "size": "1536x1024",
       "prompt": "Illustration d'ambiance : Station Zéro, refuge ferroviaire souterrain de la Cellule NULL, quais de gare abandonnée transformés en campement, wagons aménagés, câbles, lumières cyan bricolées, réfugiés et réparatrices au travail, graffiti Ø. Pas de texte."
+    },
+    {
+      "id": "portrait-ysee-arnaud",
+      "kind": "portrait",
+      "npc": "Ysée Arnaud",
+      "faction": "Chœur du Mistral",
+      "district": "Calanques Noires",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Ysée Arnaud, océanographe de terrain, femme, combinaison de plongée bioluminescente, cheveux salés par la mer. Contact du district Calanques Noires. Fond flou de rue marseillaise nocturne, éclairage d'accent #4ab8d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "portrait-ariane-belvedere",
+      "kind": "portrait",
+      "npc": "Ariane Belvédère",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Ariane Belvédère, médiatrice clinique, femme, tailleur blanc impeccable, implant oculaire doré discret, sourire diplomatique. Contact du district Corniche Haute. Fond flou de rue marseillaise nocturne, éclairage d'accent #e7ba74. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "portrait-eva-giraud",
+      "kind": "portrait",
+      "npc": "Éva Giraud",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Éva Giraud, juriste dissidente, femme, ancienne cadre SÔMA, lunettes à affichage tête haute fissuré, dossier volé. Contact du district Couronne Phocéenne. Fond flou de rue marseillaise nocturne, éclairage d'accent #f06f60. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "portrait-marin-rojas",
+      "kind": "portrait",
+      "npc": "Marin Rojas",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Marin Rojas, délégué syndical des Paluds, homme, bras prothétique rafistolé, bleu de travail taché de craie et de soudure. Contact du district Aubagne Forge. Fond flou de rue marseillaise nocturne, éclairage d'accent #ff8b43. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "portrait-aicha-ben-salem",
+      "kind": "portrait",
+      "npc": "Aïcha Ben Salem",
+      "faction": "Maison d’If",
+      "district": "Prison d’If",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Aïcha Ben Salem, avocate des durées qui défend les détenus en détention subjective, femme, robe d’avocate modernisée, regard déterminé, sablier holographique. Contact du district Prison d’If. Fond flou de rue marseillaise nocturne, éclairage d'accent #77a8b2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "portrait-yacine-lacydon",
+      "kind": "portrait",
+      "npc": "Yacine Lacydon",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Yacine Lacydon, fixeur des quais libres, homme, veste de docker, oreillette, cigarette électronique, sourire roublard. Contact du district Vieux-Port Vertical. Fond flou de rue marseillaise nocturne, éclairage d'accent #42d4c6. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "portrait-sofia-amari",
+      "kind": "portrait",
+      "npc": "Sofia Amari",
+      "faction": "Réseau Velours",
+      "district": "Docks de Velours",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Sofia Amari, régisseuse du Réseau Velours, femme, casque de régie, tenue de coulisses élégante, tatouages lumineux magenta. Contact du district Docks de Velours. Fond flou de rue marseillaise nocturne, éclairage d'accent #df5ca4. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "portrait-jeanne-doria",
+      "kind": "portrait",
+      "npc": "Jeanne Doria",
+      "faction": "Signal",
+      "district": "Notre-Dame Relais",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Jeanne Doria, médiatrice du Signal au relais de Notre-Dame, femme âgée, antennes et câbles tressés dans les cheveux gris, calme. Contact du district Notre-Dame Relais. Fond flou de rue marseillaise nocturne, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "portrait-mireille-cassar",
+      "kind": "portrait",
+      "npc": "Mireille Cassar",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Mireille Cassar, coordinatrice tactique de la Cellule NULL, femme, cicatrice, veste militaire récupérée, carte holographique cyan. Contact du district Station Zéro. Fond flou de rue marseillaise nocturne, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "logo-calanques",
+      "kind": "logo",
+      "faction": "Chœur du Mistral",
+      "district": "Calanques Noires",
+      "size": "1024x1024",
+      "background": "transparent",
+      "prompt": "Emblème vectoriel plat de la faction « Chœur du Mistral » (falaises, criques et recherche abyssale), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #4ab8d2 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « CHŒUR DU MISTRAL » en typographie sobre sous le symbole.",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-corniche",
+      "kind": "logo",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1024x1024",
+      "background": "transparent",
+      "prompt": "Emblème vectoriel plat de la faction « Directoire Euromed » (route littorale, Vallon, villas et cliniques), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #e7ba74 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « DIRECTOIRE EUROMED » en typographie sobre sous le symbole.",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-couronne",
+      "kind": "logo",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1024x1024",
+      "background": "transparent",
+      "prompt": "Emblème vectoriel plat de la faction « SÔMA Concessions » (Euroméditerranée, sièges et concessions corporelles), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #f06f60 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « SÔMA CONCESSIONS » en typographie sobre sous le symbole.",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-forge",
+      "kind": "logo",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1024x1024",
+      "background": "transparent",
+      "prompt": "Emblème vectoriel plat de la faction « Chirurgiens de Craie » (Paluds, ateliers, réemploi et chaînes de production), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #ff8b43 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « CHIRURGIENS DE CRAIE » en typographie sobre sous le symbole.",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-if",
+      "kind": "logo",
+      "faction": "Maison d’If",
+      "district": "Prison d’If",
+      "size": "1024x1024",
+      "background": "transparent",
+      "prompt": "Emblème vectoriel plat de la faction « Maison d’If » (forteresse insulaire et détention subjective), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #77a8b2 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « MAISON D’IF » en typographie sobre sous le symbole.",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-port",
+      "kind": "logo",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1024x1024",
+      "background": "transparent",
+      "prompt": "Emblème vectoriel plat de la faction « Phocée Libre » (bassin, Canebière, marchés et quais superposés), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #42d4c6 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « PHOCÉE LIBRE » en typographie sobre sous le symbole.",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-velours",
+      "kind": "logo",
+      "faction": "Réseau Velours",
+      "district": "Docks de Velours",
+      "size": "1024x1024",
+      "background": "transparent",
+      "prompt": "Emblème vectoriel plat de la faction « Réseau Velours » (entrepôts, théâtres et droits somatiques), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #df5ca4 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « RÉSEAU VELOURS » en typographie sobre sous le symbole.",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "logo-station",
+      "kind": "logo",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1024x1024",
+      "background": "transparent",
+      "prompt": "Emblème vectoriel plat de la faction « Cellule NULL » (refuge ferroviaire de la Cellule NULL), symbole simple et lisible à petite taille pour un HUD de jeu, couleur principale #59d9d2 avec du blanc cassé, sans dégradé complexe, sur fond transparent. Le nom « CELLULE NULL » en typographie sobre sous le symbole.",
+      "model": "gpt-image-2.6-flare"
+    },
+    {
+      "id": "contrepub-cyberdeck-cortex",
+      "kind": "contre-pub",
+      "base": "pub-cyberdeck-cortex",
+      "faction": "Cellule NULL",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : bandes de glitch cyan, symbole Ø superposé sur le visage, le slogan est barré et remplacé par « Ils voient tout ce que vous voyez. » ; « SÔMA » barré, remplacé par « LOUÉ, PAS ACHETÉ ». Effet piratage crédible et lisible."
+    },
+    {
+      "id": "contrepub-clinique-corniche",
+      "kind": "contre-pub",
+      "base": "pub-clinique-corniche",
+      "faction": "Cellule NULL",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté : écran corrompu, le sourire du patient pixelisé, tags cyan, slogan remplacé par « Renaissez. Ils garderont vos reins. » et un Ø en pochoir. Effet piratage crédible et lisible."
+    },
+    {
+      "id": "contrepub-soma-concessions",
+      "kind": "contre-pub",
+      "base": "affiche-soma-concessions",
+      "faction": "Cellule NULL",
+      "size": "1024x1536",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. L'affiche a été détournée : graffiti et collage par-dessus, le bras chromé est barré d'un code « IMPAYÉ », slogan modifié en « Votre corps, leur garantie. », sticker « Station Zéro t'attend » et Ø cyan. Effet piratage crédible et lisible."
+    },
+    {
+      "id": "contrepub-mobilite-belvedere",
+      "kind": "contre-pub",
+      "base": "pub-mobilite-belvedere",
+      "faction": "Phocée Libre",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par Phocée Libre : couleurs turquoise et noir sérigraphiées, slogan remplacé par « Au-dessus de tout. Surtout de vous. », poing au crochet de docker en tag. Effet piratage crédible et lisible."
+    },
+    {
+      "id": "chargement-calanques",
+      "kind": "chargement",
+      "faction": "Chœur du Mistral",
+      "district": "Calanques Noires",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Calanques Noires » de Marseille augmentée (falaises, criques et recherche abyssale), vue au niveau de la rue, de nuit, accent #4ab8d2, habitants et faction Chœur du Mistral visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
+    },
+    {
+      "id": "chargement-corniche",
+      "kind": "chargement",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Corniche Haute » de Marseille augmentée (route littorale, Vallon, villas et cliniques), vue au niveau de la rue, de nuit, accent #e7ba74, habitants et faction Directoire Euromed visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
+    },
+    {
+      "id": "chargement-couronne",
+      "kind": "chargement",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Couronne Phocéenne » de Marseille augmentée (Euroméditerranée, sièges et concessions corporelles), vue au niveau de la rue, de nuit, accent #f06f60, habitants et faction SÔMA Concessions visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
+    },
+    {
+      "id": "chargement-forge",
+      "kind": "chargement",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Aubagne Forge » de Marseille augmentée (Paluds, ateliers, réemploi et chaînes de production), vue au niveau de la rue, de nuit, accent #ff8b43, habitants et faction Chirurgiens de Craie visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
+    },
+    {
+      "id": "chargement-if",
+      "kind": "chargement",
+      "faction": "Maison d’If",
+      "district": "Prison d’If",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Prison d’If » de Marseille augmentée (forteresse insulaire et détention subjective), vue au niveau de la rue, de nuit, accent #77a8b2, habitants et faction Maison d’If visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
+    },
+    {
+      "id": "chargement-port",
+      "kind": "chargement",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Vieux-Port Vertical » de Marseille augmentée (bassin, Canebière, marchés et quais superposés), vue au niveau de la rue, de nuit, accent #42d4c6, habitants et faction Phocée Libre visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
+    },
+    {
+      "id": "chargement-velours",
+      "kind": "chargement",
+      "faction": "Réseau Velours",
+      "district": "Docks de Velours",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Docks de Velours » de Marseille augmentée (entrepôts, théâtres et droits somatiques), vue au niveau de la rue, de nuit, accent #df5ca4, habitants et faction Réseau Velours visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
+    },
+    {
+      "id": "chargement-station",
+      "kind": "chargement",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1536x1024",
+      "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Station Zéro » de Marseille augmentée (refuge ferroviaire de la Cellule NULL), vue au niveau de la rue, de nuit, accent #59d9d2, habitants et faction Cellule NULL visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
     }
   ]
 }
