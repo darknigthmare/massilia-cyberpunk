@@ -27,12 +27,56 @@ Les 43 illustrations de `game/art/illustrations/` (affiches, publicités, contre
 
 Le jeu démarre désormais dans la vraie carte : les cellules OSM/IGN du centre de Marseille.
 
-- **Accueil** : « Entrer dans Marseille » devient le premier bouton, mis en avant. « Reprendre » et « Nouvelle continuité » gardent leur logique de sauvegarde native, puis amènent le joueur dans la cellule réelle mémorisée par l'Atlas : `selected`, sinon la dernière visitée, sinon `V52-MC-33`. Un démarrage refusé ou en échec garde son panneau et ses messages.
+- **Accueil** : « Entrer dans Marseille » devient le premier bouton, mis en avant. « Reprendre » et « Nouvelle continuité » gardent leur logique de sauvegarde native (y compris après rechargement d'une sauvegarde faite dans le cyberespace), puis amènent le joueur dans la cellule réelle mémorisée par l'Atlas : `selected`, sinon la dernière visitée, sinon `V52-MC-33`. Un démarrage refusé ou en échec garde son panneau et ses messages.
 - **Cyberespace** : l'ancienne ville conceptuelle (Station Zéro, Hall Saint-Charles Zéro, districts de l'histoire) est conservée telle quelle comme *Néo-Massilia simulée*. Le menu Pause, section « Carte & exploration », propose « Plonger dans le cyberespace », qui rejoint le dernier lieu conceptuel enregistré par l'Atlas (`lastHistorical`), puis « Revenir à Marseille réelle ».
 - **Signalétique** : dans le cyberespace, un bandeau « CYBERESPACE · NÉO-MASSILIA SIMULÉE » et une trame visuelle légère s'affichent. Ils ne changent ni la visée, ni les collisions, ni la pause.
 - **Refus** : la transition est refusée en conduite, pendant une autre transition ou en état de récupération. Aucun état ni domaine de sauvegarde n'est ajouté ; les propriétaires restent `__SOMA_V54__.enter` (cellule réelle) et `enterZone` (zone conceptuelle).
 
-Les histoires, contrats et contacts existants restent attachés aux zones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
+Les histoires, contrats et contacts existants restent attachés aux z## Lots 2 à 7 et bible en jeu
+
+Chaque lot est une extension autonome (`game/tools/v79_<nom>.py` et `game/src/v79/<nom>-runtime.js`). Aucune ne crée de clé de stockage ni de domaine de sauvegarde.
+
+- **Panneaux 3D (lot 2, `v79_billboards`)** :
+  - Dans la ville conceptuelle, les kiosques d'affiche portent l'affiche de la faction du district. Jusqu'à 2 publicités sont posées sur des murs donnant sur la rue.
+  - Dans les cellules réelles, jusqu'à 4 panneaux publicitaires **fictifs** sont posés à 3,4 m sur des murs de bâtiments sourcés. Ils sont marqués `fictionalOverlay` et ne représentent aucun relevé.
+  - Les panneaux n'ajoutent ni collision ni navigation.
+  - Au plus 6 textures de 512 px sont chargées à la fois ; elles sont libérées au changement de zone. Si une image ne charge pas, la face native reste visible.
+- **Réputation de faction (lot 3, `v79_factions`)** :
+  - C'est une vue sur `state.reputation[district]`, en cinq paliers : Hostile ≤ −5, Méfiant −4 à −2, Neutre, Favorable 2 à 4, Allié ≥ 5.
+  - Dans les comptoirs du district, les prix varient de +10 % à −10 % selon le palier, et le service est refusé en Hostile.
+  - Rivalité SÔMA ↔ NULL : un gain chez l'une coûte la moitié (arrondie au supérieur) chez l'autre, quand il passe par `adjust`. Les écritures directes des dialogues existants n'appliquent pas cette rivalité.
+- **Origine (lot 6, dans `v79_factions`)** :
+  - Après une vraie nouvelle continuité, le joueur choisit parmi 8 origines. Chacune fixe la réputation de son district (+3, avec le coût rival), la dette SÔMA initiale (14 à 46) et un contact de départ, ajouté sur un fil narratif existant.
+  - L'origine est stockée dans `state.flags['origin.district']`. Si le choix est absent, l'origine vaut « inconnue » et la dette 28.
+  - Aucune voie de départ n'est proposée : aucun système existant ne porte les voies de la bible.
+- **Netrunning (lot 4, `v79_netrun`)** :
+  - Le programme « Contre-pub » se lance avec la touche 8 maintenue, ou depuis la section « Intrusion urbaine » du Cortex.
+  - Il coûte 10 d'énergie du cyberdeck v42, avec une liaison de 1,8 s, une portée de 18 m, un délai de 20 s et une vérification de ligne de vue. Il remplace la publicité par sa contre-pub.
+  - Effets : NULL ou Phocée Libre +1, SÔMA −1, et alerte de police +5.
+  - Caméras et drones : les programmes v42 existants s'en chargent déjà. Une caméra aveuglée ne transmet aucun contact. Aucun « retournement » de drone n'a été inventé.
+- **Bail somatique et QR (lot 5, `v79_soma`)** :
+  - Une augmentation SÔMA peut être financée au comptoir : elle ajoute de la dette, avec une échéance de 18 h de jeu signalée dans le HUD.
+  - Après l'échéance, si la dette atteint 60, des recouvreurs SÔMA partent de la dernière position connue. Ils utilisent la perception et la radio existantes.
+  - Une reprise de l'augmentation n'arrive qu'après un avertissement affiché, suivi de 6 h de grâce.
+  - Issues possibles : payer, renégocier, ou fuir vers Station Zéro.
+  - Scanner le QR d'un tract NULL active le contrat « Le bail en clair », dans le cyberespace. Il comporte trois étapes physiques et une remise au comptoir de Station Zéro ; il est payé une seule fois.
+- **Acte IV (lot 7, `v79_act4`)** :
+  - « Le bail du réel » est une 6ᵉ opération v45, débloquée après l'Acte III et confiée par Éva Giraud.
+  - Elle a quatre étapes en Couronne Phocéenne : obtenir, livrer, interrompre (combat, furtivité ou piratage), puis une confrontation finale dont les choix dépendent des réputations.
+  - Elle est payée une seule fois, et sa progression est conservée dans la sauvegarde v45 existante.
+- **Bible en jeu (`v79_bible`)** :
+  - Le Codex gagne deux onglets :
+    - « Canon » : promesse, piliers, cadre, les deux Marseille et les voies, chaque entrée marquée « En jeu » ou « Proposition » ;
+    - « Guide de l'opérateur » : la boucle de jeu en 7 étapes.
+  - Le HUD affiche une ligne « Détection » : discret, suspect, contact rompu ou repéré.
+  - Les options d'accessibilité, conservées dans `state.settings`, proposent :
+    - la taille du texte à 100, 115 ou 130 % ;
+    - la réduction des mouvements, qui coupe notamment la trame du cyberespace ;
+    - un contraste renforcé ;
+    - un double signal d'attaque en préparation.
+  - `missionSheet(spec)` valide la fiche de mission de la bible (§7). Le centre de commandement en affiche une, repliable, pour chaque opération.
+
+ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
 
 ## Validation
 
@@ -42,12 +86,25 @@ python3 -B -m unittest discover -s game/tests/v79 -p 'test_*.py'
 python3 -B game/tools/serve_v79.py --port 8829 --no-browser &
 node game/tests/v79/browser_codex.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_cyberspace.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_factions.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_billboards.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_bible.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_netrun.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_soma.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_act4.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 ```
+
+Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.
 
 Le test navigateur utilise un profil neuf, Chromium et SwiftShader. Il ouvre le Codex depuis le menu Pause et contrôle les 8 factions et le chargement de toutes les images, puis la fermeture par le bouton et par Échap. Il affiche l'écran de chargement dans la carte ouverte, contrôle l'image servie et vérifie l'absence d'erreurs. L'écran de chargement est déclenché au niveau du DOM : le voyage réel vers une cellule n'est pas rejoué. Ce n'est pas une campagne humaine.
 
-`browser_cyberspace.cjs` accepte `--start continueGame|newGame|v54-explore`. Un profil neuf sauvegarde dès le chargement : « Nouvelle continuité » affiche alors la confirmation native, que le test accepte. Si cette confirmation est refusée, le démarrage est annulé et l'accueil reste affiché.
+`browser_cyberspace.cjs` accepte `--start continueGame|newGame|v54-explore`. Un profil neuf sauvegarde dès le chargement : « Nouvelle continuité » affiche alors la confirmation native, que le test accepte. Si cette confi## Limites connues
 
-## Lots restants
-
-Panneaux 3D par district (lot 2), réputation de faction (3), piratage d'affiches et netrunning (4), scan menant à une mission et bail somatique (5), origine du protagoniste (6), Acte IV avec SÔMA comme antagoniste (7). Rien de ces lots n'est encore implémenté.
+- Les tests navigateur placent le joueur par script. Aucune partie humaine n'a été jouée, et aucune mesure n'a été faite sur un vrai GPU : SwiftShader rend à 2–3 images/s.
+- Plusieurs cas ne sont couverts que par les tests unitaires :
+  - les étapes 3 et 4 de l'Acte IV et ses fins ;
+  - la fuite vers Station Zéro ;
+  - les états « suspect », « contact rompu » et « repéré » de la ligne Détection ;
+  - la notification de changement de palier, construite mais jamais observée sur une capture.
+- La liste des publicités piratées est éphémère. Après un rechargement, pirater la même publicité redonne de la réputation.
+- Les histoires et contrats restent dans le cyberespace : leur portage vers la carte réelle n'est pas décidé.

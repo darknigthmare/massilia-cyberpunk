@@ -35,7 +35,12 @@ Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. S
 - **Illustrations in-lore** : 43 affiches, publicités, contre-pubs piratées, logos, portraits et écrans de chargement générés par IA. Ce sont des interprétations artistiques.
 - **Codex des factions** : menu Pause, section « Ville & contacts ». Il présente les 8 factions avec leur affiche, leur contact et la réputation du district.
 - **Écran de chargement illustré** : la préparation d'un accès affiche le district courant et une astuce.
-- Lots suivants : panneaux 3D, réputation de faction, piratage d'affiches, bail somatique, origine du protagoniste, Acte IV.
+- **Panneaux 3D** : affiches de faction et publicités illustrées dans la ville. Dans les cellules réelles, ce sont des panneaux fictifs, sans collision.
+- **Réputation et origine** : paliers de faction qui modifient les comptoirs, rivalité SÔMA ↔ NULL, et choix d'une origine en début de partie.
+- **Netrunning** : le programme « Contre-pub » du cyberdeck pirate une publicité (touche 8).
+- **Bail somatique** : des augmentations financées à crédit, avec une échéance, des recouvreurs SÔMA et la fuite vers Station Zéro. Le QR des tracts NULL ouvre un contrat.
+- **Acte IV « Le bail du réel »** : l'enquête contre SÔMA Concessions, avec une fin qui dépend des réputations.
+- **Bible en jeu** : Canon et guide dans le Codex, ligne Détection dans le HUD, options d'accessibilité.
 
 [Guide de la v0.79](game/README_v79.md).
 

@@ -7,12 +7,13 @@ Une seule édition, livrée par lots internes vérifiés dans l'ordre. Chaque lo
 | 0 | Socle de l'édition : `build_v79.py` (parent 0.78 gelé), visualiseur, serveur, cache de lancement, `lancer.py`, hébergement, copie des assets illustrés | (socle) | Fait |
 | 1 | F2 écran de chargement, F3 Codex des factions | `v79_codex` | Fait (navigateur, DOM) |
 | 1b | F11 Marseille réelle au démarrage, cyberespace | `v79_cyberspace` | Fait (navigateur) |
-| 2 | F1 panneaux 3D par district | `v79_billboards` | À faire |
-| 3 | F7 réputation de faction (vue sur la réputation par district existante) | `v79_factions` | À faire |
-| 4 | F4 piratage d'affiche, F8 caméras et drones (programmes du cyberdeck) | `v79_netrun` | À faire |
-| 5 | F5 scan menant à une mission, F6 bail somatique (dette et recouvreurs) | `v79_soma` | À faire |
-| 6 | F10 origine du protagoniste | `v79_origin` | À faire |
-| 7 | F9 Acte IV, SÔMA antagoniste | `v79_act4` | À faire |
+| 2 | F1 panneaux 3D par district | `v79_billboards` | Fait (navigateur, voir README_v79) |
+| 3 | F7 réputation de faction (vue sur la réputation par district existante) | `v79_factions` | Fait (navigateur, voir README_v79) |
+| 4 | F4 piratage d'affiche, F8 caméras et drones (programmes du cyberdeck) | `v79_netrun` | Fait (navigateur, voir README_v79) |
+| 5 | F5 scan menant à une mission, F6 bail somatique (dette et recouvreurs) | `v79_soma` | Fait (navigateur, voir README_v79) |
+| 6 | F10 origine du protagoniste | `v79_factions` (origine) | Fait (navigateur, voir README_v79) |
+| 7 | F9 Acte IV, SÔMA antagoniste | `v79_act4` | Fait (navigateur, voir README_v79) |
+| bible | Bible du jeu en jeu : Canon, guide, détection, accessibilité, fiche de mission | `v79_bible` | Fait (navigateur) |
 | 8 | Rapport `FEATURE_REPORT.json`, `README_v79.md`, README racine | — | À faire |
 
 ## Lot 2 — piste technique

@@ -46,7 +46,8 @@ class BuildInputsTest(unittest.TestCase):
         for name in ('build_v78.py', 'tools/v78_world.py', 'src/v78/missions-runtime.js'):
             self.assertIn(name, B79.FROZEN_PARENT_SOURCES)
         snapshot = B79.inputs()
-        self.assertEqual(snapshot['modules79'], ['codex-runtime', 'cyberspace-runtime'])
+        self.assertEqual(snapshot['modules79'], ['codex-runtime', 'cyberspace-runtime', 'factions-runtime', 'billboards-runtime',
+                          'bible-runtime', 'netrun-runtime', 'soma-runtime', 'act4-runtime'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
 
     def test_illustrations_match_manifest(self):
