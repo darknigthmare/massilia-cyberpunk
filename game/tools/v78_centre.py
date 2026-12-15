@@ -60,14 +60,14 @@ def inspector(body):
     'estimated-local-levels':'Estimation selon les niveaux OSM. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
     'estimated-local-area':'Estimation selon la surface au sol. Médiane des hauteurs à l’égout de 21 bâtiments comparables du centre. Hauteur non relevée ici.',
     'estimated-lidar-step':'Deux surfaces estimées par LiDAR HD IGN 2021. La limite entre les niveaux est interprétée.',
-    'estimated-partial-lidar':'Estimation partielle. Hauteur du groupe dominant extrapolée au contour. Volume réel incertain, hors du taux de couverture.',
+    'estimated-partial-lidar':'Estimation partielle. Une partie de l’emprise reste interprétée. Volume réel incertain, hors du taux de couverture.',
     'estimated-nearby-kiosk':'Estimation à partir d’un seul kiosque voisin (OSM 69135715). La place Castellane a été réaménagée depuis le LiDAR de 2021. Hauteur réelle inconnue.',
     'estimated-transit-shelter':'Hauteur indicative d’un abri de transport, sans mesure disponible.',
     'estimated-lidar-roof':'Estimation par LiDAR HD IGN 2021. Surface médiane du toit au-dessus du terrain. Égout et faîtage inconnus.',
     'estimated-lidar-shelter':'Abri estimé sous les arbres. Les retours LiDAR sont classés en végétation haute. Attribution incertaine.',
     """, 'distinguer les estimations des mesures')
     body = replace_once(body, "row(s.heightKind==='eaves'?",
-        "row(s.heightKind==='lidar-median'?'Hauteur médiane du modèle':s.heightKind==='eaves'?",
+        "row(s.partial78?.patch?'Hauteur médiane du groupe dominant':s.heightKind==='lidar-median'?'Hauteur médiane du modèle':s.heightKind==='eaves'?",
         'hauteur médiane sous pente')
     body = replace_once(body, "row('Toiture',s.roof.displayedShape",
         """if(s.lidar78?.plane){
@@ -77,6 +77,10 @@ def inspector(body):
           row('Toiture',(s.lidar78.gabled?'Deux pans estimés par LiDAR · ':'Pan estimé par LiDAR · ')+detail,
             'Du point bas à '+number(r.low)+' NGF au point haut à '+number(r.high)+
             ' NGF. Écart sur les mailles de contrôle au 95ᵉ percentile de '+Math.round(r.heldP95*100)+' cm. Forme non certifiée.');
+        }else if(s.partial78?.patch){
+          row('Toiture','Un pan et un prolongement plat',
+            'Pente estimée sur '+s.partial78.patch.area.toLocaleString('fr-FR',{maximumFractionDigits:2})+
+            ' m². La limite entre les deux surfaces reste incertaine.');
         }else row('Toiture',s.roof.displayedShape""", 'pente ajustée au nuage de points')
     body = replace_once(body, "row('Base du modèle · NGF',",
         """if(s.ign78)row('IGN BD TOPO',s.ign78.id,
@@ -102,8 +106,18 @@ def inspector(body):
         if(s.partial78){
           const r=s.partial78;
           row('Indice LiDAR partiel',number(r.topNGF)+' NGF',
-            r.points+' retours sur '+r.totalPoints+' retenus dans '+r.stripCount+' bandes de vol. '+
+            r.points+' retours sur '+r.totalPoints+' retenus '+(r.patch?'pour la médiane ':'')+
+            'dans '+r.stripCount+' bandes de vol. '+
             'Enveloppe sur '+r.coverage+' % de la zone intérieure. Autres hauteurs possibles.');
+          if(r.adjacent)row('Toit mitoyen',r.rejected+' retours écartés',
+            'La pente haute se prolonge sur le voisin '+r.adjacent+'. Médiane des '+r.gridCells+
+            ' mailles du groupe bas étendue au contour. Attribution incertaine.');
+          if(r.patch){
+            const t=r.patch;
+            row('Pan partiel',Math.round(100*Math.hypot(t.dx,t.dy))+' %',
+              t.points+' points de classe bâtiment sur '+t.totalPoints+' dans la partie inclinée. '+
+              'Le reste du toit est prolongé à plat, sans mesure de pente fiable.');
+          }
         }
         if(s.canopy78)row('Indice LiDAR · classe 5',s.canopy78.points+' retours',
           'Deux bandes de vol. Enveloppe des points sur '+Math.round(100*s.canopy78.coverage)+' % de l’abri. Hauteur non certifiée.');

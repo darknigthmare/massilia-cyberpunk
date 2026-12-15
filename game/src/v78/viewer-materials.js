@@ -115,7 +115,7 @@
     }
     for(const {start,end,facts} of geometry?.architecture71?.ranges||[]){
       const material=facts.sourceTags?.['roof:material'];
-      const profile=facts.lidar78?.plane || facts.step78;
+      const profile=facts.lidar78?.plane || facts.step78 || facts.partial78?.patch;
       const slope=profile?Math.hypot(profile.dx,profile.dy):0;
       const x=slope?profile.dx/slope:0,y=slope?profile.dy/slope:1;
       // Build one metric frame per source roof, not per clipped fragment.
@@ -138,7 +138,11 @@
           pin(i,terracotta?(gabled?RIDGE:CANAL):TERRACE);
           f[i+4]=across+(y*vertices[i]+x*vertices[i+2])*alongScale/METRES;
           const offset=x*vertices[i]-y*vertices[i+2];
-          if(gabled){
+          if(facts.partial78?.patch){
+            // Preserve a common phase at the transition to the level fallback.
+            const d=x*(center[0]-profile.centre[0])+y*(center[1]-profile.centre[1])+offset-profile.offset;
+            f[i+5]=d*(d>0?positiveScale:1)/METRES;
+          }else if(gabled){
             const d=along+offset;
             f[i+5]=-Math.abs(d)*(d<0?negativeScale:positiveScale)/METRES;
           }else f[i+5]=along+offset*negativeScale/METRES;

@@ -40,6 +40,18 @@ def patch_city(body, runtime):
     return once(body, 'function v45Setup(){', MARKER + '\n' + runtime + '\nfunction v45Setup(){', 'helpers live inside the existing45 owner')
 
 
+def patch_vehicle_rendering(body):
+    body = once(body,
+        "dist=chase?Math.max(6.2,spec.length*1.45):Math.max(1.4,spec.length*.28),side=",
+        "desired=chase?Math.max(6.2,spec.length*1.45):Math.max(1.4,spec.length*.28),"
+        "dist=chase?(window.__SOMA_MISSIONS78__?.chaseDistance(zone,v,f,desired)??desired):desired,side=",
+        'shorten the pursuit camera arm inside a road portal')
+    # Keep the same projected aim point on the vehicle as the camera shortens.
+    return once(body, "yaw:v.heading,pitch:chase?-.12:-.04",
+        "yaw:v.heading,pitch:dist<desired?-.12+Math.atan2(height-.7,desired)-Math.atan2(height-.7,dist):chase?-.12:-.04",
+        'keep the vehicle in view while the pursuit camera is closer')
+
+
 def patch_html(html, scripts):
     if MARKER in html:
         raise ValueError('Missions v78 déjà appliquées.')
@@ -48,6 +60,7 @@ def patch_html(html, scripts):
     runtime = scripts.get(MODULES[0])
     if not isinstance(runtime, str) or not runtime.strip() or '</script' in runtime.lower():
         raise ValueError('Module missions v78 invalide.')
+    html = rewrite_script(html, 'soma-v44-world', patch_vehicle_rendering)
     return rewrite_script(html, 'soma-v45-city', lambda body: patch_city(body, runtime))
 
 

@@ -146,3 +146,29 @@ test('the wall fast path starts beyond every faded contribution and keeps deriva
     assert.ok(rise>=.78+aa && Math.abs(rise-.8)>=.025+aa && rise>=1.25);
   }
 });
+
+test('rain highlights use the uploaded asphalt and paving IDs, preserving paint and unsurfaced paths',()=>{
+  const z=cell(),v=[],r=renderer();
+  const layers=['road','mark','walk','base','unsealed','green','foot','paved'];
+  for (const layer of layers) M.ground(z,v,append(v),layer);
+  z.static=new Float32Array(v);
+  M.finish(z);M.upload(r,z.static);
+  const branch=M.fragment.match(/if \(uWet>0\.0 && \(([^)]+)\)\)\s*surface=rain78\(/);
+  assert.ok(branch,'Only activate the new reflection under positive rainfall');
+  const ids=branch[1].split('||').map(term=>Number(term.split('==')[1]));
+  assert.deepEqual(layers.filter((_,i)=>ids.includes(r.gl.bytes[3*i])),['road','walk','paved']);
+  assert.match(M.fragment,/else surface\+=wet\*vec3\(0\.25,0\.43,0\.48\)/);
+});
+
+test('rain uses the shared filtered field and view direction without moving pools on a camera turn',()=>{
+  const shader=M.fragment.slice(M.fragment.indexOf('vec3 rain78('),M.fragment.indexOf('vec3 finish78('));
+  assert.equal(M.fragment.match(/uniform sampler2D/g).length,1);
+  assert.equal(shader.match(/noise78\(/g).length,1);
+  assert.match(shader,/reflect\(-eye,n\)/);
+  assert.match(shader,/fwidth\(level\)/);
+  assert.match(shader,/float pool=flatness\*smoothstep/);
+  assert.doesNotMatch(shader,/gl_FragCoord|gl_FragDepth|uTime/);
+  const mask=shader.slice(shader.indexOf('float basins='),shader.indexOf('float edge='));
+  assert.match(mask,/world/);
+  assert.doesNotMatch(mask,/eye|reflected|uCam|grazing/);
+});

@@ -1,7 +1,9 @@
 """Mesurer les sources disponibles dans le centre préparé, sans modifier le jeu."""
+import argparse
 import gzip
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 GAME = Path(__file__).resolve().parents[1] / "game"
@@ -75,10 +77,23 @@ def priorities(cells, ign):
     return sorted(ranked, key=lambda row: (-row[0], row[1]))
 
 
-def viewer_sources(ign, cells, manifest):
+def resolve_commit(ref):
+    """Pin the three tables to one immutable tree, even if a branch moves."""
+    return subprocess.check_output(
+        ['git', 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}'],
+        cwd=GAME.parent, text=True, stderr=subprocess.PIPE).strip()
+
+
+def viewer_sources(ign, cells, manifest, commit=None):
     def read(name):
-        module = (GAME / f'src/v78/{name}-data.js').read_text(encoding='utf-8')
-        return json.loads(module.split('=', 1)[1].removesuffix(';\n'))
+        path = f'src/v78/{name}-data.js'
+        if commit is None:
+            module = (GAME / path).read_text(encoding='utf-8')
+        else:
+            module = subprocess.check_output(
+                ['git', 'cat-file', 'blob', f'{commit}:game/{path}'], cwd=GAME.parent,
+                encoding='utf-8', stderr=subprocess.PIPE)
+        return json.loads(module.partition('=')[2].strip().removesuffix(';'))
 
     direct, lidar, hints = read('centre-eaves'), read('centre-lidar'), read('rome-partial')
     if (direct['pbf'] != manifest['source']['sha256'] or lidar['pbf'] != direct['pbf']
@@ -113,25 +128,57 @@ def viewer_sources(ign, cells, manifest):
     return eaves | split, roofs, shelters, registered, slopes, gables, partial, stepped
 
 
-def report(root):
+def progress(label, previous, current, previous_size, size):
+    """Use each version’s own denominator. Count replacements even at net zero."""
+    def rate(keys, count):
+        return f'{len(keys)}/{count} ({len(keys)/count:.2%})' if count else 'non mesurable'
+
+    delta = (f'{100*(len(current)/size-len(previous)/previous_size):+.2f} pt'
+             if previous_size and size else 'écart non mesurable')
+    return (f'{label} — {rate(previous, previous_size)} → {rate(current, size)}, {delta}, '
+            f'+{len(current-previous)} / −{len(previous-current)} objets')
+
+
+def area_priority(missing, areas):
+    """Return the largest local fragment, including partial observations."""
+    if not missing:
+        return None
+    key = min(missing, key=lambda k: (-areas[k], k))
+    return key, areas[key], sum(areas[k] for k in sorted(missing))
+
+
+def report(root, compare=None):
+    commit = resolve_commit(compare) if compare is not None else None
     manifest = verify_world(root)
     areas, cell_areas = {}, {}
     rows, cells, ign, heights, levels = coverage(tiles(root, manifest), areas, cell_areas)
     added, roofs, shelters, registered, slopes, gables, partial, stepped = viewer_sources(ign, cells, manifest)
     total = len(set().union(*cells.values()))
     matched = ign | added
+    current = matched | roofs
+    if commit:
+        old, old_roofs, _, _, old_slopes, old_gables, old_partial, old_step = viewer_sources(
+            ign, cells, manifest, commit)
+        previous = ign | old | old_roofs
+        print(f'Comparaison avec {commit} · tables du survol sur le même inventaire')
+        print(progress('Hauteurs du centre', previous, current, total, total))
+        print(progress('Pentes parmi les toits LiDAR', old_slopes | old_gables | old_step,
+                       slopes | gables | stepped, len(old_roofs), len(roofs)))
+        print(f'Indices partiels hors couverture — {len(old_partial)} → {len(partial)}')
+        for _, name, size, _ in priorities(cells, current)[:3]:
+            print(progress(name, previous & cells[name], current & cells[name], size, size))
     print(f"Centre embarqué — {len(manifest['tiles'])} cellules, "
           f"{manifest['coverage']['areaOfCellsKm2']} km²")
     print(f"Égouts v0.69 — {len(ign)}/{total} ({len(ign)/total:.2%}), "
           f"survol v0.78 +{len(added)} dont un objet à six volumes")
     rows['Objets bâtis avec hauteur à l’égout appariée IGN'] = len(matched), total
-    rows['Égout ou estimation par points LiDAR de classe bâtiment'] = len(matched | roofs), total
+    rows['Égout ou estimation par points LiDAR de classe bâtiment'] = len(current), total
     for label, (count, size) in rows.items():
         percent = f"{100 * count / size:.2f} %" if size else "non mesurable"
         print(f"{label} : {count}/{size} ({percent}), reste {size - count}")
     total_area = sum(areas.values())
     for title, sources in [('Égouts v0.69', ign), ('Égouts actuels', matched),
-                           ('Égout ou toiture LiDAR', matched | roofs)]:
+                           ('Égout ou toiture LiDAR', current)]:
         area = sum(areas[key] for key in sources)
         print(f"{title} — {area:.2f}/{total_area:.2f} m² cumulés ({area/total_area:.2%})")
     print(f"{len(roofs)} estimations LiDAR, hors {len(shelters)} abris à attribution incertaine "
@@ -142,7 +189,7 @@ def report(root):
           f"({len(slopes | gables | stepped)/len(roofs):.2%})")
     print(f"  {len(slopes)} à un pan, {len(gables)} à deux pans dont {shared} sur plusieurs cellules, "
           f"{len(stepped)} à deux niveaux.")
-    for title, available in [('Égout IGN', matched), ('Égout ou toiture LiDAR', matched | roofs)]:
+    for title, available in [('Égout IGN', matched), ('Égout ou toiture LiDAR', current)]:
         print(title)
         for ratio, cell_id, size, missing in priorities(cells, available)[:3]:
             print(f"  {cell_id} — {size-len(missing)}/{size} ({ratio:.2%}), "
@@ -152,6 +199,12 @@ def report(root):
             print(f"    Surface couverte {covered:.2f}/{sum(area.values()):.2f} m² "
                   f"({covered/sum(area.values()):.2%}), {len(cells[cell_id] & matched)} égouts IGN, "
                   f"{len(cells[cell_id] & roofs)} estimations LiDAR.")
+            if available is current:
+                key, largest, rest = area_priority(missing, area)
+                share = f' ({largest/rest:.2%})' if rest else ''
+                hint = ' · indice partiel' if key in partial else ''
+                print(f'    Plus grande emprise restante {key}{hint} — '
+                      f'{largest:.2f} sur {rest:.2f} m² cumulés{share}')
             local = cells[cell_id]
             print(f"    Toits LiDAR à un pan {len(local & slopes)}, à deux pans {len(local & gables)}, "
                   f"à deux niveaux {len(local & stepped)}, extrapolations hors couverture {len(local & partial)}.")
@@ -163,7 +216,16 @@ def report(root):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--compare', metavar='REV', help='comparer les tables v78 à une révision Git locale')
+    args = parser.parse_args()
     try:
-        report(GAME / "data/v69/world")
+        report(GAME / "data/v69/world", args.compare)
+    except subprocess.CalledProcessError:
+        sys.exit("Comparaison impossible. Vérifier la révision locale et ses trois tables du survol v78.")
+    except FileNotFoundError as error:
+        if error.filename == 'git':
+            sys.exit("Git est nécessaire pour --compare. Le rapport simple reste disponible sans Git.")
+        sys.exit(f"Fichier absent ({error}). Relancer python3 lancer.py --prepare-only.")
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"Centre non vérifié ({error}). Relancer python3 lancer.py --prepare-only.")

@@ -5,6 +5,7 @@ valid terrain and at least 90% usable cells before testing roof profiles.
 """
 import numpy as np
 import shapely
+from centre_planes import refine_profile
 
 
 def _solve(x, y, z):
@@ -78,18 +79,25 @@ def fit_gable(footprint, x, y, z, ground, *, errors=None):
     """Prefer the original symmetric model. Retry only rejected candidates."""
     if len(z) < 72 or np.ptp(z) < .65 or footprint.interiors:
         return None
-    for solver in (_solve, _tilted):
-        result = _fit(footprint, x, y, z, ground, solver, errors)
-        if result is not None:
-            return result
+    for weighted in (False, True):
+        for solver in (_solve, _tilted):
+            result = _fit(footprint, x, y, z, ground, solver, errors, weighted)
+            if result is not None:
+                return result
     return None
 
 
-def _fit(footprint, x, y, z, ground, solver, errors):
+def _fit(footprint, x, y, z, ground, solver, errors, weighted):
     tilted = solver is _tilted
+    def solve(x, y, z):
+        seed = solver(x, y, z)
+        if weighted and seed is not None:
+            return refine_profile(np.column_stack((x, y, np.ones(len(z)))), z, seed)
+        return seed
+
     x0, y0 = x.mean(), y.mean()
     u, v = x - x0, y - y0
-    c = solver(u, v, z)
+    c = solve(u, v, z)
     if c is None:
         return None
     # Canonical sign for reproducibility when an eigensolver flips the axis.
@@ -153,7 +161,7 @@ def _fit(footprint, x, y, z, ground, solver, errors):
         mask = folds == fold
         if mask.sum() < 4:
             return None
-        trial = solver(u[~mask], v[~mask], z[~mask])
+        trial = solve(u[~mask], v[~mask], z[~mask])
         if trial is None:
             return None
         if trial[:2] @ c[:2] < 0:

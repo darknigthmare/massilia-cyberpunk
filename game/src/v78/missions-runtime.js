@@ -91,7 +91,28 @@ function v78ReturnGate45(p){
   return p.v44VehiclePassable&&p.v53LegalTravel!==false&&WORLD.zones[p.target]?.portals?.some(back=>
     back.target===zone.id&&back.code===p.code&&back.v44VehiclePassable&&back.v53LegalTravel!==false);
 }
-function v78DriveGuidance45(){
+// At the gate, pointing back at its centre can turn the player away from the
+// exit. Mirror v44TryVehicleSeam's distance and travel vector for hints only.
+// The native transition still owns cooldown, handoff and checkpoint credit.
+function v78GateHint45(car,gate,missed){
+  if(!gate?.v44VehiclePassable||gate.v53LegalTravel===false||!Number.isFinite(car.heading))return '';
+  const radius=Math.max(4.4,(vehicleSpec(car).length||4)*.72+2);
+  if(!(Math.hypot(car.x-gate.x,car.z-gate.z)<=radius))return '';
+  const nearest=v78Closest45(zone.portals,car,p=>p.v44VehiclePassable&&p.v53LegalTravel!==false);
+  if(nearest!==gate)return '';
+  const out={N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2}[gate.side];
+  if(!Number.isFinite(out))return '';
+  const delta=out-car.heading-(car.speed<0?Math.PI:0),dot=Math.cos(delta);
+  let cue;
+  if(dot<.45){
+    cue=dot<-.92?'↶ Faire demi-tour':Math.sin(delta)>0?'→ Orienter à droite':'← Orienter à gauche';
+  }else if(Math.abs(car.speed||0)<.35){
+    cue=car.speed<0?'↓ Reculer doucement':'↑ Avancer doucement';
+  }else cue='↑ Garder ce cap';
+  const task=missed?'Sortir puis revenir ici au volant':v78GPSText45(V45.route.label);
+  return `<small>${missed?'RETOUR REQUIS':'ITINÉRAIRE'} · Sortie ${v78GPSText45(gate.code)}</small><b>${cue}</b><span>${task}</span>`;
+}
+function v78DriveGuidance45(info){
   if(!v78TrackedDrive45()||V45.route.path[0]!==zone.id)return '';
   const missed=V45.route.targetZone===zone.id;
   if(window.__SOMA_V44__?.state()?.settings?.seamlessTravel===false)
@@ -102,16 +123,21 @@ function v78DriveGuidance45(){
     const detail=bearing?bearing+' · '+v78GPSText45(car.displayName||'Véhicule routier'):'Chercher un véhicule routier';
     return `<small>ÉTAPE EN VÉHICULE${bearing?' · ligne directe':''}</small><b>${detail}</b><span>${task}</span>`;
   }
-  if(!missed)return '';
   const car=v45CurrentVehicle();
   if(!car)return '';
-  const gate=v78Closest45(zone.portals,car,v78ReturnGate45),bearing=v78Bearing45(gate);
+  if(isFlyingVehicleKind(car.kind)||isWaterVehicleKind(car.kind))
+    return '<small>ÉTAPE EN VÉHICULE</small><b>Véhicule routier requis</b><span>Le passage se franchit par la route.</span>';
+  const gate=missed?v78Closest45(zone.portals,car,v78ReturnGate45):
+    info?.portal&&zone.portals?.find(p=>p.target===info.next&&p.code===info.portal.code);
+  const hint=v78GateHint45(car,gate,missed);
+  if(hint||!missed)return hint;
+  const bearing=v78Bearing45(gate);
   return bearing?`<small>RETOUR REQUIS · ligne directe</small><b>${bearing} · Sortie ${v78GPSText45(gate.code)}</b><span>Sortir puis revenir ici au volant</span>`:
     '<small>RETOUR REQUIS</small><b>Revenir ici au volant</b><span>Aucun passage aller-retour confirmé</span>';
 }
 function v78Guidance45(info){
   if(!V45.settings.routePlanner||!zone)return '';
-  const drive=v78DriveGuidance45();
+  const drive=v78DriveGuidance45(info);
   if(drive)return drive;
   if(info){
     if(zone.id!==V45.route.path[0])return '';
@@ -151,7 +177,25 @@ function v78VehicleLayout45(){
   `;
   document.head.appendChild(style);
 }
-window.__SOMA_MISSIONS78__=Object.freeze({traceCall:v78TraceCall45,
+// Limit only the render camera's boom where it would cross a road portal.
+// The 0.8 m inset covers the frame, sign and near plane. Signed depth grows
+// as the vehicle moves inwards, so the normal following distance resumes.
+function v78ChaseDistance45(z,v,forward,desired){
+  if(!z?.portals||z.v52District||isFlyingVehicleKind(v.kind)||isWaterVehicleKind(v.kind))return desired;
+  let distance=desired;
+  for(const gate of z.portals){
+    if(!gate.v44Seam||!gate.v44VehiclePassable)continue;
+    const n=portalNormal(gate),approach=n.x*forward.x+n.z*forward.z;
+    if(approach<=0)continue;
+    const dx=v.x-gate.x,dz=v.z-gate.z,depth=n.x*dx+n.z*dz;
+    if(depth<0||depth>=distance*approach+.8)continue;
+    const limit=Math.max(0,(depth-.8)/approach);
+    const across=(dx-forward.x*limit)*n.z-(dz-forward.z*limit)*n.x;
+    if(Math.abs(across)<=portalWidth(gate)/2+1)distance=Math.min(distance,limit);
+  }
+  return distance;
+}
+window.__SOMA_MISSIONS78__=Object.freeze({traceCall:v78TraceCall45,chaseDistance:v78ChaseDistance45,
   snapshot:()=>({owner:'soma-massilia.city.v45',newPersistenceDomain:false,
     portRunTarget:V45_RACE_TARGETS.port,escortVehicleRoutes:true,
     scope:'Authored conceptual world; route graph is not proof of geographic physical access.'})});

@@ -76,7 +76,7 @@ def main():
     parser.add_argument('--cell', default='V52-MC-E05-S01', choices=CELLS)
     parser.add_argument('--export-missing', type=Path, help='New GeoJSON file, full OSM outlines')
     parser.add_argument('--export-unresolved', type=Path,
-                        help='New GeoJSON file, estimated ways without a class-6 LiDAR roof')
+                        help='New GeoJSON file, estimated ways without a complete class-6 LiDAR roof estimate, including partial estimates')
     args = parser.parse_args()
     receipt = json.loads(RECEIPT.read_bytes())
     with PBF.open('rb') as stream:
@@ -99,10 +99,10 @@ def main():
         print(name, f'{area:.2f} m² ({area / audit.areas.total():.2%})')
     sourced = {'estimated-lidar-roof', 'estimated-lidar-step'}
     unresolved = [f for f in audit.unmatched if f['properties']['model_source'] not in sourced]
-    print(len(unresolved), 'objets sans égout apparié ni estimation LiDAR de classe bâtiment')
+    print(len(unresolved), 'objets sans égout apparié ni estimation LiDAR complète, indices partiels inclus')
     for path, features, scope in (
         (args.export_missing, audit.unmatched, 'No matched eaves height. LiDAR-based heights remain estimates.'),
-        (args.export_unresolved, unresolved, 'No matched eaves height or roof estimate from class-6 returns.'),
+        (args.export_unresolved, unresolved, 'No matched eaves height or complete class-6 roof estimate. Partial estimates included.'),
     ):
         if not path:
             continue

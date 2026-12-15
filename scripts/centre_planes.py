@@ -3,6 +3,47 @@ import numpy as np
 import shapely
 
 
+def refine_profile(coords, z, c):
+    """Refine a plane or ridge on its training samples only.
+
+    Give errors beyond 10 cm proportionally more weight, so a small area
+    with systematic error can correct the fit. Never remove returns. The
+    caller applies the original unweighted tests to every candidate.
+    """
+    ridge = len(c) > 3
+    design = coords if not ridge else np.ones((len(z), len(c)))
+    if len(c) == 6:
+        design[:, 4:] = coords[:, :2]
+    for _ in range(12):
+        if ridge:
+            positive = coords @ c[:3] >= 0
+            if min(positive.sum(), (~positive).sum()) < max(.20 * len(z), 15):
+                return None
+            design[:, :3] = coords * np.where(positive, -1, 1)[:, None]
+        error = np.abs(design @ c - z)
+        if error.max() > .90:
+            return None
+        root = np.sqrt(np.maximum(1., error/.10))
+        trial, _, rank, _ = np.linalg.lstsq(design*root[:, None], z*root, rcond=None)
+        if rank != len(c):
+            return None
+        tilt = trial[4:] if len(c) == 6 else 0.
+        if any(not .10 <= np.linalg.norm(tilt + s*trial[:2]) <= .60 for s in (-1, 1)):
+            return None
+        if np.abs(design @ (trial-c)).max() < .001:
+            return trial
+        # Damp changes in weights and in assignment near a ridge.
+        c = (c+trial)/2
+    return None
+
+
+def _solve(design, z, weighted):
+    c, _, rank, _ = np.linalg.lstsq(design, z, rcond=None)
+    if rank != 3:
+        return None
+    return refine_profile(design, z, c) if weighted else c
+
+
 def fit_plane(footprint, x, y, z, ground):
     """Fit in local metres. Test out of sample on four spatial groups.
 
@@ -13,8 +54,16 @@ def fit_plane(footprint, x, y, z, ground):
         return None
     x0, y0 = round(float(x.mean()), 2), round(float(y.mean()), 2)
     design = np.column_stack((x - x0, y - y0, np.ones(len(z))))
-    coefficients, _, rank, _ = np.linalg.lstsq(design, z, rcond=None)
-    if rank != 3 or not .10 <= np.linalg.norm(coefficients[:2]) <= .60:
+    for weighted in (False, True):
+        result = _fit(footprint, x, y, z, ground, x0, y0, design, weighted)
+        if result is not None:
+            return result
+    return None
+
+
+def _fit(footprint, x, y, z, ground, x0, y0, design, weighted):
+    coefficients = _solve(design, z, weighted)
+    if coefficients is None or not .10 <= np.linalg.norm(coefficients[:2]) <= .60:
         return None
     a, b, centre = (
         round(float(coefficients[0]), 5), round(float(coefficients[1]), 5),
@@ -39,8 +88,8 @@ def fit_plane(footprint, x, y, z, ground):
         mask = folds == fold
         if mask.sum() < 4:
             return None
-        trial, _, rank, _ = np.linalg.lstsq(design[~mask], z[~mask], rcond=None)
-        if rank != 3 or np.linalg.norm(trial[:2] - coefficients[:2]) > .03:
+        trial = _solve(design[~mask], z[~mask], weighted)
+        if trial is None or np.linalg.norm(trial[:2] - coefficients[:2]) > .03:
             return None
         held[mask] = np.abs(design[mask] @ trial - z[mask])
     p95 = float(np.percentile(held, 95))

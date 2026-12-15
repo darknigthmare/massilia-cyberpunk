@@ -185,3 +185,85 @@ test('an operation driving step and run checkpoint both survive a pedestrian arr
  changeSector(c,active.path[1]);assert.equal(active.index,0);assert.match(view(),/Sortir puis revenir/);
  c.city.failRace();assert.equal(c.city.state().route.targetZone,null);assert.equal(view(),'');
 });
+
+test('the gate hint uses vehicle radius and motion, independently of camera yaw, and never advances the run',()=>{
+ const c=fixture(),view=routeHUD(c);
+ c.enter('port-exterior');assert(c.city.startRace('port'));
+ const run=c.city.state().raceActive,first=run.path[1];
+ changeSector(c,first);
+ const gate=c.zone.portals.find(p=>p.target===run.path[0]);
+ const back=c.WORLD.zones[gate.target].portals.find(p=>p.code===gate.code);
+ gate.v44VehiclePassable=true;back.v44VehiclePassable=true;
+ const outward={N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2}[gate.side];
+ const car=roadCar({x:gate.x,z:gate.z,heading:outward+Math.PI,length:2,speed:0});
+ c.zone.vehicles.push(car);c.state.driving=car.id;
+ c.camera.yaw=outward;
+ assert.match(view(),/Faire demi-tour/);
+ const before=plain(c.city.state()),saved=[...c.storage];
+ c.camera.yaw+=Math.PI;assert.match(view(),/Faire demi-tour/);
+ car.heading=outward-Math.PI/2;assert.match(view(),/Orienter à droite/);
+ car.heading=outward+Math.PI/2;assert.match(view(),/Orienter à gauche/);
+ car.heading=outward;car.speed=.349;assert.match(view(),/Avancer doucement/);
+ car.speed=.35;assert.match(view(),/Garder ce cap/);
+ car.speed=-.1;assert.match(view(),/Faire demi-tour/);
+ car.heading+=Math.PI;assert.match(view(),/Reculer doucement/);
+ car.speed=-.4;assert.match(view(),/Garder ce cap/);
+ car.x=gate.x+4.401;assert.doesNotMatch(view(),/Garder ce cap/);
+ car.x=gate.x+4.399;assert.match(view(),/Garder ce cap/);
+ car.x=gate.x+6;car.length=6;assert.match(view(),/Garder ce cap/);
+ car.x=gate.x+6.321;assert.doesNotMatch(view(),/Garder ce cap/);
+ car.x=gate.x+1;
+ c.zone.portals.unshift({...gate,code:'other',x:car.x});
+ assert.doesNotMatch(view(),/Garder ce cap/);
+ c.zone.portals.shift();gate.v53LegalTravel=false;
+ assert.doesNotMatch(view(),/Garder ce cap/);
+ gate.v53LegalTravel=true;car.kind='boat';assert.match(view(),/Véhicule routier requis/);
+ car.kind='car';assert.equal(run.index,0);
+ assert.deepEqual(plain(c.city.state()),before);assert.deepEqual([...c.storage],saved);
+});
+
+test('a return via the indicated gate advances only the first Port checkpoint, then guides to point two',()=>{
+ const c=fixture(),view=routeHUD(c);
+ c.enter('port-exterior');assert(c.city.startRace('port'));
+ const active=c.city.state().raceActive,first=active.path[1];
+ changeSector(c,first);
+ const gate=c.zone.portals.find(p=>p.target===active.path[0]);
+ const back=c.WORLD.zones[gate.target].portals.find(p=>p.code===gate.code);
+ gate.v44VehiclePassable=true;back.v44VehiclePassable=true;
+ const car=roadCar({x:back.x,z:back.z,heading:{N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2}[back.side]});
+ changeSector(c,gate.target,car);
+ const hint=view();assert(hint.includes(back.code));assert.match(hint,/Avancer doucement.*point 1\/4/);
+ assert.equal(active.index,0);assert.equal(c.city.state().stats.raceCheckpoints,0);
+ changeSector(c,first,car);
+ assert.equal(active.index,1);assert.equal(c.city.state().stats.raceCheckpoints,1);
+ assert.equal(c.city.state().route.targetZone,active.path[2]);
+ assert.match(view(),/point 2\/4/);
+});
+
+test('pursuit camera clears the portal on all four sides without moving the car, player or sign projection',()=>{
+ const c=fixture(),vm=require('node:vm'),{current}=require('./missions-fixture.cjs');
+ const normals={N:{x:0,z:1},S:{x:0,z:-1},E:{x:-1,z:0},W:{x:1,z:0}};
+ const gate={v44Seam:true,v44VehiclePassable:true,x:0,z:0};
+ const v=roadCar({heading:0,length:2}),cam={x:33,z:5,y:1,pitch:0,yaw:0};
+ c.zone.portals=[gate];
+ Object.assign(c,{dynamicGeo:()=>{},portalNormal:g=>normals[g.side],portalWidth:()=>3.2,
+  v44CurrentVehicle:()=>v,v44RenderCamera:null,V44:{vehicle:{camera:'poursuite'}},
+  headingVec:h=>({x:Math.sin(h),z:Math.cos(h)}),rightVec:h=>({x:Math.cos(h),z:-Math.sin(h)}),
+  renderer:{draw:q=>q,drawSigns:q=>q},vehicleSpec:()=>({length:2,cameraHeight:1.6})});
+ vm.runInContext(current.render+';v44InstallVehicleRendering();',c);
+ const origin=plain(cam);
+ for(const [side,n] of Object.entries(normals)){
+  gate.side=side;Object.assign(v,{x:n.x*4.4,z:n.z*4.4,heading:Math.atan2(n.x,n.z)});
+  const before=plain(v),view=c.renderer.draw(cam);
+  assert(Math.abs(view.x*n.x+view.z*n.z-.8)<1e-6);assert(view.pitch<-.12);
+  assert.equal(c.renderer.drawSigns(cam),view);
+  assert.deepEqual(plain(v),before);assert.deepEqual(cam,origin);
+ }
+ const full=()=>assert.equal(c.renderer.draw(cam).pitch,-.12);
+ v.x=12;full();v.x=4.4;v.z=7;full();v.z=0;
+ c.zone.v52District=true;full();c.zone.v52District=false;
+ v.kind='air';full();v.kind='boat';full();v.kind='car';
+ v.heading+=Math.PI;full();v.heading-=Math.PI;
+ c.V44.vehicle.camera='cockpit';assert.equal(c.renderer.draw(cam),cam);
+ c.V44.vehicle.camera='capot';assert.equal(c.renderer.draw(cam).pitch,-.04);
+});

@@ -41,7 +41,7 @@ test('new tables bind to the same cells and have disjoint sources', () => {
   assert.equal(Object.keys(roofs).length, 8241);
   assert.equal(Object.keys(ign.registration).length, 13);
   assert.equal(Object.keys(lidar.annexes).length, 299);
-  assert.equal(Object.keys(lidar.profiles).length, 363);
+  assert.equal(Object.keys(lidar.profiles).length, 371);
   let horizontal = 0, tilted = 0;
   for (const [id, gable] of Object.entries(lidar.gables)) {
     const [, base, , used, total] = lidar.roofs[id];
@@ -65,8 +65,8 @@ test('new tables bind to the same cells and have disjoint sources', () => {
     }
     assert.ok(gable.low < gable.high && gable.high <= base / 10 + 150);
   }
-  assert.equal(horizontal, 942);
-  assert.equal(tilted, 85);
+  assert.equal(horizontal, 958);
+  assert.equal(tilted, 95);
   for (const [id, profile] of Object.entries(lidar.profiles)) {
     assert.ok(lidar.roofs[id] && profile.low < profile.high && profile.heldP95 <= .18);
   }
@@ -226,8 +226,8 @@ test('Rue de Rome preserves footprints and distinguishes registered eaves, conve
   assert.equal(registered, 11);
   assert.deepEqual(counts, {
     'ign-bdtopo-height': 345, 'estimated-lidar-roof': 17,
-    'estimated-local-area': 12, 'estimated-lidar-step': 1,
-    'estimated-partial-lidar': 2, 'estimated-nearby-kiosk': 1,
+    'estimated-local-area': 11, 'estimated-lidar-step': 1,
+    'estimated-partial-lidar': 3, 'estimated-nearby-kiosk': 1,
   });
   for (const [id, height, altitude] of [['69135280', 14.7, 41], ['69140638', 6, 29.9]]) {
     const facts = objects.get('osm/way/' + id);
@@ -236,6 +236,20 @@ test('Rue de Rome preserves footprints and distinguishes registered eaves, conve
     assert.equal(facts.heightMeters, height);
     assert.equal(facts.lidar78.topNGF, altitude);
   }
+  const annex = objects.get('osm/way/69138504');
+  const hint = annex.partial78;
+  assert.equal(annex.heightSource, 'estimated-partial-lidar');
+  assert.equal(annex.heightMeters, 5.264);
+  assert.equal(annex.baseAltitudeNGFMeters, 23.736);
+  assert.equal(hint.topNGF, 29);
+  assert.equal(hint.coverageEligible, false);
+  assert.equal(hint.adjacent, 'osm/way/69129145');
+  assert.equal(hint.rejected, 392);
+  assert.equal(hint.rejected + hint.points, hint.buildingPoints);
+  assert.equal(hint.strips.reduce((n, r) => n+r.within1m, 0), 1037);
+  assert.equal(hint.strips.length, 3);
+  assert.ok(hint.strips.every(b => b.adjoiningPlane.p95 <= .18 && b.adjoiningPlane.slope < -.10));
+  assert.ok(!annex.ign78 && !annex.lidar78 && !annex.architecturalOneToOneCertified);
   const kiosk = objects.get('osm/way/1323220765');
   const neighbour = source.entries[2].layers.surfaces.buildings[kiosk.kiosk78.comparisonId];
   assert.equal(neighbour.ignId, 'BATIMENT0000000266947066');
@@ -341,11 +355,15 @@ function romeRoof(tile, range, feature, seam) {
     const side = [];
     for (let j = i; j < i+27; j += 9) {
       const x = tile.centerL93[0] + v[j], y = tile.centerL93[1] - v[j+2], z = v[j+1];
-      const d = gable ? gable.dx*(x-gable.east) + gable.dy*(y-gable.north) : 0;
-      const expected = gable ? gable.altitude - Math.abs(d) : hints.partial[facts.id].topNGF;
+      const patch = facts.partial78?.patch;
+      const cut = patch && Math.hypot(patch.dx, patch.dy)*patch.offset;
+      const d = gable ? gable.dx*(x-gable.east) + gable.dy*(y-gable.north) :
+        patch ? patch.dx*(x-patch.centre[0]) + patch.dy*(y-patch.centre[1])-cut : 0;
+      const expected = gable ? gable.altitude - Math.abs(d) :
+        patch ? patch.altitude+cut+Math.max(0,d) : hints.partial[facts.id].topNGF;
       assert.ok(Math.abs(z - expected) < .00002, facts.id);
       if (Math.abs(y-seam) < .00002) boundary.add([x,z].map(n => n.toFixed(3)).join(','));
-      if (gable) {
+      if (gable || patch) {
         if (Math.abs(d) < .00002) ridge.add([x,y].map(n => n.toFixed(3)).join(','));
         else slopes.add(Math.sign(d));
       }
@@ -367,6 +385,17 @@ function romeRoof(tile, range, feature, seam) {
     assert.equal(slopes.size, 2);
     assert.ok(ridge.size >= 2);
     assert.ok(Math.abs(peak-gable.altitude) < .00002);
+  }
+  if (facts.partial78?.patch) {
+    const patch = facts.partial78.patch;
+    assert.equal(facts.roof.quality, 'inferred-partial-lidar');
+    assert.equal(patch.coverageEligible, false);
+    assert.ok(patch.coverage >= 85 && patch.points >= .90*patch.totalPoints);
+    assert.ok(patch.bands.every(b => b.p95 <= .18 && b.within30 >= .9*b.points));
+    if (tile.centerL93[1] > seam) {
+      assert.equal(slopes.size, 2);
+      assert.ok(ridge.size >= 2 && peak > 24.5);
+    } else assert.deepEqual(slopes,new Set([-1]));
   }
   return boundary;
 }
@@ -439,7 +468,7 @@ test('Rue de Rome keeps slopes, the courtyard step and two partial estimates con
   const seam = source.entries[0].tile.boundsL93[1];
   const shared = 'osm/way/69122284', whole = 'osm/way/69140344';
   const expected = {'osm/way/69130309': 7.223, 'osm/way/69141985': 2.916};
-  assert.deepEqual(Object.keys(hints.partial).sort(), Object.keys(expected).sort());
+  assert.deepEqual(Object.keys(hints.partial).sort(), [...Object.keys(expected), 'osm/way/69138504'].sort());
   assert.equal(hints.pbf, data.pbf);
   assert.equal(hints.sourceSHA256, lidar.sourcesSHA256);
   assert.equal(hints.cellSHA256, data.cells[hints.cell]);
@@ -506,6 +535,13 @@ test('partial observations never override explicit heights, unrelated ways or ch
   for (const key of Object.keys(hints.partial)) {
     const p = record.featureCollection.features.find(f => f.id === key).properties;
     const dimension = Object.freeze(env.F.dimension(p, 8));
+    if (hints.partial[key].adjacent) {
+      const north = 'V52-MC-E02-S04';
+      const fallback = adjust({...record, cellId:north, contentSHA256:data.cells[north]}, p, dimension);
+      assert.equal(fallback.heightSource, 'estimated-local-area');
+      assert.equal(fallback.height, data.estimates[key]);
+      assert.equal(fallback.groundAltitude, null);
+    }
     assert.equal(adjust(record, p, dimension).heightSource, 'estimated-partial-lidar');
     for (const change of [{'soma:geometry_sha256': 'changed'}, {building: 'kiosk'},
                           {wall: 'no'}, {'building:levels': '2'}, {height: '12'}]) {

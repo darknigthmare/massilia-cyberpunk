@@ -17,6 +17,8 @@ const witnesses = [
   ['68989052', 894134.768, 6247134.185, 41.445, 'estimated-local-area', 'Estimation selon la surface'],
   ['605285332', 894279.044, 6246959.636, 34.470, 'estimated-lidar-shelter', 'classe 5'],
   ['69127801', 893556.617, 6245968.635, 42.100, 'ign-bdtopo-height', 'Recalage local', 'V52-MC-E02-S05'],
+  ['69138504', 893383.2, 6245994.5, 29.0, 'estimated-partial-lidar', 'Toit mitoyen', 'V52-MC-E02-S05'],
+  ['69141985', 893551.3, 6246155, 24.03, 'estimated-partial-lidar', 'Pan partiel', 'V52-MC-E02-S04'],
   ['69140638', 893371.508, 6245991.364, 29.900, 'estimated-lidar-roof', 'Surface LiDAR', 'V52-MC-E02-S05'],
   ['69140344', 893534.459, 6246139.856, 33.600, 'estimated-lidar-roof', 'Deux pans estimés par LiDAR', 'V52-MC-E02-S05'],
   ['69137191', 893562.293, 6246147.320, 36.200, 'estimated-lidar-roof', 'Deux pans estimés par LiDAR', 'V52-MC-E02-S05'],
@@ -62,7 +64,15 @@ run({
         const result = await page.evaluate(() => window.__SOMA_ARCHITECTURE71_VIEWER__.snapshot().result);
         assert.equal(result.selection?.id, 'osm/way/' + id);
         assert.equal(result.selection.heightSource, source);
-        assert.ok((await page.locator('#architecture71-dialog').innerText()).includes(label));
+        const description = await page.locator('#architecture71-dialog').innerText();
+        assert.ok(description.includes(label));
+        if (id === '69141985') {
+          assert.ok(description.includes('Hauteur médiane du groupe dominant'));
+          assert.ok(description.includes('625 retours sur 957 retenus pour la médiane'));
+          assert.ok(description.includes('626 points de classe bâtiment sur 631'));
+          assert.ok(description.includes('31,58 m²'));
+          assert.ok(!description.includes('skillion'));
+        }
         assert.ok(Math.abs(result.selection.baseAltitudeNGFMeters + result.selection.heightMeters - top) < .002);
         await t.shot('centre-' + id + suffix);
         await page.keyboard.press('i');

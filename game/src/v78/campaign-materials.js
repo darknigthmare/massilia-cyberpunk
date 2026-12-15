@@ -154,6 +154,41 @@ float joints78(vec2 uv,vec2 width) {
   return visible*(0.12*stone-0.34*mortar+0.075*rim);
 }
 
+// Interpreted reflections of the night sky and two broad city-light lobes.
+// The pooling pattern stays fixed in Lambert space. Only the highlights
+// follow the eye. No scene capture or fabricated street lights are involved.
+vec3 rain78(vec3 surface,vec2 world,float variation,float grit,float flecks,float joint) {
+  float rain=clamp(uWet,0.0,1.0);
+  vec3 n=normalize(vNormal);
+  vec3 ray=vPos-uCam;
+  vec3 eye=-ray*inversesqrt(max(dot(ray,ray),0.0001));
+  float grazing=1.0-clamp(dot(eye,n),0.0,1.0);
+  float sheen=grazing*grazing;
+  vec3 reflected=reflect(-eye,n);
+
+  // A rotated, mip-filtered noise octave breaks up the paving grid. Water
+  // collects on gentle slopes. Filter the shoreline before it becomes subpixel.
+  float basins=noise78(mat2(0.8,0.6,-0.6,0.8)*world*0.71);
+  float level=0.65*basins+0.35*variation+0.085*flecks+0.025*grit+0.22*rain-0.21;
+  float width=max(0.036,fwidth(level));
+  float flatness=smoothstep(0.979,0.999,n.y);
+  float pool=flatness*smoothstep(-width,width,level);
+  float edge=flatness*(1.0-smoothstep(0.0,width+0.016,abs(level)));
+
+  // Long highlights break up on the aggregate. Using world-space directions
+  // keeps the reflected light independent of camera yaw and screen resolution.
+  float ripple=0.08*flecks+0.06*grit+0.065*variation;
+  float cyan=abs(dot(reflected.xz,vec2(0.89,-0.46))+ripple);
+  float amber=abs(dot(reflected.xz,vec2(0.98,0.20))-ripple);
+  float horizon=1.0-smoothstep(0.35,0.92,reflected.y);
+  vec3 sky=vec3(0.21,0.35,0.47)+uFogColor;
+  sky+=horizon*(vec3(0.05,0.56,0.78)*(1.0-smoothstep(0.0,0.15,cyan))
+      +vec3(0.93,0.39,0.075)*(1.0-smoothstep(0.0,0.18,amber)));
+  float film=0.13+0.31*pool+0.085*edge+0.05*grit;
+  float specular=film*(0.40+1.13*sheen)*clamp(1.0+1.6*joint,0.35,1.0);
+  return mix(surface,mix(surface*0.80,sky,specular),rain);
+}
+
 vec3 finish78(vec3 original,float wet,float nearby) {
   vec2 world=vPos.xz+uOrigin78;
   vec3 surface=vColor;
@@ -183,13 +218,15 @@ vec3 finish78(vec3 original,float wet,float nearby) {
     float grit=noise78(world*67.0);
     float variation=noise78(world*1.18);
     float flecks=(vFinish78==2.0||vFinish78==4.0)?0.0:noise78(world*15.5);
+    float joint=0.0;
     if (vFinish78==1.0) {
       // Restrained, cool aggregate on the dark road palette.
       surface*=1.0+0.34*variation+0.39*grit+0.15*flecks;
       surface+=vec3(0.036,0.041,0.045)*max(0.0,grit+flecks*0.45);
     } else if (vFinish78==2.0 || vFinish78==4.0) {
       vec2 size=vFinish78==2.0?vec2(0.32,0.18):vec2(0.72,0.48);
-      surface*=1.0+joints78(world/size,fwidth(world/size))+0.12*variation+0.19*grit;
+      joint=joints78(world/size,fwidth(world/size));
+      surface*=1.0+joint+0.12*variation+0.19*grit;
     } else if (vFinish78==7.0) {
       surface*=1.0+0.27*variation+0.36*grit+0.24*flecks;
       surface+=vec3(0.038,0.053,0.018)*max(0.0,flecks+grit*0.5);
@@ -200,7 +237,10 @@ vec3 finish78(vec3 original,float wet,float nearby) {
       // Footpaths do not imply paving. Keep unsealed paths coarser.
       surface*=1.0+0.17*variation+0.23*grit+(vFinish78==5.0?0.28:0.10)*flecks;
     }
-    surface+=wet*vec3(0.25,0.43,0.48);
+    // Uniform weather and flat material IDs keep derivative evaluation valid.
+    if (uWet>0.0 && (vFinish78==1.0 || vFinish78==2.0 || vFinish78==4.0))
+      surface=rain78(surface,world,variation,grit,flecks,joint);
+    else surface+=wet*vec3(0.25,0.43,0.48);
   }
   return mix(original,surface,nearby);
 }

@@ -113,7 +113,7 @@ async function scenario(t){
     const text=await panel.innerText();assert.match(text,/Sortir puis revenir au volant/);assert.match(text,/\d+ m/);
     await shot('missed-checkpoint');return {...result,text};
   });
-  await step('boarding-a-real-car-identifies-a-two-way-exit-before-the-checkpoint',async()=>{
+  const boarded=await step('boarding-a-real-car-identifies-a-two-way-exit-before-the-checkpoint',async()=>{
     const result=await page.evaluate(()=>{
       const A=window.__SOMA_V45__;
       const v=zone.vehicles.filter(v=>v.pilotable&&!v.hidden&&!v.ai&&!v.disabled&&!v.police&&v.condition>0&&
@@ -148,12 +148,55 @@ async function scenario(t){
     assert.deepEqual(view.displayed,['.weapon','.stats','#v45-route']);assert.equal(view.speeds,0);
     await shot('checkpoint-dismount');return view;
   });
+  await step('reboard-and-turn-around-at-the-indicated-exit',async()=>{
+    const result=await page.evaluate(({vehicle,gate})=>{
+      const A=window.__SOMA_V45__,v=zone.vehicles.find(v=>v.id===vehicle);
+      if(!v||!enterVehicle(v))throw Error('Native reboarding refused');
+      const p=zone.portals.find(p=>p.code===gate),out={N:Math.PI,S:0,E:Math.PI/2,W:-Math.PI/2}[p.side];
+      Object.assign(v,{x:p.x,z:p.z,heading:out+Math.PI,speed:0});
+      update(.01);
+      const wrong=document.querySelector('#v45-route').innerText;
+      v.heading=out;update(.01);
+      return {index:A.state().raceActive.index,wrong,aligned:document.querySelector('#v45-route').innerText};
+    },boarded);
+    assert.equal(result.index,0);assert.match(result.wrong,/Faire demi-tour/);
+    assert.match(result.aligned,/Avancer doucement/);
+    await shot('checkpoint-aligned');return result;
+  });
+  await step('drive-the-indicated-seam-both-ways-and-earn-only-checkpoint-one',async()=>{
+    const result=await page.evaluate(({vehicle,gate})=>{
+      const A=window.__SOMA_V45__,B=window.__SOMA_V44__,initial=zone.id;
+      const before=A.state().stats.raceCheckpoints,seams=B.state().stats.vehicleSeams;
+      const hops=[];
+      for(let leg=0;leg<2;leg++){
+        const v=zone.vehicles.find(v=>v.id===state.driving),p=zone.portals.find(p=>p.code===gate);
+        if(!v||v.id!==vehicle||!p)throw Error('Lost the original vehicle or return portal');
+        v.speed=0;
+        for(let i=0;i<12;i++)move(.1);
+        Object.assign(v,{x:p.x,z:p.z,heading:{N:Math.PI,S:0,E:Math.PI/2,W:-Math.PI/2}[p.side],speed:.5});
+        if(!B.tryVehicleSeam())throw Error('Native vehicle transition refused on leg '+leg);
+        update(.01);
+        hops.push({zone:zone.id,index:A.state().raceActive.index,target:A.state().route.targetZone,
+          vehicle:state.driving,hud:document.querySelector('#v45-route').innerText});
+      }
+      return {initial,hops,next:A.state().raceActive.path[2],checkpoints:A.state().stats.raceCheckpoints-before,
+        crossings:B.state().stats.vehicleSeams-seams};
+    },boarded);
+    const [outside,back]=result.hops;
+    assert.equal(result.crossings,2);assert.equal(result.checkpoints,1);
+    assert.notEqual(outside.zone,result.initial);assert.equal(outside.target,result.initial);
+    assert.equal(outside.index,0);assert(outside.hud.includes(boarded.gate),outside.hud);
+    assert.equal(back.zone,result.initial);assert.equal(back.index,1);assert.equal(back.target,result.next);
+    assert(result.hops.every(h=>h.vehicle===boarded.vehicle));
+    assert.match(back.hud,/point 2\/4/i);
+    await shot('checkpoint-validated');return result;
+  });
 }
 
 if(require.main===module)run({scope:'guidance',script:__filename,scenario,
   instrumentation:[
     'The native Explorer starts a fresh campaign. enterZone selects the original Station and Port for bounded checks. The city owner sets a road destination and accepts Act III.',
-    'The native Port run starts before enterZone selects its first checkpoint on foot. A bounded pose at the original parked car exercises enterVehicle. No driven checkpoint is claimed.',
+    'The native Port run starts before enterZone selects its first checkpoint on foot. A bounded pose at the original parked car exercises enterVehicle. For the return test the original vehicle is placed on the selected gate. Both crossing calls run through the installed vehicle transition, cooldown and race owners. No continuous street drive is claimed.',
     'The camera faces each existing target and turns a quarter turn. Native update refreshes the actual itinerary panel. No game handler or saved record is replaced.'
   ],
   limits:['Direct distance and relative orientation alone do not show that a path is clear or that a mission was completed.']});

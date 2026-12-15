@@ -66,6 +66,21 @@ class PlaneTests(unittest.TestCase):
         for z in (spike, self.z + noise):
             self.assertIsNone(fit_plane(ROOF, self.x, self.y, z, 20))
 
+    def test_refinement_keeps_edge_samples_and_unweighted_error_limits(self):
+        z = self.z.copy()
+        z[:6] += .23
+        coords = np.column_stack((self.x-E, self.y-N, np.ones(len(z))))
+        ordinary = np.linalg.lstsq(coords, z, rcond=None)[0]
+        self.assertGreater(np.percentile(abs(coords @ ordinary - z), 95), .15)
+        profile = fit_plane(ROOF, self.x, self.y, z, 20)
+        self.assertEqual(profile, fit_plane(ROOF, self.x[::-1], self.y[::-1], z[::-1], 20))
+        error = abs(coords @ [profile['dx'], profile['dy'], profile['altitude']] - z)
+        self.assertLessEqual(np.percentile(error, 95), .15)
+        self.assertLessEqual(error.max(), .45)
+        self.assertEqual(profile['heldP95'], .153)
+        z[0] += .6
+        self.assertIsNone(fit_plane(ROOF, self.x, self.y, z, 20))
+
     def test_no_extrapolation_to_an_unobserved_wing(self):
         wing = box(E - 4, N - 4, E + 6, N + 4)
         self.assertIsNone(fit_plane(wing, self.x, self.y, self.z, 20))

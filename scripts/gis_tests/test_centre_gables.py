@@ -84,6 +84,26 @@ class GableTests(unittest.TestCase):
         self.assertIsNone(fit_gable(FOOTPRINT, X, Y, TILTED + .19*held, 22, errors=errors))
         self.assertEqual(errors, [])
 
+    def test_weighted_retry_refits_each_group_and_keeps_all_cells(self):
+        for roof in (ROOF, TILTED):
+            z = roof.copy()
+            z[0] += .47
+            errors = []
+            profile = fit_gable(FOOTPRINT, X, Y, z, 22, errors=errors)
+            self.assertEqual(profile, fit_gable(FOOTPRINT, X[::-1], Y[::-1], z[::-1], 22))
+            u, v = X - profile['east'], Y - profile['north']
+            predicted = (profile['altitude'] + profile.get('tiltX', 0)*u + profile.get('tiltY', 0)*v
+                         - np.abs(profile['dx']*u + profile['dy']*v))
+            self.assertLessEqual(np.abs(predicted - z).max(), .45)
+            self.assertLessEqual(np.percentile(np.abs(predicted - z), 95), .15)
+            self.assertLessEqual(profile['heldP95'], .18)
+            self.assertEqual(errors[0], len(z))
+            # When the first pixel is withheld the remaining points reconstruct
+            # its unperturbed height. Its full discrepancy counts in the sum.
+            self.assertGreaterEqual(errors[2], .47 - 1.e-8)
+            z[0] += .10
+            self.assertIsNone(fit_gable(FOOTPRINT, X, Y, z, 22))
+
     def test_block_error_fails_when_pooled_residual_looks_acceptable(self):
         held = np.floor(X/2) % 2 + 2*(np.floor(Y/2) % 2) == 0
         profile = fit_gable(FOOTPRINT, X, Y, ROOF + .16*held, 22)

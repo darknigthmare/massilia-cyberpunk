@@ -20,11 +20,25 @@ class Missions78PatchTests(unittest.TestCase):
         cls.scripts = {name: (GAME / 'src/v78' / (name + '.js')).read_text(encoding='utf-8')
                        for name in M.MODULES}
 
-    def test_only_the_existing_city_owner_changes_and_parent_file_is_untouched(self):
+    def test_only_city_and_chase_camera_change_and_parent_file_is_untouched(self):
         output = M.patch_html(self.parent, self.scripts)
         old_body = re.search(r'<script\b[^>]*id="soma-v45-city"[^>]*>([\s\S]*?)</script>', self.parent)[1]
         recovered = rewrite_script(output, 'soma-v45-city', lambda _: old_body)
-        self.assertEqual(recovered, self.parent)
+        # Nothing outside the existing vehicle camera expression may differ in world44.
+        start, end = 'function v44InstallVehicleRendering()', 'function v44NextSeam()'
+        def split(text):
+            left, section = text.split(start)
+            camera, right = section.split(end)
+            return left, camera, right
+        before, original, after = split(self.parent)
+        left, camera, right = split(recovered)
+        self.assertEqual(left, before)
+        self.assertEqual(right, after)
+        self.assertEqual(camera, M.patch_vehicle_rendering(original))
+        self.assertIn('chaseDistance(zone,v,f,desired)', camera)
+        for token in ('dist=chase?', 'yaw:v.heading,pitch:chase?'):
+            with self.assertRaises(ValueError):
+                M.patch_vehicle_rendering(original.replace(token, ''))
         self.assertEqual(hashlib.sha256(self.path.read_bytes()).hexdigest(), self.parent_sha)
         self.assertEqual(output.count(M.MARKER), 1)
         self.assertIn("const V45_RACE_TARGETS={port:'corniche-exterior'", output)

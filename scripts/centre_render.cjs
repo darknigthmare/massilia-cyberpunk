@@ -117,6 +117,16 @@ for (let i = 0; i < cells.length; i += 6) {
               const distance = (e-step.centre[0])*step.normal[0] + (n-step.centre[1])*step.normal[1] - step.offset;
               assert.ok(facts.step78.level ? distance >= -.00002 : distance <= .00002);
             }
+            const patch = facts.partial78?.patch;
+            if (patch) {
+              const d = patch.dx*(e-patch.centre[0]) + patch.dy*(n-patch.centre[1]);
+              const cut = Math.hypot(patch.dx, patch.dy)*patch.offset;
+              top = patch.altitude + Math.max(cut, d);
+              if (Math.abs(d-cut) > .00002) {
+                assert.ok(!side || side === Math.sign(d-cut), key);
+                side = Math.sign(d-cut);
+              }
+            }
             if (plane) {
               const signed = plane.dx*(e-plane.east) + plane.dy*(n-plane.north);
               top = plane.altitude + (plane.tiltX ?? 0)*(e-plane.east) + (plane.tiltY ?? 0)*(n-plane.north)
@@ -161,23 +171,24 @@ for (let i = 0; i < cells.length; i += 6) {
 assert.deepEqual(additions, new Set(Object.keys(eaves)));
 assert.deepEqual(registered, new Set(Object.keys(env.c.__SOMA_CENTRE_EAVES_DATA__.registration)));
 assert.deepEqual(new Set(slopes.keys()), new Set(Object.keys(lidar.profiles)));
-assert.equal(slopes.size, 363);
+assert.equal(slopes.size, 371);
 assert.deepEqual(new Set(gables.keys()), new Set(Object.keys(lidar.gables)));
-assert.equal(gables.size, 1027);
+assert.equal(gables.size, 1053);
 const tilted = Object.values(lidar.gables).filter(p => p.tiltX || p.tiltY);
-assert.equal(tilted.length, 85);
+assert.equal(tilted.length, 95);
 const sharedGables = [...gables.values()].filter(r => r.cells.size > 1).length;
-assert.equal(sharedGables, 75);
+assert.equal(sharedGables, 82);
 for (const [key, ridge] of gables) {
   assert.equal(ridge.sides.size, 2, key);
   assert.ok(ridge.crest.size >= 2, key);
 }
 assert.deepEqual(counts.get('estimated-partial-lidar'), new Set(Object.keys(partial)));
-assert.equal(observedPartial.size, 2);
+assert.equal(observedPartial.size, 3);
 assert.deepEqual(counts.get('estimated-lidar-step'), new Set([step.id]));
 assert.equal(steps.size, 4);
-for (const cells of observedPartial.values()) {
-  assert.deepEqual(cells, new Set(['V52-MC-E02-S04', 'V52-MC-E02-S05']));
+for (const [key, cells] of observedPartial) {
+  assert.deepEqual(cells, new Set(key === 'osm/way/69138504'
+    ? ['V52-MC-E02-S05'] : ['V52-MC-E02-S04', 'V52-MC-E02-S05']));
 }
 assert.deepEqual(kiosks, new Set(['osm/way/1323220765']));
 assert.deepEqual(counts.get('estimated-lidar-roof'), new Set(Object.keys(roofs)));

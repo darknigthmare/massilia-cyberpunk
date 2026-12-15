@@ -75,6 +75,20 @@
         eave: dimension.height, reason: 'estimated-lidar-step',
         heightAt: (e, n) => surfaceTop(surface, e, n) - dimension.groundAltitude};
     }
+    if (dimension.heightSource === 'estimated-partial-lidar') {
+      const patch = hints.partial[p.canonical_id]?.patch;
+      if (!patch || patch.coverageEligible !== false) return null;
+      // Preserve the measured gradient only up to the inferred line. Continue
+      // at a constant altitude on the unsupported side, with no vertical seam.
+      const {centre: [x,y], dx, dy, offset, altitude} = patch;
+      const slope = Math.hypot(dx, dy), a = dx/slope, b = dy/slope;
+      const foot = altitude + slope*offset - dimension.groundAltitude;
+      const side = (e,n) => a*(e-x) + b*(n-y) - offset;
+      const cut = [-20,20].map(t => [x+a*offset-b*t, y+b*offset+a*t]);
+      return {shape:'skillion', modelled:true, reason:'estimated-partial-lidar',
+        eave:foot, breakLines:[cut], ridgeSide:side,
+        heightAt:(e,n) => foot + slope*Math.max(0,side(e,n))};
+    }
     if (dimension.heightSource !== 'estimated-lidar-roof') return null;
     const gable = lidar.gables[p.canonical_id];
     const plane = gable || lidar.profiles[p.canonical_id];
@@ -157,7 +171,8 @@
         return {...dimension, height, groundAltitude: ground / 10, heightSource: 'estimated-lidar-roof'};
     }
     const partial = hints.partial[id];
-    if (partial && (record.cellId === hints.cell || record.cellId === 'V52-MC-E02-S04') && partial.coverageEligible === false &&
+    if (partial && (record.cellId === hints.cell ||
+        (!partial.adjacent && record.cellId === 'V52-MC-E02-S04')) && partial.coverageEligible === false &&
         p['soma:geometry_sha256'] === partial.geometrySHA256 && p.building === 'yes' &&
         !p.wall && p['building:levels'] == null)
       return {...dimension, height: partial.height, groundAltitude: partial.groundNGF,
@@ -189,6 +204,10 @@
     } else if (facts.heightSource === 'estimated-partial-lidar') {
       facts.baseQuality = 'derived-lidar-dtm';
       facts.partial78 = hints.partial[facts.id];
+      if (facts.partial78.patch) {
+        facts.roof.quality = 'inferred-partial-lidar';
+        facts.heightKind = 'lidar-median';
+      }
     } else if (facts.heightSource === 'estimated-lidar-roof') {
       const small = lidar.annexes[facts.id];
       const [top, , points, used, total, spread] = small || lidar.roofs[facts.id];

@@ -1,9 +1,9 @@
-"""IGN roof evidence for three courtyard buildings near rue de Rome.
+"""IGN roof evidence for four buildings near rue de Rome.
 
 Run offline after preparing the bundled world:
     python3 scripts/rome_partial.py --cache /tmp/ignlidar
 
-Keep the two partial estimates separate from the independently checked
+Keep the three partial estimates separate from the independently checked
 two-level roof. None of these observations is an eaves measurement.
 """
 import argparse
@@ -15,6 +15,8 @@ import numpy as np
 import rasterio
 import shapely
 
+import rome_edge
+import rome_patch
 import rome_step
 from centre_eaves import inventory, match, protected_tags
 from centre_heights import Building, PBF
@@ -24,7 +26,9 @@ CELL = 'V52-MC-E02-S05'
 TILE = '0893-6247'
 # Only the reviewed cadastral ways. Their cell fragments can be much smaller
 # than the full PBF footprint, so always fit on inventory()'s native polygons.
+PATCH = 'osm/way/69141985'
 WAYS = {
+    rome_edge.WAY: '2cddd26989f1d939f6a4a425a194f107931bcc9bd2f3566ec7d31f892b2ac3a1',
     'osm/way/69130309': 'a7eb7b6ee80639a9586047bbc7d0556b53d6c3c337af5ee3ddd3b930c07b6df7',
     'osm/way/69141487': 'bd974f113701ef94bbf426cc2b7077ae5bbd14afe23838b5ef8c469404faea14',
     'osm/way/69141985': '1dedc569eb91019fbaf1e981a2388ce98614ae707fbe2645f89c1fafc4b057df',
@@ -56,10 +60,11 @@ def reviewed_ways(manifest, fragments, native, protected):
     return ways
 
 
-def returns(cache, info, ways):
-    """The three complete outlines and their DTM nodes share one IGN tile."""
-    laz = checked(cache / (TILE + '.copc.laz'), info['lidar'], False)
-    dtm = checked(cache / (TILE + '.tif'), info['terrain'], False)
+def returns(cache, info, ways, tile=TILE):
+    """Each query and its terrain nodes must fit in one pinned IGN tile."""
+    laz = checked(cache / (tile + '.copc.laz'), info['lidar'], False)
+    dtm = checked(cache / (tile + '.tif'), info['terrain'], False)
+    west, north = (int(v)*1000 for v in tile.split('-'))
     bounds = shapely.total_bounds(list(ways.values()))
     with laspy.CopcReader.open(laz) as source:
         h = source.header
@@ -71,12 +76,12 @@ def returns(cache, info, ways):
     x, y, z = (v[keep].astype(np.float64) / 100 for v in (p.X, p.Y, p.Z))
     with rasterio.open(dtm) as r:
         if (r.shape != (2000, 2000) or r.nodata != -9999 or r.count != 1 or
-                r.transform != rasterio.Affine(.5, 0, 892999.75, 0, -.5, 6247000.25)
+                r.transform != rasterio.Affine(.5, 0, west-.25, 0, -.5, north+.25)
                 or not shapely.box(*r.bounds).contains(shapely.box(*bounds))):
             raise ValueError('Incompatible terrain or out-of-tile footprint')
         ground = r.read(1, masked=True).filled(np.nan)
-        i = (624700000 - p.Y[keep] + 25) // 50
-        j = (p.X[keep] - 89300000 + 25) // 50
+        i = (north*100 - p.Y[keep] + 25) // 50
+        j = (p.X[keep] - west*100 + 25) // 50
     return x, y, z, p.classification[keep], p.point_source_id[keep], ground[i, j]
 
 
@@ -161,14 +166,22 @@ def derive(cache):
     if source['crs'] != 'EPSG:2154' or source['verticalDatum'] != 'NGF-IGN69':
         raise ValueError('Unexpected reference system')
     info = source['tiles'][TILE]
+    annex = ways.pop(rome_edge.WAY)
+    neighbour = native[rome_edge.NEIGHBOUR]
+    # Include the 1.1 m cross-boundary control strip on the adjoining roof.
+    southern = returns(cache, source['tiles'][rome_edge.TILE],
+                       {rome_edge.WAY: annex.buffer(1.25)}, rome_edge.TILE)
     samples = returns(cache, info, ways)
-    partial = {}
+    row = rome_edge.estimate(annex, neighbour, southern, INSET)
+    partial = {rome_edge.WAY: dict(row, geometrySHA256=WAYS[rome_edge.WAY])}
     for key, polygon in ways.items():
         if key == rome_step.WAY:
             continue
         row = measure(polygon, *samples)
         if not row:
             raise ValueError(f'Insufficient partial evidence: {key}')
+        if key == PATCH:
+            row['patch'] = rome_patch.patch(polygon, samples, dominant_plane, INSET)
         partial[key] = dict(row, geometrySHA256=WAYS[key])
     polygon = ways[rome_step.WAY]
     step, pieces = rome_step.estimate(polygon, samples, INSET)
@@ -179,7 +192,8 @@ def derive(cache):
     step.update(id=rome_step.WAY, geometrySHA256=WAYS[rome_step.WAY],
                 tiles=rome_step.tiled_meshes(polygon, pieces, boxes))
     result = dict(step=step, pbf=PBF, cell=CELL, cellSHA256=cells[CELL], sourceSHA256=sha(SOURCES),
-                  tiles={TILE: {k: info[k]['sha256'] for k in ('lidar', 'terrain')}},
+                  tiles={t: {k: source['tiles'][t][k]['sha256'] for k in ('lidar', 'terrain')}
+                         for t in (TILE, rome_edge.TILE)},
                   inset=INSET, tolerance=TOLERANCE, partial=partial)
     result['proofSHA256'] = match.digest(result)
     return result

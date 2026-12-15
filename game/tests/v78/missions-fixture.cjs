@@ -10,7 +10,8 @@ from tools.v78_missions import MODULES,patch_html
 parent=(game/'SOMA_MASSILIA_URBAIN_v0_77.html').read_text()
 patched=patch_html(parent,{name:(game/'src/v78'/f'{name}.js').read_text() for name in MODULES})
 def city(text):return re.search(r'<script\b[^>]*id="soma-v45-city"[^>]*>([\s\S]*?)</script>',text)[1]
-print(json.dumps({'parentCity':city(parent),'city':city(patched)}))
+render=patched[patched.index('function v44InstallVehicleRendering()'):patched.index('function v44NextSeam()')]
+print(json.dumps({'parentCity':city(parent),'city':city(patched),'render':render}))
 `,game],{encoding:'utf8',maxBuffer:2*1024*1024,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'}}));
 const plain=value=>JSON.parse(JSON.stringify(value));
 function fixture(parent=false){
@@ -18,7 +19,7 @@ function fixture(parent=false){
  const c={Math,Map,Set,Object,Array,Number,String,JSON,Date,performance:{now:()=>1000},setTimeout:()=>{},
   localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},
   state:{zone:'station-exterior',health:100,armor:45,credits:240,reputation:{},recovery:{pending:false}},camera:{x:0,z:0},paused:false,
-  isFlyingVehicleKind:kind=>kind==='air',isWaterVehicleKind:kind=>kind==='boat',
+  vehicleSpec:v=>({length:v.length??4}),isFlyingVehicleKind:kind=>kind==='air',isWaterVehicleKind:kind=>kind==='boat',
   blocked:()=>false,lineBlocked:()=>false,renderer:{uploadStatic:()=>{},prepareSigns:()=>{}},
   document:{getElementById:()=>null,readyState:'complete',addEventListener:()=>{}},
   announce:message=>c.lastAnnouncement=message,closeModals:()=>{c.paused=false;c.closed=(c.closed||0)+1;},

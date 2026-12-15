@@ -1,6 +1,6 @@
 import unittest
 
-from centre_fidelity import coverage, priorities
+from centre_fidelity import area_priority, coverage, priorities, progress
 
 
 class CentreTest(unittest.TestCase):
@@ -52,3 +52,20 @@ class CentreTest(unittest.TestCase):
             "heightKind": "eaves"}}}
         with self.assertRaisesRegex(ValueError, "hors inventaire"):
             coverage([(vector, surfaces)])
+
+
+class ProgressTest(unittest.TestCase):
+    def test_denominators_are_per_version(self):
+        old = {'one', 'two'}
+        line = progress('Pentes', old, old | {'three'}, 4, 5)
+        self.assertIn('2/4 (50.00%) → 3/5 (60.00%), +10.00 pt', line)
+        self.assertIn('+1 / −0 objets', line)
+
+    def test_equal_totals_do_not_mask_source_losses(self):
+        self.assertIn('+1 / −1 objets', progress('Centre', {'a'}, {'b'}, 2, 2))
+        self.assertIn('écart non mesurable', progress('Pentes', set(), {'x'}, 0, 2))
+
+    def test_largest_uncovered_fragment_breaks_ties_by_id(self):
+        areas = {'already-covered': 100, 'a': 12, 'b': 12, 'c': 1}
+        self.assertEqual(area_priority({'a', 'c', 'b'}, areas), ('a', 12, 25))
+        self.assertIsNone(area_priority(set(), areas))
