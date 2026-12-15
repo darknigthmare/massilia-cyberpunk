@@ -29,8 +29,11 @@ test('kinds, aspect fit and district choice',()=>{
   const p=bb.fit('pub-marche-lacydon',1.19,1.37);assert(Math.abs(p.w/p.h-1.5)<1e-9&&p.w<=1.19+1e-9);
   assert.equal(bb.afficheFor('station','x'),'affiche-cellule-null');
   assert(bb.afficheFor('relais','x').startsWith('affiche-'));
-  assert.equal(bb.pubFor('port','any'),'pub-marche-lacydon');
-  assert(['pub-clinique-corniche','pub-mobilite-belvedere'].includes(bb.pubFor('corniche','s')));
+  // Each district draws a stable ad from its own pool.
+  for(const d of ['port','corniche','couronne','velours','forge','if','calanques','station']){
+    const own=bb.PUBS.filter(p=>p.district===d).map(p=>p.image);assert(own.length>=2,d);
+    assert(own.includes(bb.pubFor(d,'s')),d);
+  }
   assert.equal(bb.pubFor('forge','k'),bb.pubFor('forge','k'));
 });
 
@@ -112,5 +115,6 @@ test('pubsOnly overlays (conceptual box buildings) only carry ads',()=>{
   const list=bb.overlayBillboards(zone,[{id:'a',ring:sq(-40,0,20)},{id:'b',ring:sq(10,0,20)}],
     [{x:0,z:-4,length:120,angle:0,width:6}],()=>0,{pubsOnly:true,max:2});
   assert.equal(list.length,2);assert(list.every(b=>bb.kindOf(b.baseImage)==='pub'));
-  assert(list.every(b=>b.baseImage==='pub-cyberdeck-cortex'));
+  const couronne=bb.PUBS.filter(p=>p.district==='couronne').map(p=>p.image);
+  assert(list.every(b=>couronne.includes(b.baseImage)));
 });

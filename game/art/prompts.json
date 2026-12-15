@@ -369,6 +369,278 @@
       "district": "Station Zéro",
       "size": "1536x1024",
       "prompt": "Écran de chargement de jeu vidéo, illustration panoramique d'ambiance du district « Station Zéro » de Marseille augmentée (refuge ferroviaire de la Cellule NULL), vue au niveau de la rue, de nuit, accent #59d9d2, habitants et faction Cellule NULL visibles dans le décor. Laisser le tiers inférieur plus sombre et calme pour afficher une astuce de jeu. Aucun texte."
+    },
+    {
+      "id": "pub-bail-somatique",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité corporate glacée pour le « BAIL SOMATIQUE » de SÔMA Concessions : bras augmenté chromé tendu comme une poignée de main sous un contrat holographique, tours d'Euroméditerranée la nuit. Texte : « BAIL SOMATIQUE » et « Votre corps, notre garantie. Payez plus tard. » petit : « échéance 18 h · recouvrement amiable inclus »."
+    },
+    {
+      "id": "pub-bail-eveil",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité apaisante pour le « BAIL D'ÉVEIL » de SÔMA : rangées de capsules de sommeil bleutées dans un dortoir corporate, une dormeuse sereine, lumière douce. Texte : « BAIL D'ÉVEIL » et « Dormez. Nous gérons le reste. » petit : « renouvellement automatique chaque nuit »."
+    },
+    {
+      "id": "pub-neo-massilia-simulee",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de réalité virtuelle pour « NÉO-MASSILIA SIMULÉE » : casque neural posé sur une table, au-dessus une Marseille idéale lumineuse et propre flotte en hologramme, la vraie rue pluvieuse en arrière-plan. Texte : « NÉO-MASSILIA » et « Une ville parfaite. Sans la vôtre. » petit : « abonnement conscience · SÔMA »."
+    },
+    {
+      "id": "pub-recouvrement-amiable",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité inquiétante et souriante de « SÔMA RECOUVREMENT » : agent en uniforme gris impeccable et drone de suivi, sourire commercial, flèche lumineuse vers une ruelle. Texte : « RECOUVREMENT AMIABLE » et « Nous retrouvons toujours ce qui nous appartient. »"
+    },
+    {
+      "id": "pub-tampon-mnesique",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité pharmaceutique pour le « TAMPON MNÉSIQUE » : petite capsule ambre posée sur une tempe, souvenirs flous qui s'effacent en pixels. Texte : « TAMPON MNÉSIQUE » et « Oubliez ce qui vous ralentit. » petit : « F4 · effets secondaires : oui »."
+    },
+    {
+      "id": "pub-noyau-venus",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité institutionnelle minimaliste du « NOYAU VÉNUS », administration algorithmique des consciences : grand cercle lumineux magenta au-dessus d'une place, citoyens tranquilles. Texte : « NOYAU VÉNUS » et « L'administration qui vous écoute. Toujours. »"
+    },
+    {
+      "id": "pub-cadastre-des-corps",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Affiche administrative satirique du « CADASTRE DES CORPS » : formulaire officiel géant avec cases à cocher et numéros de lots, tampons administratifs, guichet impersonnel sous néons froids, file d'attente polie. Texte : « CADASTRE DES CORPS » et « Déclarez vos augmentations avant le 31. » petit : « tout élément non déclaré est réputé loué »."
+    },
+    {
+      "id": "pub-residence-vallon",
+      "kind": "pub",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité immobilière de luxe pour la « RÉSIDENCE VALLON » sur la Corniche : villa blanche sous dôme d'air filtré, piscine face à la mer, pluie arrêtée par le dôme. Texte : « RÉSIDENCE VALLON » et « Le mistral. Sans les autres. »"
+    },
+    {
+      "id": "pub-assurance-continuite",
+      "kind": "pub",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité d'assurance premium « ASSURANCE CONTINUITÉ » du Directoire Euromed : silhouette dorée dont la conscience est copiée chaque nuit dans un coffre lumineux. Texte : « ASSURANCE CONTINUITÉ » et « Votre mémoire, sauvegardée chaque nuit. » petit : « franchise : votre corps »."
+    },
+    {
+      "id": "pub-citoyennete-premium",
+      "kind": "pub",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité satirique « CITOYENNETÉ PREMIUM » du Directoire Euromed : carte d'électeur dorée holographique, urne élégante, sourire figé. Texte : « CITOYENNETÉ PREMIUM » et « Votre voix compte. Deux fois. »"
+    },
+    {
+      "id": "pub-securite-trame",
+      "kind": "pub",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de sécurité privée « TRAME SÉCURITÉ » : patrouille privée en armure légère devant un portail de villa, éclairage froid, aucune arme pointée. Texte : « TRAME SÉCURITÉ » et « Nous protégeons ce qui vaut la peine. » petit : « quartiers éligibles seulement »."
+    },
+    {
+      "id": "pub-peche-sans-puce",
+      "kind": "pub",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité artisanale peinte à la main pour une coopérative de pêche de Phocée Libre : pêcheuse et poissons sur un étal du Vieux-Port, caisses en bois, néons ambre. Texte : « PÊCHE DU JOUR » et « Sans puce, sans bail. » petit : « coopérative des quais »."
+    },
+    {
+      "id": "pub-navette-frioul",
+      "kind": "pub",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de transport pour la « NAVETTE LACYDON – FRIOUL » : bateau-bus électrique illuminé sur l'eau noire, îles au loin, horaires sur écran. Texte : « NAVETTE LACYDON » et « Toutes les 20 minutes, même quand le Directoire dort. »"
+    },
+    {
+      "id": "pub-radio-canebiere",
+      "kind": "pub",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de radio libre « RADIO CANEBIÈRE 88.2 » : vieux poste transistor bricolé avec antenne, collage d'affiches, ondes cyan. Texte : « RADIO CANEBIÈRE 88.2 » et « La voix des quais. Pas celle des tours. »"
+    },
+    {
+      "id": "pub-revue-velours",
+      "kind": "pub",
+      "faction": "Réseau Velours",
+      "district": "Docks de Velours",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de théâtre art déco pour « LA REVUE SOMATIQUE » du Réseau Velours : scène, rideau de velours rouge, danseurs en costumes lumineux, élégance sans nudité. Texte : « LA REVUE SOMATIQUE » et « Ce soir, ressentez pour quelqu'un d'autre. »"
+    },
+    {
+      "id": "pub-location-emotions",
+      "kind": "pub",
+      "faction": "Réseau Velours",
+      "district": "Docks de Velours",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité élégante « LOCATION D'ÉMOTIONS » du Réseau Velours : flacons de parfum contenant des lueurs colorées étiquetées « joie », « nostalgie », « courage », vitrine de luxe. Texte : « LOCATION D'ÉMOTIONS » et « À l'heure. Sans engagement. »"
+    },
+    {
+      "id": "pub-club-entrepot",
+      "kind": "pub",
+      "faction": "Réseau Velours",
+      "district": "Docks de Velours",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de club nocturne dans un entrepôt des docks : foule en contre-jour, lasers magenta et cyan, conteneurs empilés. Texte : « ENTREPÔT 7 » et « Tant que la nuit tient. » petit : « droits somatiques respectés à l'entrée »."
+    },
+    {
+      "id": "pub-protheses-reemploi",
+      "kind": "pub",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité d'atelier des Chirurgiens de Craie : main prothétique de récupération réparée avec soin sur un établi, outils, lumière chaude. Texte : « PROTHÈSES DE RÉEMPLOI » et « Seconde main. Première qualité. » petit : « Paluds · Aubagne Forge »."
+    },
+    {
+      "id": "pub-gel-somatique",
+      "kind": "pub",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de produit de soin « GEL DE RÉPARATION SOMATIQUE » : tube cyan appliqué sur une coupure qui se referme, fond d'atelier. Texte : « GEL DE RÉPARATION SOMATIQUE » et « Refermez. Repartez. » petit : « F1 »."
+    },
+    {
+      "id": "pub-desinstallation-puces",
+      "kind": "pub",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité clandestine d'atelier : « DÉSINSTALLATION DE PUCES » avec une puce SÔMA posée dans une coupelle, pince chirurgicale, néon ambre grésillant. Texte : « DÉSINSTALLATION » et « Sans questions. Sans reçu. »"
+    },
+    {
+      "id": "pub-detention-remuneree",
+      "kind": "pub",
+      "faction": "Maison d’If",
+      "district": "Prison d’If",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité administrative froide de la Maison d'If : cellule propre et blanche, horloge, compteur de dette qui diminue. Texte : « DÉTENTION RÉMUNÉRÉE » et « Purgez votre dette en heures. » petit : « Maison d'If · places disponibles »."
+    },
+    {
+      "id": "pub-voisins-vigilants",
+      "kind": "pub",
+      "faction": "Maison d’If",
+      "district": "Prison d’If",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de surveillance participative « VOISINS VIGILANTS 2.0 » : œil stylisé dans une fenêtre d'immeuble marseillais, téléphone qui signale, crédits qui tombent. Texte : « VOISINS VIGILANTS 2.0 » et « Signalez. Gagnez. Dormez tranquille. »"
+    },
+    {
+      "id": "pub-retraite-mistral",
+      "kind": "pub",
+      "faction": "Chœur du Mistral",
+      "district": "Calanques Noires",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité spirituelle et écologiste du Chœur du Mistral : calanque au crépuscule, petit groupe méditant face à la mer, aucun écran. Texte : « RETRAITE DU CHŒUR » et « Sept jours sans réseau. » petit : « Calanques Noires »."
+    },
+    {
+      "id": "pub-eau-calanques",
+      "kind": "pub",
+      "faction": "Chœur du Mistral",
+      "district": "Calanques Noires",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité pour « EAU DES CALANQUES » : bouteille de verre simple remplie d'eau claire posée sur un rocher calcaire, gouttes, mer turquoise sombre. Texte : « EAU DES CALANQUES » et « Filtrée par le Chœur. Rendue à tous. »"
+    },
+    {
+      "id": "pub-cles-null",
+      "kind": "pub",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Tract publicitaire clandestin de la Cellule NULL imprimé de travers : clé symbolique Ø, ombre humaine qui disparaît, code QR. Texte : « EFFACEZ VOTRE OMBRE » et « Clés NULL · demandez à Station Zéro. »"
+    },
+    {
+      "id": "pub-cantine-zero",
+      "kind": "pub",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité solidaire peinte sur tôle pour la « CANTINE ZÉRO » de Station Zéro : grandes marmites fumantes, tables communes sous des voûtes ferroviaires, lumières ambre. Texte : « CANTINE ZÉRO » et « Un repas. Pas de bail. »"
+    },
+    {
+      "id": "pub-cellule-neurale",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de boisson énergisante « CELLULE NEURALE » : canette lumineuse cyan avec éclairs neuronaux, coureur augmenté flou. Texte : « CELLULE NEURALE » et « +100 % de vous-même. » petit : « F3 · ne pas dépasser 4 par jour »."
+    },
+    {
+      "id": "pub-emploi-corps",
+      "kind": "pub",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité d'agence d'intérim de SÔMA « CORPS DISPONIBLES » : file de travailleurs identiques en combinaison, sourires, code-barres au poignet. Texte : « CORPS DISPONIBLES » et « Louez vos heures. Gardez vos rêves. » petit : « sous conditions »."
+    },
+    {
+      "id": "contrepub-bail-somatique",
+      "kind": "contre-pub",
+      "base": "pub-bail-somatique",
+      "faction": "Cellule NULL",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : glitch cyan, symbole Ø sur la poignée de main, slogan barré et remplacé par « Votre corps. Leur garantie. » ; ajout « LOUÉ, PAS ACHETÉ ». Effet piratage crédible et lisible."
+    },
+    {
+      "id": "contrepub-bail-eveil",
+      "kind": "contre-pub",
+      "base": "pub-bail-eveil",
+      "faction": "Cellule NULL",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : les capsules virent au rouge, slogan barré et remplacé par « Ils dorment. Vous payez. » ; ajout « RÉVEILLEZ-VOUS » en lettres cyan. Effet piratage crédible et lisible."
+    },
+    {
+      "id": "contrepub-neo-massilia-simulee",
+      "kind": "contre-pub",
+      "base": "pub-neo-massilia-simulee",
+      "faction": "Cellule NULL",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : la ville idéale se fissure en pixels, slogan barré et remplacé par « La vraie ville est dehors. » ; symbole Ø. Effet piratage crédible et lisible."
+    },
+    {
+      "id": "contrepub-residence-vallon",
+      "kind": "contre-pub",
+      "base": "pub-residence-vallon",
+      "faction": "Phocée Libre",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été recouvert par Phocée Libre : pochoirs et peinture, slogan barré et remplacé par « Le mistral est à tout le monde. » ; logo de quai et poing stylisé. Effet piratage crédible et lisible."
+    },
+    {
+      "id": "contrepub-detention-remuneree",
+      "kind": "contre-pub",
+      "base": "pub-detention-remuneree",
+      "faction": "Cellule NULL",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : barreaux superposés en glitch, slogan barré et remplacé par « Votre dette, leur profit. » ; symbole Ø. Effet piratage crédible et lisible."
+    },
+    {
+      "id": "contrepub-tampon-mnesique",
+      "kind": "contre-pub",
+      "base": "pub-tampon-mnesique",
+      "faction": "Cellule NULL",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : les souvenirs effacés reviennent en couleurs, slogan barré et remplacé par « Souvenez-vous de qui vous a loué. ». Effet piratage crédible et lisible."
     }
   ]
 }
