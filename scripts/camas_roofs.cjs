@@ -26,6 +26,7 @@ const buildings = entries.get(cell).layers.vector.featureCollection.features
 const [east, north] = geometry.centerL93;
 const v = geometry.vertices;
 const roofs = {};
+const wings = env.c.__SOMA_CENTRE_LIDAR_DATA__.wings;
 for (const {start, end, facts} of geometry.architecture71.ranges) {
   const triangles = [];
   for (let i = start * 9; i < end * 9; i += 27) {
@@ -35,13 +36,21 @@ for (const {start, end, facts} of geometry.architecture71.ranges) {
   assert.ok(triangles.length, facts.id);
   const row = roofs[facts.id] ??= {triangles: [], source: facts.heightSource,
     estimated: facts.heightQuality === 'estimated', parts: []};
-  if (facts.step78) {
+  if (facts.id === wings.id) {
+    assert.equal(cell, 'V52-MC-E05-S01');
+    assert.equal(facts.heightSource, 'estimated-lidar-roof');
+    assert.equal(facts.lidar78.wing, row.parts.length);
+    const [top, ground] = wings.parts[facts.lidar78.wing].sample;
+    assert.equal(facts.baseAltitudeNGFMeters, ground/10);
+    assert.equal(facts.heightMeters, (top-ground)/10);
+  } else if (facts.step78) {
     assert.equal(facts.id, env.c.__SOMA_ROME_PARTIAL_DATA__.step.id);
     assert.equal(row.parts.length, facts.step78.level);
     assert.ok(row.parts.length < 2);
   } else assert.ok(!row.parts.length || facts.ign78?.parts === 6, facts.id);
   assert.equal(row.source, facts.heightSource);
-  row.parts.push({height: facts.heightMeters, base: facts.baseAltitudeNGFMeters, ign: facts.ign78?.id});
+  row.parts.push({height: facts.heightMeters, base: facts.baseAltitudeNGFMeters,
+    ign: facts.ign78?.id, wing: facts.lidar78?.wing});
   row.triangles.push(...triangles);
 }
 assert.deepEqual(Object.keys(roofs).sort(), buildings.sort());
@@ -54,5 +63,6 @@ if (cell === 'V52-MC-E05-S01') {
   const volumes = roofs['osm/way/68983397'].parts;
   assert.equal(volumes.length, 6);
   assert.equal(new Set(volumes.map(p => p.ign)).size, 6);
+  assert.deepEqual(roofs[wings.id].parts.map(p => p.wing), [0, 1]);
 }
 process.stdout.write(JSON.stringify({cell, bounds: target.boundsL93, roofs, source: manifest.source.sha256}));

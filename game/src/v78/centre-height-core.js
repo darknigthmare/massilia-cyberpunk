@@ -38,6 +38,13 @@
       return step.surfaces.map((surface, level) =>
         ({surface, level, mesh: step.tiles[record.cellId][level]}));
     }
+    const wings = lidar.wings;
+    if (id === wings.id && record.cellId === 'V52-MC-E05-S01' &&
+        p['soma:geometry_sha256'] === wings.geometrySHA256 && p.building === 'apartments' &&
+        String(p['building:levels']) === '3' && String(p['roof:levels']) === '1' &&
+        p.wall == null && p.min_height == null && p['building:min_level'] == null &&
+        p.layer == null && p.location == null)
+      return wings.parts.map((part, wing) => ({...part, wing}));
     const volumes = lidar.volumes;
     if (id === volumes.id && record.cellId === 'V52-MC-E05-S01' &&
         p['soma:geometry_sha256'] === volumes.geometrySHA256 &&
@@ -61,6 +68,10 @@
       if (!extra.mesh.interiorWallsL93.some(([u, v]) => same(u, a) && same(v, b))) return null;
       // Only the upper side emits the exposed riser. The lower plane is level.
       return surfaceTop(hints.step.surfaces[1-extra.level], ...a);
+    }
+    if (extra?.sample) {
+      if (!extra.mesh.interiorWallsL93.some(([u, v]) => same(u, a) && same(v, b))) return null;
+      return lidar.wings.parts[1-extra.wing].sample[0] / 10;
     }
     for (const part of lidar.volumes.parts)
       if (part.mesh.interiorWallsL93.some(([u, v]) => same(u, b) && same(v, a)))
@@ -163,7 +174,7 @@
     if (id === 'osm/way/1323220765' && p.building === 'kiosk' &&
         p.craft === 'key_cutter' && !p.wall && p['building:levels'] == null)
       return {...dimension, height: 2.8, heightSource: 'estimated-nearby-kiosk'};
-    const roof = lidar.roofs[id] || lidar.annexes[id];
+    const roof = extra?.sample || lidar.roofs[id] || lidar.annexes[id];
     if (roof) {
       const [top, ground] = roof;
       const height = (top - ground) / 10;
@@ -193,7 +204,7 @@
       facts.step78 = {level: extra.level, ...extra.surface, centre: hints.step.centre,
         checked: hints.step.bands.reduce((sum, b) => sum+b.within30cm, 0),
         total: hints.step.buildingPoints};
-    } else if (extra) {
+    } else if (extra && !extra.sample) {
       facts.ign78 = {id: extra.ignId, iou: extra.iou ?? lidar.volumes.iou,
         parts: extra.mesh ? lidar.volumes.parts.length : 1};
       const registration = ign.registration[facts.id];
@@ -210,10 +221,11 @@
       }
     } else if (facts.heightSource === 'estimated-lidar-roof') {
       const small = lidar.annexes[facts.id];
-      const [top, , points, used, total, spread] = small || lidar.roofs[facts.id];
+      const [top, , points, used, total, spread] = extra?.sample || small || lidar.roofs[facts.id];
       facts.baseQuality = 'derived-lidar-dtm';
       facts.lidar78 = {class: 6, points, topNGF: top/10, spread: spread/10,
         coverage: small ? used : Math.round(100*used/total), direct: !!small};
+      if (extra?.sample) facts.lidar78.wing = extra.wing;
       const gable = lidar.gables[facts.id];
       const plane = gable || lidar.profiles[facts.id];
       if (plane) {

@@ -146,6 +146,9 @@ async function scenario(t){
     await page.waitForFunction(()=>!document.getElementById('vehicleHud').classList.contains('on'));
     const view=await vehicleLayout(page);
     assert.deepEqual(view.displayed,['.weapon','.stats','#v45-route']);assert.equal(view.speeds,0);
+    const bottom=await page.evaluate(()=>Math.max(...Array.from(
+      document.querySelectorAll('#v72-hud-layout .v72-hud-slot'),el=>el.getBoundingClientRect().bottom)));
+    assert(bottom<=view.height-8, 'HUD crosses the 8px safe inset at '+bottom);
     await shot('checkpoint-dismount');return view;
   });
   await step('reboard-and-turn-around-at-the-indicated-exit',async()=>{

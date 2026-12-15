@@ -39,6 +39,15 @@ test('new tables bind to the same cells and have disjoint sources', () => {
   assert.equal(ids.size, 3640);
   for (const part of lidar.volumes.parts) assert.ok(!ids.has(part.ignId));
   assert.equal(Object.keys(roofs).length, 8241);
+  const wings = lidar.wings;
+  assert.equal(wings.id, 'osm/way/68991485');
+  assert.ok(!roofs[wings.id] && !ign.eaves[wings.id] && !lidar.shelters[wings.id]);
+  assert.equal(wings.parts.length, 2);
+  for (const {mesh, sample: [top, ground, points, used, total, spread]} of wings.parts) {
+    assert.equal(mesh.interiorWallsL93.length, 1);
+    assert.ok(top > ground && used >= 100 && used >= .9*total && used <= total);
+    assert.ok(points >= 2*used && spread <= 20);
+  }
   assert.equal(Object.keys(ign.registration).length, 13);
   assert.equal(Object.keys(lidar.annexes).length, 299);
   assert.equal(Object.keys(lidar.profiles).length, 371);
@@ -65,8 +74,8 @@ test('new tables bind to the same cells and have disjoint sources', () => {
     }
     assert.ok(gable.low < gable.high && gable.high <= base / 10 + 150);
   }
-  assert.equal(horizontal, 958);
-  assert.equal(tilted, 95);
+  assert.equal(horizontal, 1028);
+  assert.equal(tilted, 108);
   for (const [id, profile] of Object.entries(lidar.profiles)) {
     assert.ok(lidar.roofs[id] && profile.low < profile.high && profile.heldP95 <= .18);
   }
@@ -89,7 +98,7 @@ test('Camas preserves matched eaves, detects the new sources and uses the actual
     assert.equal(facts.architecturalOneToOneCertified, false);
     assert.equal(facts.roof.surveyed, false);
     if (!observed.has(key)) bySource[facts.heightSource] = (bySource[facts.heightSource] || 0) + 1;
-    else assert.equal(key, lidar.volumes.id);
+    else assert.ok(key === lidar.volumes.id || key === lidar.wings.id);
     observed.set(key, facts);
     if (facts.ign78) {
       assert.equal(prior.heightQuality, 'estimated');
@@ -107,7 +116,8 @@ test('Camas preserves matched eaves, detects the new sources and uses the actual
       assert.equal(facts.heightKind, 'eaves');
       assert.equal(facts.roof.quality, 'unsurveyed-eaves-approximation');
     } else if (facts.lidar78) {
-      const [top, ground, points] = roofs[key];
+      const [top, ground, points] = key === lidar.wings.id
+        ? lidar.wings.parts[facts.lidar78.wing].sample : roofs[key];
       assert.equal(facts.lidar78.points, points);
       assert.equal(facts.heightQuality, 'estimated');
       assert.equal(facts.baseQuality, 'derived-lidar-dtm');
@@ -151,9 +161,10 @@ test('Camas preserves matched eaves, detects the new sources and uses the actual
     assert.ok(top >= 3);
   }
   assert.equal(volumes.size, 6);
+  checkCamasWings(current, source.entries[0].layers.vector);
   assert.deepEqual(bySource, {
-    'ign-bdtopo-height': 465, 'estimated-local-levels': 1, 'estimated-local-area': 30,
-    'estimated-lidar-roof': 48, 'estimated-lidar-shelter': 4,
+    'ign-bdtopo-height': 465, 'estimated-local-area': 30,
+    'estimated-lidar-roof': 49, 'estimated-lidar-shelter': 4,
   });
   assert.equal(current.counts.buildings, 548);
   assert.equal(current.counts.ignHeightBuildings, 465);
@@ -168,6 +179,71 @@ test('Camas preserves matched eaves, detects the new sources and uses the actual
     assert.equal(facts.baseAltitudeNGFMeters, left.baseAltitudeNGFMeters);
     assert.equal(facts.heightMeters, left.heightMeters);
     assert.equal(facts.heightSource, left.heightSource);
+  }
+});
+
+// The inferred partition is internal to a single OSM apartment building.
+// Each part gets its own datum and median. Only the higher roof closes the join.
+function checkCamasWings(tile, record) {
+  const {id, parts, geometrySHA256} = lidar.wings;
+  const p = record.featureCollection.features.find(f => f.id === id).properties;
+  assert.equal(geometrySHA256, p['soma:geometry_sha256']);
+  const ranges = tile.architecture71.ranges.filter(r => r.facts.id === id);
+  assert.equal(ranges.length, 2);
+  const [join] = parts[0].mesh.interiorWallsL93;
+  assert.deepEqual(parts[1].mesh.interiorWallsL93[0], join.slice().reverse());
+  const roof = new Set(), riser = new Set(), v = tile.vertices;
+  let faces = 0, totalArea = 0;
+  for (const [wing, {facts, start, end}] of ranges.entries()) {
+    const {mesh, sample: [top, base, , used, total]} = parts[wing];
+    assert.equal(facts.heightSource, 'estimated-lidar-roof');
+    assert.equal(facts.lidar78.wing, wing);
+    assert.equal(facts.lidar78.class, 6);
+    assert.equal(facts.lidar78.coverage, Math.round(100*used/total));
+    assert.ok(!facts.lidar78.plane && !facts.ign78 && !facts.step78);
+    assert.equal(top/10, wing ? 39.5 : 45.6);
+    assert.equal(base/10, wing ? 33.1 : 33.8);
+    let area = 0;
+    for (let i = start*9; i < end*9; i += 27) {
+      const keys = [i, i+9, i+18].map(j => {
+        const e = tile.centerL93[0] + v[j], n = tile.centerL93[1] - v[j+2];
+        const endpoint = join.findIndex(([x,y]) => Math.hypot(e-x, n-y) < .00002);
+        return endpoint < 0 ? null : endpoint + '/' + v[j+1].toFixed(4);
+      });
+      if (v[i+4] > .8) {
+        for (const key of keys) if (key) roof.add(key);
+        area += Math.abs((v[i+9]-v[i])*(v[i+20]-v[i+2]) - (v[i+18]-v[i])*(v[i+11]-v[i+2])) / 2;
+      } else if (keys.every(Boolean)) {
+        assert.equal(wing, 0);
+        for (const key of keys) riser.add(key);
+        faces++;
+      }
+    }
+    assert.ok(Math.abs(area-mesh.areaM2) < .005);
+    totalArea += area;
+  }
+  assert.ok(Math.abs(totalArea-p['soma:mesh53'][0].areaM2) < .005);
+  assert.equal(faces, 2);
+  assert.equal(roof.size, 4);
+  assert.deepEqual(riser, roof);
+}
+
+test('Camas wing medians require the original tags, cell and geometry', () => {
+  const {adjust, references} = env.c.__SOMA_CENTRE_HEIGHTS__;
+  const record = H.installed([target], world).entries[0].layers.vector;
+  const p = record.featureCollection.features.find(f => f.id === lidar.wings.id).properties;
+  const parts = references(record, p);
+  assert.equal(parts.length, 2);
+  for (const change of [{height: '4'}, {'roof:height': '1'}, {'roof:shape': 'flat'},
+                        {'building:levels': '2'}, {'roof:levels': '2'}, {building: 'yes'},
+                        {min_height: '1'}, {wall: 'no'}, {'soma:geometry_sha256': 'stale'},
+                        {'building:part': 'yes'}])
+    assert.equal(references(record, {...p, ...change}), null);
+  assert.equal(references({...record, contentSHA256: 'stale'}, p), null);
+  assert.equal(references({...record, cellId: hints.cell, contentSHA256: data.cells[hints.cell]}, p), null);
+  for (const heightSource of ['osm-height', 'ign-bdtopo-height']) {
+    const measured = {...env.F.dimension(p, 8), heightSource};
+    for (const part of parts) assert.equal(adjust(record, p, measured, part), measured);
   }
 });
 

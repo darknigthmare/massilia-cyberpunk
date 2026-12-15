@@ -105,6 +105,16 @@ def viewer_sources(ign, cells, manifest, commit=None):
     eaves = set(direct['eaves'])
     split = {lidar['volumes']['id']}
     roofs = set(lidar['roofs']) | set(lidar['annexes'])
+    # Earlier revisions stored only single-median roofs and the Rome step.
+    if 'wings' in lidar:
+        pair = lidar['wings']
+        parts = pair['parts']
+        if (pair['id'] in roofs or len(parts) != 2 or
+                {k for k, rows in cells.items() if pair['id'] in rows} != {'V52-MC-E05-S01'} or
+                any(a[3] < max(100, .9*a[4]) or a[5] > 20 for a in (p['sample'] for p in parts)) or
+                parts[0]['sample'][0] - parts[1]['sample'][0] < 40):
+            raise ValueError('Estimation des deux volumes du Camas incomplète')
+        roofs.add(pair['id'])
     shelters = set(lidar['shelters'])
     partial = set(hints['partial'])
     step = hints['step']
@@ -130,13 +140,26 @@ def viewer_sources(ign, cells, manifest, commit=None):
 
 def progress(label, previous, current, previous_size, size):
     """Use each version’s own denominator. Count replacements even at net zero."""
-    def rate(keys, count):
-        return f'{len(keys)}/{count} ({len(keys)/count:.2%})' if count else 'non mesurable'
+    change = 100*(len(current)/size-len(previous)/previous_size) if previous_size and size else None
+    digits = 4 if change and abs(change) < .005 else 2
 
-    delta = (f'{100*(len(current)/size-len(previous)/previous_size):+.2f} pt'
-             if previous_size and size else 'écart non mesurable')
+    def rate(keys, count):
+        return f'{len(keys)}/{count} ({len(keys)/count:.{digits}%})' if count else 'non mesurable'
+
+    delta = f'{change:+.{digits}f} pt' if change is not None else 'écart non mesurable'
     return (f'{label} — {rate(previous, previous_size)} → {rate(current, size)}, {delta}, '
             f'+{len(current-previous)} / −{len(previous-current)} objets')
+
+
+def area_progress(previous, current, areas):
+    """Compare clipped footprints on one fixed inventory, including losses."""
+    total = sum(areas.values())
+    if not total:
+        return 'Surface non mesurable'
+    before = sum(value for key, value in areas.items() if key in previous)
+    after = sum(value for key, value in areas.items() if key in current)
+    return (f'Surface couverte {before/total:.3%} → {after/total:.3%} '
+            f'({after-before:+.2f} m²), reste {total-after:.2f} m²')
 
 
 def area_priority(missing, areas):
@@ -162,11 +185,13 @@ def report(root, compare=None):
         previous = ign | old | old_roofs
         print(f'Comparaison avec {commit} · tables du survol sur le même inventaire')
         print(progress('Hauteurs du centre', previous, current, total, total))
+        print('  ' + area_progress(previous, current, areas))
         print(progress('Pentes parmi les toits LiDAR', old_slopes | old_gables | old_step,
                        slopes | gables | stepped, len(old_roofs), len(roofs)))
         print(f'Indices partiels hors couverture — {len(old_partial)} → {len(partial)}')
         for _, name, size, _ in priorities(cells, current)[:3]:
             print(progress(name, previous & cells[name], current & cells[name], size, size))
+            print('  ' + area_progress(previous, current, cell_areas[name]))
     print(f"Centre embarqué — {len(manifest['tiles'])} cellules, "
           f"{manifest['coverage']['areaOfCellsKm2']} km²")
     print(f"Égouts v0.69 — {len(ign)}/{total} ({len(ign)/total:.2%}), "

@@ -52,6 +52,13 @@ def patch_vehicle_rendering(body):
         'keep the vehicle in view while the pursuit camera is closer')
 
 
+def patch_world(body):
+    body = once(body, 'tryVehicleSeam:v44TryVehicleSeam,',
+                'tryVehicleSeam:v44TryVehicleSeam,get vehicleSeamDelay(){return v44SeamCooldown},',
+                'expose the existing transition delay read-only for driving directions')
+    return patch_vehicle_rendering(body)
+
+
 def patch_html(html, scripts):
     if MARKER in html:
         raise ValueError('Missions v78 déjà appliquées.')
@@ -60,7 +67,7 @@ def patch_html(html, scripts):
     runtime = scripts.get(MODULES[0])
     if not isinstance(runtime, str) or not runtime.strip() or '</script' in runtime.lower():
         raise ValueError('Module missions v78 invalide.')
-    html = rewrite_script(html, 'soma-v44-world', patch_vehicle_rendering)
+    html = rewrite_script(html, 'soma-v44-world', patch_world)
     return rewrite_script(html, 'soma-v45-city', lambda body: patch_city(body, runtime))
 
 

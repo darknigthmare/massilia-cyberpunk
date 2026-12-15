@@ -97,20 +97,35 @@ function v78ReturnGate45(p){
 function v78GateHint45(car,gate,missed){
   if(!gate?.v44VehiclePassable||gate.v53LegalTravel===false||!Number.isFinite(car.heading))return '';
   const radius=Math.max(4.4,(vehicleSpec(car).length||4)*.72+2);
-  if(!(Math.hypot(car.x-gate.x,car.z-gate.z)<=radius))return '';
+  const delay=window.__SOMA_V44__?.vehicleSeamDelay;
+  // For a return through the same gate keep the warning in view while
+  // braking, even when the bike coasts beyond the crossing radius.
+  const waiting=!missed&&delay>0&&Number.isFinite(delay);
+  // Subtracting a portal position from its 4.4 m arrival can round up a
+  // few ulps. Stabilise only the display at that shared boundary.
+  if(!(Math.hypot(car.x-gate.x,car.z-gate.z)<=radius+(waiting?4:1e-8)))return '';
   const nearest=v78Closest45(zone.portals,car,p=>p.v44VehiclePassable&&p.v53LegalTravel!==false);
   if(nearest!==gate)return '';
   const out={N:Math.PI,S:0,W:-Math.PI/2,E:Math.PI/2}[gate.side];
   if(!Number.isFinite(out))return '';
-  const delta=out-car.heading-(car.speed<0?Math.PI:0),dot=Math.cos(delta);
+  const delta=out-car.heading,forward=Math.cos(delta);
   let cue;
-  if(dot<.45){
-    cue=dot<-.92?'↶ Faire demi-tour':Math.sin(delta)>0?'→ Orienter à droite':'← Orienter à gauche';
-  }else if(Math.abs(car.speed||0)<.35){
-    cue=car.speed<0?'↓ Reculer doucement':'↑ Avancer doucement';
-  }else cue='↑ Garder ce cap';
+  // A return through the same gate can require a gear change with no
+  // steering. Distinguish the nose of the vehicle from its current motion.
+  if(waiting){
+    cue=Math.abs(car.speed||0)<.05?'Rester à l’arrêt':forward>=.45?'Freiner puis avancer':
+      forward<-.92?'Freiner puis reculer':'Freiner';
+  }else if(forward>=.45){
+    cue=car.speed<0?'↑ Repartir en marche avant':car.speed>=.35?'↑ Garder ce cap':'↑ Avancer doucement';
+  }else if(forward<=-.45&&car.speed<0){
+    cue=car.speed<=-.35?'↓ Garder ce cap en reculant':'↓ Reculer doucement';
+  }else if(forward<-.92&&!missed){
+    cue=car.speed>0?'↓ Freiner puis reculer':'↓ Reculer doucement';
+  }else cue=forward<-.92?'↶ Faire demi-tour':Math.sin(delta)>0?'→ Orienter à droite':'← Orienter à gauche';
   const task=missed?'Sortir puis revenir ici au volant':v78GPSText45(V45.route.label);
-  return `<small>${missed?'RETOUR REQUIS':'ITINÉRAIRE'} · Sortie ${v78GPSText45(gate.code)}</small><b>${cue}</b><span>${task}</span>`;
+  const status=waiting?'Attendre '+(Math.ceil(delay*10)/10).toFixed(1).replace('.',',')+' s':
+    missed?'RETOUR REQUIS':'ITINÉRAIRE';
+  return `<small>${status} · Sortie ${v78GPSText45(gate.code)}</small><b>${cue}</b><span>${task}</span>`;
 }
 function v78DriveGuidance45(info){
   if(!v78TrackedDrive45()||V45.route.path[0]!==zone.id)return '';
@@ -173,6 +188,15 @@ function v78VehicleLayout45(){
     #v72-hud-layout #v44-vehicle-hud .v44-vehicle-copy {min-width:0;gap:2px;}
     #v72-hud-layout #v44-vehicle-hud .v44-vehicle-copy strong {font-size:11px;}
     #v72-hud-layout #v45-fleet-hud {padding:6px 10px;}
+    /* A wrapped objective can push the lower row off a 720p viewport
+       when the player gets off the bike. Trim the empty middle row first. */
+    @media (max-height:800px) {
+      body.soma-v72 #v72-hud-layout:has(#v45-route:not([hidden])) {
+        grid-template-rows:auto auto minmax(4px,1fr) auto auto;
+        row-gap:4px;
+      }
+      body.soma-v72 #v72-hud-layout:has(#v45-route:not([hidden])) .v72-hud-slot {gap:4px;}
+    }
     #v72-hud-layout [data-v72-hud-slot="combat"]:has(#vehicleHud.on) #v45-fleet-hud b {display:none;}
   `;
   document.head.appendChild(style);

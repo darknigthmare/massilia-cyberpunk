@@ -20,11 +20,19 @@ class Missions78PatchTests(unittest.TestCase):
         cls.scripts = {name: (GAME / 'src/v78' / (name + '.js')).read_text(encoding='utf-8')
                        for name in M.MODULES}
 
-    def test_only_city_and_chase_camera_change_and_parent_file_is_untouched(self):
+    def test_only_city_chase_camera_and_read_only_delay_change_and_parent_file_is_untouched(self):
         output = M.patch_html(self.parent, self.scripts)
         old_body = re.search(r'<script\b[^>]*id="soma-v45-city"[^>]*>([\s\S]*?)</script>', self.parent)[1]
         recovered = rewrite_script(output, 'soma-v45-city', lambda _: old_body)
-        # Nothing outside the existing vehicle camera expression may differ in world44.
+        # World44 exposes the existing delay without changing the clock or transition.
+        getter = 'get vehicleSeamDelay(){return v44SeamCooldown},'
+        anchor = 'tryVehicleSeam:v44TryVehicleSeam,'
+        self.assertEqual(recovered.count(anchor + getter), 1)
+        recovered = recovered.replace(anchor + getter, anchor)
+        for replacement in ('', anchor + anchor):
+            with self.assertRaises(ValueError):
+                M.patch_html(self.parent.replace(anchor, replacement), self.scripts)
+        # No other change outside the existing vehicle camera expression.
         start, end = 'function v44InstallVehicleRendering()', 'function v44NextSeam()'
         def split(text):
             left, section = text.split(start)

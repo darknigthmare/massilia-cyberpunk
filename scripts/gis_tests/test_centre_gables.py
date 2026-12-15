@@ -11,7 +11,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from centre_gables import fit_gable
+from centre_gables import _gradient_axis, fit_gable
 from centre_lidar import export_gable_errors
 
 
@@ -25,6 +25,35 @@ TILTED = 39 - .30*np.abs(X - EAST) + .092*(X - EAST) + .032*(Y - NORTH)
 
 
 class GableTests(unittest.TestCase):
+    def test_neighbour_gradients_recover_a_narrow_roof_in_all_spatial_folds(self):
+        # Three rows of half-metre cells. The high curvature of a quadratic
+        # fitted across the short axis can obscure the real ridge direction.
+        outline = shapely.box(EAST - 9, NORTH - 1.75, EAST + 9, NORTH + 1.75)
+        east, north = np.mgrid[-16:17, -1:2]*.5
+        x, y = EAST + east.ravel(), NORTH + north.ravel()
+        z = 33 - np.abs(.30*(x - EAST) + .01*(y - NORTH))
+        errors = []
+        profile = fit_gable(outline, x, y, z, 10, errors=errors)
+        self.assertEqual(profile, dict(east=EAST, north=NORTH, altitude=33.,
+                                       dx=.30, dy=.01, low=30.28, high=33., heldP95=0.))
+        self.assertEqual(errors[0], 99)
+        self.assertAlmostEqual(errors[2], 0.)
+        self.assertEqual(fit_gable(outline, x[::-1], y[::-1], z[::-1], 10), profile)
+        folds = (x//2 % 2) + 2*(y//2 % 2)
+        for i in range(4):
+            self.assertIsNone(fit_gable(outline, x, y, z + .20*(folds == i), 10))
+
+    def test_gradient_axis_requires_distinct_adjacent_cells_and_directional_variance(self):
+        axis = _gradient_axis(X, Y, ROOF)
+        self.assertGreater(abs(axis @ np.array([.28, .084])) / np.hypot(.28, .084), .99)
+        self.assertIsNone(_gradient_axis(X*2, Y*2, ROOF))
+        self.assertIsNone(_gradient_axis(X + (X == EAST)*.01, Y, ROOF))
+        self.assertIsNone(_gradient_axis(np.append(X, X[0]), np.append(Y, Y[0]),
+                                          np.append(ROOF, ROOF[0])))
+        self.assertIsNone(_gradient_axis(X, Y, 39 - .3*(X - EAST)))
+        # A pyramid has no unique pair of opposing slopes on the full grid.
+        self.assertIsNone(_gradient_axis(X, Y, 39 - .3*(abs(X - EAST) + abs(Y - NORTH))))
+
     def test_off_centre_rotated_gable_and_sample_order(self):
         profile = fit_gable(FOOTPRINT, X, Y, ROOF, 22)
         self.assertEqual(profile, dict(east=893568.229, north=6246150.069, altitude=39.,

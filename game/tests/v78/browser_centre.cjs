@@ -13,7 +13,8 @@ const witnesses = [
   ['68970423', 894138.483, 6247135.002, 51.300, 'estimated-lidar-roof', 'Pan estimé par LiDAR'],
   ['68984342', 894105.326, 6247121.411, 56.100, 'estimated-lidar-roof', 'Surface LiDAR'],
   ['68963766', 894123.215, 6247124.055, 34.900, 'estimated-lidar-roof', 'Enveloppe des points'],
-  ['68991485', 894105.444, 6247078.704, 47.658, 'estimated-local-levels', 'Estimation selon les niveaux'],
+  ['68991485', 894105.444, 6247078.704, 45.600, 'estimated-lidar-roof', 'Corps principal'],
+  ['68991485', 894114, 6247093.6, 39.500, 'estimated-lidar-roof', 'Aile basse'],
   ['68989052', 894134.768, 6247134.185, 41.445, 'estimated-local-area', 'Estimation selon la surface'],
   ['605285332', 894279.044, 6246959.636, 34.470, 'estimated-lidar-shelter', 'classe 5'],
   ['69127801', 893556.617, 6245968.635, 42.100, 'ign-bdtopo-height', 'Recalage local', 'V52-MC-E02-S05'],
@@ -43,7 +44,7 @@ run({
       return page.evaluate(() => window.__SOMA_METRO_VIEWER__.snapshot().mode);
     });
     for (const [id, east, north, top, source, label, cell = 'V52-MC-E05-S01'] of witnesses) {
-      const suffix = id === '68983397' ? '-' + label : id === '69141487' ? '-' + (top < 22 ? 'bas' : 'haut') : '';
+      const suffix = id === '68983397' ? '-' + label : id === '68991485' ? (top > 42 ? '-haut' : '-bas') : id === '69141487' ? '-' + (top < 22 ? 'bas' : 'haut') : '';
       await step('inspect-osm-way-' + id + suffix, async () => {
         const pose = [east, north - 40 / Math.tan(1.5), top + 40];
         assert(await page.evaluate(p => window.__SOMA_METRO_VIEWER__.teleportMetric(...p), pose));

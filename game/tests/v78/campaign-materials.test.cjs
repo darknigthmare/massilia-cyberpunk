@@ -135,15 +135,18 @@ test('each stone reads the same wrapped texel as the original centre sample, eve
 });
 
 test('the wall fast path starts beyond every faded contribution and keeps derivatives before branching',()=>{
-  const branch=M.fragment.indexOf('if (rise>max(1.25,0.825+aa))');
+  const branch=M.fragment.indexOf('if (rise>max(1.25,0.834+aa))');
   const derivative=M.fragment.indexOf('vec2 width=fwidth(uv)');
   assert.ok(derivative>0 && derivative<branch);
   assert.match(M.fragment,/if \(size>=0\.42\) return 0\.0;/);
   assert.match(M.fragment,/float visible=1\.0-smoothstep\(0\.13,0\.42,size\)/);
-  assert.match(M.fragment,/base>0\.0\?joints78\(uv,width\):0\.0/);
+  assert.match(M.fragment,/base>0\.0\?limestone78\(uv,width,render,runoff\):vec3\(0\.0\)/);
   for (const aa of [.005,.1,.45,1,3]) {
-    const rise=Math.max(1.25,.825+aa)+.0001;
-    assert.ok(rise>=.78+aa && Math.abs(rise-.8)>=.025+aa && rise>=1.25);
+    const rise=Math.max(1.25,.834+aa)+.0001;
+    assert.ok(rise>=.78+aa && rise>=1.25);
+    for (const [centre,end] of [[.751,.067],[.799,.034],[.821,.013]]) {
+      assert.ok(Math.abs(rise-centre)>=end+aa);
+    }
   }
 });
 
@@ -171,4 +174,35 @@ test('rain uses the shared filtered field and view direction without moving pool
   const mask=shader.slice(shader.indexOf('float basins='),shader.indexOf('float edge='));
   assert.match(mask,/world/);
   assert.doesNotMatch(mask,/eye|reflected|uCam|grazing/);
+});
+
+test('limestone courses use metre-scale edges and keep the original wall sampling budget',()=>{
+  const stone=M.fragment.slice(M.fragment.indexOf('vec3 limestone78('),M.fragment.indexOf('vec3 rain78('));
+  const wall=M.fragment.slice(M.fragment.indexOf('if (vFinish78==8.0)'),M.fragment.indexOf('float grit=noise78(world'));
+  assert.match(wall,/vec2\(wall.x\/0.68,rise\/0.26\)/);
+  assert.match(stone,/\(0.5-abs\(face\)\)\*vec2\(0.68,0.26\)/);
+  assert.equal((wall.match(/noise78\(/g)||[]).length,3);
+  assert.equal((stone.match(/\bstone78\(/g)||[]).length,1);
+  assert.equal((M.fragment.match(/texelFetch\(/g)||[]).length,1);
+  assert.doesNotMatch(stone+wall,/gl_FragCoord|gl_FragDepth|uTime|uCam|uWet/);
+  // At the same physical setback the mitre must not favour the longer side.
+  for(const setback of [.005,.011,.025]) {
+    const edge=(size,d)=>(.5-Math.abs(d/size-.5))*size;
+    assert.ok(Math.abs(edge(.68,setback)-edge(.26,.26-setback))<1e-12);
+  }
+});
+
+test('subpixel wall joints fade out and raised walls stay clear of ground weathering',()=>{
+  const shader=M.fragment.slice(M.fragment.indexOf('vec3 limestone78('),M.fragment.indexOf('vec3 rain78('));
+  assert.ok(shader.indexOf('if (size>=0.42) return vec3(0.0)')>=0);
+  assert.match(shader,/1\.0-smoothstep\(0\.13,0\.42,size\)/);
+  assert.match(M.fragment,/profile=1\.0-smoothstep\(0\.04,0\.18,aa\)/);
+  const z=cell(),v=[],r=renderer();
+  for(const tags of [{},{min_height:'2.0'}]){
+    const start=append(v,[5,5,11,11,11,5]);M.wall(z,v,start,tags);
+  }
+  z.static=new Float32Array(v);M.finish(z);M.upload(r,z.static);
+  const rises=[...r.gl.bytes].map(b=>(b-8)*.5);
+  assert.equal(Math.min(...rises.slice(0,6)),0);
+  assert.ok(rises.slice(6).every(h=>h>=2));
 });

@@ -242,6 +242,7 @@ def eligible(tags):
 def derive(cache, download, wfs_cache, *, gable_errors=None):
     from camas_canopies import derive_canopies
     from camas_volumes import derive_volumes
+    from camas_wings import WAY as wing_id, derive_wings
     from centre_eaves import OUTPUT as eaves_file, inventory, match
 
     manifest, cells, fragments, native, protected, occupied = inventory()
@@ -273,6 +274,9 @@ def derive(cache, download, wfs_cache, *, gable_errors=None):
         # with the declared storey count. OSM explicit heights are excluded.
         if row and (not levels or 2.1 * levels <= (row[0]-row[1])/10 <= 5 * levels + 3):
             roofs[key] = row
+    if wing_id not in candidates or wing_id in roofs or len(fragments[wing_id]) != 1:
+        raise ValueError('Unexpected coverage for Camas wings')
+    wings = derive_wings(grid, candidates[wing_id], fragments[wing_id][0])
     profiles = {k: v for k, v in profiles.items() if k in roofs}
     gables = {k: v for k, v in gables.items() if k in roofs}
     annexes = points.measure({k: v for k, v in small.items() if k not in roofs}, grid.ground)
@@ -281,7 +285,7 @@ def derive(cache, download, wfs_cache, *, gable_errors=None):
         print(name, len(group), 'Camas', len(camas.intersection(group)))
     return {'pbf': PBF, 'sourcesSHA256': sha(SOURCES), 'eavesProof': proof,
             'roofs': roofs, 'annexes': annexes, 'profiles': profiles, 'gables': gables,
-            'shelters': shelters, 'volumes': volumes}
+            'shelters': shelters, 'volumes': volumes, 'wings': wings}
 
 
 def publish(data, write):

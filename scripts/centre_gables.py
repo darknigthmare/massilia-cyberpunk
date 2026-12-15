@@ -5,7 +5,40 @@ valid terrain and at least 90% usable cells before testing roof profiles.
 """
 import numpy as np
 import shapely
+
 from centre_planes import refine_profile
+
+
+def _gradient_axis(x, y, z):
+    """Find the cross-ridge direction from neighbouring half-metre cells.
+
+    The two planes share the same gradient along the ridge. Their gradient
+    difference is perpendicular to it, even when their pitches differ.
+    Use only complete east/north stencils in the current training set.
+    """
+    cells = 2 * np.column_stack((x - x.min(), y - y.min()))
+    if np.max(np.abs(cells - np.rint(cells))) > 1.e-6:
+        return None
+    east, north = np.rint(cells).astype(np.int64).T
+    # A guard column prevents the east neighbour from wrapping to a new row.
+    width = east.max() + 2
+    index = east + width*north
+    order = np.argsort(index)
+    keys = index[order]
+    if np.any(np.diff(keys) == 0):
+        return None
+    neighbours = keys[:, None] + [1, width]
+    positions = np.searchsorted(keys, neighbours)
+    present = np.all(positions < len(keys), axis=1)
+    present[present] &= np.all(keys[positions[present]] == neighbours[present], axis=1)
+    if present.sum() < max(20, .20*len(z)):
+        return None
+    levels = z[order]
+    gradients = 2 * (levels[positions[present]] - levels[present, None])
+    variance, axes = np.linalg.eigh(np.cov(gradients.T))
+    if variance[1] < .005 or variance[0] > .40*variance[1]:
+        return None
+    return axes[:, 1]
 
 
 def _solve(x, y, z):
@@ -17,9 +50,18 @@ def _solve(x, y, z):
     if rank < 6:
         return None
     curvature, axes = np.linalg.eigh([[q[0], q[1]], [q[1], q[2]]])
-    if curvature[0] >= -.001 or abs(curvature[1]) > -.5 * curvature[0]:
-        return None
-    across = terms[:, 3:5] @ axes[:, 0]
+    if curvature[0] < -.001 and abs(curvature[1]) <= -.5 * curvature[0]:
+        result = _from_axis(terms, z, axes[:, 0])
+        if result is not None:
+            return result
+    # A narrow footprint or a missing group of blocks can distort quadratic
+    # curvature. Retry the same solver and quality checks with a local seed.
+    axis = _gradient_axis(x, y, z)
+    return None if axis is None else _from_axis(terms, z, axis)
+
+
+def _from_axis(terms, z, axis):
+    across = terms[:, 3:5] @ axis
     high = z >= np.percentile(z, 90)
     positive = across >= np.median(across[high])
 
@@ -89,6 +131,7 @@ def fit_gable(footprint, x, y, z, ground, *, errors=None):
 
 def _fit(footprint, x, y, z, ground, solver, errors, weighted):
     tilted = solver is _tilted
+
     def solve(x, y, z):
         seed = solver(x, y, z)
         if weighted and seed is not None:

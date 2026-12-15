@@ -136,6 +136,11 @@ float noise78(vec2 texels) {
   return texture(uNoise78,texels*(1.0/256.0)).r-0.5;
 }
 
+// Sample one repeatable texel per stone, including negative Lambert offsets.
+float stone78(vec2 uv) {
+  return texelFetch(uNoise78,ivec2(floor(uv))&ivec2(255),0).r-0.5;
+}
+
 // Stagger the paving courses. Filter the mortar and the narrow bevel in
 // screen space before the joint interval collapses to less than a few pixels.
 float joints78(vec2 uv,vec2 width) {
@@ -148,10 +153,30 @@ float joints78(vec2 uv,vec2 width) {
   float seam=min(edge.x,edge.y);
   float mortar=1.0-smoothstep(0.018-size*0.5,0.018+size*0.5,seam);
   float rim=1.0-smoothstep(0.01,0.045+size,abs(seam-0.041));
-  // One exact texel per stone. Wrap negative Lambert offsets as REPEAT
-  // did at the texel centre of the same 256 by 256 field.
-  float stone=texelFetch(uNoise78,ivec2(floor(uv))&ivec2(255),0).r-0.5;
+  float stone=stone78(uv);
   return visible*(0.12*stone-0.34*mortar+0.075*rim);
+}
+
+// Three staggered courses of pale limestone. Measure setbacks in metres
+// so the bevels on a 68 cm by 26 cm block have the same physical width.
+// Use the paving field's single stone lookup, with no second noise texture.
+vec3 limestone78(vec2 uv,vec2 width,float grain,float runoff) {
+  float size=max(width.x,width.y);
+  if (size>=0.42) return vec3(0.0);
+  uv.x+=0.5*mod(floor(uv.y),2.0);
+  vec2 face=fract(uv)-0.5;
+  vec2 edge=(0.5-abs(face))*vec2(0.68,0.26);
+  float horizontal=step(edge.y,edge.x);
+  float aa=max(0.001,0.5*mix(width.x*0.68,width.y*0.26,horizontal));
+  float bevel=min(edge.x,edge.y)+0.005*grain+0.004*runoff;
+  float mortar=1.0-smoothstep(0.005-aa,0.005+aa,bevel);
+  float shoulder=1.0-smoothstep(0.011-aa,0.029+aa,bevel);
+  // Top edges catch the sky. Undercuts retain a cool ambient shadow.
+  float slope=mix(-0.54*sign(face.x),sign(face.y),horizontal);
+  float stone=stone78(uv);
+  vec3 tone=stone*vec3(0.25,0.22,0.17)+0.06*grain;
+  tone+=shoulder*slope*vec3(0.25,0.28,0.32);
+  return (1.0-smoothstep(0.13,0.42,size))*mix(tone,vec3(-0.37,-0.36,-0.33),mortar);
 }
 
 // Interpreted reflections of the night sky and two broad city-light lobes.
@@ -196,8 +221,8 @@ vec3 finish78(vec3 original,float wet,float nearby) {
     // Project along each wall, including oblique and split walls. Local
     // height places the mineral base course at the foot of the building.
     vec2 wall=vec2(dot(world,vec2(vNormal.z,-vNormal.x)),vPos.y);
-    float wash=noise78(wall*1.65);
-    float render=noise78(wall*48.0);
+    float wash=noise78(mat2(0.8,0.6,-0.6,0.8)*wall*1.9);
+    float render=noise78(wall*73.0);
     float runoff=noise78(wall*vec2(7.3,0.81));
     float rise=vRise78;
     float aa=max(0.005,fwidth(rise));
@@ -205,15 +230,28 @@ vec3 finish78(vec3 original,float wet,float nearby) {
     // Above both the antialiased lip and the patina only the plaster remains.
     vec2 uv=vec2(wall.x/0.68,rise/0.26);
     vec2 width=fwidth(uv);
-    float tint=1.0+0.14*wash+0.22*render+0.085*runoff;
-    if (rise>max(1.25,0.825+aa)) return mix(original,surface*tint,nearby);
+    // Sun-bleached lime, warm pigment showing through the plaster, and
+    // narrow drainage streaks. All three reuse the existing filtered field.
+    float streak=max(0.0,runoff-0.06)*(0.6+wash);
+    float wear=0.68*wash+0.39*runoff+0.14*render;
+    float worn=smoothstep(0.22,0.32,wear);
+    float lime=smoothstep(0.17,0.29,wear)-worn;
+    vec3 tint=1.0+0.17*render+wash*vec3(0.20,0.12,0.06)-streak*vec3(0.32,0.24,0.19);
+    tint+=lime*vec3(0.22,0.20,0.17)-worn*vec3(0.19,0.15,0.08);
+    if (rise>max(1.25,0.834+aa)) return mix(original,surface*tint,nearby);
     float base=1.0-smoothstep(0.78-aa,0.78+aa,rise);
-    float lip=1.0-smoothstep(0.008,0.025+aa,abs(rise-0.8));
-    float patina=(1.0-smoothstep(0.04,1.25,rise))*max(0.0,runoff+0.25);
-    float course=base>0.0?joints78(uv,width):0.0;
-    surface*=tint-0.21*patina;
-    surface*=mix(vec3(1.0),vec3(0.70,0.74,0.76)+course,base);
-    surface+=lip*vec3(0.055,0.05,0.04);
+    vec3 course=base>0.0?limestone78(uv,width,render,runoff):vec3(0.0);
+    // A projecting cap with a lit arris and a dark drip groove beneath.
+    float profile=1.0-smoothstep(0.04,0.18,aa);
+    float cap=1.0-smoothstep(0.022,0.034+aa,abs(rise-0.799));
+    float lip=1.0-smoothstep(0.004,0.013+aa,abs(rise-0.821));
+    float shade=1.0-smoothstep(0.01,0.067+aa,abs(rise-0.751));
+    float salts=(1.0-smoothstep(0.04,1.25,rise))*max(0.0,runoff+0.25);
+    float damp=1.0-smoothstep(0.0,0.35+0.24*wash+0.17*runoff,rise);
+    surface*=tint-salts*0.22-damp*vec3(0.33,0.28,0.19);
+    surface*=mix(vec3(1.0),vec3(0.77,0.78,0.76)+course,base);
+    surface*=1.0+profile*(0.18*cap-0.39*shade);
+    surface+=lip*profile*vec3(0.10,0.092,0.075);
   } else {
     float grit=noise78(world*67.0);
     float variation=noise78(world*1.18);

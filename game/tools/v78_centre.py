@@ -23,7 +23,7 @@ def geometry(body):
         const meshes=extra?.mesh?[extra.mesh]:outline;
         const first=!extra||extra===additions[0];
         const eavesReference=originalEaves||!!extra?.ignId;
-        const ref=extra?.surface?null:extra||(originalEaves||legacyReference?candidate:null);'''),
+        const ref=(extra?.surface||extra?.sample)?null:extra||(originalEaves||legacyReference?candidate:null);'''),
         ('const dim=A.roofDimensions(p,F.dimension(p,fallback,ref));if(!dim.valid)continue;',
          '''const originalDim=A.roofDimensions(p,F.dimension(p,fallback,ref));
         const dim=ref?originalDim:centre.adjust(record,p,originalDim,extra);
@@ -93,6 +93,8 @@ def inspector(body):
             'Recouvrement initial de '+(r.originalIoU*100).toFixed(1)+' %. Contour OSM conservé. '+
             'Altitude IGN par '+r.method.toLowerCase()+', précision indiquée de '+number(r.precision)+'.');
         }
+        if(s.lidar78?.wing!=null)row('Volumes du Camas',s.lidar78.wing?'Aile basse':'Corps principal',
+          'Deux altitudes médianes de toit. Limite estimée dans le prolongement du mur du décroché OSM.');
         if(s.lidar78)row('Surface LiDAR · NGF',number(s.lidar78.topNGF),
           s.lidar78.points+' retours classés en bâtiment. '+(s.lidar78.direct?'Enveloppe des points sur ':'Mailles retenues sur ')+
           s.lidar78.coverage+' % de la zone intérieure. Écart P90–P10 de '+number(s.lidar78.spread)+'.');

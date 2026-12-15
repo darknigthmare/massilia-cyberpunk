@@ -1,6 +1,6 @@
 import unittest
 
-from centre_fidelity import area_priority, coverage, priorities, progress
+from centre_fidelity import area_priority, area_progress, coverage, priorities, progress
 
 
 class CentreTest(unittest.TestCase):
@@ -60,6 +60,16 @@ class ProgressTest(unittest.TestCase):
         line = progress('Pentes', old, old | {'three'}, 4, 5)
         self.assertIn('2/4 (50.00%) → 3/5 (60.00%), +10.00 pt', line)
         self.assertIn('+1 / −0 objets', line)
+
+    def test_small_change_remains_visible_at_centre_scale(self):
+        line = progress('Centre', {'a'}, {'a', 'b'}, 34986, 34986)
+        self.assertIn('+0.0029 pt', line)
+
+    def test_local_area_uses_only_fragments_in_the_current_cell(self):
+        sizes = {'a': 12, 'b': 5, 'c': 3}
+        line = area_progress({'a', 'elsewhere'}, {'b'}, sizes)
+        self.assertIn('60.000% → 25.000% (-7.00 m²), reste 15.00 m²', line)
+        self.assertIn('non mesurable', area_progress(set(), set(), {}))
 
     def test_equal_totals_do_not_mask_source_losses(self):
         self.assertIn('+1 / −1 objets', progress('Centre', {'a'}, {'b'}, 2, 2))

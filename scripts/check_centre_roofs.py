@@ -1,7 +1,7 @@
 """Compare every newly sourced volume to its complete, original OSM way.
 
 Run after preparing the viewer. The native renderer streams actual top faces,
-including neighbouring fragments and the six individually pickable volumes.
+including neighbouring fragments and the multi-volume Camas buildings.
 """
 from collections import defaultdict
 import hashlib
@@ -58,8 +58,9 @@ def verify(stream):
         key, triangles = json.loads(line)
         roofs[key].extend(triangles)
     # Distinct ways only. Single planes and gables are subsets of LiDAR
-    # roofs. One stepped roof and three partial estimates, counted once each.
-    expected = 3640 + 1 + 8241 + 4 + 1 + 1 + 3
+    # roofs. The six IGN volumes, two LiDAR wings and stepped courtyard
+    # each contribute a single outline, as does each partial estimate.
+    expected = 3640 + 1 + 8241 + 1 + 4 + 1 + 1 + 3
     if len(roofs) != expected:
         raise ValueError(f'Incomplete centre render: {len(roofs)}/{expected}')
     audit = Audit(roofs)

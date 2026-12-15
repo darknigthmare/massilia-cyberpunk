@@ -205,9 +205,9 @@ test('the gate hint uses vehicle radius and motion, independently of camera yaw,
  car.heading=outward+Math.PI/2;assert.match(view(),/Orienter à gauche/);
  car.heading=outward;car.speed=.349;assert.match(view(),/Avancer doucement/);
  car.speed=.35;assert.match(view(),/Garder ce cap/);
- car.speed=-.1;assert.match(view(),/Faire demi-tour/);
+ car.speed=-.1;assert.match(view(),/Repartir en marche avant/);
  car.heading+=Math.PI;assert.match(view(),/Reculer doucement/);
- car.speed=-.4;assert.match(view(),/Garder ce cap/);
+ car.speed=-.4;assert.match(view(),/↓ Garder ce cap en reculant/);
  car.x=gate.x+4.401;assert.doesNotMatch(view(),/Garder ce cap/);
  car.x=gate.x+4.399;assert.match(view(),/Garder ce cap/);
  car.x=gate.x+6;car.length=6;assert.match(view(),/Garder ce cap/);
@@ -238,6 +238,40 @@ test('a return via the indicated gate advances only the first Port checkpoint, t
  assert.equal(active.index,1);assert.equal(c.city.state().stats.raceCheckpoints,1);
  assert.equal(c.city.state().route.targetZone,active.path[2]);
  assert.match(view(),/point 2\/4/);
+});
+
+test('a reverse return guides the rider through the real seam lock without a U-turn, new timer or credit',()=>{
+ const c=fixture(),view=routeHUD(c);
+ c.enter('port-exterior');assert(c.city.startRace('port'));
+ const run=c.city.state().raceActive;
+ changeSector(c,run.path[1]);
+ const gate=c.zone.portals.find(p=>p.target===run.path[2]);
+ const back=c.WORLD.zones[gate.target].portals.find(p=>p.code===gate.code);
+ gate.v44VehiclePassable=true;back.v44VehiclePassable=true;
+ let delay=1.1;
+ c.__SOMA_V44__={state:()=>({settings:{seamlessTravel:true}}),get vehicleSeamDelay(){return delay;}};
+ // Reproduce both sides of NM-0031, including the rounded 4.4 m offset.
+ Object.assign(back,{x:-78.12,z:111.58,side:'S'});
+ Object.assign(gate,{x:-27.216,z:-46.58,side:'N'});
+ const car=roadCar({x:back.x,z:back.z-4.4,length:2,heading:Math.PI,speed:11});
+ changeSector(c,run.path[2],car);
+ assert(Math.abs(car.z-back.z)>4.4);
+ assert.match(view(),/Attendre 1,1 s.*Freiner puis reculer.*point 1\/4/);
+ delay=0;assert.match(view(),/↓ Freiner puis reculer/);
+ car.speed=0;assert.match(view(),/↓ Reculer doucement/);
+ car.speed=-2.2;assert.match(view(),/↓ Garder ce cap en reculant/);
+ Object.assign(car,{x:gate.x,z:gate.z+4.4,heading:-Math.PI});
+ changeSector(c,run.path[1],car);
+ delay=1.1;
+ assert.match(view(),/Attendre 1,1 s.*Freiner puis avancer.*point 2\/4/);
+ const before=plain(c.city.state()),saved=[...c.storage];
+ delay=.51;car.z=gate.z+4.6;car.speed=0;
+ assert.match(view(),/Attendre 0,6 s.*Rester à l’arrêt/);
+ car.z=gate.z+9;assert.doesNotMatch(view(),/Attendre/);
+ car.z=gate.z+4.4;delay=0;
+ assert.match(view(),/Avancer doucement/);
+ car.speed=-.2;assert.match(view(),/Repartir en marche avant/);
+ assert.deepEqual(plain(c.city.state()),before);assert.deepEqual([...c.storage],saved);
 });
 
 test('pursuit camera clears the portal on all four sides without moving the car, player or sign projection',()=>{
