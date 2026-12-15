@@ -61,6 +61,9 @@ Suite de « Les rues se souviennent » : enquête sur la Couronne Phocéenne et 
 ### F10 — Protagoniste personnalisable
 Au début d'une nouvelle partie, choix d'une origine parmi les districts : contact de départ, réputation initiale et dette initiale. Une sauvegarde existante conserve son état ; une origine absente prend une valeur par défaut explicite.
 
+### F11 — Marseille réelle d'abord, cyberespace (demande du 15 décembre 2026)
+L'utilisateur demande que le jeu ouvre la vraie carte et que l'ancienne zone soit conservée comme cyberespace d'un univers virtuel. Les boutons de démarrage mènent à une cellule réelle ; le menu Pause permet de plonger dans la ville conceptuelle et d'en revenir. Les histoires restent dans le cyberespace tant que leur portage vers la carte réelle n'est pas décidé.
+
 ## Hors périmètre
 
 Refonte des parents gelés v0.66–v0.78, modification des données géographiques, extension physique de la campagne hors des 168 cellules.

@@ -6,7 +6,7 @@ from pathlib import Path
 GAME = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(GAME))
 import build_v79 as B79  # noqa: E402
-from tools import v79_codex  # noqa: E402
+from tools import v79_codex, v79_cyberspace  # noqa: E402
 
 
 class CodexPatchTest(unittest.TestCase):
@@ -28,12 +28,25 @@ class CodexPatchTest(unittest.TestCase):
             v79_codex.patch_html(self.PARENT, {'codex-runtime': '</script><b>'})
 
 
+class CyberspacePatchTest(unittest.TestCase):
+    PARENT = ('<html><body><button id="continueGame"></button><button id="newGame"></button>'
+              '<script id="soma-v54-runtime"></script></body></html>')
+
+    def test_patch_appends_once_and_requires_native_entry(self):
+        html = v79_cyberspace.patch_html(self.PARENT, {'cyberspace-runtime': 'window.y=1;'})
+        self.assertEqual(html.count('id="soma-v79-cyberspace"'), 1)
+        with self.assertRaises(ValueError):
+            v79_cyberspace.patch_html(html, {'cyberspace-runtime': 'window.y=1;'})
+        with self.assertRaises(ValueError):
+            v79_cyberspace.patch_html(self.PARENT.replace('soma-v54-runtime', 'x'), {'cyberspace-runtime': 'y'})
+
+
 class BuildInputsTest(unittest.TestCase):
     def test_v78_sources_are_frozen(self):
         for name in ('build_v78.py', 'tools/v78_world.py', 'src/v78/missions-runtime.js'):
             self.assertIn(name, B79.FROZEN_PARENT_SOURCES)
         snapshot = B79.inputs()
-        self.assertEqual(snapshot['modules79'], ['codex-runtime'])
+        self.assertEqual(snapshot['modules79'], ['codex-runtime', 'cyberspace-runtime'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
 
     def test_illustrations_match_manifest(self):

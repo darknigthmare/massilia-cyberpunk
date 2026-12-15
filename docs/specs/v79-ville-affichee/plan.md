@@ -6,6 +6,7 @@ Une seule édition, livrée par lots internes vérifiés dans l'ordre. Chaque lo
 | --- | --- | --- | --- |
 | 0 | Socle de l'édition : `build_v79.py` (parent 0.78 gelé), visualiseur, serveur, cache de lancement, `lancer.py`, hébergement, copie des assets illustrés | (socle) | Fait |
 | 1 | F2 écran de chargement, F3 Codex des factions | `v79_codex` | Fait (navigateur, DOM) |
+| 1b | F11 Marseille réelle au démarrage, cyberespace | `v79_cyberspace` | Fait (navigateur) |
 | 2 | F1 panneaux 3D par district | `v79_billboards` | À faire |
 | 3 | F7 réputation de faction (vue sur la réputation par district existante) | `v79_factions` | À faire |
 | 4 | F4 piratage d'affiche, F8 caméras et drones (programmes du cyberdeck) | `v79_netrun` | À faire |

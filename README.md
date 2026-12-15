@@ -31,6 +31,7 @@ Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. S
 
 ## En cours : v0.79 — La ville affichée
 
+- **Marseille réelle d'abord** : « Entrer dans Marseille », « Reprendre » et « Nouvelle continuité » mènent à la vraie carte du centre. L'ancienne ville conceptuelle devient un cyberespace accessible depuis le menu Pause.
 - **Illustrations in-lore** : 43 affiches, publicités, contre-pubs piratées, logos, portraits et écrans de chargement générés par IA. Ce sont des interprétations artistiques.
 - **Codex des factions** : menu Pause, section « Ville & contacts ». Il présente les 8 factions avec leur affiche, leur contact et la réputation du district.
 - **Écran de chargement illustré** : la préparation d'un accès affiche le district courant et une astuce.
