@@ -98,6 +98,12 @@
     if(panel)renderNav();
     return row.id;
   }
+  // Reputation line of an extra faction; an entry with `affiliation` has no reputation of its own
+  // (e.g. the manufacturers of the v79 arsenal, attached to an existing faction).
+  function repLine(f,rep){
+    if(f&&typeof f.affiliation==='string')return `<div class="rep">${esc(f.affiliation)}</div>`;
+    return `<div class="rep">Réputation : ${rep>0?'+':''}${Math.round(rep)} · ${standing(rep)}</div>`;
+  }
   function extraFaction(key){for(const g of GROUPS){const f=g.factions.find(x=>x.key===key);if(f)return f;}return null;}
 
   // Text pages (canon, guide…) registered by other v79 runtimes; render() returns escaped HTML.
@@ -158,7 +164,7 @@
     let extra='';try{extra=typeof f.extraHTML==='function'?String(f.extraHTML()||''):'';}catch{}
     art.innerHTML=`<img class="poster" alt="Affiche — ${esc(f.faction)}" src="${ART}${esc(f.poster)}.webp">
 <div><h3 style="color:${esc(f.accent)}">${esc(f.faction)}${f.jp?` <small lang="ja">${esc(f.jp)}</small>`:''}</h3><div>${esc(f.place)}</div>
-<div class="rep">Réputation : ${rep>0?'+':''}${Math.round(rep)} · ${standing(rep)}</div>
+${repLine(f,rep)}
 <p>${esc(f.lore)}</p>
 <div class="contact"><img alt="${esc(f.contact)}" src="${ART}${esc(f.portrait)}.webp"><div><b>${esc(f.contact)}</b><br><small>${esc(f.role)}</small></div></div>
 ${extra}<p class="note">Illustrations générées et interprétées ; elles ne représentent aucun lieu ni aucune personne réels.</p></div>`;
@@ -220,7 +226,7 @@ ${extra}<p class="note">Illustrations générées et interprétées ; elles ne r
   }
 
   root.__SOMA_CODEX79__=Object.freeze({version:'0.79.0',factions:FACTIONS,loadingFor,standing,open,close,isOpen,registerPage,
-    registerFactions,registerLoading,groups:()=>GROUPS.map(g=>({id:g.id,label:g.label,factions:g.factions.map(f=>f.key)})),
+    registerFactions,registerLoading,repLine,groups:()=>GROUPS.map(g=>({id:g.id,label:g.label,factions:g.factions.map(f=>f.key)})),
     pages:()=>PAGES.map(p=>p.id),
     snapshot:()=>({owner:'soma-v79-codex',newPersistenceDomain:false,ephemeral:true,
       reputationOwner:'state.reputation',factions:FACTIONS.length,pages:PAGES.map(p=>p.id)})});

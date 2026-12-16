@@ -21,7 +21,8 @@ PARENT_SHA256 = 'e550b4ed050a953b9a5f19180f451299d79ecd9e9c4eba4e2906fcbd16dd2af
 VERSION = '0.79.0'
 EXTENSIONS = ('tools.v79_codex', 'tools.v79_cyberspace', 'tools.v79_factions', 'tools.v79_billboards',
               'tools.v79_bible', 'tools.v79_netrun', 'tools.v79_soma', 'tools.v79_act4',
-              'tools.v79_landmarks', 'tools.v79_arcade', 'tools.v79_hikari')
+              'tools.v79_landmarks', 'tools.v79_arcade', 'tools.v79_hikari',
+              'tools.v79_arsenal')
 FROZEN_PARENT_SOURCES = {
     **B78.FROZEN_PARENT_SOURCES,
     'build_v78.py': 'c0a6d0efb535825dc008956fff31723ce319f499db4c6d54782740990934927c',

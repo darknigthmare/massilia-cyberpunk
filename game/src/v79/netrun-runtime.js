@@ -68,7 +68,8 @@
    * refusal is checked before the channel starts (nothing paid). */
   const RESOLVERS=[];
   function registerEffects(fn){if(typeof fn!=='function')throw new TypeError('Résolveur de contre-pub invalide.');RESOLVERS.push(fn);return RESOLVERS.length;}
-  function custom(target){for(const fn of RESOLVERS){try{const r=fn(target);if(r)return r;}catch{}}return null;}
+  // First answer wins, except that a refusal from any resolver (e.g. a network outage event) always wins.
+  function custom(target){let first=null;for(const fn of RESOLVERS){try{const r=fn(target);if(r?.refusal)return r;if(r&&!first)first=r;}catch{}}return first;}
   /* Pure: which reputations move. NULL (station) or Phocée Libre (port) gain, SÔMA (couronne) loses. */
   function reputationDeltas(district){
     return [{district:district==='port'?'port':'station',delta:EFFECTS.gain},{district:EFFECTS.soma,delta:EFFECTS.loss}];
@@ -280,7 +281,7 @@
       effects:{blind:+(hacks[q.id]?.blind||0),lock:+(hacks[q.id]?.lock||0),jam:+(hacks[q.id]?.jam||0)}}));
   }
 
-  const API=Object.freeze({version:'0.79.0',PROGRAM,EFFECTS,REASONS,AD_CATEGORIES,pickTarget,refusal,reputationDeltas,stepChannel,registerEffects,
+  const API=Object.freeze({version:'0.79.0',PROGRAM,EFFECTS,REASONS,AD_CATEGORIES,pickTarget,refusal,reputationDeltas,stepChannel,registerEffects,resolveEffects:custom,
     tickCooldown,sightPoint,adCategory,begin,abort:reason=>abort(reason||'api'),target:()=>aimed(),
     status:()=>({channel:channel&&{targetId:channel.targetId,elapsed:channel.elapsed,duration:PROGRAM.channel,source:channel.source},cooldown,message,last}),
     snapshot:()=>({owner:'soma-v79-netrun',newPersistenceDomain:false,energyOwner:'__SOMA_V42__ cyberdeck (debitEnergy)',

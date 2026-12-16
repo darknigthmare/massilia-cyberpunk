@@ -35,3 +35,9 @@ test('the codex declares no new persistence',()=>{
   const s=codex.snapshot();
   assert.equal(s.newPersistenceDomain,false);assert.equal(s.reputationOwner,'state.reputation');
 });
+
+test('an extra faction with an affiliation shows it instead of a reputation of its own',()=>{
+  assert.match(codex.repLine({faction:'X'},3),/Réputation : \+3 · favorable/);
+  const line=codex.repLine({faction:'Forge Phocéenne',affiliation:'Fabricant · pas de réputation propre <b>'},3);
+  assert.doesNotMatch(line,/Réputation :/);assert.match(line,/pas de réputation propre &lt;b&gt;/);
+});

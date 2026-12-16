@@ -1239,6 +1239,836 @@
       "size": "1536x1024",
       "prompt": "Key art du quartier « Passage Hikari » (光の通り) : vue plongeante sur les escaliers du Cours Julien transformés, arcades Circuit 16, Galerie Minuit, Maison des Saisons, Jardin des Lanternes, tram suspendu, Notre-Dame de la Garde au loin. Titre « PASSAGE HIKARI » et « 光の通り » lisibles en haut.",
       "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "arme-gabian-9",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu fictif : « Gabian 9 », blaster de poing rétro-futuriste compact, coque arrondie gris goéland, liseré lumineux cyan, look de prop de film de science-fiction.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-craie-p7",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 02 du catalogue : « Craie P7 », pistolet. pistolet fin à signature réduite, carcasse blanc craie mat, silencieux intégré court.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-silex",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 03 du catalogue : « Silex », revolver. revolver lourd à barillet de six, acier sombre et poignée en bois d'olivier, gravures discrètes.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-mistral-k",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 04 du catalogue : « Mistral K », mitraillette. mitraillette légère et maniable, crosse repliable, accents bleu mistral.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-velours-compact",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu fictif : « Velours Compact », petit blaster rétro-futuriste noir velouté, liserés magenta lumineux, formes douces et arrondies.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-euromed-f4",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 06 du catalogue : « Euromed F4 », fusil d'assaut. fusil d'assaut standard de sécurité corporatiste, gris institutionnel, marquages ambre.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-phocee-libre-f2",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu fictif : « Phocée Libre F2 », long blaster de science-fiction bricolé, panneaux de couleurs dépareillés, ruban adhésif, peinture cyan écaillée.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-forge-12",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 08 du catalogue : « Forge 12 », fusil à pompe. fusil à pompe industriel massif, acier brut et rivets, poignée orange atelier.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-calanque-c8",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu fictif : « Calanque C8 », long blaster de science-fiction élancé, coque couleur roche calcaire, viseur lumineux.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-if-longue-vue",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu fictif : « If Longue Vue », long instrument de visée de science-fiction façon prop de film pulp, grande lunette lumineuse cyan, coque gris pénitentiaire aux formes arrondies, couleurs vives.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-mole-support",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu fictif : « Môle Support », gros canon à énergie de science-fiction sur pieds, ailettes de refroidissement rougeoyantes, style pulp.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-orage",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 12 du catalogue : « Orage », lanceur EMP. lanceur à impulsion électromagnétique, bobines exposées crépitant de petits arcs bleus, quatre cellules.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-sodium",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 13 du catalogue : « Sodium », arme à impulsion thermique. arme à impulsion thermique futuriste, dissipateurs ambre incandescents, cellule d'énergie Sodium.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-fil-de-craie",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 14 du catalogue : « Fil De Craie », lame. lame courte monofilament silencieuse, manche blanc craie, fil presque invisible avec reflet cyan.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-vigile",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 15 du catalogue : « Vigile », matraque non létale. matraque télescopique non létale de vigile, embout à choc électrique faible, gris et jaune sécurité.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-ancre",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu fictif : « Ancre », lanceur de filet de capture façon gadget de science-fiction, filet lumineux replié dans un tambour, ancre stylisée.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-forge-decoupe",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 17 du catalogue : « Forge Decoupe », outil de découpe. outil industriel de découpe tenu à la main, disque protégé, poignée orange, usage chantier.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-gabian-oeil",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 18 du catalogue : « Gabian Oeil », drone de scan. petit drone de reconnaissance en forme de goéland stylisé, optique cyan, sans arme.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-silence",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 19 du catalogue : « Silence », brouilleur réseau. boîtier brouilleur réseau portatif, antennes repliables, voyants magenta, sans arme.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-corniche-s",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 20 du catalogue : « Corniche S », carabine optique. carabine élégante à optique haut de gamme, finition blanc nacré et or discret.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-darse",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu fictif : « Darse », blaster de science-fiction court et trapu de docker, coque caoutchouc, marquages portuaires.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-mistral-l",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 22 du catalogue : « Mistral L », arme à impulsion. arme à impulsion légère, canon à anneaux de refroidissement bleutés.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-veilleur",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 23 du catalogue : « Veilleur », pistolet disruptif. pistolet disruptif à faible puissance, tête émettrice ronde, voyants cyan, usage de veille.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "arme-relais",
+      "kind": "arme",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Équipement de jeu 24 du catalogue : « Relais », drone de réparation. drone de réparation à bras articulés, outils miniatures, croix de soin cyan, sans arme.",
+      "style": "Icône d'inventaire stylisée pour un jeu vidéo de science-fiction, rendu cel-shading illustré façon concept art peint, contours encrés, couleurs néon cyan, magenta et ambre. Accessoire de science-fiction manifestement imaginaire, proportions exagérées de prop de jeu, objet seul centré sur fond uni anthracite, aucun mécanisme réaliste, aucune personne, aucune scène, aucun texte. Univers Néo-Massilia 2197 (Marseille augmentée). Aucun produit ni marque réels."
+    },
+    {
+      "id": "vehicule-gabian",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Gabian » : scooter électrique populaire pour ruelles, coque blanche et grise, panier, phare rond.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-mistral-r",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Mistral R » : moto rapide deux places, carénage bleu profond, feux cyan.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-cigale",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Cigale » : microvoiture compacte deux places, forme ronde de cigale, vert olive.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-corniche-lx",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Corniche Lx » : berline de prestige quatre places, blanc nacré, vitres teintées, lignes fluides.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-craie-mobile",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Craie Mobile » : fourgon de soins de la médecine indépendante, blanc craie, croix cyan, porte latérale ouverte sur du matériel médical.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-euromed-bastion",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Euromed Bastion » : véhicule blindé de protection six places, gris institutionnel, marquages ambre, sans armement monté.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-forge-atlas",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Forge Atlas » : camion de fret industriel, cabine orange, plateau chargé de conteneurs.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-taxi-azur",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Taxi Azur » : taxi autonome quatre places, bleu azur, enseigne lumineuse sur le toit.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-tram-phoceen",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Tram Phoceen » : rame de tram suspendu de quarante places, ligne fixe, vitres panoramiques, sur son rail.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-darse-s1",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Darse S1 » : skiff à faible tirant d'eau deux places, sur l'eau du Vieux-Port.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-if-patrol",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « If Patrol » : vedette d'escorte quatre places, gris pénitentiaire, gyrophare, sur la mer près d'un îlot.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-nautile",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Nautile » : petit submersible deux places, hublots ronds, sous l'eau turquoise des calanques.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-gabian-cargo",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Gabian Cargo » : drone de livraison sans passager, quatre rotors, caisse de livraison suspendue, au-dessus des toits.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-euromed-halo",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Euromed Halo » : navette de couloir aérien six places, ailes courtes, propulseurs orientables, en vol au-dessus de la ville.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-velours-nuit",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Velours Nuit » : moto de nuit discrète deux places, noire veloutée, liseré magenta, feux atténués.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-forge-mule",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Forge Mule » : fourgon-atelier trois places, panneaux latéraux ouverts sur un établi et des outils.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-calanque-sauvetage",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Calanque Sauvetage » : vedette de secours cinq places, orange vif et blanc, bouées, sur la mer au pied des falaises.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "vehicule-garlaban-rover",
+      "kind": "vehicule",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Véhicule « Garlaban Rover » : microvoiture tout-terrain deux places, pneus larges, galerie de toit, sur un chemin de colline provençale.",
+      "style": "Fiche de catalogue de véhicule d'un jeu vidéo : le véhicule seul en vue trois-quarts avant, entier, garé dans une rue ou sur un quai de Néo-Massilia au crépuscule, arrière-plan légèrement flou. Design fictif original, aucune marque ni modèle réel, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "logo-gabian-mobilite",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Gabian Mobilité ». Symbole : un goéland stylisé formant une roue. Couleur principale #59d9d2 avec du blanc cassé, sur fond transparent. Le nom « GABIAN MOBILITÉ » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Gabian Mobilité"
+    },
+    {
+      "id": "logo-forge-phoceenne",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Forge Phocéenne ». Symbole : une enclume et un engrenage sous une étincelle. Couleur principale #ff8b43 avec du blanc cassé, sur fond transparent. Le nom « FORGE PHOCÉENNE » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Forge Phocéenne"
+    },
+    {
+      "id": "logo-azur-transit",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Azur Transit ». Symbole : un rail courbe et une vague formant un A. Couleur principale #4aa8ff avec du blanc cassé, sur fond transparent. Le nom « AZUR TRANSIT » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Azur Transit"
+    },
+    {
+      "id": "logo-darse-marine",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Darse Marine ». Symbole : une proue de bateau et une ancre simplifiée. Couleur principale #2fb3a8 avec du blanc cassé, sur fond transparent. Le nom « DARSE MARINE » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Darse Marine"
+    },
+    {
+      "id": "logo-craie-atelier",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Craie Atelier ». Symbole : un bâton de craie croisé avec un bistouri, croix de soin. Couleur principale #f2f0e6 avec du blanc cassé, sur fond transparent. Le nom « CRAIE ATELIER » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Craie Atelier"
+    },
+    {
+      "id": "logo-soma-morphologie",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « SÔMA Morphologie ». Symbole : une silhouette humaine dans un cercle de code-barres, élégant et inquiétant. Couleur principale #f06f60 avec du blanc cassé, sur fond transparent. Le nom « SÔMA MORPHOLOGIE » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "SÔMA Morphologie"
+    },
+    {
+      "id": "logo-euromed-defense",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Euromed Défense ». Symbole : un bouclier hexagonal avec des étoiles en arc. Couleur principale #e7ba74 avec du blanc cassé, sur fond transparent. Le nom « EUROMED DÉFENSE » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Euromed Défense"
+    },
+    {
+      "id": "logo-velours-libre",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Velours Libre ». Symbole : une aiguille et un fil formant un cœur ouvert. Couleur principale #df5ca4 avec du blanc cassé, sur fond transparent. Le nom « VELOURS LIBRE » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Velours Libre"
+    },
+    {
+      "id": "logo-sodium-energie",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Sodium Énergie ». Symbole : un éclair dans une cellule hexagonale ambre. Couleur principale #ffcf4a avec du blanc cassé, sur fond transparent. Le nom « SODIUM ÉNERGIE » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Sodium Énergie"
+    },
+    {
+      "id": "logo-nautile-systems",
+      "kind": "logo",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Emblème vectoriel plat du fabricant fictif « Nautile Systems ». Symbole : une coquille de nautile spirale et une bulle. Couleur principale #3fc1e0 avec du blanc cassé, sur fond transparent. Le nom « NAUTILE SYSTEMS » en typographie sobre sous le symbole.",
+      "style": "Identité graphique d'un fabricant fictif pour l'interface d'un jeu : emblème seul, centré, vectoriel plat, contours nets, aucun décor, aucune scène, fond entièrement transparent. Aucun logo de marque réelle.",
+      "background": "transparent",
+      "model": "gpt-image-2.6-flare",
+      "faction": "Nautile Systems"
+    },
+    {
+      "id": "tenue-eq001",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ001 — veste docker : veste de docker épaisse, toile bleue usée, bandes réfléchissantes.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq002",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ002 — blouson Mistral : blouson coupe-vent bleu à col montant.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq003",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ003 — gilet Forge : gilet de travail orange à poches multiples.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq004",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ004 — chemise Corniche : chemise élégante en lin blanc à fines coutures dorées.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq005",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ005 — manteau Velours : long manteau de velours bordeaux à doublure magenta.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq006",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ006 — combinaison Craie : combinaison médicale blanc craie, fermetures cyan.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq007",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ007 — poncho marin : poncho imperméable de marin jaune ciré.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq008",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ008 — veste de réfugié : veste de réfugié rapiécée, couverture de survie pliée en doublure.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq009",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ009 — pantalon cargo : pantalon cargo kaki à poches.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq010",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ010 — jean renforcé : jean brut renforcé aux genoux.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq011",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ011 — pantalon clinique : pantalon de clinique bleu pâle.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq012",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ012 — pantalon habillé : pantalon habillé gris anthracite à pli.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq013",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ013 — cuissard technique : cuissard technique long, panneaux de maintien, noir et cyan.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq014",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ014 — combinaison étanche : combinaison étanche de plongée intégrale, gris et turquoise.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq015",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ015 — casquette portuaire : casquette portuaire bleu marine brodée d'une ancre.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq016",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ016 — capuche : capuche de sweat ample gris sombre.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq017",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ017 — casque moto : casque de moto intégral à visière fumée.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq018",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ018 — visière industrielle : visière industrielle de protection orange.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq019",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ019 — masque filtrant : masque filtrant à deux cartouches.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq020",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ020 — casque Euromed : casque de sécurité corporatiste gris à visière ambre.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq021",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ021 — bottes de quai : bottes de quai en caoutchouc vert.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq022",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ022 — chaussures urbaines : baskets urbaines blanches à semelle lumineuse cyan.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq023",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ023 — bottes isolantes : bottes isolantes électriques jaunes et noires.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq024",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ024 — chaussures de gala : chaussures de gala vernies noires.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq025",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ025 — palmes : paire de palmes de plongée turquoise.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq026",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ026 — chaussures médicales : sabots médicaux blancs.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq027",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ027 — gilet souple : gilet de protection souple gris discret.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq028",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ028 — plaque thoracique : plaque thoracique rigide sur sangles.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq029",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ029 — armure lourde : armure lourde articulée, épaulières, gris acier.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq030",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ030 — protection thermique : tenue de protection thermique aluminisée.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq031",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ031 — protection électrique : combinaison de protection électrique isolante jaune.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq032",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ032 — harnais amphibie : harnais amphibie avec flotteurs et mousquetons.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq033",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ033 — badge de licence : badge de licence holographique sur cordon.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq034",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ034 — écharpe : écharpe en laine aux couleurs méditerranéennes.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq035",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ035 — lunettes : lunettes à verres teintés cyan avec affichage discret.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq036",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ036 — bracelet réseau : bracelet réseau lumineux magenta.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq037",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ037 — sacoche : sacoche en cuir usé à bandoulière.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq038",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ038 — ceinture outil : ceinture à outils garnie.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq039",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ039 — pendentif relais : pendentif relais en forme d'antenne miniature.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "tenue-eq040",
+      "kind": "tenue",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "EQ040 — écusson faction : écusson de faction brodé neutre, sans symbole réel, motif de vague et d'étoile.",
+      "style": "Vignette d'inventaire d'un jeu vidéo : la pièce de vêtement ou d'équipement seule, posée à plat ou sur un mannequin invisible, centrée, entière, sur fond uni anthracite, éclairage studio doux. Vêtement civil adulte, non sexualisé, aucun texte, aucune personne. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "evenement-panne-electrique",
+      "kind": "evenement",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Événement dynamique — panne électrique : quartier plongé dans le noir, terminaux éteints, seules quelques lanternes de secours ambre, habitants avec lampes.",
+      "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "evenement-mistral",
+      "kind": "evenement",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Événement dynamique — mistral violent : rafales qui plient les palmiers, navettes aériennes clouées au sol, poussière et ciel limpide.",
+      "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "evenement-maree",
+      "kind": "evenement",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Événement dynamique — grande marée : quais partiellement submergés, passerelles d'accès alternatives, reflets cyan sur l'eau.",
+      "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "evenement-greve",
+      "kind": "evenement",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Événement dynamique — grève : piquet de grève pacifique devant un entrepôt, banderoles sans texte lisible, rideaux métalliques baissés.",
+      "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "evenement-controle-licence",
+      "kind": "evenement",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Événement dynamique — contrôle de licence : point de contrôle corporatiste, scanner holographique ambre, file de passants, agents calmes.",
+      "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "evenement-secours",
+      "kind": "evenement",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Événement dynamique — opération de secours : civils évacués vers une vedette de secours orange, couvertures, gyrophares.",
+      "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "evenement-marche-nocturne",
+      "kind": "evenement",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Événement dynamique — marché nocturne : étals temporaires sous guirlandes et néons, nourriture, réparateurs, foule détendue.",
+      "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "evenement-rupture-reseau",
+      "kind": "evenement",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Événement dynamique — rupture réseau : écrans publicitaires figés en parasites magenta, passants qui lèvent les yeux, réseau local seulement.",
+      "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
     }
   ]
 }

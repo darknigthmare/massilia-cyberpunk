@@ -89,3 +89,13 @@ test('a panel with a known face is never targeted from behind',()=>{
   assert.deepEqual(N.sightPoint({x:0,z:0},item),{x:0,z:9.3});
   assert.equal(N.sightPoint({x:0,z:20},item),null);
 });
+
+test('a refusal from any registered resolver wins over an earlier effect (v79 arsenal outage)',()=>{
+  let outage=false;
+  N.registerEffects(t=>t?.baseImage==='pub-test-a'?{deltas:[{district:'station',delta:1}],label:'A'}:null);
+  N.registerEffects(()=>outage?{refusal:'Rupture réseau'}:null);
+  assert.equal(N.resolveEffects({baseImage:'pub-test-a'}).label,'A');
+  assert.equal(N.resolveEffects({baseImage:'pub-other'}),null);
+  outage=true;
+  assert.equal(N.resolveEffects({baseImage:'pub-test-a'}).refusal,'Rupture réseau');
+});

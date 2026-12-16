@@ -110,6 +110,12 @@ ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
   - Catalogue dédoublonné de 73 entrées ; les autres sont des fiches « en restauration » ou « prochainement ».
   - Jetons fictifs gratuits, aucun pari ni paiement. Records : `state.flags['arcade79.records']`.
 
+## Arsenal de la bible (`v79_arsenal`)
+
+- 21 armes natives (`bx-*`) à l’Armurerie de la Darse, 3 appareils et 6 protections v27, usure v30 ; 18 véhicules (14 sur un gabarit natif, 3 en fiche seule) et 10 fabricants ; 34 pièces de garde-robe portables (Pause › Garde-robe, sans rendu d’apparence) ; 8 événements dynamiques avec effet réel ; Codex : Arsenal, Véhicules, Garde-robe, Événements, Escouades, fabricants.
+- État : `state.flags.arsenal79` uniquement. API de test : `window.__SOMA_ARSENAL79__` (`forceEvent`, `releaseEvent`, `buyOutfit`, `wearOutfit`, `snapshot`).
+- Détails et limites : `docs/BIBLE_JEU.md` §12.
+
 ## Validation
 
 ```sh
@@ -127,6 +133,7 @@ node game/tests/v79/browser_act4.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_U
 node game/tests/v79/browser_landmarks.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_arcade.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_hikari.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_arsenal.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 ```
 
 Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.
@@ -138,7 +145,7 @@ Mémoire mesurée au Cours Julien (cellule `V52-MC-55`), Chromium sans GPU et re
 
 Un ramasse-miettes forcé ramène le processus de rendu à 1,2–1,3 Go. Ce pic n'est donc pas une fuite : ce sont des tampons de reconstruction de cellules libérés en retard. Le streaming natif provoque environ une reconstruction par seconde, le masquage des lieux trois à l'entrée.
 
-Dans un conteneur à mémoire limitée, `SOMA_TEST_GC_MS=2000` fait forcer à `browser_hikari.cjs`, `browser_arcade.cjs` et `browser_landmarks.cjs` un ramasse-miettes toutes les 2 s. L'option est désactivée par défaut. Ce n'est pas une mesure sur un vrai navigateur avec GPU.
+Dans un conteneur à mémoire limitée, `SOMA_TEST_GC_MS=2000` fait forcer à `browser_hikari.cjs`, `browser_arcade.cjs`, `browser_landmarks.cjs` et `browser_arsenal.cjs` un ramasse-miettes toutes les 2 s. L'option est désactivée par défaut. Ce n'est pas une mesure sur un vrai navigateur avec GPU.
 
 Le test navigateur utilise un profil neuf, Chromium et SwiftShader. Il ouvre le Codex depuis le menu Pause et contrôle les 8 factions et le chargement de toutes les images, puis la fermeture par le bouton et par Échap. Il affiche l'écran de chargement dans la carte ouverte, contrôle l'image servie et vérifie l'absence d'erreurs. L'écran de chargement est déclenché au niveau du DOM : le voyage réel vers une cellule n'est pas rejoué. Ce n'est pas une campagne humaine.
 
