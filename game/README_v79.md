@@ -131,6 +131,15 @@ node game/tests/v79/browser_hikari.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA
 
 Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.
 
+Mémoire mesurée au Cours Julien (cellule `V52-MC-55`), Chromium sans GPU et rendu SwiftShader, pic RSS de tous les processus Chrome :
+- v0.78 : 4,4 Go ;
+- v0.79 sans Hikari ni arcade : 5,3 à 6,0 Go ;
+- v0.79 complète : au-delà de 7 Go, tuée par le noyau.
+
+Un ramasse-miettes forcé ramène le processus de rendu à 1,2–1,3 Go. Ce pic n'est donc pas une fuite : ce sont des tampons de reconstruction de cellules libérés en retard. Le streaming natif provoque environ une reconstruction par seconde, le masquage des lieux trois à l'entrée.
+
+Dans un conteneur à mémoire limitée, `SOMA_TEST_GC_MS=2000` fait forcer à `browser_hikari.cjs` et `browser_arcade.cjs` un ramasse-miettes toutes les 2 s. L'option est désactivée par défaut. Ce n'est pas une mesure sur un vrai navigateur avec GPU.
+
 Le test navigateur utilise un profil neuf, Chromium et SwiftShader. Il ouvre le Codex depuis le menu Pause et contrôle les 8 factions et le chargement de toutes les images, puis la fermeture par le bouton et par Échap. Il affiche l'écran de chargement dans la carte ouverte, contrôle l'image servie et vérifie l'absence d'erreurs. L'écran de chargement est déclenché au niveau du DOM : le voyage réel vers une cellule n'est pas rejoué. Ce n'est pas une campagne humaine.
 
 `browser_cyberspace.cjs` accepte `--start continueGame|newGame|v54-explore`. Un profil neuf sauvegarde dès le chargement : « Nouvelle continuité » affiche alors la confirmation native, que le test accepte. Si cette confi## Limites connues

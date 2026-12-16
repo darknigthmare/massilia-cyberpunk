@@ -26,9 +26,12 @@ const PLAYS=[
     limits:['Fresh profile; software WebGL (SwiftShader); automated input through Playwright, not a human playthrough.',
       'Headless audio: AudioContext runs with --autoplay-policy=no-user-gesture-required; nothing is heard.']};
   await fs.mkdir(opts.output,{recursive:true});
-  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+  // SOMA_TEST_GC_MS=2000 : force un ramasse-miettes périodique (conteneurs à mémoire limitée, rendu SwiftShader) ; désactivé par défaut.
+  const gcMs=Number(process.env.SOMA_TEST_GC_MS)||0;
+  const browser=await chromium.launch({headless:true,args:[...(gcMs?['--js-flags=--expose-gc']:[]),'--no-sandbox','--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
   try{
     const context=await browser.newContext({viewport:{width:1280,height:720},locale:'fr-FR'});
+    if(gcMs)await context.addInitScript(ms=>setInterval(()=>globalThis.gc?.(),ms),gcMs);
     const page=await context.newPage();
     page.setDefaultTimeout(180000);
     page.on('dialog',d=>d.accept());

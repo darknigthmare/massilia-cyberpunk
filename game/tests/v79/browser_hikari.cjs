@@ -36,8 +36,12 @@ const SIGN_SHOTS=['circuit-16','pixel-de-sel','studio-avatar','maison-dentelle',
   const report={schema:'soma/browser-hikari/79/1',steps:[],pageErrors:[],consoleErrors:[],httpErrors:[],passed:false,
     limits:['Fresh profile; software WebGL (SwiftShader); camera placed by script; dialogue choices clicked in the DOM; not a human playthrough.']};
   await fs.mkdir(opts.output,{recursive:true});
-  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  const page=await (await browser.newContext({viewport:{width:1280,height:720},locale:'fr-FR'})).newPage();
+  // SOMA_TEST_GC_MS=2000 : force un ramasse-miettes périodique (conteneurs à mémoire limitée, rendu SwiftShader) ; désactivé par défaut.
+  const gcMs=Number(process.env.SOMA_TEST_GC_MS)||0;
+  const browser=await chromium.launch({headless:true,args:[...(gcMs?['--js-flags=--expose-gc']:[]),'--no-sandbox','--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const ctx=await browser.newContext({viewport:{width:1280,height:720},locale:'fr-FR'});
+  if(gcMs)await ctx.addInitScript(ms=>setInterval(()=>globalThis.gc?.(),ms),gcMs);
+  const page=await ctx.newPage();
   page.setDefaultTimeout(180000);
   page.on('dialog',d=>{report.dialogs=(report.dialogs||[]).concat(d.message());d.accept();});
   page.on('pageerror',e=>report.pageErrors.push(String(e.stack||e)));
