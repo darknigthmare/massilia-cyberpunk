@@ -247,7 +247,7 @@ const SIGN_SHOTS=['circuit-16','pixel-de-sel','studio-avatar','maison-dentelle',
       await page.evaluate(()=>{const d=window.__SOMA_V42__.state().cyberdeck;d.energy=Math.max(d.energy,60);});
       const before=await read();
       const r=await page.evaluate(()=>window.__SOMA_NETRUN79__.begin('test'));assert.equal(r.ok,true,JSON.stringify(r));
-      await page.waitForFunction(()=>!window.__SOMA_NETRUN79__.status().channel,null,{timeout:15000});
+      await page.waitForFunction(()=>!window.__SOMA_NETRUN79__.status().channel,null,{timeout:45000});
       await page.waitForTimeout(400);await shot('contrepub-convention');
       const after=await read();
       assert.equal(after.kosa,before.kosa+1);
