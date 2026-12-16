@@ -146,9 +146,106 @@ Extension `game/tools/v79_arsenal.py` (`game/src/v79/arsenal-runtime.js`). Les c
 - **Protections (EQ027–EQ032)** : équipement v27 de torse ; une seule protection portée à la fois.
 - **Véhicules (18)** : 10 fabricants ajoutés aux marques natives ; 14 modèles remplacent l’identité d’un gabarit existant (vélo, moto, berline, ambulance, utilitaire, taxi, bateau, aéro-van…). Tram Phocéen, Nautile (submersible) et Gabian Cargo (drone) n’ont pas de gabarit pilotable : fiches du Codex. Places et autonomie ne sont pas simulées ; les cellules déjà construites gardent leurs véhicules.
 - **Garde-robe (EQ001–EQ026, EQ033–EQ040)** : achat chez Velours Libre et au comptoir noir, port par emplacement (tête, torse, jambes, pieds, accessoire ; combinaisons intégrales), Pause › Garde-robe. Aucun rendu d’apparence : les tenues agissent sur la licence, la grève, le secours, la panne, la marée et le mistral.
-- **Événements (8)**, un à la fois, tirés de façon déterministe par jour, tranche de 4 h et district, annoncés 0,3 h de jeu à l’avance : panne électrique (comptoirs, bornes et panneaux coupés ; bottes isolantes, protection électrique ou générateur 25 CR), mistral (météo native forcée puis restaurée ; masque : sprint +5 %), marée (marche −5 %, ou +4 % en tenue amphibie ; aucune géométrie modifiée), grève (prix +20 % ; négociation ou caisse 20 CR), contrôle de licence (point de contrôle physique : licence, recours 30 CR ou contournement avec chaleur police), secours (civils puis abri : 60 CR, +20 en tenue médicale, une fois par alerte), marché nocturne (−15 % et étal temporaire), rupture réseau (la Contre-pub du module netrun est refusée).
+- **Événements (8)**, un à la fois, tirés de façon déterministe par jour, tranche de 4 h et district, annoncés 0,3 h de jeu à l’avance : panne électrique (comptoirs, bornes et panneaux coupés ; bottes isolantes, protection électrique ou générateur 25 CR), mistral (météo native forcée puis restaurée ; décollages des véhicules volants refusés pendant la durée ; masque : sprint +5 %), marée (marche −5 %, ou +4 % en tenue amphibie ; aucune géométrie modifiée), grève (prix +20 % ; négociation ou caisse 20 CR), contrôle de licence (point de contrôle physique : licence, recours 30 CR ou contournement avec chaleur police), secours (civils puis abri : 60 CR, +20 en tenue médicale, une fois par alerte), marché nocturne (−15 % et étal temporaire), rupture réseau (la Contre-pub du module netrun est refusée).
 - **Escouades (6)** et **fabricants (10)** : pages du Codex ; un fabricant n’a pas de réputation propre et n’est pas une faction majeure.
 - **Sauvegarde** : un seul enregistrement `state.flags.arsenal79` (pièces possédées, tenue portée, occurrences d’événements déjà récompensées). Armes, munitions et protections restent dans l’état natif.
+
+## 13. Opérations corporatistes O01–O24 (v0.79)
+
+Extension `game/tools/v79_operations.py` (`game/src/v79/operations-runtime.js`). Les vingt-quatre opérations du lot 05 (`CORPORATE_OPERATIONS_BIBLE.md`, branche `docs/shared-universe-bible`) deviennent des opérations secondaires jouables dans Marseille réelle. Les sept étapes et les cinq fins canoniques ne changent pas. Observations : tests unitaires et test navigateur automatisé `game/tests/v79/browser_operations.cjs` (Chromium, SwiftShader, profils neufs, cellules et caméra placées par script), pas une partie humaine.
+
+- **Système natif** : chaque opération est un contrat v20 `ops79-oNN` (`CONTRACTS`, `state.contracts`, `advanceContract`, reçu `contractReceipts`, suivi `trackedObjective`), enregistré avant le chargement de la sauvegarde. Ses points sont des `contractPoint` natifs (marqueur v20) placés par `v20FindFreeInteractionPoint` dans la cellule réelle de l’étape ; la touche E ouvre le dialogue. Le marqueur 3D natif n’étant dessiné que dans la ville conceptuelle, une ligne HUD `#v79-ops-hud` indique la distance au point de l’opération suivie (ou le lieu à rejoindre) ; le suivi d’objectif renvoie au lieu de briefing tant que l’opération n’est pas acceptée, puis au lieu d’extraction pour le bilan. Les bureaux de contrats du cyberespace ne les listent pas ; le journal ne montre pas une opération encore verrouillée.
+- **Structure** : briefing (dans la cellule du contact), préparation (choix entre deux voies réellement distinctes : lieux, prérequis et coût différents), insertion, exploration, complication, choix, extraction, bilan. Chaque étape se valide sur place (contrôle natif de la zone). Récompense versée une seule fois, au bilan, après l’extraction validée. Complication : résolution propre (prérequis affiché) ou passage en force = **échec partiel** (conséquences conservées, demi-récompense, tension, confiance et contrôle du secteur dégradés). Abandon avant l’extraction : aucune récompense, tension +3 une seule fois, reprise possible.
+- **Consentement** : un témoin peut refuser (O02, O13, O21, O23) ; O05 n’impose aucune communion ; O11 vérifie la volonté de l’agent hors service et, s’il refuse (contrôle de la Corniche ≥ 60), clôt le dossier sans recrutement ni récompense ; O14 garantit à chaque adulte le droit de partir ou de rester.
+- **Tranches écrites** : O01 (résidents au pied de la tour, contrat comparé à l’accès, ascenseur fermé et accès par service autorisé, audition publique ou accord collectif, retour à Station Zéro), O05 (deux interprétations à écouter avant de choisir, relais physique ou écoute Spectre, publication ou poursuite de la recherche), O11 (agent hors service, volonté vérifiée en privé, recours ou départ autorisé, protection temporaire ou médiation).
+- **Déblocage** : huit opérations dès le début (O01, O03, O05, O08, O09, O11, O12, O21) ; huit après une opération secondaire close ou une opération de l’Acte III ; huit après trois opérations secondaires closes ou deux de l’Acte III. Une opération dont une cellule manque à l’installation est signalée « secteur indisponible ». Aucune répétition n’est demandée.
+- **Guerre économique** : neuf secteurs (les districts du jeu), cinq indices (disponibilité, tension, accès public, confiance, contrôle), base 50, bornes 10–90, transactions de ±12 au plus, appliquées une seule fois par opération et par issue. Effets réels : disponibilité et tension changent les prix des comptoirs v27 du secteur (crochet `v27Price`, ±10 % au plus, ligne affichée dans la boutique) ; accès public et confiance ≥ 35 ouvrent les voies officielles et sociales ; contrôle élevé annonce des représailles narratives et peut faire refuser l’agent de O11. Chaque opération garde une voie dont le prérequis ne dépend pas des indices : aucune route n’est toute fermée. Vieux-Port, Calanques et If n’ont pas de comptoir v27 : leurs indices servent aux voies d’accès seulement.
+- **Conséquences persistantes** : réputation par `__SOMA_FACTIONS79__` ; « Accès terrasses » (O01), « Accès sanctuaire » (O14) et « Capacité refuge » (O15) ouvrent un point de repos une fois par jour de jeu ; « Clinique » (O07) un soin quotidien ; « Dette » (O03) réduit `state.debt` une fois ; « Journal » (O21) donne de la mémoire une fois ; « Prix énergie », « Commerce », « Stocks », « Services » passent par les indices et les prix ; « Droits d’image », « Interprétation du Chœur », « Preuve », « Transport », « Accès maritime » ouvrent une voie d’une autre opération (O12, O14, O06, O15, O20). Les autres (horaires, statut juridique, confiance Euromed, licence, réputation, navigation, accès laboratoire, stabilité, confiance) sont consignées au Codex avec leurs effets de réputation et d’indices.
+- **Événements de l’arsenal** : O07 (secours), O09 (marée), O10 (panne électrique), O16 (grève), O17 (rupture réseau), O22 (contrôle de licence) et O24 (mistral) signalent leur événement ; s’il est en cours dans la zone, il ouvre une résolution sans coût à la complication. Les opérations ne déclenchent pas d’événement.
+- **Lieux** : la bible nomme des secteurs hors des 168 cellules (Calanques, If, Garlaban, Aubagne, Estaque, La Ciotat) ou fictifs (Palais des Visages, Bastion, Spectre). Chaque lieu est posé sur la cellule jouable la plus proche et l’écart est affiché : Corniche → Pharo / Catalans (`V52-MC-W06-S05`, `W06-S03`) et Endoume (`W05-S06`) ; Calanques → Endoume et Pharo ; If → embarcadère du Château d’If (`V52-MC-42`) et Palais de justice (`W01-S03`) ; Garlaban → Le Camas (`E06-S01`) ; Forge/Aubagne → Rotonde Pautrier et Belle de Mai (`E06-N05`, `E04-N05`) ; Estaque → Arenc (`W04-N05`, `W05-N06`) ; La Ciotat → J4 (`W05-S00`) ; Palais des Visages → Terrasses du Port (`W04-N04`) ; Bastion → fort Saint-Jean (`W04-S02`) ; Spectre → Noyau VÉNUS (`W01-N06`) ; Notre-Dame → `W02-S06`, `W02-S05`, `W01-S05` ; Joliette → `W04-N03`, `W03-N03` ; Vieux-Port → `42`, `52`, `41`, Panier `W03-S00` ; Couronne → `W03-N05`, `W03-N06` ; Velours → Docks (`W03-N04`) ; Station Zéro → `V52-MC-14`.
+- **Codex** : page « Opérations » (24 fiches illustrées `operation-oNN-<slug>`, statut, voies, lieux et écarts, conséquence acquise, tableau des indices par secteur et leurs effets, dernières transactions), section de canon et fiches de mission valides (`missionSheet`).
+- **Sauvegarde** : un seul enregistrement `state.flags.operations79` (voie, interprétations écoutées, résolution, choix, issue, montant versé, indices modifiés, transactions appliquées, conséquences, service du jour), normalisé et borné ; une ancienne sauvegarde reçoit un enregistrement vide.
+- **Proposition, non construit** : PNJ en 3D, combats propres aux opérations, intérieurs, plongée Spectre en zone de cyberespace (l’écoute de O05 et la plongée de O17 sont des dialogues avec coût de charge), escouades corporatistes en jeu.
+
+## 14. Personnages et PNJ (v0.79)
+
+Source : bible partagée, `CHARACTERS_BIBLE.md` (lot 03 : tableau, « Relations et recrutement »,
+dialogues contextuels, « Contrat dialogue ») et `DESIGN_CATALOGS.md` §PNJ (36 rôles), branche
+`docs/shared-universe-bible`. Ces personnages sont des adultes **originaux proposés**, non canoniques
+avant validation. Runtime : `game/src/v79/people-runtime.js`, outil `game/tools/v79_people.py`.
+
+**Présence.** Chaque personnage est un acteur nommé ajouté à `zone.actors` d'une cellule réelle
+(rendu, invite « Parler — Nom », touche E, `npcDialogue` natif enveloppé). Placement près d'une entrée
+de bâtiment réelle, testé contre les collisions (`blockedIn`). Secteurs dans les 168 cellules :
+Vieux-Port (V52-MC-42), Joliette (W04-N03, W03-N03), Docks de Velours (W03-N04, W03-N02), Station Zéro
+(V52-MC-14), Notre-Dame-de-la-Garde (W02-S06), Couronne (W03-N06, W03-N05). **Approximations
+déclarées** (hors des cellules) : Aubagne → carrosseries de la Belle de Mai (E00-N05), La Ciotat → gare
+maritime de la Major (W05-S00), Cassis → quai des pêcheurs (V52-MC-52), Garlaban → Libération
+(E06-N02, E06-N01), Estaque → Arenc (W04-N06), If → palais de justice (W01-S03) et quai de la Fraternité
+(V52-MC-41), Calanques → Catalans/Pharo (W06-S04, W06-S03), Corniche → Pharo (W06-S05).
+
+**Mission personnelle.** Rencontre (réplique de la bible) → objectif → trois approches :
+*aide directe* (point de preuve physique dans une autre cellule réelle, puis retour), *échange de
+service* (crédits ou énergie du cyberdeck, payés tout de suite), *médiation* (un autre personnage,
+rencontré, présent, confiance ≥ 0 et peur < 50, intercède ; le joueur lui doit alors une dette morale).
+Prérequis affichés sans secret. L'option qui franchit la limite du personnage est toujours refusée
+(non exécutée, confiance −15). Refuser d'aider laisse un dialogue neutre et une alternative : le service
+au tarif public (×1,5) ou revenir sur sa décision. Menacé (dialogue ou coup de feu à moins de 18 m),
+le personnage quitte la scène jusqu'au lendemain (heure de jeu).
+
+**Relations.** Confiance dirigée −100…+100, respect, dette morale (−100…+100, positive : il vous doit)
+et peur (0…100) séparés, par personnage, dans `state.flags.people79` (avec nœud actif, journal des
+choix unique borné à 160, rôles rencontrés). Réussite : directe +25/+15/+20, échange +15/+10/0,
+médiation +20/+20/+10 (confiance/respect/dette) ; réputation de la faction d'affiliation +1 une fois
+(`__SOMA_FACTIONS79__`). Aucun score de persuasion ne change le consentement.
+
+**Services après réussite (effets réels).** Maëlle : patch de blindage (consommable v28) ; Rachid :
+révision du véhicule enregistré (fiche v45, −30 %) ; Lina : traversée vers la cellule d'un personnage
+rencontré (entrée de cellule v54) ; Bastien : recours de police (`clearPoliceHeat`) ; Inès, Clara :
+itinéraire vers un personnage (planificateur v45) ; Mina : itinéraire vers la preuve d'une mission en
+cours ; Samir : cellule neurale (v28) ; Joël, Yanis, Karim : intégrité (+30, +50, max) ; Éva, Émile :
+mémoire ; Agnès, Nadia : tension ; Noé : gel somatique (v28) ; Lou, Victor : blindage ; Sofia : dette
+−3 (tarif SÔMA) ; Anaïs : énergie du cyberdeck v42. Une fois par jour de jeu ; −20 % à confiance ≥ 50 ;
+chaque service rendu +2 de confiance.
+
+**Compagnons.** Candidats : Rachid (maintenance), Lina (pilotage), Mina (reconnaissance), Karim (soins),
+Samir (réseau), Nadia (médiation). Rencontre → mission → **proposition du personnage lui-même** si
+confiance ≥ 20 et peur < 30 (franchir sa limite coûte assez de confiance pour l'empêcher). Accepté :
+**allié de contact** (service gratuit, deux fois par jour). Le jeu n'a pas d'escouade libre : l'escouade
+v26 des tours (Nara Velvet, Idris Senn, Salomé Craie) n'est pas modifiée et ne reçoit aucun remplaçant.
+Un refus persiste ; il n'est réévalué que si le personnage le repropose (confiance ≥ 75, une fois).
+
+**36 rôles de PNJ.** Portés par des passants anonymes de la foule native de la cellule du lieu
+principal (étiquette de rôle, réplique, service, lien vers le personnage qui rend ce service et
+itinéraire). Réaction dominante traduite en comportement natif sur coup de feu réel (`v42LastShot`)
+ou menace : fuite/évacuation/détour/repli → panique native ; abri/fermeture/isolement/protection des
+archives → rejoindre l'entrée de bâtiment réelle la plus proche ; autres → rester sur place.
+Aucun rôle ne devient hostile, aucune unité de police n'est ajoutée. Identité individuelle, voix,
+emploi du temps et inventaire : non construits (fiche Codex « PNJ »).
+
+**Codex.** Pages « Personnages » (portraits `portrait-<slug>.webp`, cellule et approximation,
+relation, mission, service, compagnon) et « PNJ » (table des 36 rôles), section de canon.
+
+## 15. Atelier et bestiaire (v0.79)
+
+Source : branche `docs/shared-universe-bible` — `PRODUCTION_DATA_SPEC.md` (24 recettes R01–R24, stats B01–B20), `EQUIPMENT_BIBLE.md` § Atelier, `BESTIARY_BIBLE.md`. Les valeurs de la bible sont des hypothèses de jeu ; aucun nouveau modèle 3D.
+
+### Atelier
+
+- **Composants** M (pièce mécanique), E (composant électronique), B (biomatériau), C (cellule énergétique) : 4 objets ajoutés à l’inventaire physique v29 (`V29_DATA.items`, `state.player29.items`, poids et volume natifs), installés avant le chargement v37.
+- **Sources** : démontage annoncé d’un objet v29 non narratif = moitié de son rendement natif, arrondie au supérieur, en composants de sa catégorie (mécanique/métal/blindage/arme/maritime/industriel → M ; neural/optique/cyber/corporatif → E ; médical/textile/science/survie → B ; énergie → C). Objets de valeur, mémoriels et de données exclus. Réparer une machine du bestiaire rend 1 composant par machine et par jour de jeu. Le démontage natif v29 reste disponible.
+- **Installations** (établis natifs `v29BenchForZone`) : Atelier = établi polyvalent des planques, industriel, armurerie ; Laboratoire = données, chimie, neurotech, polyvalent ; Soins = médical, polyvalent, et sur Marseille réelle les cellules de la Clinique des Craies (V52-MC-E06-N05) et de la Clinique Belvédère (V52-MC-W02-N05) ; Drones = Atelier NULL des configurations, Bourse de données VÉNUS ; Garage = zones `garage` v45 hors conduite (établi ajouté près du terminal de flotte) ; Armurerie = Armurerie de la Darse, polyvalent.
+- **Recettes** : coûts de la bible inchangés. Produits = identifiants existants : R01 Patch de blindage, R04 Cellule neurale, R06 Gel somatique, R08 Capsule de brume, R16 Tampon mnésique (consommables v28 F1–F4, plafonds natifs) ; R03/R13 Filtre salin, R05 Lentille optronique, R07 Gel biocompatible, R10 Cellule lithium-sel, R12 Joint de pression, R14 Plaque céramique, R21 Tissu intelligent (objets v29) ; R09 Relais, R15 Protection électrique EQ031, R17 Gabian Œil (équipement de l’arsenal), R11 Optiques de rue, R24 Harnais de récupération (équipement v27), R22 Nœud Craie (puce), R23 Refroidissement Forge (module) — uniques, jamais refabriqués ; R02 remet l’usure v30 de l’arme en main à 100 % ; R18/R19/R20 moteur, carrosserie, liseré lumineux du véhicule actif de la flotte v45.
+- **Règles** : aperçu (produit, coût, durée, installation, refus) puis confirmation ; composants réservés au lancement ; durée 10 s + 3 s par unité au-delà de la première (13–22 s) en temps de jeu, sur place ; hors mission (refus en conduite, alerte de police, hostile à moins de 35 m, run v45, récupération) ; annulation par le joueur, en quittant la zone ou à l’engagement = composants rendus d’un bloc. Une sauvegarde prise pendant une fabrication est rechargée sans duplication : le travail hors de son installation est annulé et les composants rendus une seule fois.
+- Accès : menu Pause › Atelier, bouton de l’établi natif (I › établi), établi de garage. Codex › Atelier.
+
+### Bestiaire
+
+- 20 fiches au Codex (image, nature, habitat, comportement, contre-jeu, stats de la bible, rencontre en jeu ou raison de la fiche seule, drapeau « observé »).
+- **11 rencontres en monde**, entrées natives `zone.robots` (silhouette de robot de maintenance, déplacement natif) ou `zone.animals` (goéland, rat) : Gabian vigie (Vieux-Port Nord), Crabe de Darse (Vieux-Port Centre), Veilleur Halo (Euroméditerranée), Suture (Clinique des Craies), Goéland augmenté (Rive-Neuve), Rat de câble (Canebière) ; dans le cyberespace : Mule Forge et Atlas (Forge), Araignée Craie et Balise errante (Calanques), Fanal (Notre-Dame Relais), plus Gabian, Crabe, Goéland (Vieux-Port) et Veilleur (Corniche).
+- Jamais hostiles : une machine touchée fuit et demande assistance (alerte de police +3, une fois par jour) ; la faune s’enfuit. Actions : Scanner (Gabian Œil porté, sinon 4 énergie du cyberdeck v42), Réparer (1 M, si en panne ou endommagée), Arrêt sécurisé 60 s (8 énergie, puis comportement de secours), Observer/Effaroucher pour la faune ; aucun butin animal. Une machine sur trois est en panne chaque jour (cycle de maintenance) ; une entité neutralisée ne réapparaît pas avant le jour suivant.
+- Fiches seules : Cerbère et Sentinelle (gardes armés : relèvent des sentinelles natives), Raie, Anguille, Méduse, Poulpe (volume aquatique, défense territoriale non simulés), Moule (colonie immobile sans modèle), Mistral éclaireur (Garlaban hors carte), Gardien de coque (La Ciotat hors carte).
+- État : `state.flags.workshop79` (travail en cours, compteurs, observés, récompenses datées, bornés). API de test : `window.__SOMA_WORKSHOP79__`.
 
 ## Intégration en jeu v0.79
 

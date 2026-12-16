@@ -125,3 +125,11 @@ test('effect texts announce only wired effects; canon section is valid',()=>{
   const c=A.canonSection();assert(c.entries.every(e=>['jeu','proposition'].includes(e.status)));
   assert(c.entries.some(e=>e.status==='proposition'&&/escouade/i.test(e.title+e.text)));
 });
+
+test('mistral grounds new take-offs only, and only while active',()=>{
+  assert.match(A.airRefusal({id:'mistral',phase:'active'},true),/décollage interdit/);
+  assert.equal(A.airRefusal({id:'mistral',phase:'active'},false),'');
+  assert.equal(A.airRefusal({id:'mistral',phase:'warning'},true),'');
+  assert.equal(A.airRefusal({id:'greve',phase:'active'},true),'');
+  assert.equal(A.airRefusal(null,true),'');
+});

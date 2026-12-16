@@ -116,6 +116,32 @@ ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
 - État : `state.flags.arsenal79` uniquement. API de test : `window.__SOMA_ARSENAL79__` (`forceEvent`, `releaseEvent`, `buyOutfit`, `wearOutfit`, `snapshot`).
 - Détails et limites : `docs/BIBLE_JEU.md` §12.
 
+## Opérations corporatistes (`v79_operations`)
+
+**Opérations corporatistes (O01–O24).** Les 24 opérations du lot 05 de la bible partagée sont jouables comme opérations secondaires dans Marseille réelle, sur le système natif des contrats v20 (`ops79-oNN`) : briefing dans la cellule du contact, deux voies distinctes, insertion, exploration, complication, choix, extraction et bilan, chacune sur un point d’intervention réel. La récompense n’est versée qu’au bilan, une seule fois ; un passage en force donne un échec partiel (conséquences gardées, demi-récompense). Huit opérations sont ouvertes dès le début, les autres après une ou trois opérations closes (ou une ou deux de l’Acte III). Neuf secteurs portent cinq indices économiques bornés qui changent les prix des comptoirs v27 et ouvrent ou ferment des voies, sans jamais tout fermer. Codex › Opérations : fiches, lieux de la bible et cellule jouable la plus proche, indices. État : `state.flags.operations79`. Extension `tools/v79_operations.py`, script `src/v79/operations-runtime.js`, tests `tests/v79/operations.test.cjs`, `test_operations_patch.py`, `browser_operations.cjs`.
+
+## Personnages et PNJ (`v79_people`)
+
+**Personnages et PNJ de la bible (v0.79).** Les vingt personnages P01–P20 de la bible partagée
+vivent dans des cellules réelles de leur secteur (huit secteurs hors du centre sont approchés et
+signalés). Chacun propose une mission personnelle à trois approches — aide directe sur un point
+physique, échange de service, médiation par un autre personnage —, refuse toujours le choix qui
+franchit sa limite, quitte la scène si on le menace, et ouvre après réussite un service branché sur un
+système existant (soins, blindage, consommables, énergie, révision de véhicule, itinéraire, recours,
+traversée, dette). Confiance, respect, dette morale et peur sont suivis séparément dans
+`state.flags.people79`. Six candidats peuvent proposer d'eux-mêmes de devenir alliés de contact, sans
+toucher à l'escouade historique. Les 36 rôles de PNJ sont portés par la foule native avec leur
+réaction dominante. Pages Codex « Personnages » et « PNJ ». Tests : `node --test
+game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_people_patch.py`,
+`node game/tests/v79/browser_people.cjs --url …`.
+
+## Atelier et bestiaire de la bible (`v79_workshop`)
+
+- Atelier : 24 recettes R01–R24 avec composants M/E/B/C dans l’inventaire v29, 6 installations sur les établis natifs, garages v45 et deux cliniques réelles ; aperçu, confirmation, 13–22 s de fabrication hors mission, annulation atomique ; produits = consommables v28, objets v29, équipement/modules/puces v27 uniques, usure v30, flotte v45 ; démontage annoncé (moitié du rendement natif).
+- Bestiaire : 20 fiches au Codex, 11 entités rencontrées (Vieux-Port, Canebière, Euroméditerranée, Clinique des Craies, cyberespace), jamais hostiles par défaut ; scan (Gabian Œil ou cyberdeck), réparation, arrêt sécurisé.
+- État : `state.flags.workshop79` uniquement. Détails et limites : `docs/BIBLE_JEU.md` §13.
+- Validation : `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_workshop.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
 ## Validation
 
 ```sh
@@ -134,6 +160,9 @@ node game/tests/v79/browser_landmarks.cjs --url http://127.0.0.1:8829/SOMA_MASSI
 node game/tests/v79/browser_arcade.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_hikari.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_arsenal.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_operations.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_people.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_workshop.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 ```
 
 Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.
@@ -143,9 +172,11 @@ Mémoire mesurée au Cours Julien (cellule `V52-MC-55`), Chromium sans GPU et re
 - v0.79 sans Hikari ni arcade : 5,3 à 6,0 Go ;
 - v0.79 complète : au-delà de 7 Go, tuée par le noyau.
 
+Ces chiffres additionnent le RSS de tous les processus Chrome, ce qui compte deux fois la mémoire partagée entre le rendu et le processus GPU. Après l'ajout des opérations, des personnages et de l'atelier, mesuré le 16 décembre 2026 avec `SOMA_TEST_GC_MS=2000` : le processus de rendu culmine à 3,3–4,0 Go pendant les tests navigateur, et la mémoire système réellement utilisée (MemTotal − MemAvailable) à 7,0 Go au plus sur une machine de 16 Go. Sur le trajet Vieux-Port → Couronne → Pharo, le processus de rendu reste entre 1,6 et 1,8 Go avec ou sans ces trois extensions.
+
 Un ramasse-miettes forcé ramène le processus de rendu à 1,2–1,3 Go. Ce pic n'est donc pas une fuite : ce sont des tampons de reconstruction de cellules libérés en retard. Le streaming natif provoque environ une reconstruction par seconde, le masquage des lieux trois à l'entrée.
 
-Dans un conteneur à mémoire limitée, `SOMA_TEST_GC_MS=2000` fait forcer à `browser_hikari.cjs`, `browser_arcade.cjs`, `browser_landmarks.cjs` et `browser_arsenal.cjs` un ramasse-miettes toutes les 2 s. L'option est désactivée par défaut. Ce n'est pas une mesure sur un vrai navigateur avec GPU.
+Dans un conteneur à mémoire limitée, `SOMA_TEST_GC_MS=2000` fait forcer à `browser_hikari.cjs`, `browser_arcade.cjs`, `browser_landmarks.cjs`, `browser_arsenal.cjs`, `browser_operations.cjs`, `browser_people.cjs` et `browser_workshop.cjs` un ramasse-miettes toutes les 2 s. L'option est désactivée par défaut. Ce n'est pas une mesure sur un vrai navigateur avec GPU.
 
 Le test navigateur utilise un profil neuf, Chromium et SwiftShader. Il ouvre le Codex depuis le menu Pause et contrôle les 8 factions et le chargement de toutes les images, puis la fermeture par le bouton et par Échap. Il affiche l'écran de chargement dans la carte ouverte, contrôle l'image servie et vérifie l'absence d'erreurs. L'écran de chargement est déclenché au niveau du DOM : le voyage réel vers une cellule n'est pas rejoué. Ce n'est pas une campagne humaine.
 

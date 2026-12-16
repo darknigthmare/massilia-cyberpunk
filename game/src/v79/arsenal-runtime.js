@@ -207,7 +207,7 @@
      back:'Courant rétabli : bornes, panneaux et terminaux reviennent.'},
     {id:'mistral',name:'Mistral',duration:1.5,districts:null,slots:null,blocking:false,
      warn:'Coup de mistral annoncé : rafales sur les toits et la rade.',effect:'La météo native passe au mistral pendant toute la durée.',
-     solution:`Masque filtrant (EQ019) : sprint +${CONFIG.mistralSprint*100} %. Itinéraires terrestres conseillés.`,back:'Le vent tombe ; la météo reprend son cours.'},
+     solution:`Masque filtrant (EQ019) : sprint +${CONFIG.mistralSprint*100} %. Décollages refusés pendant la durée : itinéraires terrestres ou maritimes.`,back:'Le vent tombe ; la météo reprend son cours.'},
     {id:'maree',name:'Marée',duration:1.4,districts:['port','calanques','corniche','if'],slots:null,blocking:false,
      warn:'Coefficient de marée exceptionnel : quais bas bientôt immergés.',effect:`Eau aux chevilles : marche −${CONFIG.tideMove*100} % dans le district.`,
      solution:`Tenue amphibie (poncho, combinaison étanche, palmes ou harnais) : marche +${CONFIG.tideGear*100} % au lieu du malus. Aucune géométrie de quai n’est modifiée.`,back:'La mer se retire des quais.'},
@@ -304,6 +304,8 @@
       return {...e,phase:abs<e.start?'warning':'active',remaining:abs<e.start?e.start-abs:e.end-abs};}
     return null;
   }
+  /* Pure: the mistral grounds new take-offs (the bible's "navigation aérienne limitée"); ground and water stay open. */
+  function airRefusal(ev,flying){return !!(ev&&ev.phase==='active'&&ev.id==='mistral'&&flying)?'Mistral : décollage interdit, navigation aérienne limitée. Itinéraires terrestres ou maritimes.':'';}
   function priceFactor(ev,solved){if(!ev||ev.phase!=='active')return 1;if(ev.id==='greve'&&!solved)return 1+CONFIG.strikeRate;if(ev.id==='marche-nocturne')return 1+CONFIG.marketRate;return 1;}
   function mmss(gameHours){const s=Math.max(0,Math.round(gameHours/GAME_H_PER_S));return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
   function rewardOnce(rec,occ){
@@ -631,6 +633,9 @@
     hook('v27Equip',(base,args)=>{const [id,target]=args,item=g('V27_EQUIPMENT')?.[id];
       const why=item?protectionConflict(equipment(),id,target==='flex'?'flex':item.slot):'';
       return why?{ok:false,reason:why}:base.apply(null,args);});
+    hook('enterVehicle',(base,args)=>{const v=args[0];let flying=false;try{flying=!!g('isFlyingVehicleKind')?.(v?.kind);}catch{}
+      const why=airRefusal(R.active&&activeHere()?{id:R.active.id,phase:'active'}:null,flying);
+      if(why){try{g('announce')?.(why,3);}catch{}return false;}return base.apply(this,args);});
     hook('v27RenderShop',(base,args)=>{const r=base.apply(null,args);try{shopSection();}catch(e){err(e);}return r;});
     hook('v27Stats',(base,args)=>{const s=base.apply(null,args);if(!s||typeof s!=='object'||!R.active||!activeHere())return s;
       const list=wornNow();
@@ -776,7 +781,7 @@ ${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${G
   const API={version:VERSION,FLAG,CONFIG,MAKERS,BIBLE_WEAPONS,WEAPON_DEFS,WEAPON_IDS,DEVICE_DEFS,BIBLE_VEHICLES,NOT_PILOTABLE,BRAND_DEFS,
     OUTFITS,SLOTS,PROTECTION_DEFS,PROTECTION_IDS,OUTFIT_VENDORS,EVENTS,SQUADS,
     convertWeapon,vehicleModels,effectText,fresh,normalize,wear,takeOff,grant,worn,licenceScore,licenceCheck,protectionConflict,
-    slotEvent,planAt,priceFactor,mmss,rewardOnce,canonSection,hash,
+    slotEvent,planAt,priceFactor,airRefusal,mmss,rewardOnce,canonSection,hash,
     record:()=>rec(),buyOutfit,wearOutfit,removeOutfit,openWardrobe,closeWardrobe,event:eventDialogue,checkpoint:checkpointDialogue,
     rescue:rescueDialogue,stall:stallDialogue,forceEvent,releaseEvent,current:()=>R.active?{...R.active,stateRef:undefined,points:undefined,solved:solved()}:null,
     plan:()=>R.lastPlan||null,points:()=>R.points.map(o=>({id:o.id,type:o.type,x:o.x,z:o.z,label:o.label})),

@@ -32,7 +32,7 @@ Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. S
 ## En cours : v0.79 — La ville affichée
 
 - **Marseille réelle d'abord** : « Entrer dans Marseille », « Reprendre » et « Nouvelle continuité » mènent à la vraie carte du centre. L'ancienne ville conceptuelle devient un cyberespace accessible depuis le menu Pause.
-- **Illustrations in-lore** : 241 affiches, publicités, contre-pubs piratées, logos, portraits, écrans de chargement et fiches de catalogue (armes, véhicules, tenues, événements) générés par IA. Ce sont des interprétations artistiques.
+- **Illustrations in-lore** : 305 affiches, publicités, contre-pubs piratées, logos, portraits, écrans de chargement et fiches de catalogue (armes, véhicules, tenues, événements), portraits des personnages, bestiaire et opérations générés par IA. Ce sont des interprétations artistiques.
 - **Codex des factions** : menu Pause, section « Ville & contacts ». Il présente les 8 factions avec leur affiche, leur contact et la réputation du district.
 - **Écran de chargement illustré** : la préparation d'un accès affiche le district courant et une astuce.
 - **Panneaux 3D** : affiches de faction et publicités illustrées dans la ville. Dans les cellules réelles, ce sont des panneaux fictifs, sans collision.
@@ -44,6 +44,7 @@ Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. S
 - **Pubs in-lore** : 32 publicités et 10 contre-pubs, réparties sur tous les districts.
 - **Passage Hikari** : le quartier franco-japonais de la bible partagée, au Cours Julien. Faction culturelle KŌSA, 24 enseignes bilingues, habitants, quêtes, cafés, événements et 10 bornes d'arcade jouables.
 - **Catalogues de la bible** : 21 armes de la bible dans l'arsenal natif, plus 3 appareils ; 18 véhicules, dont 14 en circulation sous un gabarit existant ; 10 fabricants ; garde-robe de 40 pièces ; 8 événements dynamiques (panne, mistral, marée, grève, contrôle de licence, secours, marché nocturne, rupture réseau). Voir [BIBLE_JEU §12](docs/BIBLE_JEU.md).
+- **Monde de la bible** : 24 opérations corporatistes jouables sur les contrats natifs, avec indices économiques par secteur ; 20 personnages avec missions personnelles, relations et alliés de contact, et 36 rôles de PNJ dans la foule ; atelier à 24 recettes ; bestiaire de 20 entités, dont 11 rencontrées en ville. Voir [BIBLE_JEU §13–15](docs/BIBLE_JEU.md).
 - **Bible en jeu** : Canon et guide dans le Codex, ligne Détection dans le HUD, options d'accessibilité.
 
 [Guide de la v0.79](game/README_v79.md).

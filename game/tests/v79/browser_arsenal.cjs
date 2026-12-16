@@ -167,8 +167,12 @@ const WEAPON='bx-silex';
     });
     await step('event-mistral-weather-and-restore',async()=>{
       const o=await A(()=>{const X=window.__SOMA_ARSENAL79__,s=window.__SOMA__.state;s.weather=0;const w0=s.weather;
-        X.forceEvent('mistral');const during=WEATHER[s.weather].id;X.releaseEvent();X.forceEvent(null);return {w0,during,after:s.weather};});
+        X.forceEvent('mistral');const during=WEATHER[s.weather].id;
+        // A parked flying vehicle (probe object, never added to the zone) must be refused while the mistral blows.
+        const hooked=!!window.enterVehicle?.arsenal79,takeoff=window.enterVehicle({id:'probe-air',kind:'airTaxi',pilotable:true,speed:0,condition:100,x:0,z:0});
+        const driving=s.driving;X.releaseEvent();X.forceEvent(null);return {w0,during,after:s.weather,hooked,takeoff,driving};});
       assert.equal(o.during,'mistral');assert.equal(o.after,o.w0);
+      assert.equal(o.hooked,true);assert.equal(o.takeoff,false);assert.notEqual(o.driving,'probe-air');
       return o;
     });
     await step('event-strike-prices-and-negotiation',async()=>{

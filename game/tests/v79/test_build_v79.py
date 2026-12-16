@@ -49,7 +49,7 @@ class BuildInputsTest(unittest.TestCase):
         self.assertEqual(snapshot['modules79'], ['codex-runtime', 'cyberspace-runtime', 'factions-runtime', 'billboards-runtime',
                           'bible-runtime', 'netrun-runtime', 'soma-runtime', 'act4-runtime', 'landmarks-runtime',
                           'arcade-rhythm', 'arcade-games', 'arcade-runtime', 'hikari-runtime',
-                          'arsenal-runtime'])
+                          'arsenal-runtime', 'operations-runtime', 'people-runtime', 'workshop-runtime'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
 
     def test_illustrations_match_manifest(self):

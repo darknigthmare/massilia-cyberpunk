@@ -15,7 +15,9 @@ Une seule édition, livrée par lots internes vérifiés dans l'ordre. Chaque lo
 | 7 | F9 Acte IV, SÔMA antagoniste | `v79_act4` | Fait (navigateur, voir README_v79) |
 | bible | Bible du jeu en jeu : Canon, guide, détection, accessibilité, fiche de mission | `v79_bible` | Fait (navigateur) |
 | hikari | Passage Hikari au Cours Julien (bible partagée) et bornes d'arcade jouables | `v79_arcade`, `v79_hikari` | Fait (navigateur, voir BIBLE_JEU §11) |
-| 8 | Rapport `FEATURE_REPORT.json`, `README_v79.md`, README racine | — | À faire |
+| catalogues | Armes, véhicules, fabricants, garde-robe et événements dynamiques de la bible partagée | `v79_arsenal` | Fait (navigateur, voir BIBLE_JEU §12) |
+| monde | Opérations corporatistes O01–O24, personnages P01–P20 et 36 PNJ, atelier et bestiaire | `v79_operations`, `v79_people`, `v79_workshop` | Fait (navigateur, voir BIBLE_JEU §13–15) |
+| 8 | Rapport `FEATURE_REPORT.json`, `README_v79.md`, README racine | — | Fait (`game/data/v79/FEATURE_REPORT.json`) |
 
 ## Lot 2 — piste technique
 
