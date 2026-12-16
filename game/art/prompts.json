@@ -2069,6 +2069,538 @@
       "size": "1536x1024",
       "prompt": "Événement dynamique — rupture réseau : écrans publicitaires figés en parasites magenta, passants qui lèvent les yeux, réseau local seulement.",
       "style": "Illustration d'événement dynamique pour l'écran d'un jeu vidéo, plein cadre, vue de rue ou de quai de Néo-Massilia, personnes adultes de dos ou au loin, ambiance cinématographique, aucun texte lisible, aucune violence graphique. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Design industriel original et crédible pour un jeu vidéo. Aucun logo, marque, produit, personnage ou personne réels."
+    },
+    {
+      "id": "portrait-maelle-darse",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Maëlle Darse, 34 ans, docker du Vieux-Port, veste de travail, casque à la main, quais et grues derrière.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Maëlle Darse"
+    },
+    {
+      "id": "portrait-rachid-sorel",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Rachid Sorel, 46 ans, mécanicien à Aubagne, bleu de travail taché, lunettes de protection relevées, atelier.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Rachid Sorel"
+    },
+    {
+      "id": "portrait-lina-azur",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Lina Azur, 29 ans, pilote de navette à La Ciotat, combinaison de vol, chantier naval derrière.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Lina Azur"
+    },
+    {
+      "id": "portrait-bastien-roux",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Bastien Roux, 51 ans, avocat près de la prison d'If, costume usé, dossiers sous le bras, îlot en arrière-plan.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Bastien Roux"
+    },
+    {
+      "id": "portrait-ines-calade",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Inès Calade, 37 ans, journaliste à la Joliette, enregistreur et carnet, docks logistiques derrière.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Inès Calade"
+    },
+    {
+      "id": "portrait-samir-esteve",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Samir Estève, 42 ans, technicien réseau du Garlaban, harnais d'outils, antennes sur la colline.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Samir Estève"
+    },
+    {
+      "id": "portrait-mina-sable",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Mina Sable, 31 ans, plongeuse des Calanques, combinaison humide, masque sur le front, falaises.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Mina Sable"
+    },
+    {
+      "id": "portrait-joel-mistral",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Joël Mistral, 58 ans, pêcheur de Cassis, pull marin, visage buriné, port de pêche.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Joël Mistral"
+    },
+    {
+      "id": "portrait-eva-sormiou",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Éva Sormiou, 33 ans, artiste du Réseau Velours, maquillage de scène sobre, coulisses de théâtre.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Éva Sormiou"
+    },
+    {
+      "id": "portrait-karim-veyre",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Karim Veyre, 39 ans, médecin sans licence à Station Zéro, blouse rapiécée, stéthoscope, clinique de fortune.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Karim Veyre"
+    },
+    {
+      "id": "portrait-agnes-fanal",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Agnès Fanal, 62 ans, pèlerine du Chœur du Mistral, châle, antenne monumentale de Notre-Dame derrière.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Agnès Fanal"
+    },
+    {
+      "id": "portrait-noe-arenc",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Noé Arenc, 28 ans, livreur à la Joliette, casque de scooter, sac de livraison, rue animée.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Noé Arenc"
+    },
+    {
+      "id": "portrait-clara-prado",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Clara Prado, 45 ans, inspectrice du Directoire Euromed, tailleur sobre, badge, hall corporatiste.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Clara Prado"
+    },
+    {
+      "id": "portrait-yanis-goudes",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Yanis Goudes, 36 ans, sauveteur des Calanques, veste orange, radio, poste de secours.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Yanis Goudes"
+    },
+    {
+      "id": "portrait-lou-ferrage",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Lou Ferrage, 40 ans, ouvrière de l'Estaque, casque de chantier, gants, ateliers industriels.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Lou Ferrage"
+    },
+    {
+      "id": "portrait-sofia-rive",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Sofia Rive, 32 ans, courtière de SÔMA Concessions sur la Corniche, tenue élégante, tablette de contrats, terrasse avec vue mer.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Sofia Rive"
+    },
+    {
+      "id": "portrait-emile-sagne",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Émile Sagne, 49 ans, archiviste de la Maison d'If, gilet, lunettes, rayonnages de mémoires luminescentes.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Émile Sagne"
+    },
+    {
+      "id": "portrait-nadia-belvedere",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Nadia Belvédère, 35 ans, médiatrice du Réseau Velours, manteau sobre, regard calme et ferme, ruelle.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Nadia Belvédère"
+    },
+    {
+      "id": "portrait-victor-cap",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Victor Cap, 43 ans, vigile du Directoire Euromed, uniforme de sécurité gris, fatigue, hall de la Couronne.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Victor Cap"
+    },
+    {
+      "id": "portrait-anais-crau",
+      "kind": "portrait",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Anaïs Crau, 27 ans, électricienne du Garlaban, casque à lampe, câbles, transformateur.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels.",
+      "npc": "Anaïs Crau"
+    },
+    {
+      "id": "bestiaire-gabian-vigie",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Gabian vigie : petit drone de surveillance en forme de goéland, optique cyan, survolant le port.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-mule-forge",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Mule Forge : robot de transport quadrupède trapu, chargé de caisses, dans une ruelle industrielle d'Aubagne.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-cerbere-euromed",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Cerbère Euromed : robot de garde quadrupède corporatiste, gris et ambre, devant un siège de la Couronne.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-sentinelle-if",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Sentinelle If : drone de contrôle d'accès suspendu devant une porte de la prison d'If.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-araignee-craie",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Araignée Craie : robot de maintenance à huit pattes, blanc craie, sur une paroi de laboratoire des Calanques.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-raie-reseau",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Raie réseau : drone sous-marin en forme de raie, lueurs cyan, sous l'eau des Calanques.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-crabe-de-darse",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Crabe de Darse : robot manutentionnaire à pinces sur les quais du Vieux-Port.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-fanal",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Fanal : drone relais lumineux flottant près de l'antenne de Notre-Dame.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-mistral-eclaireur",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Mistral éclaireur : drone de reconnaissance aux ailes fines dans le vent au-dessus du Garlaban.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-atlas-autonome",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Atlas autonome : grand robot de levage protecteur dans les docks de l'Estaque.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-veilleur-halo",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Veilleur Halo : drone d'inspection élégant blanc et or sur la Corniche.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-suture",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Suture : robot de soins et réparation aux bras fins dans une clinique.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-anguille-synaptique",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Anguille synaptique : créature cyberorganique, anguille aux filaments lumineux, dans l'eau sombre.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-meduse-relais",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Méduse relais : méduse cyberorganique translucide aux circuits lumineux, perturbant les signaux.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-moule-memoire",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Moule mémoire : colonie de moules cyberorganiques luminescentes accrochées à un quai.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-goeland-augmente",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Goéland augmenté : goéland aux petites prothèses discrètes, perché sur un lampadaire du port.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-rat-de-cable",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Rat de câble : rat aux poils parcourus de fibres lumineuses dans un égout plein de câbles.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-poulpe-interface",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Poulpe interface : poulpe cyberorganique curieux dans un aquarium de laboratoire, ventouses lumineuses.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-gardien-de-coque",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Gardien de coque : robot d'inspection navale accroché à une coque de navire à La Ciotat.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "bestiaire-balise-errante",
+      "kind": "bestiaire",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Balise errante : un seul drone de secours rond flottant dans les airs, feu de détresse orange allumé, au-dessus d'une crique de Cassis au crépuscule. Une seule image, une seule entité, pas de planche ni de vignettes.",
+      "style": "Fiche de bestiaire d'un jeu vidéo : l'entité seule, entière, en situation dans son habitat de Néo-Massilia, vue de trois-quarts, arrière-plan légèrement flou, aucun texte, aucune violence. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o01-proprietaires-du-soleil",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Les propriétaires du soleil : résidents au pied d'une tour de la Corniche dont les terrasses solaires sont privatisées.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o02-un-visage-pour-mille",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Un visage pour mille : Palais des Visages, galerie de copies d'un même visage sur des écrans.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o03-la-clause-fantome",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "La clause fantôme : bureau de la Couronne, contrat holographique dont une clause s'efface.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o04-ouvriers-sans-sommeil",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Les ouvriers sans sommeil : atelier de la Forge de nuit, ouvriers épuisés, horloges.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o05-la-nef-des-machines",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "La nef des machines : intérieur de Notre-Dame Relais, anomalie lumineuse dans le réseau, fidèles qui écoutent.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o06-les-morts-de-demain",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Les morts de demain : archives de la prison d'If, deux sauvegardes divergentes d'une même personne.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o07-la-maree-des-corps",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "La marée des corps : sauvetage de travailleurs isolés sur une plateforme des Calanques à marée montante.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o08-un-ciel-sous-licence",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Un ciel sous licence : ligne de navette suspendue à la Joliette, quai d'embarquement fermé.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o09-le-dernier-ferry",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Le dernier ferry : vieux ferry à quai au Vieux-Port, équipe qui le répare.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o10-la-cite-sans-courant",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "La cité sans courant : clinique du Garlaban dans le noir, alimentation de secours.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o11-le-soldat-proprietaire",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Le soldat propriétaire : agent de sécurité hors service qui veut quitter son contrat, au Bastion.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o12-la-peau-du-marche",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "La peau du marché : marché des Docks de Velours où une apparence est vendue sans consentement.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o13-la-conscience-temoin",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "La conscience témoin : archive consentante d'une conscience lumineuse protégée à If.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o14-les-enfants-du-signal",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Les enfants du signal : communauté adulte de disciples réunie autour d'un relais à Notre-Dame.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o15-le-port-des-exiles",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Le port des exilés : refuge organisé dans un entrepôt de l'Estaque, familles adultes et bénévoles.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o16-les-machines-en-greve",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Les machines en grève : robots de maintenance arrêtés dans un atelier d'Aubagne.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o17-le-silence-de-venus",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Le silence de VÉNUS : enquêteur face à une prédiction affichée dans l'espace réseau Spectre.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o18-l-ombre-de-la-couronne",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "L'ombre de la Couronne : salle de conseil corporatiste, documents révélant un conflit d'intérêts.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o19-les-plongeurs-de-neree",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Les plongeurs de Nérée : drone de secours cherchant une équipe de plongée disparue sous les Calanques.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o20-le-chantier-des-libres",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Le chantier des libres : coopérative remettant un ferry en service au chantier naval de La Ciotat.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o21-la-memoire-des-rues",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "La mémoire des rues : habitants âgés racontant leurs souvenirs dans une ruelle du Vieux-Port.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o22-l-agent-sans-visage",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "L'agent sans visage : agent dont l'identité est contestée, visage flouté sur un écran de la Corniche.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o23-le-marche-des-reves",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Le marché des rêves : boutique de rêves émotionnels aux Docks de Velours, audit en cours.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "operation-o24-le-pacte-du-mistral",
+      "kind": "operation",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Le pacte du Mistral : table de négociation énergétique en plein vent sur le Garlaban.",
+      "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
     }
   ]
 }
