@@ -1,0 +1,192 @@
+# v0.79 — La ville affichée (en cours)
+
+Cette édition construit la v0.79 sur la v0.78 gelée. Elle est livrée par lots ([spécification](../docs/specs/v79-ville-affichee/spec.md), [plan](../docs/specs/v79-ville-affichee/plan.md)). Les producteurs 66–78 restent gelés.
+
+## Lancer
+
+```sh
+python3 lancer.py --prepare-only
+python3 lancer.py --no-browser
+python3 game/tools/serve_v79.py --no-browser --port 8790
+```
+
+## Illustrations
+
+Les 43 illustrations de `game/art/illustrations/` (affiches, publicités, contre-pubs, logos, portraits, écrans de chargement, key art) sont générées par IA à partir de `game/art/prompts.json` avec `game/tools/generate_illustrations.py`. Ce sont des interprétations artistiques ; elles ne représentent aucune façade, enseigne ou personne réelle. Le build vérifie chaque fichier contre le SHA-256 de `manifest.json`, et l'hébergement les copie à côté du HTML.
+
+## Lot 0 — socle de l'édition
+
+`build_v79.py`, `tools/build_metropole_viewer_v79.py`, `tools/serve_v79.py` et `tools/launch_cache_v79.py` reprennent le contrat de la v0.78 : parent 0.78 reconstruit et contrôlé par SHA-256, sources 0.78 gelées et entrées inchangées pendant la reconstruction. Le lanceur et l'hébergement visent la 0.79.
+
+## Lot 1 — Codex des factions et écran de chargement
+
+- **Codex des factions** : le menu Pause, section « Ville & contacts », ouvre un Codex des 8 factions avec logo, affiche, district, contact (portrait) et lore. La réputation affichée est lue dans `state.reputation[district]` ; aucun état ni domaine de sauvegarde n'est ajouté. « Fermer » ramène au menu Pause. Échap reste géré par la pause native : il revient au jeu et ferme aussi le Codex.
+- **Écran de chargement** : l'écran natif « Préparation de l'accès » de la carte (`#v62-loading`) affiche l'illustration du district courant et une astuce. Un district sans illustration reçoit une image stable choisie parmi les 8. L'habillage disparaît quand l'écran natif se masque. La pause et la transition restent celles du jeu.
+
+## Marseille réelle d'abord, cyberespace ensuite
+
+Le jeu démarre désormais dans la vraie carte : les cellules OSM/IGN du centre de Marseille.
+
+- **Accueil** : « Entrer dans Marseille » devient le premier bouton, mis en avant. « Reprendre » et « Nouvelle continuité » gardent leur logique de sauvegarde native (y compris après rechargement d'une sauvegarde faite dans le cyberespace), puis amènent le joueur dans la cellule réelle mémorisée par l'Atlas : `selected`, sinon la dernière visitée, sinon `V52-MC-33`. Un démarrage refusé ou en échec garde son panneau et ses messages.
+- **Cyberespace** : l'ancienne ville conceptuelle (Station Zéro, Hall Saint-Charles Zéro, districts de l'histoire) est conservée telle quelle comme *Néo-Massilia simulée*. Le menu Pause, section « Carte & exploration », propose « Plonger dans le cyberespace », qui rejoint le dernier lieu conceptuel enregistré par l'Atlas (`lastHistorical`), puis « Revenir à Marseille réelle ».
+- **Signalétique** : dans le cyberespace, un bandeau « CYBERESPACE · NÉO-MASSILIA SIMULÉE » et une trame visuelle légère s'affichent. Ils ne changent ni la visée, ni les collisions, ni la pause.
+- **Refus** : la transition est refusée en conduite, pendant une autre transition ou en état de récupération. Aucun état ni domaine de sauvegarde n'est ajouté ; les propriétaires restent `__SOMA_V54__.enter` (cellule réelle) et `enterZone` (zone conceptuelle).
+
+Les histoires, contrats et contacts existants restent attachés aux z## Lots 2 à 7 et bible en jeu
+
+Chaque lot est une extension autonome (`game/tools/v79_<nom>.py` et `game/src/v79/<nom>-runtime.js`). Aucune ne crée de clé de stockage ni de domaine de sauvegarde.
+
+- **Panneaux 3D (lot 2, `v79_billboards`)** :
+  - Dans la ville conceptuelle, les kiosques d'affiche portent l'affiche de la faction du district. Jusqu'à 2 publicités sont posées sur des murs donnant sur la rue.
+  - Dans les cellules réelles, jusqu'à 4 panneaux publicitaires **fictifs** sont posés à 3,4 m sur des murs de bâtiments sourcés. Ils sont marqués `fictionalOverlay` et ne représentent aucun relevé.
+  - Les panneaux n'ajoutent ni collision ni navigation.
+  - Au plus 6 textures de 512 px sont chargées à la fois ; elles sont libérées au changement de zone. Si une image ne charge pas, la face native reste visible.
+- **Réputation de faction (lot 3, `v79_factions`)** :
+  - C'est une vue sur `state.reputation[district]`, en cinq paliers : Hostile ≤ −5, Méfiant −4 à −2, Neutre, Favorable 2 à 4, Allié ≥ 5.
+  - Dans les comptoirs du district, les prix varient de +10 % à −10 % selon le palier, et le service est refusé en Hostile.
+  - Rivalité SÔMA ↔ NULL : un gain chez l'une coûte la moitié (arrondie au supérieur) chez l'autre, quand il passe par `adjust`. Les écritures directes des dialogues existants n'appliquent pas cette rivalité.
+- **Origine (lot 6, dans `v79_factions`)** :
+  - Après une vraie nouvelle continuité, le joueur choisit parmi 8 origines. Chacune fixe la réputation de son district (+3, avec le coût rival), la dette SÔMA initiale (14 à 46) et un contact de départ, ajouté sur un fil narratif existant.
+  - L'origine est stockée dans `state.flags['origin.district']`. Si le choix est absent, l'origine vaut « inconnue » et la dette 28.
+  - Aucune voie de départ n'est proposée : aucun système existant ne porte les voies de la bible.
+- **Netrunning (lot 4, `v79_netrun`)** :
+  - Le programme « Contre-pub » se lance avec la touche 8 maintenue, ou depuis la section « Intrusion urbaine » du Cortex.
+  - Il coûte 10 d'énergie du cyberdeck v42, avec une liaison de 1,8 s, une portée de 18 m, un délai de 20 s et une vérification de ligne de vue. Il remplace la publicité par sa contre-pub.
+  - Effets : NULL ou Phocée Libre +1, SÔMA −1, et alerte de police +5.
+  - Caméras et drones : les programmes v42 existants s'en chargent déjà. Une caméra aveuglée ne transmet aucun contact. Aucun « retournement » de drone n'a été inventé.
+- **Bail somatique et QR (lot 5, `v79_soma`)** :
+  - Une augmentation SÔMA peut être financée au comptoir : elle ajoute de la dette, avec une échéance de 18 h de jeu signalée dans le HUD.
+  - Après l'échéance, si la dette atteint 60, des recouvreurs SÔMA partent de la dernière position connue. Ils utilisent la perception et la radio existantes.
+  - Une reprise de l'augmentation n'arrive qu'après un avertissement affiché, suivi de 6 h de grâce.
+  - Issues possibles : payer, renégocier, ou fuir vers Station Zéro.
+  - Scanner le QR d'un tract NULL active le contrat « Le bail en clair », dans le cyberespace. Il comporte trois étapes physiques et une remise au comptoir de Station Zéro ; il est payé une seule fois.
+- **Acte IV (lot 7, `v79_act4`)** :
+  - « Le bail du réel » est une 6ᵉ opération v45, débloquée après l'Acte III et confiée par Éva Giraud.
+  - Elle a quatre étapes en Couronne Phocéenne : obtenir, livrer, interrompre (combat, furtivité ou piratage), puis une confrontation finale dont les choix dépendent des réputations.
+  - Elle est payée une seule fois, et sa progression est conservée dans la sauvegarde v45 existante.
+- **Bible en jeu (`v79_bible`)** :
+  - Le Codex gagne deux onglets :
+    - « Canon » : promesse, piliers, cadre, les deux Marseille et les voies, chaque entrée marquée « En jeu » ou « Proposition » ;
+    - « Guide de l'opérateur » : la boucle de jeu en 7 étapes.
+  - Le HUD affiche une ligne « Détection » : discret, suspect, contact rompu ou repéré.
+  - Les options d'accessibilité, conservées dans `state.settings`, proposent :
+    - la taille du texte à 100, 115 ou 130 % ;
+    - la réduction des mouvements, qui coupe notamment la trame du cyberespace ;
+    - un contraste renforcé ;
+    - un double signal d'attaque en préparation.
+  - `missionSheet(spec)` valide la fiche de mission de la bible (§7). Le centre de commandement en affiche une, repliable, pour chaque opération.
+
+ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
+
+- **Lieux de la bible sur Marseille réelle (`v79_landmarks`)** :
+  - 10 lieux du canon remplacent visuellement un bâtiment réel :
+    - Station Zéro sur la gare Saint-Charles ;
+    - le siège de SÔMA Concessions sur la tour La Marseillaise ;
+    - le Cadastre des corps sur les Archives départementales ;
+    - la Chambre Civique des Recours sur le palais de justice ;
+    - le Noyau VÉNUS sur un centre de données ;
+    - les Docks de Velours sur les Docks ;
+    - le Refuge des Noms (repaire NULL) sur la Friche de la Belle de Mai ;
+    - la Clinique des Craies sur la Rotonde Pautrier ;
+    - la Halle de la Criée Haute sur La Criée ;
+    - la Clinique Belvédère sur l'Hôpital Européen.
+  - Le bâtiment réel est masqué au rendu, mais ses données sources restent intactes : identité OSM, emprise et altitudes. Le volume fictif reprend son emprise, posée au sol IGN, si bien que la collision reste celle du bâtiment réel. Enseignes et couronnements n'ont aucune collision.
+  - Le HUD indique « fiction · recouvre <nom réel> ».
+  - La touche E ouvre la fiche du lieu : lore, faction, contact, opérations qui le visent. La fiche propose aussi « Plonger » vers la zone correspondante du cyberespace, avec les mêmes refus que la plongée depuis la pause.
+  - Le Codex gagne une page « Lieux ».
+  - L'option `state.settings.showRealPlaces` (« Afficher les lieux réels ») retire toutes les surcouches.
+  - La carte M ne marque pas ces lieux : son repère d'affichage est interne à la v0.62 gelée.
+- **Pubs** : 32 publicités et 10 contre-pubs, au moins 3 par district, couvrent tous les domaines de la bible : corps loués, sommeil, simulation, mémoire, cadastre, logement, assurance, citoyenneté, justice, réemploi, spiritualité, transport, alimentation et spectacle. Chaque panneau tire une pub stable du lot de son district.
+
+- **Passage Hikari au Cours Julien (`v79_hikari`)** : le quartier franco-japonais des bibles partagées (branche `docs/shared-universe-bible`), posé au Cours Julien au lieu de Joliette/Vieux-Port à la demande de l'auteur. Détail et limites : [BIBLE_JEU.md §11](../docs/BIBLE_JEU.md).
+  - 4 cellules réelles (`V52-MC-55`, `E02-S03`, `E03-S03`, `E03-S02`) : bandeau « 光小路 PASSAGE HIKARI », écran de chargement, panneaux du quartier.
+  - 24 enseignes bilingues japonais/français sur des bâtiments réels sans nom OSM ; 8 lieux masquent le bâtiment réel (mêmes règles que les lieux de la bible), les autres sont des enseignes seules.
+  - Faction culturelle KŌSA et ses 6 branches (réputation `state.flags["factions79.reputation"].kosa`, Codex, origine « Passage Hikari »).
+  - 8 habitants adultes (points de dialogue avec portrait), 20 contrats `hikari-*` issus des 32 quêtes de la bible, cafés, capsules gratuites, 9 événements à horaires, catalogue de mode (proposition : pas de système de tenue).
+  - 2 publicités satiriques (SÔMA, Directoire) piratables par Contre-pub.
+  - État : `state.flags.hikari79`.
+- **Arcade (`v79_arcade`)** : bornes en plein écran, temps de jeu figé, retour à la même position.
+  - 10 bornes jouables : Doko Mistral, Step Phocée, Orbit Beat, Tambours du Mistral (moteur de rythme commun, musiques originales synthétisées), Neon Blocks, Mistral Drift, Circuit NULL, Gabian Catch, Mythes du Mistral, Pétanque 2197.
+  - Catalogue dédoublonné de 73 entrées ; les autres sont des fiches « en restauration » ou « prochainement ».
+  - Jetons fictifs gratuits, aucun pari ni paiement. Records : `state.flags['arcade79.records']`.
+
+## Arsenal de la bible (`v79_arsenal`)
+
+- 21 armes natives (`bx-*`) à l’Armurerie de la Darse, 3 appareils et 6 protections v27, usure v30 ; 18 véhicules (14 sur un gabarit natif, 3 en fiche seule) et 10 fabricants ; 34 pièces de garde-robe portables (Pause › Garde-robe, sans rendu d’apparence) ; 8 événements dynamiques avec effet réel ; Codex : Arsenal, Véhicules, Garde-robe, Événements, Escouades, fabricants.
+- État : `state.flags.arsenal79` uniquement. API de test : `window.__SOMA_ARSENAL79__` (`forceEvent`, `releaseEvent`, `buyOutfit`, `wearOutfit`, `snapshot`).
+- Détails et limites : `docs/BIBLE_JEU.md` §12.
+
+## Opérations corporatistes (`v79_operations`)
+
+**Opérations corporatistes (O01–O24).** Les 24 opérations du lot 05 de la bible partagée sont jouables comme opérations secondaires dans Marseille réelle, sur le système natif des contrats v20 (`ops79-oNN`) : briefing dans la cellule du contact, deux voies distinctes, insertion, exploration, complication, choix, extraction et bilan, chacune sur un point d’intervention réel. La récompense n’est versée qu’au bilan, une seule fois ; un passage en force donne un échec partiel (conséquences gardées, demi-récompense). Huit opérations sont ouvertes dès le début, les autres après une ou trois opérations closes (ou une ou deux de l’Acte III). Neuf secteurs portent cinq indices économiques bornés qui changent les prix des comptoirs v27 et ouvrent ou ferment des voies, sans jamais tout fermer. Codex › Opérations : fiches, lieux de la bible et cellule jouable la plus proche, indices. État : `state.flags.operations79`. Extension `tools/v79_operations.py`, script `src/v79/operations-runtime.js`, tests `tests/v79/operations.test.cjs`, `test_operations_patch.py`, `browser_operations.cjs`.
+
+## Personnages et PNJ (`v79_people`)
+
+**Personnages et PNJ de la bible (v0.79).** Les vingt personnages P01–P20 de la bible partagée
+vivent dans des cellules réelles de leur secteur (huit secteurs hors du centre sont approchés et
+signalés). Chacun propose une mission personnelle à trois approches — aide directe sur un point
+physique, échange de service, médiation par un autre personnage —, refuse toujours le choix qui
+franchit sa limite, quitte la scène si on le menace, et ouvre après réussite un service branché sur un
+système existant (soins, blindage, consommables, énergie, révision de véhicule, itinéraire, recours,
+traversée, dette). Confiance, respect, dette morale et peur sont suivis séparément dans
+`state.flags.people79`. Six candidats peuvent proposer d'eux-mêmes de devenir alliés de contact, sans
+toucher à l'escouade historique. Les 36 rôles de PNJ sont portés par la foule native avec leur
+réaction dominante. Pages Codex « Personnages » et « PNJ ». Tests : `node --test
+game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_people_patch.py`,
+`node game/tests/v79/browser_people.cjs --url …`.
+
+## Atelier et bestiaire de la bible (`v79_workshop`)
+
+- Atelier : 24 recettes R01–R24 avec composants M/E/B/C dans l’inventaire v29, 6 installations sur les établis natifs, garages v45 et deux cliniques réelles ; aperçu, confirmation, 13–22 s de fabrication hors mission, annulation atomique ; produits = consommables v28, objets v29, équipement/modules/puces v27 uniques, usure v30, flotte v45 ; démontage annoncé (moitié du rendement natif).
+- Bestiaire : 20 fiches au Codex, 11 entités rencontrées (Vieux-Port, Canebière, Euroméditerranée, Clinique des Craies, cyberespace), jamais hostiles par défaut ; scan (Gabian Œil ou cyberdeck), réparation, arrêt sécurisé.
+- État : `state.flags.workshop79` uniquement. Détails et limites : `docs/BIBLE_JEU.md` §13.
+- Validation : `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_workshop.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
+## Validation
+
+```sh
+node --test game/tests/v79/*.test.cjs
+python3 -B -m unittest discover -s game/tests/v79 -p 'test_*.py'
+python3 -B game/tools/serve_v79.py --port 8829 --no-browser &
+node game/tests/v79/browser_codex.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_cyberspace.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_factions.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_billboards.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_bible.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_netrun.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_soma.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_act4.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_landmarks.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_arcade.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_hikari.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_arsenal.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_operations.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_people.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_workshop.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+```
+
+Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.
+
+Mémoire mesurée au Cours Julien (cellule `V52-MC-55`), Chromium sans GPU et rendu SwiftShader, pic RSS de tous les processus Chrome :
+- v0.78 : 4,4 Go ;
+- v0.79 sans Hikari ni arcade : 5,3 à 6,0 Go ;
+- v0.79 complète : au-delà de 7 Go, tuée par le noyau.
+
+Ces chiffres additionnent le RSS de tous les processus Chrome, ce qui compte deux fois la mémoire partagée entre le rendu et le processus GPU. Après l'ajout des opérations, des personnages et de l'atelier, mesuré le 16 décembre 2026 avec `SOMA_TEST_GC_MS=2000` : le processus de rendu culmine à 3,3–4,0 Go pendant les tests navigateur, et la mémoire système réellement utilisée (MemTotal − MemAvailable) à 7,0 Go au plus sur une machine de 16 Go. Sur le trajet Vieux-Port → Couronne → Pharo, le processus de rendu reste entre 1,6 et 1,8 Go avec ou sans ces trois extensions.
+
+Un ramasse-miettes forcé ramène le processus de rendu à 1,2–1,3 Go. Ce pic n'est donc pas une fuite : ce sont des tampons de reconstruction de cellules libérés en retard. Le streaming natif provoque environ une reconstruction par seconde, le masquage des lieux trois à l'entrée.
+
+Dans un conteneur à mémoire limitée, `SOMA_TEST_GC_MS=2000` fait forcer à `browser_hikari.cjs`, `browser_arcade.cjs`, `browser_landmarks.cjs`, `browser_arsenal.cjs`, `browser_operations.cjs`, `browser_people.cjs` et `browser_workshop.cjs` un ramasse-miettes toutes les 2 s. L'option est désactivée par défaut. Ce n'est pas une mesure sur un vrai navigateur avec GPU.
+
+Le test navigateur utilise un profil neuf, Chromium et SwiftShader. Il ouvre le Codex depuis le menu Pause et contrôle les 8 factions et le chargement de toutes les images, puis la fermeture par le bouton et par Échap. Il affiche l'écran de chargement dans la carte ouverte, contrôle l'image servie et vérifie l'absence d'erreurs. L'écran de chargement est déclenché au niveau du DOM : le voyage réel vers une cellule n'est pas rejoué. Ce n'est pas une campagne humaine.
+
+`browser_cyberspace.cjs` accepte `--start continueGame|newGame|v54-explore`. Un profil neuf sauvegarde dès le chargement : « Nouvelle continuité » affiche alors la confirmation native, que le test accepte. Si cette confi## Limites connues
+
+- Les tests navigateur placent le joueur par script. Aucune partie humaine n'a été jouée, et aucune mesure n'a été faite sur un vrai GPU : SwiftShader rend à 2–3 images/s.
+- Plusieurs cas ne sont couverts que par les tests unitaires :
+  - les étapes 3 et 4 de l'Acte IV et ses fins ;
+  - la fuite vers Station Zéro ;
+  - les états « suspect », « contact rompu » et « repéré » de la ligne Détection ;
+  - la notification de changement de palier, construite mais jamais observée sur une capture.
+- La liste des publicités piratées est éphémère. Après un rechargement, pirater la même publicité redonne de la réputation.
+- Les histoires et contrats restent dans le cyberespace : leur portage vers la carte réelle n'est pas décidé.

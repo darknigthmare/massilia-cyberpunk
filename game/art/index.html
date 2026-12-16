@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SOMA//MASSILIA — affiches et publicités in-lore</title>
+<style>
+  body{margin:0;background:#0d1418;color:#d8e4e6;font:15px/1.5 system-ui,sans-serif}
+  header{padding:24px 32px;border-bottom:1px solid #1f3a40}
+  h1{margin:0;font-size:22px;color:#59d9d2;letter-spacing:.08em}
+  h1 span{color:#df5ca4}
+  p.note{margin:6px 0 0;color:#8aa3a8;font-size:13px}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;padding:24px 32px}
+  figure{margin:0;background:#142027;border:1px solid #1f3a40;border-radius:6px;overflow:hidden}
+  img{display:block;width:100%;height:auto}
+  figcaption{padding:10px 12px;font-size:13px}
+  b{color:#e7ba74}
+</style>
+</head>
+<body>
+<header>
+  <h1>SOMA<span>//</span>MASSILIA — affiches, publicités et key art</h1>
+  <p class="note">Illustrations générées par IA depuis <code>prompts.json</code> ; interprétations artistiques, pas des relevés réels.</p>
+</header>
+<main id="g"></main>
+<script>
+fetch('illustrations/manifest.json').then(r=>r.json()).then(m=>{
+  const g=document.getElementById('g');
+  for(const [id,e] of Object.entries(m)){
+    const f=document.createElement('figure');
+    const img=new Image();img.src='illustrations/'+e.file;img.alt=id;img.loading='lazy';
+    const c=document.createElement('figcaption');
+    c.innerHTML=`<b>${e.kind}</b> · ${id}<br>${[e.faction,e.district].filter(Boolean).join(' · ')}`;
+    f.append(img,c);g.append(f);
+  }
+});
+</script>
+</body>
+</html>

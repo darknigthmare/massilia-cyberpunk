@@ -10,7 +10,7 @@ Le projet Vercel cible `massilia-cyberpunk`, équipe `darknigthmares-projects`, 
 python3 hosting/build_static.py
 ```
 
-Le script réutilise uniquement un reçu officiel dont les sources, sorties et 168 cellules sont revérifiées. Sans reçu valide, il exécute `lancer.py --prepare-only`, qui restaure les payloads et applique les builders gelés jusqu’à 0.78. Les HTML générés ne sont jamais modifiés ni ajoutés au dépôt.
+Le script réutilise uniquement un reçu officiel dont les sources, sorties et 168 cellules sont revérifiées. Sans reçu valide, il exécute `lancer.py --prepare-only`, qui restaure les payloads et applique les builders jusqu’à 0.79 et copie les illustrations de `game/art/illustrations/`. Les HTML générés ne sont jamais modifiés ni ajoutés au dépôt.
 
 La sortie `vercel-dist/` contient le HTML courant, le survol courant et tous les fichiers de `game/data/`, avec leurs chemins relatifs. La route `/` est réécrite vers le vrai HTML ; le navigateur charge directement le jeu, sans lanceur à installer. Aucun ancien HTML, script Python, test ou code de préparation n’est servi par cette sortie.
 
@@ -26,12 +26,12 @@ L’hébergement ne certifie pas une campagne complète ni une restitution archi
 
 ## Contrôle du 13 novembre 2026
 
-La préparation officielle de la source `1866fc5a92ea98b9e77291f1c3c828a86aed2d1c` conserve le HTML 0.78 de 67 338 716 octets (SHA-256 `e550b4ed050a953b9a5f19180f451299d79ecd9e9c4eba4e2906fcbd16dd2af1`). La sortie statique contient 729 fichiers / 153 541 919 octets avant le manifeste de livraison.
+Mesures de la publication 0.78 (non rejouées pour la 0.79) : la préparation officielle de la source `1866fc5a92ea98b9e77291f1c3c828a86aed2d1c` conserve le HTML 0.78 de 67 338 716 octets (SHA-256 `e550b4ed050a953b9a5f19180f451299d79ecd9e9c4eba4e2906fcbd16dd2af1`). La sortie statique contient 729 fichiers / 153 541 919 octets avant le manifeste de livraison.
 
 Le smoke Chromium local a réellement démarré 0.78, rejoint la cellule du centre, déplacé le joueur de z=0 à z=1,39776 par le clavier, ouvert le Cortex, la carte et la fiche Carrefour City. Huit ressources gzip (vecteurs, relief, navigation et surfaces aux deux extrémités du manifeste) ont répondu 200, retrouvé leurs empreintes et été décodées dans le navigateur. Ce contrôle court ne prétend pas terminer la campagne.
 
 ```sh
-node hosting/browser_smoke.mjs http://127.0.0.1:9408/SOMA_MASSILIA_URBAIN_v0_78.html
+node hosting/browser_smoke.mjs http://127.0.0.1:9408/SOMA_MASSILIA_URBAIN_v0_79.html
 # Après publication :
 node hosting/browser_smoke.mjs https://massilia-cyberpunk.vercel.app/
 ```
