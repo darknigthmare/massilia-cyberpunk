@@ -206,6 +206,8 @@
   function context(){
     const z=soma()?.zone,s=S();if(!z)return null;
     let bench=null;if(!z.v52District)try{bench=g('v29BenchForZone')?.()||null;}catch(e){err(e);}
+    // Une zone intérieure d'une autre extension v79 peut déclarer son établi (places79) ; il prime sur le quartier.
+    if(!z.v52District&&typeof z.w79Bench==='string'&&BENCH_INSTALLATIONS[z.w79Bench])bench=z.w79Bench;
     return {real:!!z.v52District,cell:z.v52CellId||null,zoneId:z.id,zoneType:z.type,shopId:z.v27ShopId||null,bench,driving:!!s?.driving};
   }
   function here(){return installationsAt(context());}
@@ -395,6 +397,17 @@
     write(observe(rec(),b.id));persist();
     return {ok:true,via:oeil?'Gabian Œil':ENCOUNTER[b.id].animal?'observation':'cyberdeck',reason:`${b.name} observé${oeil?' (Gabian Œil)':''} · fiche du bestiaire mise à jour.`};
   }
+  /* Entités du bestiaire mises en monde par une autre extension (gardes, aquatiques : world79). Même coût de scan
+   * et même enregistrement que scan() ; `where` remplace la mention « fiche seule » au Codex. */
+  const WORLD=new Map();
+  function registerWorldEncounter(id,where){if(!BEAST[id]||ENCOUNTER[id]||typeof where!=='string'||!where.trim())return false;WORLD.set(id,where.trim().slice(0,160));return true;}
+  function observeWorld(id){
+    const b=BEAST[id];if(!b||!WORLD.has(id))return {ok:false,reason:'Aucune entité.'};
+    const oeil=equipped('bx-gabian-oeil');
+    if(!oeil&&!spend(CONFIG.scanEnergy))return {ok:false,reason:`Scan impossible : Gabian Œil non porté et énergie du cyberdeck < ${CONFIG.scanEnergy}.`};
+    write(observe(rec(),b.id));persist();
+    return {ok:true,via:oeil?'Gabian Œil':'cyberdeck',reason:`${b.name} observé${oeil?' (Gabian Œil)':''} · fiche du bestiaire mise à jour.`};
+  }
   function repair(q){
     const b=BEAST[q?.w79Beast];if(!b||ENCOUNTER[b.id].animal)return {ok:false,reason:'Rien à réparer.'};
     if(q.health>=q.maxHealth&&q.w79State!=='panne')return {ok:false,reason:`${b.name} est en état.`};
@@ -538,7 +551,7 @@
     const seen=new Set(rec().observed);
     return `<h3>Bestiaire</h3><p>Vingt entités de la bible (lot 03, stats du lot 07). Les machines civiles ne sont jamais hostiles par défaut : endommagées, elles fuient et demandent assistance ; la faune n’est pas un butin. ${ENCOUNTERS.length} entités sont rencontrées dans le monde (silhouette native de robot de maintenance, goéland ou rat : aucun nouveau modèle) ; les autres sont des fiches. Observées : ${seen.size}/${BEASTS.length}.</p>
 <ul class="ws-list">${BEASTS.map(b=>{const e=ENCOUNTER[b.id];return `<li id="ws-${b.slug}">${img(b.art,b.name)}<div><b>${b.id} · ${esc(b.name)}</b> <small>${esc(b.nature)} · ${esc(b.habitat)} · ${esc(b.behaviour)} · contre-jeu : ${esc(b.counter)}</small> ${seen.has(b.id)?'<span class="ws-seen">observé</span>':'<span class="ws-unseen">non observé</span>'}<br>
-<small>Bible : ${esc(statLine(b))}</small><br><small>${e?`Rencontre en jeu : ${esc(e.where)}${e.animal?' · faune : observer, effaroucher':' · scanner, réparer (si en panne), arrêt sécurisé'}`:`Fiche seule : ${esc(CODEX_ONLY[b.id])}`}</small></div></li>`;}).join('')}</ul>
+<small>Bible : ${esc(statLine(b))}</small><br><small>${e?`Rencontre en jeu : ${esc(e.where)}${e.animal?' · faune : observer, effaroucher':' · scanner, réparer (si en panne), arrêt sécurisé'}`:WORLD.has(b.id)?`Rencontre en jeu : ${esc(WORLD.get(b.id))} · scanner`:`Fiche seule : ${esc(CODEX_ONLY[b.id])}`}</small></div></li>`;}).join('')}</ul>
 <p class="note">Conversions : intégrité = points de vie de l’entité ; dégâts, énergie et vitesse de la bible restent des informations (vitesse et déplacement natifs des robots de maintenance et des animaux). Une machine sur trois est en panne chaque jour de jeu (cycle de maintenance) ; une entité neutralisée ne réapparaît pas avant le jour suivant. Scan : Gabian Œil porté (arsenal) ou ${CONFIG.scanEnergy} d’énergie du cyberdeck.</p>`;
   }
   function canonSection(){
@@ -547,7 +560,7 @@
       entries:[
         {title:'Atelier',status:'jeu',text:'24 recettes, 4 composants dans l’inventaire v29, 6 installations sur les établis, garages et cliniques existants ; aperçu, confirmation, temps, annulation atomique, démontage annoncé.'},
         {title:'Bestiaire en monde',status:'jeu',text:`${ENCOUNTERS.length} entités rencontrées (Vieux-Port, Canebière, Euroméditerranée, Clinique des Craies, cyberespace) : jamais hostiles par défaut, scan, réparation, arrêt sécurisé.`},
-        {title:'Bestiaire aquatique et armé',status:'proposition',text:'Raie, anguille, méduse, moule, poulpe, gardien de coque, Cerbère, Sentinelle et éclaireur restent des fiches du Codex.'}]};
+        {title:'Bestiaire aquatique et armé',status:'jeu',text:'Cerbère et Sentinelle gardent un siège et le palais de justice ; raie, anguille, méduse et poulpe se scannent depuis les quais (extension monde). Moule, gardien de coque et éclaireur restent des fiches du Codex.'}]};
   }
   function registerAll(){
     const C=root.__SOMA_CODEX79__,BI=root.__SOMA_BIBLE79__,I=R.installed;
@@ -603,7 +616,7 @@
   const API={version:VERSION,FLAG,CONFIG,COMPONENTS,KEYS,RECIPES,INSTALLATIONS,BENCH_INSTALLATIONS,REAL_CLINICS,BEASTS,ENCOUNTERS,CODEX_ONLY,CATEGORY_TYPE,
     dismantleYield,installationsAt,duration,costText,canAfford,reserve,encountersFor,dailyState,fresh,normalize,observe,rewardOnce,hash,canonSection,
     record:()=>rec(),counts,here,preview,start,cancel,advance,dismantlePreview,dismantle,open,close,beastsHere,
-    beast:(id)=>beastsHere().find(q=>q.w79Beast===id)||null,dialogue:beastDialogue,scan,repair,safeStop,
+    beast:(id)=>beastsHere().find(q=>q.w79Beast===id)||null,dialogue:beastDialogue,scan,repair,safeStop,registerWorldEncounter,observeWorld,worldEncounters:()=>Object.fromEntries(WORLD),
     snapshot:()=>({owner:'soma-v79-workshop',version:VERSION,newPersistenceDomain:false,recordOwner:`state.flags["${FLAG}"]`,
       componentOwner:'V29_DATA.items / state.player29.items',productOwners:'v28 consommables, v29 objets, v27 équipement/mods/puces, v30 usure, v45 flotte',
       installed:{...R.installed},job:rec().job,here:here(),beasts:beastsHere().map(q=>({id:q.w79Beast,uid:q.id,kind:q.kind,hostile:!!q.hostile,health:q.health,state:q.w79State})),errors:R.errors.slice()})};

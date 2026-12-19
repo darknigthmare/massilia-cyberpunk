@@ -6,7 +6,8 @@
   const DEFAULT_CELL='V52-MC-33';
   const CELL=/^V52-MC-/;
 
-  function isReal(zone){return !!zone?.v52District;}
+  // Un intérieur ouvert depuis une cellule réelle (contrat v51Interior) fait partie de Marseille réelle.
+  function isReal(zone){return !!zone?.v52District||!!(zone?.v51Interior&&/^V52-/.test(String(zone.v51ParentCellId||'')));}
   // Pure decision helpers, exported for tests.
   function realTarget(v52State,cells){
     const known=id=>typeof id==='string'&&CELL.test(id)&&(!cells||cells.has(id));

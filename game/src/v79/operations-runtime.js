@@ -569,7 +569,7 @@
         {title:'Récompense après extraction',status:'jeu',text:'Paiement unique par le reçu de contrat natif, au bilan seulement ; échec partiel : conséquences conservées, demi-récompense ; abandon : aucune récompense.'},
         {title:'Guerre économique',status:'jeu',text:'Neuf secteurs, cinq indices bornés (10–90) modifiés par transactions uniques ; disponibilité et tension changent les prix des comptoirs v27 du secteur ; accès et confiance ouvrent des voies ; aucune route n’est jamais toute fermée.'},
         {title:'Tranches O01, O05, O11',status:'jeu',text:'Séquences écrites de la bible : résidents au pied de la tour et ascenseur fermé ; deux interprétations et pas de communion imposée ; volonté de l’agent vérifiée, clôture sans recrutement s’il refuse.'},
-        {title:'Escouades et procédures',status:'proposition',text:'Les escouades corporatistes restent une fiche (Codex de l’arsenal) ; aucune procédure militaire réelle n’est simulée.'}]};
+        {title:'Escouades et procédures',status:'jeu',text:'Les escouades corporatistes patrouillent dans Marseille réelle selon le contrôle du secteur, non hostiles par défaut (Codex › Territoires) ; aucune procédure militaire réelle n’est simulée.'}]};
   }
 
   /* ---------------- browser runtime ---------------- */

@@ -99,3 +99,16 @@ test('a refusal from any registered resolver wins over an earlier effect (v79 ar
   outage=true;
   assert.equal(N.resolveEffects({baseImage:'pub-test-a'}).refusal,'Rupture réseau');
 });
+
+test('one reward per ad per game day, kept in state.flags and bounded',()=>{
+  const flags={};
+  assert.equal(N.claimReward(flags,3,'z:a'),true);
+  assert.equal(N.claimReward(flags,3,'z:a'),false);
+  assert.equal(N.claimReward(flags,3.9,'z:a'),false);
+  assert.equal(N.claimReward(JSON.parse(JSON.stringify(flags)),3,'z:a'),false,'survives a save round trip');
+  assert.equal(N.claimReward(flags,4,'z:a'),true,'pays again the next day');
+  assert.deepEqual(flags.netrun79,{day:4,ads:['z:a']});
+  for(let i=0;i<200;i++)N.claimReward(flags,4,'z:'+i);
+  assert.equal(flags.netrun79.ads.length,96);
+  flags.netrun79='corrupt';assert.equal(N.claimReward(flags,NaN,'k'),true);assert.equal(flags.netrun79.day,1);
+});

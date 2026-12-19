@@ -140,6 +140,12 @@ test('registered pools: dense real cells within the texture budget, other distri
   assert.throws(()=>B.registerCells(['V52-MC-55'],'demo',8,{images:entries.slice(0,6).map(e=>e.image)}),'at most POOL_IMAGES');
   B.registerCells(['V52-MC-55'],'demo',8,{images:['pub-demo-a','affiche-demo'],exclude:['b3']});
   assert.deepEqual(B.cells()['V52-MC-55'],{pool:'demo',max:8,images:['pub-demo-a','affiche-demo'],exclude:['b3']});
+  // District pictures can be grouped in a base pool (dominant faction of a sector), never mixed with unknown ones.
+  assert.throws(()=>B.registerBasePool('f-null',['pub-demo-a']),'only district pictures');assert.throws(()=>B.registerBasePool('f null',['pub-cles-null']));
+  assert.deepEqual(B.registerBasePool('f-null',['affiche-cellule-null','pub-cles-null','pub-cles-null']),['affiche-cellule-null','pub-cles-null']);
+  B.registerCells(['V52-MC-14'],'f-null',4,{images:['affiche-cellule-null','pub-cles-null']});
+  assert.equal(B.unregisterCells(['V52-MC-14','V52-MC-55'],'f-null'),1,'cells of another pool are kept');
+  assert.equal(B.cells()['V52-MC-14'],undefined);assert.equal(B.cells()['V52-MC-55'].pool,'demo');
   // Walls along a street: 8 long walls spread apart.
   const polys=[],roads=[];
   for(let i=0;i<8;i++){const x=-105+i*30;polys.push({id:'b'+i,ring:[[x,0],[x+12,0],[x+12,10],[x,10],[x,0]]});}

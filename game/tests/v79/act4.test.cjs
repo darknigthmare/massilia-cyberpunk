@@ -133,3 +133,34 @@ test('pure helpers: standing reader shapes and approach verdicts',()=>{
  assert.equal(ACT4.approachVerdict('hack',{guards:[g({state:'combat'})],energy:99}).ok,false);
  assert.equal(ACT4.approachVerdict('combat',{guards:[g({health:0})]}).ok,true);
 });
+
+test('KŌSA support: only with a favourable standing, cheaper and shorter hack through the same owners, epilogue variant line',()=>{
+ const setup=(kosa,energy=100)=>{const c=fixture(savedWithActThree(),{station:2});
+  c.__SOMA_FACTIONS79__={standing:d=>({district:d,value:d==='kosa'?kosa:d==='station'?2:0,tier:'neutre'})};c.energy=energy;
+  atStep(c,2);c.enter('couronne-interiorC');return {c,o:c.node(2)};};
+ const K=ACT4.KOSA;assert(K.hackCost<ACT4.HACK_COST&&K.hackSeconds<ACT4.HACK_SECONDS);
+ // Below the threshold: the three historical approaches only; a forged support proof is refused.
+ {const {c,o}=setup(K.min-1);assert(c.city.node(o));assert(!c.dialogue.choices.some(x=>/KŌSA/.test(x.label)));
+  assert.equal(c.dialogue.choices.length,3);assert(!c.dialogue.lines.some(l=>/Hikari/.test(l)));
+  assert.equal(c.city.advance(ID,null,{approach:'hack',channelReady:true,support:'kosa'}),false,'forged support proof');assert.equal(c.energy,100);
+  assert.equal(c.pick(/^Pirater le relais/),true);c.run();assert.equal(c.record().step,3);assert.equal(c.energy,100-ACT4.HACK_COST);assert.equal(c.record().support,undefined);}
+ // At the threshold: a fourth choice, the existing ones unchanged.
+ {const {c,o}=setup(K.min);assert(c.city.node(o));assert.equal(c.dialogue.choices.length,4);assert(c.dialogue.lines.some(l=>/Passage Hikari/.test(l)));
+  assert(c.dialogue.choices.some(x=>/^Approche discrète/.test(x.label))&&c.dialogue.choices.some(x=>/^Pirater le relais · 35/.test(x.label)));
+  assert.equal(c.pick(/Soutien KŌSA/),true);c.run(K.hackSeconds-.5);assert.equal(c.record().step,2,'channel still running');c.run(1.2);
+  assert.equal(c.record().step,3);assert.equal(c.record().approach,'hack');assert.equal(c.record().support,'kosa');assert.equal(c.energy,100-K.hackCost);
+  // Ending and epilogue: same choice set and deltas, one more line.
+  c.enter('couronne-high');assert(c.city.node(c.node(3)));assert.equal(c.pick(/registre/),true);
+  c.console();assert(c.city.command());assert.equal(c.pick(/Clore le dossier/),true);
+  assert.deepEqual(plain(c.record().outcome),{choice:'registre-public',approach:'hack',reputation:{station:3,couronne:-3,port:1},support:'kosa'});
+  c.timers.forEach(f=>f());assert.equal(c.dialogue.mood,'ACTE IV · ÉPILOGUE');assert(c.dialogue.lines.includes(K.epilogue));
+  assert.equal(c.dialogue.lines.length,ACT4.CHOICE_BY_ID['registre-public'].lines.length+2);}
+ // Support with too little charge is refused before any channel; the full hack stays refused too.
+ {const {c,o}=setup(K.min,K.hackCost-1);assert(c.city.node(o));assert.equal(c.pick(/Soutien KŌSA/),false);assert.match(c.lastAnnouncement,new RegExp(K.hackCost+' requise'));assert.equal(c.energy,K.hackCost-1);}
+ {const {c,o}=setup(K.min,K.hackCost+2);assert(c.city.node(o));assert.equal(c.pick(/^Pirater le relais/),false);assert.equal(c.pick(/Soutien KŌSA/),true);c.run();assert.equal(c.energy,2);}
+ // Pure helpers.
+ assert.equal(ACT4.supportOpen(()=>K.min),true);assert.equal(ACT4.supportOpen(()=>K.min-1),false);assert.equal(ACT4.supportOpen(()=>undefined),false);
+ assert.equal(ACT4.hackCost(null),ACT4.HACK_COST);assert.equal(ACT4.hackCost('kosa'),K.hackCost);
+ for(const ch of ACT4.CHOICES){assert.deepEqual(ACT4.epilogueLines(ch.id,null),ch.lines);assert.deepEqual(ACT4.epilogueLines(ch.id,'kosa'),[...ch.lines,K.epilogue]);}
+ assert.equal(ACT4.approachVerdict('hack',{guards:[],energy:20,support:'kosa'}).ok,true);assert.equal(ACT4.approachVerdict('hack',{guards:[],energy:20}).ok,false);
+});

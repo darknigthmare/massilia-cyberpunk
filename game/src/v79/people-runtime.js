@@ -400,7 +400,15 @@
   const S=()=>soma()?.state;
   const R={unplaced:new Set(),installed:{},errors:[],lastCell:null,stateRef:null,leaving:{},holds:new Map(),spots:{},threat:null,lastShotSeen:0,card:null};
   function err(e){if(R.errors.length<12)R.errors.push(String(e?.message||e));}
-  function rec(){return normalize(S()?.flags?.[FLAG]);}
+  /* Additive hooks for other v79 runtimes (bonds79). presence(id) -> 'gone' (left the city for good: absent
+   * everywhere, every day) | 'away' (walking with the player: home actor hidden, service kept) | null.
+   * Choice providers add options to the existing dialogues of a met character. Nothing is stored here. */
+  const HOOKS={presence:null,choices:[]};
+  function presence(id){try{return HOOKS.presence?.(id)||null;}catch(e){err(e);return null;}}
+  function extraChoices(id,node){const out=[];for(const fn of HOOKS.choices){try{for(const c of fn(id,node)||[])if(c&&typeof c.label==='string')out.push(c);}catch(e){err(e);}}return out;}
+  function rec(){const r=normalize(S()?.flags?.[FLAG]);
+    if(HOOKS.presence){const d=day();for(const ch of CHARS)if(presence(ch.id)==='gone')r.chars[ch.id]={...charOf(r,ch.id),left:d};}
+    return r;}
   function write(r){const s=S();if(!s)return;s.flags??={};s.flags[FLAG]=copy(normalize(r));}
   function persist(){try{g('save')?.();}catch(e){err(e);}}
   function say(t,sec=3){try{(root.announce||g('announce'))?.(t,sec);}catch{}}
@@ -464,7 +472,7 @@
     for(const k of Object.keys(APPROACHES)){const why=approachRefusal(id,k,ctx);if(why)lines.push(`${APPROACHES[k]} : ${why}`);}
     show(m.title,lines,[opt('direct',m.direct),opt('exchange',`${m.exchange.label} (${m.exchange.cost} ${m.exchange.kind==='credits'?'cr':'énergie'})`),
       opt('mediation',`${m.mediation} (par ${CHAR[m.mediator].name})`),choice(m.limitOption,()=>limit(id),'limite'),
-      choice('Refuser d’aider',()=>{write(logChoice(decline(rec(),id),id,'refus'));persist();afterRefusal(id);},'refus'),...mediationChoices(id),
+      choice('Refuser d’aider',()=>{write(logChoice(decline(rec(),id),id,'refus'));persist();afterRefusal(id);},'refus'),...mediationChoices(id),...extraChoices(id,'mission'),
       choice('Menacer',()=>threat(id),'menace'),{label:'Plus tard'}],`${ch.name} · mission personnelle`,'MISSION PERSONNELLE');
     return true;
   }
@@ -486,7 +494,7 @@
     const ch=CHAR[id],c=charOf(rec(),id),m=ch.mission;setNode(id,'attente');R.card=cardFor(ch);
     const how=c.approach==='direct'?`${m.direct} — ${m.place} (${m.cell}).`:c.approach==='mediation'?`${m.mediation} : parlez à ${CHAR[m.mediator].name} (${CHAR[m.mediator].where}).`:'';
     show(m.title,[c.proof?'« Tu l’as ? Alors on peut conclure. »':`« ${how} »`,`Approche : ${APPROACHES[c.approach]}.`],
-      [...(c.proof?[choice('Conclure',()=>finish(id),'conclure')]:[]),choice('Changer d’approche',()=>mission(id)),...mediationChoices(id),choice('Menacer',()=>threat(id),'menace'),{label:'Partir'}],
+      [...(c.proof?[choice('Conclure',()=>finish(id),'conclure')]:[]),choice('Changer d’approche',()=>mission(id)),...mediationChoices(id),...extraChoices(id,'attente'),choice('Menacer',()=>threat(id),'menace'),{label:'Partir'}],
       `${ch.name} · mission en cours`,'MISSION PERSONNELLE');
     return true;
   }
@@ -514,14 +522,14 @@
     const ch=CHAR[id],c=charOf(rec(),id);setNode(id,'service');R.card=cardFor(ch);
     show(ch.name,[c.companion==='ally'?`« On fait équipe. Dis-moi quand tu as besoin de la ${ch.companion}. »`:'« Merci encore. Mon service t’est ouvert. »',
       `${ch.service.label} : ${ch.service.text}.`,c.companion==='declined'?'Proposition de compagnon déclinée.':''].filter(Boolean),
-      [choice('Service — '+ch.service.label,()=>service(id),'service'),...mediationChoices(id),choice('Menacer',()=>threat(id),'menace'),{label:'Partir'}],`${ch.name} · contact`,'CONTACT');
+      [choice('Service — '+ch.service.label,()=>service(id),'service'),...mediationChoices(id),...extraChoices(id,'service'),choice('Menacer',()=>threat(id),'menace'),{label:'Partir'}],`${ch.name} · contact`,'CONTACT');
     return true;
   }
   function afterRefusal(id){
     const ch=CHAR[id];setNode(id,'refus');R.card=cardFor(ch);
     show(ch.name,['« Comme tu veux. On se croisera. »',`Alternative : ${ch.service.label} au tarif public, ou revenir sur votre décision.`],
       [choice('Service au tarif public — '+ch.service.label,()=>service(id),'service'),choice('Revenir sur ma décision',()=>{write(reconsider(rec(),id));persist();mission(id);}),
-       ...mediationChoices(id),choice('Menacer',()=>threat(id),'menace'),{label:'Partir'}],`${ch.name} · neutre`,'CONTACT');
+       ...mediationChoices(id),...extraChoices(id,'refus'),choice('Menacer',()=>threat(id),'menace'),{label:'Partir'}],`${ch.name} · neutre`,'CONTACT');
     return true;
   }
   function threat(id){
@@ -632,7 +640,7 @@
   }
   function hash(text){let h=2166136261;for(const c of String(text))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
   function syncActors(z){
-    if(!z?.actors||!z.v52District)return;const r=rec(),d=day(),want=charsIn(z.v52CellId).filter(ch=>!isAbsent(charOf(r,ch.id),d)||R.leaving[ch.id]);
+    if(!z?.actors||!z.v52District)return;const r=rec(),d=day(),want=charsIn(z.v52CellId).filter(ch=>(!isAbsent(charOf(r,ch.id),d)||R.leaving[ch.id])&&presence(ch.id)!=='away');
     const ids=new Set(want.map(ch=>'people79-'+ch.id));
     z.actors=z.actors.filter(a=>!a.people79Id||ids.has(a.id));
     for(const ch of want){if(z.actors.some(a=>a.id==='people79-'+ch.id))continue;const p=spotFor(z,ch.id);if(!p){R.unplaced.add(ch.id);continue;}R.unplaced.delete(ch.id);const col=hex(ACCENT[ch.faction||'none']);
@@ -763,7 +771,8 @@
   const API={version:VERSION,FLAG,CONFIG,SECTORS,CHARS,ROLES,APPROACHES,COMPANION_IDS,HISTORICAL_COMPANIONS,REACTION_GROUP,NODE_IDS,
     fresh,normalize,meet,approachRefusal,choose,crossLimit,threaten,decline,reconsider,proveDirect,intercede,mediationsFor,conclude,
     companionOffer,answerCompanion,servicePlan,useService,logChoice,isAbsent,vehicleServiceCost,charsIn,rolesIn,dialogueNodes,relationLine,canonSection,
-    record:()=>rec(),talk,mission,pick,limit,service,proposal,threat,proof:proofDialogue,applyService,
+    record:()=>rec(),setPresence:fn=>{HOOKS.presence=typeof fn==='function'?fn:null;return true;},
+    addChoices:fn=>{if(typeof fn!=='function')return false;if(!HOOKS.choices.includes(fn))HOOKS.choices.push(fn);return true;},card:id=>CHAR[id]?cardFor(CHAR[id]):null,talk,mission,pick,limit,service,proposal,threat,proof:proofDialogue,applyService,
     actors:()=>(soma()?.zone?.actors||[]).filter(a=>a.people79Id||a.people79Role).map(a=>({id:a.id,char:a.people79Id||null,role:a.people79Role||null,name:a.name,label:a.role,x:a.x,z:a.z,
       anchored:!!a.nightAnchored,panic:a.panic||0,state:a.people79State||null})),
     proofs:()=>(soma()?.zone?.interactables||[]).filter(o=>o.type==='people79Proof').map(o=>({id:o.id,charId:o.charId,x:o.x,z:o.z,label:o.label})),

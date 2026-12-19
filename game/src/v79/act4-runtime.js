@@ -48,6 +48,16 @@ const V79_ACT4=(function(){
     ]
   };
   const APPROACH_STEP=2,CHOICE_STEP=3;
+  /* KŌSA (Passage Hikari) support at the interruption step: with a favourable standing the
+   * cooperative's developers relay the intrusion, so the existing hack approach costs less
+   * cyberdeck charge and takes less time. Same owners (v42 energy, v45 channel); nothing else moves. */
+  const KOSA=Object.freeze({district:'kosa',min:2,hackCost:15,hackSeconds:3,
+    line:'Le Passage Hikari propose son relais : les développeurs de KŌSA partagent la charge de l’intrusion.',
+    epilogue:'Au Passage Hikari, les coopératives de KŌSA ont gardé une copie du relais qui a tenu cette nuit-là. Elle sert désormais à qui veut vérifier, depuis une borne du passage, que son bail ne se renouvelle plus seul.'});
+  function supportOpen(read){return Number(read(KOSA.district))>=KOSA.min;}
+  function hackCost(support){return support==='kosa'?KOSA.hackCost:HACK_COST;}
+  function hackSeconds(support){return support==='kosa'?KOSA.hackSeconds:HACK_SECONDS;}
+  function epilogueLines(choiceId,support){const c=CHOICE_BY_ID[choiceId];return c?[...c.lines,...(support==='kosa'?[KOSA.epilogue]:[])]:[];}
 
   function standingValue(district,root,fallbackState){
     const api=root&&root.__SOMA_FACTIONS79__;
@@ -77,15 +87,16 @@ const V79_ACT4=(function(){
       return {ok:true};
     }
     if(kind==='hack'){
-      if(!(Number(facts.energy)>=HACK_COST))return {ok:false,reason:`Charge cyberdeck insuffisante · ${HACK_COST} requise.`};
+      const cost=hackCost(facts.support);
+      if(!(Number(facts.energy)>=cost))return {ok:false,reason:`Charge cyberdeck insuffisante · ${cost} requise.`};
       if(guards.some(g=>g.state==='combat'))return {ok:false,reason:'Impossible de pirater le relais pendant un échange de tirs.'};
       return {ok:true};
     }
     return {ok:false,reason:'Approche inconnue.'};
   }
   function outcomeDeltas(choiceId){const c=CHOICE_BY_ID[choiceId];return c?{...c.reputation}:{};}
-  return Object.freeze({ID,OPERATION,CHOICES,CHOICE_BY_ID,APPROACH_STEP,CHOICE_STEP,HACK_COST,STEALTH_SECONDS,HACK_SECONDS,
-    standingValue,choiceOpen,requirementText,alerted,approachVerdict,outcomeDeltas});
+  return Object.freeze({ID,OPERATION,CHOICES,CHOICE_BY_ID,APPROACH_STEP,CHOICE_STEP,HACK_COST,STEALTH_SECONDS,HACK_SECONDS,KOSA,
+    supportOpen,hackCost,hackSeconds,epilogueLines,standingValue,choiceOpen,requirementText,alerted,approachVerdict,outcomeDeltas});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V79_ACT4;
 if(typeof V45_OPERATIONS!=='undefined'&&!V45_OPERATIONS.some(op=>op.id===V79_ACT4.ID))V45_OPERATIONS.push(V79_ACT4.OPERATION);
@@ -99,18 +110,23 @@ function v79Act4Facts45(op,record){
 }
 function v79Act4ApproachAuthorized45(op,record,step,proof){
   if(!Array.isArray(step.approaches)||!proof||proof.channelReady!==true||!step.approaches.includes(proof.approach)||proof.approach==='combat')return false;
-  const verdict=V79_ACT4.approachVerdict(proof.approach,v79Act4Facts45(op,record));
+  // The support is re-checked when the proof is committed: a standing lost mid-channel pays the full price.
+  const support=proof.approach==='hack'&&proof.support==='kosa'&&V79_ACT4.supportOpen(v79Act4Read45)?'kosa':null,cost=V79_ACT4.hackCost(support);
+  const verdict=V79_ACT4.approachVerdict(proof.approach,{...v79Act4Facts45(op,record),support});
   if(!verdict.ok){announce(verdict.reason,3.5);return false;}
-  if(proof.approach==='hack'&&window.__SOMA_V42__?.debitEnergy?.(V79_ACT4.HACK_COST)!==true){announce(`Charge cyberdeck insuffisante · ${V79_ACT4.HACK_COST} requise.`,3);return false;}
+  if(proof.approach==='hack'&&window.__SOMA_V42__?.debitEnergy?.(cost)!==true){announce(`Charge cyberdeck insuffisante · ${cost} requise.`,3);return false;}
+  proof.support=support;
   return true;
 }
-function v79Act4BeginApproach45(op,record,o,proof,kind){
-  const verdict=V79_ACT4.approachVerdict(kind,v79Act4Facts45(op,record));
+function v79Act4BeginApproach45(op,record,o,proof,kind,support=null){
+  if(support==='kosa'&&!(kind==='hack'&&V79_ACT4.supportOpen(v79Act4Read45))){announce('Le relais KŌSA n’est pas ouvert : votre réputation auprès du Passage Hikari est insuffisante.',3.5);return false;}
+  const verdict=V79_ACT4.approachVerdict(kind,{...v79Act4Facts45(op,record),support});
   if(!verdict.ok){announce(verdict.reason,3.5);return false;}
-  const seconds=kind==='hack'?V79_ACT4.HACK_SECONDS:V79_ACT4.STEALTH_SECONDS;
+  const seconds=kind==='hack'?V79_ACT4.hackSeconds(support):V79_ACT4.STEALTH_SECONDS;
   closeModals();
-  return v45BeginChannel('operation',op.id,o,seconds,()=>{proof.channelReady=true;proof.approach=kind;
-    if(v45CompleteOperationStep(op.id,null,proof)){record.approach=kind;v45Save(true);announce(kind==='hack'?'Relais piraté · la synchronisation des baux est suspendue':'Synchronisation coupée sans alerter la garde',3.5);return true}
+  return v45BeginChannel('operation',op.id,o,seconds,()=>{proof.channelReady=true;proof.approach=kind;proof.support=support;
+    if(v45CompleteOperationStep(op.id,null,proof)){record.approach=kind;if(proof.support)record.support=proof.support;v45Save(true);
+      announce(kind==='hack'?(proof.support==='kosa'?'Relais piraté avec l’appui de KŌSA · la synchronisation des baux est suspendue':'Relais piraté · la synchronisation des baux est suspendue'):'Synchronisation coupée sans alerter la garde',3.5);return true}
     return false;});
 }
 function v79Act4ApproachDialogue45(op,record,step,o,proof){
@@ -120,7 +136,10 @@ function v79Act4ApproachDialogue45(op,record,step,o,proof){
   const lines=['Le Cœur du Protocole cadence les baux : à chaque battement, la simulation confirme que les dormeurs sont « présents ». Une garde de SÔMA protège le relais.',
     `${guards.length} garde(s) debout${alert?' · la garde vous cherche':' · la garde ne vous a pas repéré'}. Charge cyberdeck : ${Number.isFinite(facts.energy)?Math.floor(facts.energy):'—'}.`,
     'Neutraliser la garde valide l’étape au relais. L’approche discrète exige de rester accroupi sans être repéré ; le piratage consomme la charge du cyberdeck.'];
+  const kosa=V79_ACT4.supportOpen(v79Act4Read45),K=V79_ACT4.KOSA;
+  if(kosa)lines.push(`${K.line} Réputation KŌSA ${v79Act4Read45(K.district)} (seuil ${K.min}).`);
   showDialogue(op.title,lines,[
+    ...(kosa?[{label:`Soutien KŌSA · pirater avec le relais du Passage Hikari · ${K.hackCost} charge · ${String(K.hackSeconds).replace('.',',')} s`,tone:'KŌSA',action:()=>v79Act4BeginApproach45(op,record,o,proof,'hack','kosa')}]:[]),
     {label:`Approche discrète · accroupi · ${String(V79_ACT4.STEALTH_SECONDS).replace('.',',')} s`,tone:'furtivité',action:()=>v79Act4BeginApproach45(op,record,o,proof,'stealth')},
     {label:`Pirater le relais · ${V79_ACT4.HACK_COST} charge · ${String(V79_ACT4.HACK_SECONDS).replace('.',',')} s`,tone:'piratage',action:()=>v79Act4BeginApproach45(op,record,o,proof,'hack')},
     {label:'Neutraliser la garde d’abord'}],op.contact,'ACTE IV');
@@ -147,13 +166,14 @@ function v79Act4Close45(op,record){
   const choice=V79_ACT4.CHOICE_BY_ID[record.choice];if(!choice)return false;
   const applied={};
   for(const [district,delta] of Object.entries(choice.reputation)){const before=Number(state.reputation?.[district])||0;v45Rep(district,delta);applied[district]=(Number(state.reputation[district])||0)-before;}
-  record.outcome={choice:choice.id,approach:record.approach||null,reputation:applied};
-  setTimeout(()=>{try{showDialogue(op.title,[...choice.lines,`Réputation : ${Object.entries(applied).map(([d,v])=>`${d} ${v>=0?'+':''}${v}`).join(', ')}. Le dossier est clos ; il ne sera pas payé une seconde fois.`],[{label:'Fermer'}],op.contact,'ACTE IV · ÉPILOGUE')}catch(e){}},0);
+  record.outcome={choice:choice.id,approach:record.approach||null,reputation:applied,...(record.support==='kosa'?{support:'kosa'}:{})};
+  setTimeout(()=>{try{showDialogue(op.title,[...V79_ACT4.epilogueLines(choice.id,record.support),`Réputation : ${Object.entries(applied).map(([d,v])=>`${d} ${v>=0?'+':''}${v}`).join(', ')}. Le dossier est clos ; il ne sera pas payé une seconde fois.`],[{label:'Fermer'}],op.contact,'ACTE IV · ÉPILOGUE')}catch(e){}},0);
   return true;
 }
 if(typeof window!=='undefined')window.__SOMA_ACT4_79__=Object.freeze({
   id:V79_ACT4.ID,definition:V79_ACT4.OPERATION,choices:V79_ACT4.CHOICES,
   standing:d=>v79Act4Read45(d),
   openChoices:()=>V79_ACT4.CHOICES.filter(c=>V79_ACT4.choiceOpen(c,v79Act4Read45)).map(c=>c.id),
+  kosaSupport:()=>({open:V79_ACT4.supportOpen(v79Act4Read45),standing:v79Act4Read45(V79_ACT4.KOSA.district),min:V79_ACT4.KOSA.min,hackCost:V79_ACT4.KOSA.hackCost,hackSeconds:V79_ACT4.KOSA.hackSeconds}),
   snapshot:()=>{const r=V45.operations[V79_ACT4.ID];return r?JSON.parse(JSON.stringify({owner:'soma-massilia.city.v45',...r})):null;}
 });

@@ -158,6 +158,18 @@
     for(const e of entries){FACTION[e.image]=e.faction;TITLES[e.image]=e.title;if(e.counter)COUNTER[e.image]=e.counter;}
     POOLS.set(id,Object.freeze(entries.map(e=>e.image)));S.builtZone=null;return POOLS.get(id).slice();
   }
+  /* A pool made only of the district pictures above (posters and ads of one faction): lets another runtime
+   * (world79: dominant faction of a sector) choose which existing pictures a real cell shows. */
+  function registerBasePool(id,images){
+    if(typeof id!=='string'||!/^[a-z0-9-]+$/.test(id)||!Array.isArray(images)||!images.length||!images.every(i=>typeof i==='string'&&FACTION_BASE[i]))
+      throw new TypeError('Lot de panneaux de district invalide.');
+    POOLS.set(id,Object.freeze([...new Set(images)]));S.builtZone=null;return POOLS.get(id).slice();
+  }
+  // Removes the layout of cells that still belong to `pool` (never another runtime's cells).
+  function unregisterCells(cells,pool){
+    let n=0;for(const c of Array.isArray(cells)?cells:[])if(CELLS.get(c)?.pool===pool){CELLS.delete(c);n++;}
+    if(n)S.builtZone=null;return n;
+  }
   function poolImages(pool,seed){
     const all=POOLS.get(pool);if(!all)return null;
     return all.slice().sort((a,b)=>hash(seed+':'+a)-hash(seed+':'+b)).slice(0,POOL_IMAGES);
@@ -290,7 +302,7 @@ precision highp float;in vec2 t;in float dist;uniform sampler2D tex;uniform floa
   function setup(){if(!install())setTimeout(setup,200);}
 
   const API=Object.freeze({version:'0.79.0',ART,MAX_TEXTURES,MAX_SIDE,MAX_OVERLAYS,AFFICHES,PUBS,COUNTER,FACTION,
-    POOL_IMAGES,poolImages,registerPool,registerCells,pools:()=>Object.fromEntries([...POOLS].map(([k,v])=>[k,v.slice()])),
+    POOL_IMAGES,poolImages,registerPool,registerBasePool,registerCells,unregisterCells,pools:()=>Object.fromEntries([...POOLS].map(([k,v])=>[k,v.slice()])),
     cells:()=>Object.fromEntries([...CELLS].map(([k,v])=>[k,{pool:v.pool,max:v.max,images:v.images,exclude:[...v.exclude]}])),
     hash,kindOf,pubFor,afficheFor,titleOf,fit,kioskFace,conceptualBillboards,inside,wallSpots,overlayBillboards,quad,facing,scaled,
     list,setHacked,nearest,snapshot,setEnabled});

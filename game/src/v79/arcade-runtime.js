@@ -222,7 +222,7 @@
   function context(entry){
     const s=soma()?.state,z=soma()?.zone;
     return {known:!!entry,playable:!!entry?.playable,open:!!session,booting:!!root.__SOMA_BOOTING__||bootOpen(),zone:!!z,
-      alive:(s?.health||0)>0&&!s?.recovery?.pending,cyberspace:!!z&&!z.v52District,driving:!!s?.driving,combat:inCombat(),
+      alive:(s?.health||0)>0&&!s?.recovery?.pending,cyberspace:!!z&&!z.v52District&&!(z.v51Interior&&/^V52-/.test(String(z.v51ParentCellId||''))),driving:!!s?.driving,combat:inCombat(),
       menu:!!document.querySelector('.modal.open,#v30-panel.open,#v31-panel.open,#v32-panel.open,#v33-panel.open')};
   }
   // Le contexte audio n'est relancé que hors partie en cours : la pause d'un jeu de rythme suspend son horloge maîtresse.

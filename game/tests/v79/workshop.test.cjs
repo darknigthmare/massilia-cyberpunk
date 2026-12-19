@@ -65,7 +65,10 @@ test('installations follow the native v29 benches, garages and the two real clin
 test('bestiary: encounters in habitat cells, the rest are Codex entries with a reason',()=>{
   const ids=W.ENCOUNTERS.map(e=>e.id);
   for(const b of W.BEASTS)assert.equal(ids.includes(b.id)!==!!W.CODEX_ONLY[b.id],true,b.id);
-  // Armed or aquatic profiles are never placed in the world.
+  // Armed or aquatic profiles are never placed by the workshop itself; another runtime (world79) may declare them.
+  assert.equal(W.registerWorldEncounter('B01','x'),false,'already a workshop encounter');assert.equal(W.registerWorldEncounter('B99','x'),false);
+  assert.equal(W.registerWorldEncounter('B06',' '),false);assert.equal(W.registerWorldEncounter('B06','Vieux-Port, depuis le quai'),true);
+  assert.deepEqual(W.worldEncounters(),{B06:'Vieux-Port, depuis le quai'});assert.equal(W.observeWorld('B13').ok,false,'not declared');
   for(const id of ['B03','B04','B06','B13','B14','B18'])assert(!ids.includes(id),id);
   for(const e of W.ENCOUNTERS){const b=W.BEASTS.find(x=>x.id===e.id);assert.equal(b.damage,0,e.id);
     assert.equal(!!e.animal,b.nature==='faune',e.id);if(!e.animal)assert(W.KEYS.includes(e.comp),e.id);}

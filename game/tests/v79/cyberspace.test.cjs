@@ -28,5 +28,8 @@ test('transitions are refused while busy, dead or driving',()=>{
 test('real zones are the v52 districts only',()=>{
   assert.equal(cyber.isReal({v52District:true}),true);
   assert.equal(cyber.isReal({id:'station-exterior'}),false);
+  // An interior opened from a real cell (v51Interior contract) stays part of real Marseille.
+  assert.equal(cyber.isReal({v51Interior:true,v51ParentCellId:'V52-MC-33'}),true);
+  assert.equal(cyber.isReal({v51Interior:true,v51ParentCellId:'V51-A1'}),false);
   assert.equal(cyber.snapshot().newPersistenceDomain,false);
 });

@@ -94,6 +94,16 @@ test('event schedule is deterministic, single, bounded and honours district and 
     assert.match(e.occ,/^[a-z-]+@\d+\.[0-5]\.[a-z]+$/);
   }
   assert.equal(seen.size,8,'every event occurs');
+  // Decision 19: one or two events per game day and district, measured over many simulated days.
+  let total=0;const perDay={};
+  for(const d of districts)for(let day=1;day<=1000;day++){
+    let n=0;for(let slot=0;slot<6;slot++)if(A.slotEvent(day,slot,d))n++;
+    assert.deepEqual(A.daySlots(day,d),A.daySlots(day,d));assert.equal(n,A.daySlots(day,d).length);
+    assert(n>=1&&n<=2,`day ${day} ${d}: ${n} events`);total+=n;perDay[n]=(perDay[n]||0)+1;
+    const [a,b]=A.daySlots(day,d);if(b!==undefined)assert(![0,1,5].includes((b-a+6)%6),'two events of a day are not in adjacent slots');
+  }
+  const mean=total/(districts.length*1000);assert(mean>1.4&&mean<1.6,'mean '+mean);assert(perDay[1]>3500&&perDay[2]>3500);
+  assert.deepEqual(A.CONFIG.eventsPerDay,[1,2]);assert.deepEqual(A.daySlots(NaN,'port'),[]);
   // One event at most per district at any time; warning precedes the start.
   let found=null;
   for(let day=1;day<=10&&!found;day++)for(let t=0;t<24&&!found;t+=.05){const p=A.planAt(day,t,'port');if(p?.phase==='warning')found={day,t,p};}
@@ -123,7 +133,7 @@ test('effect texts announce only wired effects; canon section is valid',()=>{
   assert.match(A.effectText(A.OUTFITS.find(o=>o.code==='EQ015')),/aucun effet de combat/);
   assert.match(A.effectText(A.OUTFITS.find(o=>o.code==='EQ029')),/blindage max \+34/);
   const c=A.canonSection();assert(c.entries.every(e=>['jeu','proposition'].includes(e.status)));
-  assert(c.entries.some(e=>e.status==='proposition'&&/escouade/i.test(e.title+e.text)));
+  assert(c.entries.some(e=>e.status==='jeu'&&/escouade/i.test(e.title+e.text)&&/patrouillent/.test(e.text)));
 });
 
 test('mistral grounds new take-offs only, and only while active',()=>{

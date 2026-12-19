@@ -2,8 +2,10 @@
  * cyberdeck. It spends that deck's energy (debitEnergy), follows the v42 hack
  * rules (on foot, no channel overlap, Rempart/Ancrage block, tension < 98,
  * 18 m, narrow aim cone, real lineBlocked LOS, cost paid at completion,
- * nothing paid nor cooldown started by an interrupted channel) and adds no
- * persistence: channel, program cooldown and hacked set are ephemeral.
+ * nothing paid nor cooldown started by an interrupted channel). Channel,
+ * program cooldown and hacked set are ephemeral; only the list of ads already
+ * paid today lives in the save (state.flags.netrun79, existing flags owner,
+ * bounded) so one ad pays once per game day, reloads included.
  * Cameras and drones keep their v42 owner (blind/lock/jam); this file only
  * reports them. Billboards (__SOMA_BILLBOARDS79__) are optional: without them
  * the existing `poster` objects of the zone are the targets, with no visual. */
@@ -98,7 +100,17 @@
   const g=name=>GLOBALS[name]();
   let last=null;
   let channel=null,cooldown=0,lastZone=null,lastState=null,message='',ui=null,uiClock=0,lastFrame=0,flashTimer=null;
-  const hacked=new Map(),rewarded=new Set(),counts={started:0,completed:0,interrupted:0,refused:0};
+  const REWARD_CAP=96;
+  // One reward per ad per game day. `flags` is state.flags; the record resets when the day changes.
+  function claimReward(flags,day,key){
+    if(!flags||typeof flags!=='object')return true;
+    const d=finite(day)&&day>=1?Math.floor(day):1;let m=flags.netrun79;
+    if(!m||typeof m!=='object'||m.day!==d||!Array.isArray(m.ads))m=flags.netrun79={day:d,ads:[]};
+    if(m.ads.includes(key))return false;
+    m.ads.push(String(key));if(m.ads.length>REWARD_CAP)m.ads.splice(0,m.ads.length-REWARD_CAP);
+    return true;
+  }
+  const hacked=new Map(),counts={started:0,completed:0,interrupted:0,refused:0};
   const live=()=>({zone:g('zone'),state:g('state'),camera:g('camera')});
   const v42=()=>root.__SOMA_V42__;
   function billboards(){const b=root.__SOMA_BILLBOARDS79__;return b&&typeof b.list==='function'&&typeof b.setHacked==='function'?b:null;}
@@ -174,13 +186,13 @@
     if(!target||target.id!==c.targetId){counts.interrupted++;say('Contre-pub annulée · cible hors enveloppe.');return false;}
     if(v42()?.debitEnergy?.(PROGRAM.cost)!==true){counts.interrupted++;say(REASONS['insufficient-energy']);return false;}
     cooldown=PROGRAM.cooldown;counts.completed++;
-    const {zone}=live();let visual=false;
+    const {zone,state}=live();let visual=false;
     if(target.source==='billboards')visual=billboards()?.setHacked(target.id,true)===true;
     else{if(!hacked.has(zone.id))hacked.set(zone.id,new Set());hacked.get(zone.id).add(target.id);}
-    const key=zone.id+':'+target.id,first=!rewarded.has(key);let owner='none';
+    const key=zone.id+':'+target.id;if(state.flags==null||typeof state.flags!=='object')state.flags={};
+    const first=claimReward(state.flags,state.city?.day,key);let owner='none';
     const own=custom(target);
     if(first){
-      rewarded.add(key);
       // The factions owner may already apply the SÔMA/NULL rivalry: never move a district twice.
       const moved=new Set();
       for(const r of own?.deltas||reputationDeltas(target.district)){if(moved.has(r.district))continue;
@@ -190,7 +202,7 @@
     root.__SOMA_V37_SAVE__?.schedule?.();
     last={id:target.id,title:target.title,visual,reputation:first?owner:'already-rewarded',district:target.district};
     flash();tone(220,.18);tone(660,.12,.09);
-    say('CONTRE-PUB · '+target.title+' détournée'+(visual?'':' · aucun panneau illustré ici')+(first?' · '+(own?.label||'NULL/Phocée Libre +1 · SÔMA −1'):''),3);
+    say('CONTRE-PUB · '+target.title+' détournée'+(visual?'':' · aucun panneau illustré ici')+(first?' · '+(own?.label||'NULL/Phocée Libre +1 · SÔMA −1'):' · déjà comptée aujourd’hui'),3);
     return true;
   }
   function tone(freq,len,delay=0){
@@ -281,12 +293,12 @@
       effects:{blind:+(hacks[q.id]?.blind||0),lock:+(hacks[q.id]?.lock||0),jam:+(hacks[q.id]?.jam||0)}}));
   }
 
-  const API=Object.freeze({version:'0.79.0',PROGRAM,EFFECTS,REASONS,AD_CATEGORIES,pickTarget,refusal,reputationDeltas,stepChannel,registerEffects,resolveEffects:custom,
+  const API=Object.freeze({version:'0.79.0',PROGRAM,EFFECTS,REASONS,AD_CATEGORIES,pickTarget,refusal,reputationDeltas,stepChannel,registerEffects,resolveEffects:custom,claimReward,
     tickCooldown,sightPoint,adCategory,begin,abort:reason=>abort(reason||'api'),target:()=>aimed(),
     status:()=>({channel:channel&&{targetId:channel.targetId,elapsed:channel.elapsed,duration:PROGRAM.channel,source:channel.source},cooldown,message,last}),
     snapshot:()=>({owner:'soma-v79-netrun',newPersistenceDomain:false,energyOwner:'__SOMA_V42__ cyberdeck (debitEnergy)',
       machineOwner:'__SOMA_V42__ programs blind/lock/jam',billboards:!!billboards(),factions:!!root.__SOMA_FACTIONS79__?.adjust,
-      cooldown,channel:!!channel,counts:{...counts},rewarded:rewarded.size,last,machines:machines()})});
+      cooldown,channel:!!channel,counts:{...counts},rewarded:live().state?.flags?.netrun79?.ads?.length||0,last,machines:machines()})});
   root.__SOMA_NETRUN79__=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
   else setup();

@@ -17,7 +17,7 @@
  *  - Protections EQ027–EQ032 : objets v27 « torso » natifs (blindage, dégâts reçus, mobilité) ;
  *    une seule protection spécialisée portée à la fois (plafond commun : refus du cumul en « flex »).
  *  - Véhicules : 10 fabricants dans VEHICLE_BRANDS, chaque modèle pilotable dans VEHICLE_MODELS du type
- *    natif le plus proche (noms en ville) ; places et autonomie : information, non simulées.
+ *    natif le plus proche (noms en ville) ; places : information ; achat, appel et autonomie : extension garage.
  *  - Tenues : aucun rendu d'apparence (vue subjective). Garde-robe dans state.flags["arsenal79"].
  *  - Événements : moteur éphémère déterministe (jour, heure de jeu, district), un seul à la fois.
  * Propriétaires réutilisés : WEAPONS / state.unlocked / state.ammo, v27 (V27_DATA, inventaire,
@@ -136,7 +136,7 @@
     ['18','garlaban-rover','Garlaban Rover','microcar',45,2,240,70,2900,'terrain','rover','Gabian Mobilité']
   ].map(([code,slug,name,type,speed,seats,integrity,autonomy,price,special,kind,brand])=>
     Object.freeze({code,slug,name,type,speed,seats,integrity,autonomy,price,special,kind,brand,art:'vehicule-'+slug})));
-  const NOT_PILOTABLE=Object.freeze({'tram-phoceen':'aucun tram ni ligne fixe dans cette édition',
+  const NOT_PILOTABLE=Object.freeze({'tram-phoceen':'se prend comme passager aux arrêts (trajet rapide payant)',
     nautile:'aucune navigation sous-marine simulée','gabian-cargo':'aucun drone pilotable dans cette édition'});
   // Native brand records {accent,badge} for the 10 manufacturers.
   const BRAND_DEFS=Object.freeze(Object.fromEntries(MAKERS.map(m=>[m.name,Object.freeze({accent:m.accent,badge:'#f4fbff'})])));
@@ -184,7 +184,7 @@
   const OUTFIT_VENDORS=Object.freeze(['bodies','black']); // Atelier des Corps Libres, Marché noir des Identités (Velours)
   const STALL_SLOTS=Object.freeze(['accessoire','tete']);
   const CONFIG=Object.freeze({licenceScore:2,heatEvidence:40,generator:25,strikeFund:20,strikeRate:.2,marketRate:-.15,
-    licenceFee:30,bypassHeat:6,rescueReward:60,rescueMedicalBonus:20,rescueShelterMin:24,tideMove:.05,tideGear:.04,mistralSprint:.05,maxEvents:64});
+    licenceFee:30,bypassHeat:6,rescueReward:60,rescueMedicalBonus:20,rescueShelterMin:24,tideMove:.05,tideGear:.04,mistralSprint:.05,maxEvents:64,eventsPerDay:Object.freeze([1,2])});
   function effectText(o){
     if(o.v27){const e=PROTECTION_EFFECTS[o.code];return `Objet d’équipement v27 (torse) : blindage max +${e.maxArmor}`+(e.damageTaken?`, dégâts reçus ${Math.round(e.damageTaken*100)} %`:'')+
       (e.move?`, marche ${Math.round(e.move*100)} %`:'')+(e.sprint?`, sprint +${Math.round(e.sprint*100)} %`:'')+(e.noise?', plus bruyante':'')+
@@ -288,10 +288,17 @@
       return 'Les protections spécialisées ne se cumulent pas : une seule à la fois (plafond commun).';
     return '';
   }
-  /* Deterministic schedule: one optional event per 4 h game slot and district. */
+  /* Deterministic schedule: one or two events per game day and district (decision 19), each inside
+   * its own 4 h slot; two slots of the same day are never adjacent. Measured before: 2.4 per day (0 to 6). */
+  function daySlots(day,district){
+    if(!finite(day)||typeof district!=='string'||!district)return [];
+    const h=hash(`arsenal79:day:${day}:${district}`),[lo,hi]=CONFIG.eventsPerDay,first=h%6,n=lo+((h>>>8)%(hi-lo+1));
+    return n>1?[first,(first+2+((h>>>12)%3))%6]:[first];
+  }
   function slotEvent(day,slot,district){
     if(!finite(day)||!finite(slot)||typeof district!=='string'||!district)return null;
-    const h=hash(`arsenal79:${day}:${slot}:${district}`);if(h%5>=2)return null;
+    if(!daySlots(day,district).includes(slot))return null;
+    const h=hash(`arsenal79:${day}:${slot}:${district}`);
     const cands=EVENTS.filter(e=>(!e.districts||e.districts.includes(district))&&(!e.slots||e.slots.includes(slot)));if(!cands.length)return null;
     const e=cands[(h>>>4)%cands.length],offset=.4+((h>>>12)%1000)/1000*(SLOT_H-e.duration-.8),start=day*24+slot*SLOT_H+offset;
     return {id:e.id,occ:`${e.id}@${day}.${slot}.${district}`,district,start,end:start+e.duration,warnAt:start-WARN_H,blocking:e.blocking};
@@ -324,8 +331,8 @@
         {title:'Dix fabricants',status:'jeu',text:'Fiches du Codex et marques des véhicules. Ce ne sont pas de nouvelles factions : aucune réputation propre.'},
         {title:'Quarante pièces de tenue',status:'jeu',text:'Garde-robe sans rendu d’apparence (vue subjective) : effets sociaux et contextuels réels et modestes ; six protections sont des équipements natifs.'},
         {title:'Huit événements dynamiques',status:'jeu',text:'Annonce, durée, zone, solution et retour à la normale ; jamais deux à la fois ; aucun ne bloque une sortie ni une fin.'},
-        {title:'Six escouades corporatistes',status:'proposition',text:'Compositions décrites dans le Codex ; aucune escouade dédiée n’est simulée.'},
-        {title:'Rendu des armes et des tenues',status:'proposition',text:'Les nouvelles armes utilisent une silhouette générique en vue subjective ; aucun sprite huit directions ni calque de vêtement.'}
+        {title:'Six escouades corporatistes',status:'jeu',text:'Compositions décrites dans le Codex ; elles patrouillent dans Marseille réelle (extension monde, Codex › Territoires), non hostiles par défaut.'},
+        {title:'Rendu des armes et des tenues',status:'proposition',text:root.__SOMA_COMBAT79__?'Chaque arme de la bible a sa silhouette en vue subjective (Codex › Combat) ; aucun sprite huit directions ni calque de vêtement.':'Les nouvelles armes utilisent une silhouette générique en vue subjective ; aucun sprite huit directions ni calque de vêtement.'}
       ]};
   }
 
@@ -552,7 +559,11 @@
   }
 
   // ---- purchases and wardrobe ----
-  function quote(o){const f=g('v27Price');let p=o.price;try{if(typeof f==='function')p=f(o.price);}catch(e){err(e);}
+  // Decision 4: in-game outfit prices may be rebalanced by the v79 combat extension; the bible price stays o.price.
+  const OUTFIT_PRICES={};
+  function setOutfitPrices(map){for(const [code,p] of Object.entries(map||{}))if(OUTFIT[code]&&!OUTFIT[code].v27&&finite(p)&&p>=1&&p<=1e5)OUTFIT_PRICES[code]=Math.round(p);return {...OUTFIT_PRICES};}
+  function outfitPrice(o){return OUTFIT_PRICES[o.code]??o.price;}
+  function quote(o){const f=g('v27Price'),own=outfitPrice(o);let p=own;try{if(typeof f==='function')p=f(own);}catch(e){err(e);}
     if(!soma()?.zone||soma().zone.type!=='v27-shop')p=Math.max(1,Math.round(p*priceFactor(R.active&&activeHere()?{id:R.active.id,phase:'active'}:null,solved())));
     return p;}
   function buyOutfit(code,opt={}){
@@ -693,22 +704,22 @@
     const rows=BIBLE_WEAPONS.map(b=>{const w=WEAPON_DEFS.find(x=>x.id==='bx-'+b.slug),d=DEVICE_DEFS.find(x=>x.slug===b.slug),live=w&&W.find(x=>x.id===w.id);
       return `<li id="ax-${b.slug}">${img(b.art,b.name)}<div><b>${b.code} · ${esc(b.name)}</b> <small>${esc(b.family)} · ${esc(b.spec)} · ${esc(makerName(b.maker))}</small><br>
 <small>Bible : dégâts ${b.damage} · ${b.cadence}/min · capacité ${b.capacity} · ${b.range} m · ${b.price} cr</small><br>
-${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${GAUGE_DAMAGE[b.slug]?' (jauge non létale)':''} · ${w.rate} s entre tirs · chargeur ${w.mag}/${w.reserve} · portée ${w.range} · recharge ${w.reload} s · ${w.price} CR${live?'':' · non installée'}</small>`:
-  `<small>En jeu : équipement utilitaire « ${esc(d.name)} » (${d.price} CR, Armurerie de la Darse) — ${esc(d.text)}</small>`}</div></li>`;}).join('');
+${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${GAUGE_DAMAGE[b.slug]?' (jauge non létale)':''} · ${w.rate} s entre tirs · chargeur ${w.mag}/${w.reserve} · portée ${w.range} · recharge ${w.reload} s · ${live?.price??w.price} CR${live?'':' · non installée'}</small>`:
+  `<small>En jeu : équipement utilitaire « ${esc(d.name)} » (${g('V27_EQUIPMENT')?.[d.id]?.price??d.price} CR, Armurerie de la Darse) — ${esc(d.text)}</small>`}</div></li>`;}).join('');
     return `<h3>Arsenal de la bible</h3><p>Vingt-quatre armes du catalogue de production (lot 02). Valeurs de la bible = hypothèses de jeu, converties : dégâts identiques ; délai entre tirs = 60 / cadence ; chargeur = capacité, réserve = 5 × capacité ; portée × ${RANGE_K} (P-12 TRAME, portée 70, ↔ pistolet de 25 m) ; mêlée : allonge native ${MELEE_REACH}. Vente à l’Armurerie de la Darse, prix ajustés par vos réductions et la réputation du district.</p>
-<ul class="ax-list">${rows}</ul><p class="note">Écarts : Vigile (matraque, capacité 0) utilise des charges non létales ; Ancre (0 dégât) inflige ${GAUGE_DAMAGE.ancre} points de jauge non létale ; Gabian Œil, Silence et Relais ne tirent pas. Les nouvelles armes ont une silhouette générique en vue subjective.</p>`;
+<ul class="ax-list">${rows}</ul><p class="note">Écarts : Vigile (matraque, capacité 0) utilise des charges non létales ; Ancre (0 dégât) inflige ${GAUGE_DAMAGE.ancre} points de jauge non létale ; Gabian Œil, Silence et Relais ne tirent pas.${root.__SOMA_COMBAT79__?'':' Les nouvelles armes ont une silhouette générique en vue subjective.'}</p>`;
   }
   function codexVehicles(){
     const L=g('VEHICLE_TYPE_LABELS')||{};
     const rows=BIBLE_VEHICLES.map(v=>`<li id="ax-${v.slug}">${img(v.art,v.name)}<div><b>${v.code} · ${esc(v.name)}</b> <small>${esc(v.type)} · ${esc(v.special)} · ${esc(v.brand)}</small><br>
 <small>Bible : ${v.speed} km/h · ${v.seats} place(s) · intégrité ${v.integrity} · autonomie ${v.autonomy?v.autonomy+' min':'—'} · ${v.price?v.price+' cr':'service'}</small><br>
 <small>${v.kind?`Représenté en jeu par : ${esc(L[v.kind]||v.kind)} (« ${esc(v.brand)} ${esc(v.name)} » parmi les modèles natifs de ce type ; physique native)`:`Non pilotable dans cette édition : ${esc(NOT_PILOTABLE[v.slug])}`}</small></div></li>`).join('');
-    return `<h3>Véhicules de la bible</h3><p>Dix-huit véhicules (lot 02). Aucun achat ni appel de véhicule n’existe dans le jeu : les modèles pilotables rejoignent les véhicules garés et la circulation du type natif le plus proche, avec la physique de ce type. Places, autonomie et prix sont des informations, non simulées.</p><ul class="ax-list">${rows}</ul>`;
+    return `<h3>Véhicules de la bible</h3><p>Dix-huit véhicules (lot 02). Les modèles pilotables rejoignent les véhicules garés et la circulation du type natif le plus proche, avec la physique de ce type. L’achat, l’appel et l’autonomie sont tenus par « Garage et transports » ; le nombre de places reste une information.</p><ul class="ax-list">${rows}</ul>`;
   }
   function codexOutfits(){
     const r=rec();
     return `<h3>Garde-robe de la bible</h3><p>Quarante pièces (EQ001–EQ040, lot 03). Emplacements : tête, torse, jambes, pieds, protection, accessoire ; les combinaisons intégrales réservent torse et jambes. Pas de rendu d’apparence (vue subjective). Prix : hypothèses du jeu. Protections : objets d’équipement natifs à l’Armurerie de la Darse, une seule à la fois.</p>
-<ul class="ax-list">${OUTFITS.map(o=>`<li>${img(o.art,o.name)}<div><b>${o.code} · ${esc(o.name)}</b> <small>${SLOT_LABEL[o.slot]} · ${esc(MAKER[o.maker].name)} · ${o.price} CR${r.owned.includes(o.code)?' · possédée':''}</small><br><small>${esc(effectText(o))}</small></div></li>`).join('')}</ul>
+<ul class="ax-list">${OUTFITS.map(o=>`<li>${img(o.art,o.name)}<div><b>${o.code} · ${esc(o.name)}</b> <small>${SLOT_LABEL[o.slot]} · ${esc(MAKER[o.maker].name)} · ${outfitPrice(o)} CR${outfitPrice(o)!==o.price?` · prix bible ${o.price} cr`:''}${r.owned.includes(o.code)?' · possédée':''}</small><br><small>${esc(effectText(o))}</small></div></li>`).join('')}</ul>
 <p class="note">Règles appliquées : aperçu avant achat, achat idempotent, aucun achat aléatoire ; la tenue influence le contrôle de licence sans garantir d’identité ni effacer un signalement. Non construits : rareté, volume d’inventaire, atelier (démontage, fabrication), sprites et calques de vêtements.</p>`;
   }
   function codexEvents(){
@@ -718,7 +729,7 @@ ${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${G
 <small>Annonce : ${esc(e.warn)}</small><br><small>Effet : ${esc(e.effect)}</small><br><small>Solution : ${esc(e.solution)}</small><br><small>Retour : ${esc(e.back)}</small></div></li>`).join('')}</ul>`;
   }
   function codexSquads(){
-    return `<h3>Escouades corporatistes</h3><p><b>Proposition.</b> Six compositions cibles de la bible. Le jeu ne simule pas encore d’escouade dédiée : chef, liaison et moral restent à construire. Règles : les agents ne sont pas hostiles par défaut ; les ordres Cortex respectent la file existante, la formation et la priorité de sécurité ; aucune procédure militaire réelle.</p>
+    return `<h3>Escouades corporatistes</h3><p><b>Proposition.</b> Six compositions cibles de la bible. En jeu : chaque escouade patrouille dans Marseille réelle avec un chef, une liaison et un moral, selon le contrôle du secteur (Codex › Territoires). Règles : les agents ne sont pas hostiles par défaut ; les ordres Cortex respectent la file existante, la formation et la priorité de sécurité ; aucune procédure militaire réelle.</p>
 <table class="ax-table"><tr><th>Escouade</th><th>Rôle</th><th>Rattachement proposé</th><th>Objectif</th></tr>${SQUADS.map(q=>`<tr><td>${esc(q.name)}</td><td>${esc(q.role)}</td><td>${esc(q.maker)}</td><td>${esc(q.goal)}</td></tr>`).join('')}</table>
 <p class="note">Lien en jeu : le contrôle de licence (patrouille) et l’alerte de secours (médicale) sont des événements dynamiques.</p>`;
   }
@@ -781,8 +792,8 @@ ${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${G
   const API={version:VERSION,FLAG,CONFIG,MAKERS,BIBLE_WEAPONS,WEAPON_DEFS,WEAPON_IDS,DEVICE_DEFS,BIBLE_VEHICLES,NOT_PILOTABLE,BRAND_DEFS,
     OUTFITS,SLOTS,PROTECTION_DEFS,PROTECTION_IDS,OUTFIT_VENDORS,EVENTS,SQUADS,
     convertWeapon,vehicleModels,effectText,fresh,normalize,wear,takeOff,grant,worn,licenceScore,licenceCheck,protectionConflict,
-    slotEvent,planAt,priceFactor,airRefusal,mmss,rewardOnce,canonSection,hash,
-    record:()=>rec(),buyOutfit,wearOutfit,removeOutfit,openWardrobe,closeWardrobe,event:eventDialogue,checkpoint:checkpointDialogue,
+    daySlots,slotEvent,planAt,priceFactor,airRefusal,mmss,rewardOnce,canonSection,hash,
+    record:()=>rec(),setOutfitPrices,outfitPrice,buyOutfit,wearOutfit,removeOutfit,openWardrobe,closeWardrobe,event:eventDialogue,checkpoint:checkpointDialogue,
     rescue:rescueDialogue,stall:stallDialogue,forceEvent,releaseEvent,current:()=>R.active?{...R.active,stateRef:undefined,points:undefined,solved:solved()}:null,
     plan:()=>R.lastPlan||null,points:()=>R.points.map(o=>({id:o.id,type:o.type,x:o.x,z:o.z,label:o.label})),
     snapshot:()=>({owner:'soma-v79-arsenal',version:VERSION,newPersistenceDomain:false,recordOwner:`state.flags["${FLAG}"]`,

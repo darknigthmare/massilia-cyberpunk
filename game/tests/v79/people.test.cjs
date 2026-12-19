@@ -149,3 +149,12 @@ test('crossing a limit costs the trust a voluntary proposal needs; a clean missi
   assert.equal(P.companionOffer(run(false,'direct'),'P10'),true);
   assert.equal(run(false,'direct').chars.P10.trust,30);
 });
+
+test('additive hooks (bonds79): presence and extra choices are registries, not state',()=>{
+  assert.equal(P.setPresence(()=>'gone'),true);
+  assert.equal(P.record().chars.P01.left,1,'a gone character is absent on the current day');
+  assert.equal(P.servicePlan(P.record(),'P01',1).ok,false);
+  assert.equal(P.setPresence(null),true);assert.deepEqual(P.record(),P.fresh());
+  assert.equal(P.addChoices('x'),false);assert.equal(P.addChoices(()=>[]),true);
+  assert.equal(P.card('P99'),null);
+});
