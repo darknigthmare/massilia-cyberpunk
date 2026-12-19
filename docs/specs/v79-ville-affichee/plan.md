@@ -17,7 +17,12 @@ Une seule édition, livrée par lots internes vérifiés dans l'ordre. Chaque lo
 | hikari | Passage Hikari au Cours Julien (bible partagée) et bornes d'arcade jouables | `v79_arcade`, `v79_hikari` | Fait (navigateur, voir BIBLE_JEU §11) |
 | catalogues | Armes, véhicules, fabricants, garde-robe et événements dynamiques de la bible partagée | `v79_arsenal` | Fait (navigateur, voir BIBLE_JEU §12) |
 | monde | Opérations corporatistes O01–O24, personnages P01–P20 et 36 PNJ, atelier et bestiaire | `v79_operations`, `v79_people`, `v79_workshop` | Fait (navigateur, voir BIBLE_JEU §13–15) |
+| 9 | Trente décisions de cadrage ([decisions-30-questions.md](decisions-30-questions.md)) : combat, garage et transports, liens, intérieurs et entrées d'histoire, monde vivant, sons, mémoire, langues | `v79_combat`, `v79_garage`, `v79_bonds`, `v79_places`, `v79_world`, `v79_audio`, `v79_perf`, `v79_i18n` | Fait (voir BIBLE_JEU §16–21 ; validation consignée dans la PR) |
 | 8 | Rapport `FEATURE_REPORT.json`, `README_v79.md`, README racine | — | Fait (`game/data/v79/FEATURE_REPORT.json`) |
+
+## Lot 9 — trente décisions de cadrage
+
+Les trente réponses de l'utilisateur du 19 décembre 2026 sont dans [decisions-30-questions.md](decisions-30-questions.md) ; elles s'ajoutent à `spec.md`. Huit extensions les portent : `v79_combat` (décisions 1–4, 22), `v79_garage` (5–8), `v79_bonds` (9–11, 29), `v79_places` (18, 20, 23, 26), `v79_world` (12–14, 16, 17, 21 ; la 19 est réglée dans `v79_arsenal`), `v79_audio` (24), `v79_perf` (27), `v79_i18n` (28) ; la décision 25 est portée par `v79_netrun`, la 15 (échec partiel définitif) relève de `v79_operations`, la 30 par l'édition unique. Description et limites : `docs/BIBLE_JEU.md` §16–21 et `game/README_v79.md`.
 
 ## Lot 2 — piste technique
 

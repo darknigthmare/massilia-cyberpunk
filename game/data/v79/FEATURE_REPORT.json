@@ -47,7 +47,7 @@
   "factions": "Réputation de faction (5 paliers, prix et refus aux comptoirs), origine du protagoniste, KŌSA.",
   "billboards": "Panneaux 3D illustrés et pubs in-lore en rotation, au plus 6 textures.",
   "bible": "Canon, guide de l'opérateur, HUD de détection, accessibilité, fiches de mission.",
-  "netrun": "Programme Contre-pub du cyberdeck v42.",
+  "netrun": "Programme Contre-pub du cyberdeck v42 ; une récompense par publicité et par jour de jeu, mémorisée.",
   "soma": "Bail somatique, recouvreurs, QR NULL.",
   "act4": "Acte IV « Le bail du réel », 4 étapes, 3 approches, fins selon les réputations.",
   "landmarks": "Lieux de la bible sur des bâtiments réels masqués.",
@@ -56,7 +56,15 @@
   "arsenal": "21 armes natives, 3 appareils, 6 protections, 18 véhicules (14 sur gabarits natifs), 10 fabricants, garde-robe de 34 pièces, 8 événements dynamiques.",
   "operations": "24 opérations O01–O24 sur les contrats v20, 9 secteurs × 5 indices économiques bornés.",
   "people": "20 personnages (missions à 3 approches, relations séparées, 6 alliés de contact), 36 rôles de PNJ dans la foule native.",
-  "workshop": "24 recettes sur les établis natifs, composants v29, bestiaire de 20 entités dont 11 rencontrées."
+  "workshop": "24 recettes sur les établis natifs, composants v29, bestiaire de 20 entités dont 11 rencontrées.",
+  "combat": "Silhouette en vue subjective pour les 21 armes de la bible, 4 types de dégâts avec résistances, armes non létales (neutralisation, alerte réduite, réputation), prix ajustés aux revenus, 3 niveaux de difficulté.",
+  "garage": "Achat de 14 modèles dans des garages-concessions fictifs (commerces automobiles OSM) et dans les dépôts du cyberespace, appel avec délai, batterie et recharge payante, Tram Phocéen et Taxi Azur vers les cellules déjà visitées.",
+  "bonds": "Un compagnon à la fois qui suit à pied sans combattre (bonus réel par rôle), arcs d'amitié et de loyauté des 20 personnages, romance optionnelle en texte (option « Contenu adulte » désactivée par défaut), départ définitif. Fiction proposée.",
+  "places": "6 intérieurs fictifs branchés sur des services existants, points d'entrée des actes dans les cellules réelles, prise en main en 6 objectifs, soutien KŌSA à l'étape 3 de l'Acte IV.",
+  "world": "Balises d'objectif sans collision, bandeau de secteur, influence des factions par secteur, 6 escouades corporatistes en patrouille (non hostiles par défaut), gardes Cerbère et Sentinelle, 4 créatures aquatiques scannables depuis les quais ; propositions de jeu.",
+  "audio": "9 signaux synthétisés par le navigateur (oscillateurs Web Audio, aucun fichier), choisis d'après le texte des annonces du jeu ; volume du réglage existant.",
+  "perf": "Mémo par enregistrement du contrôle de provenance v0.53 appelé par les tests de collision ; mesure avant/après en rendu logiciel sur une machine.",
+  "i18n": "Français par défaut, anglais par un bouton du menu Pause ; dictionnaires appliqués à l'affichage sur le texte de l'interface v0.79."
  },
  "stateOwners": [
   "state.flags.hikari79",
@@ -66,7 +74,17 @@
   "state.flags.workshop79",
   "state.flags['factions79.reputation']",
   "state.flags['arcade79.records']",
-  "natifs : WEAPONS/state.unlocked/state.ammo, V27 equipment, V29 items, CONTRACTS/state.contracts"
+  "state.flags.combat79",
+  "state.flags.garage79",
+  "state.flags.bonds79",
+  "state.flags.places79",
+  "state.flags.world79",
+  "state.flags.netrun79",
+  "state.flags.lang79",
+  "state.settings.difficulty",
+  "state.settings.adultContent",
+  "natifs : WEAPONS/state.unlocked/state.ammo, V27 equipment, V29 items, CONTRACTS/state.contracts",
+  "v79_audio et v79_perf : aucun état (volume lu dans state.settings.volume)"
  ],
  "validation": {
   "environment": "conteneur cloud Linux, Node 24, Python 3.13, Playwright Chromium headless + SwiftShader, profil neuf par test",
@@ -97,16 +115,24 @@
    "hosting/browser_smoke.mjs",
    "partie humaine",
    "mesure sur GPU réel"
-  ]
+  ],
+  "decisionsLot": "Extensions combat, garage, bonds, places, world, audio, perf, i18n (trente décisions du 19 décembre 2026) : validation consignée dans la PR ; les résultats ci-dessus sont antérieurs à ce lot."
  },
  "limits": [
   "Tests navigateur sous Chromium headless + SwiftShader (1–3 images/s), joueur placé par script ; aucune partie humaine.",
   "Pic de mémoire du processus de rendu plus élevé qu'en v0.78 (rotation d'ArrayBuffer) ; option de test SOMA_TEST_GC_MS.",
-  "Nouvelles armes : silhouette générique en vue subjective ; résistances par type non simulées.",
-  "Véhicules : places et autonomie non simulées ; pas d'achat ni d'appel de véhicule.",
+  "Armes : les mods ne sont pas dessinés sur les silhouettes ; pas de sprite à huit directions ; le niveau de difficulté règle la portée de détection, pas la vitesse de la jauge (noyau v70 gelé).",
+  "Véhicules : places non simulées ; pas de repère 3D du garage ni de l'arrêt ; le tram ne circule pas physiquement ; bateaux et navette non contrôlés en navigateur ; révision, peinture et améliorations seulement dans les dépôts du cyberespace.",
   "Personnages et entités : corps et robots natifs génériques ; aucun nouveau modèle 3D.",
-  "Opérations : pas de marqueur 3D dans les cellules réelles (ligne HUD de distance) ; étapes en dialogues.",
+  "Opérations : étapes en dialogues ; le point suivi est signalé par la ligne HUD de distance et par une balise lumineuse sans collision (world).",
   "Huit secteurs de la bible hors des 168 cellules sont approchés et signalés.",
-  "Escouades corporatistes et 9 entités du bestiaire : fiches du Codex seulement."
+  "Escouades : unités autonomes natives, pas des personnages humains animés. Bestiaire : 3 entités restent des fiches du Codex seulement (Moule, Mistral éclaireur, Gardien de coque) ; les 4 aquatiques sont des formes simples hors d'atteinte.",
+  "Liens : texte seulement, sans voix ni illustration de scène ; le compagnon ne combat pas, ne suit pas en véhicule ni hors des cellules réelles ; fiction proposée, non canonique avant validation.",
+  "Intérieurs : décors en primitives natives, un PNJ fixe par lieu, aucun ne décrit le bâtiment réel ; loyer et propriété non simulés ; la prise en main ne se déclenche pas sur une sauvegarde ancienne.",
+  "Monde vivant : découpage en secteurs, emplacement des gardes et des créatures = propositions de jeu, pas des relevés.",
+  "Audio : pas de musique ni d'ambiance ; une annonce non reconnue reste muette ; pas de test navigateur dédié.",
+  "Mémoire : mesure avant/après variable, sur une seule machine en WebGL logiciel ; non mesuré sur un GPU réel.",
+  "Langues : l'interface native antérieure à la v0.79 reste en grande partie en français ; texte dessiné dans la scène 3D ou un canvas et illustrations non traduits.",
+  "Contenu adulte : texte uniquement, entre adultes consentants, désactivé par défaut, écriture retenue."
  ]
 }

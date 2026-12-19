@@ -139,8 +139,74 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 
 - Atelier : 24 recettes R01–R24 avec composants M/E/B/C dans l’inventaire v29, 6 installations sur les établis natifs, garages v45 et deux cliniques réelles ; aperçu, confirmation, 13–22 s de fabrication hors mission, annulation atomique ; produits = consommables v28, objets v29, équipement/modules/puces v27 uniques, usure v30, flotte v45 ; démontage annoncé (moitié du rendement natif).
 - Bestiaire : 20 fiches au Codex, 11 entités rencontrées (Vieux-Port, Canebière, Euroméditerranée, Clinique des Craies, cyberespace), jamais hostiles par défaut ; scan (Gabian Œil ou cyberdeck), réparation, arrêt sécurisé.
-- État : `state.flags.workshop79` uniquement. Détails et limites : `docs/BIBLE_JEU.md` §13.
+- État : `state.flags.workshop79` uniquement. Détails et limites : `docs/BIBLE_JEU.md` §15.
 - Validation : `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_workshop.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
+## Combat : silhouettes, types, non létal, prix, difficulté (`v79_combat`)
+
+- Une silhouette en vue subjective pour chacune des 21 armes de la bible ; quatre types de dégâts (balistique, thermique, électrique, EMP) avec résistances des protections et faiblesse des machines à l’EMP ; armes non létales qui neutralisent (alerte de police divisée par deux, +1 de réputation du district une fois par jour) ; prix des armes, appareils, protections et tenues de la bible ajustés aux revenus (prix bible au Codex) ; trois niveaux de difficulté dans les Options.
+- État : `state.flags.combat79` et `state.settings.difficulty`. API de test : `window.__SOMA_COMBAT79__`. Détails, tableaux de prix et limites : `docs/BIBLE_JEU.md` §16.
+- Modification additive de `arsenal-runtime.js` : `setOutfitPrices` / `outfitPrice`, prix en jeu lus sur les propriétaires natifs au Codex.
+- Validation : `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_combat.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
+## Garage, flotte et transports (`v79_garage`)
+
+- Achat : 14 modèles pilotables de la bible vendus dans des garages-concessions fictifs placés sur des commerces automobiles relevés par OSM (Marseille réelle n’a pas de zone de garage native) et dans les dépôts du cyberespace ; véhicule natif pilotable, fiche de flotte v45, un exemplaire par modèle, débit unique.
+- Appel depuis le menu Pause avec délai ; refusé en combat, sous alerte de police, en conduite ou sans voie carrossable.
+- Batterie : minutes de la bible consommées en roulant, jauge au HUD, recharge payante au garage, dépannage à distance ; à 0 % arrêt, ou mode dégradé pendant une mission.
+- Tram Phocéen (arrêts sur les quais réels du tramway) et Taxi Azur (menu Pause) : voyage rapide payant vers les cellules déjà visitées. Services et tarifs fictifs.
+- État : `state.flags.garage79` uniquement, plus la flotte v45 existante. API : `window.__SOMA_GARAGE79__`. Détails et limites (bateaux et navette non contrôlés en navigateur, pas de repère 3D du garage ni de l’arrêt) : `docs/BIBLE_JEU.md` §17.
+- Validation : `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_garage.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
+## Liens, compagnon et départs (`v79_bonds`)
+
+- Compagnon : un allié de la bible à la fois peut suivre à pied dans Marseille réelle ; il s’abrite aux coups de feu, ne combat pas, attend quand le joueur conduit, et applique un bonus réel selon son rôle (blindage, vitesse du véhicule, bruit, soins, cyberdeck, prix).
+- Arcs : chacun des vingt personnages a cinq scènes d’amitié puis de loyauté, débloquées par la confiance, sa mission personnelle et les jours de jeu. Fiction proposée, non canonique avant validation.
+- Romance optionnelle en texte, derrière l’option « Contenu adulte » désactivée par défaut (`state.settings.adultContent`) : accord explicite et révocable des deux côtés, refus sans conséquence, route fermée si l’on franchit la limite du personnage.
+- Départ : un personnage trahi deux fois ou menacé trois fois quitte la ville pour de bon ; personne ne meurt.
+- État : `state.flags.bonds79`. Page Codex « Liens ». Textes des scènes : `src/v79/bonds-scenes.js`. Ajouts additifs à `people-runtime.js` : `setPresence`, `addChoices`, `card`. Détails et limites : `docs/BIBLE_JEU.md` §18.
+- Validation : `node --test game/tests/v79/bonds.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_bonds_patch.py`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_bonds.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
+## Intérieurs, points d’entrée, prise en main (`v79_places`)
+
+- Six intérieurs fictifs (clinique, bar, atelier, chambre du Revenant, salle d’arcade, bureau) s’ouvrent depuis une porte posée sur un bâtiment réel et ramènent à l’endroit exact de l’entrée. Ils branchent des services existants (soins, comptoir, rumeurs, établis de l’atelier, repos et coffre de planque, garde-robe, bornes d’arcade, échéance de dette) et ne décrivent pas le bâtiment réel.
+- Chaque acte a un point d’entrée dans une cellule réelle, objectif suivi de l’acte courant, qui mène à sa séquence (plongée dans le cyberespace pour les actes I–IV) et rend la position au retour.
+- Une prise en main en six objectifs se lance sur une nouvelle partie et se passe depuis le menu Pause.
+- Un rapport KŌSA d’au moins +2 ouvre un piratage moins coûteux à l’étape 3 de l’Acte IV (ajout à `act4-runtime.js`).
+- État : `state.flags.places79`. API de test : `window.__SOMA_PLACES79__`. Page Codex « Intérieurs ». Détails, effets de bord connus et limites : `docs/BIBLE_JEU.md` §19.
+- Validation : `node --test game/tests/v79/places.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_places_patch.py`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_places.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
+## Monde vivant (`v79_world`)
+
+- Balise lumineuse sans collision aux points d’objectif des cellules réelles (opérations, missions personnelles, Hikari, événements ; API `__SOMA_WORLD79__.beacon.set/clear`).
+- Bandeau à l’entrée d’un secteur (indices économiques et effet sur les prix).
+- Influence des factions par secteur : pas bornés au changement de jour et à la clôture d’une opération ; elle choisit les panneaux du secteur et décale légèrement les prix, plafond commun de ±10 %.
+- Six escouades corporatistes en patrouille : unités de sécurité natives, non hostiles par défaut, une interaction réelle par rôle, jamais en double de la police native.
+- Gardes Cerbère Euromed et Sentinelle If ; quatre créatures aquatiques scannables depuis les quais du Vieux-Port.
+- La décision 19 (un ou deux événements par jour) est réglée dans l’arsenal (`daySlots`).
+- État : `state.flags.world79`. Codex › Territoires. Secteurs, emplacements des gardes et des créatures : propositions de jeu. L’extension est chargée après ses propriétaires requis (factions, codex, billboards, bible, arsenal, operations, workshop). Détails et limites : `docs/BIBLE_JEU.md` §20.
+- Validation : `node --test game/tests/v79/world.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_world_patch.py`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_world.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
+## Sons synthétisés (`v79_audio`)
+
+- Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.
+- Volume : le réglage existant `state.settings.volume`. Aucun état ajouté. API : `window.__SOMA_AUDIO79__` (`classify`, `cue`, `status`).
+- Limites : pas de musique ni d’ambiance ; pas de test navigateur dédié. Détails : `docs/BIBLE_JEU.md` §21.
+- Validation : `node --test game/tests/v79/audio.test.cjs`
+
+## Mémoire (`v79_perf`)
+
+- Le contrôle de provenance v0.53 (`__SOMA_V53_CORE__.isSourceDeclared`) reparcourait toutes les entités de la cellule à chaque test de collision ; l’extension mémorise la réponse par enregistrement. Aucun état ajouté. API : `window.__SOMA_PERF79__` (`status`).
+- Mesure sur une seule machine, WebGL logiciel (SwiftShader), même trajet de quatre cellules. Pic RSS du processus de rendu : avant 4 642 / 3 281 / 3 531 Mo (trois passages), après 2 684 / 2 827 Mo (deux passages). Allocation échantillonnée : 55,6 Go → 24,9 Go.
+- Limites : mesure variable ; non mesuré sur un GPU réel. Les chiffres de mémoire de la section Validation ci-dessous sont antérieurs à cette extension.
+- Validation : `node --test game/tests/v79/perf.test.cjs`
+
+## Langues (`v79_i18n`)
+
+- Français par défaut ; anglais par un bouton du menu Pause (Options), choix gardé dans `state.flags.lang79`. Les dictionnaires `src/v79/i18n-en-*.js` traduisent le texte de l’interface v0.79 au moment de l’affichage. Les longues scènes d’amitié et de romance sont traduites.
+- Limites : l’interface native antérieure à la v0.79 reste en grande partie en français ; le texte dessiné dans la scène 3D ou dans un canvas et les illustrations ne sont pas traduits. Pas de test navigateur dédié.
+- API : `window.__SOMA_I18N79__` (`setLang`, `lang`, `translate`, `status`). Détails : `docs/BIBLE_JEU.md` §21.
+- Validation : `node --test game/tests/v79/i18n*.test.cjs`
 
 ## Validation
 
@@ -163,6 +229,11 @@ SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_arsenal.cjs --url http://127.0.
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_operations.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_people.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_workshop.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_combat.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_garage.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_bonds.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_places.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_world.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 ```
 
 Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.
@@ -176,7 +247,7 @@ Ces chiffres additionnent le RSS de tous les processus Chrome, ce qui compte deu
 
 Un ramasse-miettes forcé ramène le processus de rendu à 1,2–1,3 Go. Ce pic n'est donc pas une fuite : ce sont des tampons de reconstruction de cellules libérés en retard. Le streaming natif provoque environ une reconstruction par seconde, le masquage des lieux trois à l'entrée.
 
-Dans un conteneur à mémoire limitée, `SOMA_TEST_GC_MS=2000` fait forcer à `browser_hikari.cjs`, `browser_arcade.cjs`, `browser_landmarks.cjs`, `browser_arsenal.cjs`, `browser_operations.cjs`, `browser_people.cjs` et `browser_workshop.cjs` un ramasse-miettes toutes les 2 s. L'option est désactivée par défaut. Ce n'est pas une mesure sur un vrai navigateur avec GPU.
+Dans un conteneur à mémoire limitée, `SOMA_TEST_GC_MS=2000` fait forcer à `browser_hikari.cjs`, `browser_arcade.cjs`, `browser_landmarks.cjs`, `browser_arsenal.cjs`, `browser_operations.cjs`, `browser_people.cjs`, `browser_workshop.cjs`, `browser_combat.cjs`, `browser_garage.cjs`, `browser_bonds.cjs`, `browser_places.cjs` et `browser_world.cjs` un ramasse-miettes toutes les 2 s. L'option est désactivée par défaut. Ce n'est pas une mesure sur un vrai navigateur avec GPU.
 
 Le test navigateur utilise un profil neuf, Chromium et SwiftShader. Il ouvre le Codex depuis le menu Pause et contrôle les 8 factions et le chargement de toutes les images, puis la fermeture par le bouton et par Échap. Il affiche l'écran de chargement dans la carte ouverte, contrôle l'image servie et vérifie l'absence d'erreurs. L'écran de chargement est déclenché au niveau du DOM : le voyage réel vers une cellule n'est pas rejoué. Ce n'est pas une campagne humaine.
 
@@ -188,5 +259,5 @@ Le test navigateur utilise un profil neuf, Chromium et SwiftShader. Il ouvre le 
   - la fuite vers Station Zéro ;
   - les états « suspect », « contact rompu » et « repéré » de la ligne Détection ;
   - la notification de changement de palier, construite mais jamais observée sur une capture.
-- La liste des publicités piratées est éphémère. Après un rechargement, pirater la même publicité redonne de la réputation.
-- Les histoires et contrats restent dans le cyberespace : leur portage vers la carte réelle n'est pas décidé.
+- L’état visuel d’une publicité piratée est éphémère. La récompense, elle, est mémorisée : une par publicité et par jour de jeu (`state.flags.netrun79`), rechargement compris.
+- Les séquences des actes I à IV et les contrats historiques restent dans le cyberespace ; chaque acte a un point d'entrée dans Marseille réelle (`v79_places`), sans portage de la séquence elle-même.
