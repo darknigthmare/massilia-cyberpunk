@@ -68,6 +68,21 @@ function escaleStreetLayout(world,route,people=[],cars=[]){
   return {items:kept,name:route.name,way:route.way};
 }
 
+// Ignore an entire prop only while it obstructs the chase arm. This is
+// independent of the tile cache, so orbiting restores the same OSM node.
+function escaleObstructsView([kind,x,z],eye,player){
+  const u=player.x-eye[0],v=player.z-eye[2],len=u*u+v*v;
+  const dx=x-eye[0],dz=z-eye[2];
+  if(len<.01)return dx*dx+dz*dz<.55**2;
+  const t=(dx*u+dz*v)/len;
+  const tree=kind==='tree';
+  if(t>1||t<0&&dx*dx+dz*dz>(tree?2:.65)**2)return false;
+  const w=Math.max(0,t);
+  // A tree has a much wider silhouette at camera height than near the rider.
+  const radius=tree?3.65-1.6*w:kind==='sign'||kind==='bench'?1.2:.68;
+  return (dx-w*u)**2+(dz-w*v)**2<radius*radius;
+}
+
 // Opaque street furniture and foliage. A small local set is batched on the
 // CPU. Only reselect it after 18 m of movement or when changing commune.
 function createEscaleScenery(gl,rig,world){
@@ -114,7 +129,8 @@ function createEscaleScenery(gl,rig,world){
   gl.bindVertexArray(null);
   const view=gl.getUniformLocation(program,'vp'),camera=gl.getUniformLocation(program,'eye');
   const label=gl.getUniformLocation(program,'label');
-  let previous=null,cx=0,cz=0,vertices=0,count=0,disposed=false;
+  const ranges=[];
+  let previous=null,cx=0,cz=0,vertices=0,disposed=false;
   function plaque(name){
     const canvas=document.createElement('canvas');
     canvas.width=1024;canvas.height=320;
@@ -140,23 +156,36 @@ function createEscaleScenery(gl,rig,world){
       if(distance<170**2)near.push({item,distance});
     }
     near.sort((a,b)=>a.distance-b.distance);
-    for(const {item} of near.slice(0,112))escaleStreetMesh(data,item,world);
-    count=Math.min(112,near.length);vertices=data.length/9;
+    ranges.length=0;
+    for(const {item} of near.slice(0,112)){
+      const start=data.length/9;
+      escaleStreetMesh(data,item,world);
+      ranges.push({item,start,end:data.length/9});
+    }
+    vertices=data.length/9;
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
   }
-  function draw(vp,eye,set){
-    if(disposed||!set?.items)return {count:0,triangles:0};
+  function draw(vp,eye,set,player){
+    if(disposed||!set?.items)return {count:0,triangles:0,occluded:0};
+    let hidden=0,occluded=0;
     if(previous!==set||(cx-eye[0])**2+(cz-eye[2])**2>18**2)upload(set,eye);
     if(vertices){
       gl.useProgram(program);gl.bindVertexArray(vao);
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(label,0);
       gl.uniform3fv(camera,eye);gl.uniformMatrix4fv(view,false,vp);
       gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.depthMask(true);
-      gl.drawArrays(gl.TRIANGLES,0,vertices);
+      // Submit contiguous spans without rebuilding meshes or uploading again.
+      let first=0;
+      for(const {item,start,end} of ranges){
+        if(!escaleObstructsView(item,eye,player))continue;
+        if(start>first)gl.drawArrays(gl.TRIANGLES,first,start-first);
+        hidden+=end-start;occluded++;first=end;
+      }
+      if(first<vertices)gl.drawArrays(gl.TRIANGLES,first,vertices-first);
       gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
     }
-    return {count,triangles:vertices/3};
+    return {count:ranges.length-occluded,triangles:(vertices-hidden)/3,occluded};
   }
   function dispose(){
     if(disposed)return;

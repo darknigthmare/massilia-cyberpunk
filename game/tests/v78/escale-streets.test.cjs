@@ -100,3 +100,41 @@ test('a personal pin extends the survey frame and still fits when labels overlap
     assert(y>16&&y<canvas.height-16);
   }
 });
+
+test('the Saint-Jacques tree clears the coupe camera and returns on orbit without re-upload',()=>{
+  const code=fs.readFileSync(path.join(game,'src/v78/escale-scenery.js'),'utf8');
+  const noop=()=>{};
+  const ctx=new Proxy({},{get:()=>noop});
+  const document={createElement:()=>({getContext:()=>ctx})};
+  const make=Function('document',code+'\nreturn createEscaleScenery;')(document);
+  let uploads=0;
+  const draws=[];
+  const gl=new Proxy({
+    bufferData(){uploads++;},
+    drawArrays(mode,start,count){draws.push([start,count]);}
+  },{get:(o,k)=>o[k]||noop});
+  const scenery=make(gl,{program:noop},{height:()=>0});
+  const {name,points:[[x,z],[a,b]]}=routes['13055'];
+  const heading=Math.atan2(a-x,b-z);
+  const items=towns['13055'].objects.filter(o=>o[0]==='tree').map(o=>[...o,heading]);
+  const index=items.findIndex(i=>i[3]===6734037003);
+  assert(index>=0);
+  const set={items,name},render=angle=>{
+    draws.length=0;
+    const eye=[x-7.02*Math.sin(angle),3,z-7.02*Math.cos(angle)];
+    const s=scenery.draw([],eye,set,{x,z});
+    assert.equal(draws.reduce((sum,[,n])=>sum+n,0),s.triangles*3);
+    return s;
+  };
+  const straight=render(heading);
+  assert.equal(straight.occluded,1);
+  const side=render(heading+Math.PI);
+  assert.equal(side.occluded,0);
+  assert.equal(side.count,straight.count+1);
+  const tree=[];
+  mesh(tree,items[index],{height:()=>0});
+  assert.equal(side.triangles-straight.triangles,tree.length/27);
+  assert.deepEqual(render(heading),straight);
+  assert.equal(uploads,1);
+  scenery.dispose();
+});

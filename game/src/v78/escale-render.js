@@ -704,7 +704,7 @@ function createEscaleRender(canvas,world,rig) {
     gl.uniformMatrix4fv(sky.view,false,rotation);
     gl.uniform2f(sky.lens,proj[0],proj[5]);
     gl.depthFunc(gl.LEQUAL);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LESS);
-    const props=scenery.draw(vp,eye,view.objects||[]);
+    const props=scenery.draw(vp,eye,view.objects||[],state);
     const crowd=people.draw(vp,eye,view.people||[],state.time,view.still);
     triangles+=props.triangles+crowd.triangles;
     const trail=[],instances=[];
@@ -743,7 +743,7 @@ function createEscaleRender(canvas,world,rig) {
     }
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER,null);
-    return {tiles,triangles,eye,ridden,cachedBytes,traffic,pedestrians:crowd.count,props:props.count};
+    return {tiles,triangles,eye,ridden,cachedBytes,traffic,pedestrians:crowd.count,props:props.count,occluded:props.occluded};
   }
 
   function releaseAll(){

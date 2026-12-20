@@ -47,7 +47,12 @@ async function scenario(t){
     await press('h');
     assert((await read()).streetLife.heard>0);
     await press('v');
-    await page.waitForFunction(()=>MassiliaEscale78.snapshot()?.player.kind==='coupe');
+    await page.waitForFunction(()=>{
+      const {player,scene}=MassiliaEscale78.snapshot();
+      return player.kind==='coupe'&&scene&&Math.hypot(scene.eye[0]-player.x,scene.eye[2]-player.z)>6;
+    });
+    // The full-length chase boom intersects an OSM tree at this junction.
+    assert((await read()).scene.occluded>=1);
     await t.shot('coupe');
     await press('v');
     await page.waitForFunction(()=>MassiliaEscale78.snapshot()?.scene?.ridden===false);
