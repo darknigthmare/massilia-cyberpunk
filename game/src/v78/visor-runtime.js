@@ -166,6 +166,17 @@
           & .weapon .ammo {grid-area:1/2/3/3}
         }
       }
+      /* The detailed panel adds an extra row of technical readings. Keep
+         its footer and all quick actions inside small landscape windows. */
+      @media(min-width:761px) and (max-height:650px) {
+        &[data-visor78="full"] {
+          zoom:.85;
+          & .v72-hud-slot {gap:2px}
+          & #quick28 {grid-template-columns:repeat(4,minmax(0,1fr))}
+          & :is(#v52-hud,#v70-hud,#v42-city-hud,.stats,.weapon) {padding:4px 7px}
+          & .stats .bars {gap:2px}
+        }
+      }
       @media(prefers-reduced-motion:no-preference) {
         & :is(#v78-view,#quick28 button,#v34-launcher) {transition:background-color .13s,border-color .13s}
         & .bar i {transition:width .1s linear}

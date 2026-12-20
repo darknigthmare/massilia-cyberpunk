@@ -124,7 +124,10 @@ async function scenario(t) {
       const visible=selector=>!!document.querySelector(selector)?.getClientRects().length;
       const slot=document.querySelector('[data-v72-hud-slot="context"]');
       return {mode:document.getElementById('v72-hud-layout').dataset.visor78,
-        top:slot.getBoundingClientRect().top, terrain:visible('#terrain56-hud'),
+        top:slot.getBoundingClientRect().top,
+        visibleBottom:[slot,...document.querySelectorAll('#quick28 button,.stats,.weapon,#v54-attribution')]
+          .every(el=>el.getBoundingClientRect().bottom<=innerHeight+1),
+        terrain:visible('#terrain56-hud'),
         shortcuts:document.querySelectorAll('#quick28 button').length,
         weapon:window.__SOMA_CIGALE78__.snapshot().weapon};
     });
@@ -133,13 +136,13 @@ async function scenario(t) {
       await page.mouse.move(1,1);
       const compact=await read();
       assert.equal(compact.mode,'compact');
-      assert(!compact.terrain&&compact.shortcuts===4&&compact.weapon);
+      assert(compact.visibleBottom&&!compact.terrain&&compact.shortcuts===4&&compact.weapon);
       await shot('visiere-compacte');
       await page.keyboard.press('End');
       const full=await read();
       assert.equal(full.mode,'full');
       assert.equal(full.weapon,compact.weapon);
-      assert(full.top<compact.top);
+      assert(full.visibleBottom&&full.top<compact.top);
       await page.keyboard.press('End');
       return {compact,full};
     } finally {await page.setViewportSize(initial);}
