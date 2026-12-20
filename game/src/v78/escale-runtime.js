@@ -14,35 +14,52 @@
   let dialog,world,canvas,render,drive,delivery,code,controller,frame,last,stats,paused;
   let drag,offset=0,tilt=0,holdUntil=0,flashUntil=0,lastRadar=0,toast='',rideKind;
   let audio,street,lastSignal=-Infinity,heard=0,clean=true,announced=false,marker=null;
-  let patrol,upcoming,preview;
+  let patrol,upcoming,preview,previewRoute,previewWalk=false;
+  let survey=null,legs,siteName;
+  const placeName=r=>r.places.find(p=>p[3]===r.survey.node)[0];
+  const returning=m=>m.phase==='back'||m.phase==='report'||m.phase==='done';
   const phaseInfo={
     green:['Vert','#78f7d1'],amber:['Orange','#ffbe55'],red:['Rouge','#ff8080']
   };
   function showMap(){
     const id=$('town').value,here=id===code,r=routes[id];
     const job=here?delivery.state:createEscaleDelivery(names.get(id),r.points).state;
-    $('caption').textContent=r.name;
-    $('span').textContent=Math.round(job.total)+' m　/　'+(r.oneway?'Sens unique':'Parcours balisé');
-    $('mission').textContent=job.brief;
-    $('map').setAttribute('aria-label','Aperçu de '+r.name+' à '+names.get(id));
-    preview=here?drive.lights:createEscaleLights(world,r);
-    const n=preview.stops.length;
-    $('legend').textContent='A　Départ　　B　Remise　　○　Position'+
-      (n?'　　┃ '+n+(n===1?' feu sur le trajet':' feux sur le trajet'):'');
-    drawEscaleChart($('map'),world,r,here?drive.state:null,here?marker:null,preview);
+    $('survey').setAttribute('aria-pressed',String(previewWalk));
+    $('courier').setAttribute('aria-pressed',String(!previewWalk));
+    previewRoute=previewWalk?{...r,surveyMode:true,points:r.survey.points}:r;
+    preview=previewWalk?null:here?drive.lights:createEscaleLights(world,r);
+    if(previewWalk){
+      const {total}=createEscaleSurvey(world,r.survey).state;
+      $('caption').textContent=placeName(r);
+      $('span').textContent=Math.round(total)+' m aller-retour　/　À pied';
+      $('mission').textContent='Depuis B, suivez le ruban rose. Faites le relevé à la station S puis rapportez-le à B.';
+      $('legend').textContent='B　Dépôt　　S　Station à '+Math.round(r.survey.gap)+' m du lieu　　○　Position';
+      const best=records[id+'-survey'];
+      $('best').textContent=best?'Relevé en '+best.toFixed(1)+' s':'Balise à relever';
+    }else{
+      const n=preview.stops.length;
+      $('caption').textContent=r.name;
+      $('span').textContent=Math.round(job.total)+' m　/　'+(r.oneway?'Sens unique':'Parcours balisé');
+      $('mission').textContent=job.brief;
+      $('legend').textContent='A　Départ　　B　Remise　　○　Position'+
+        (n?'　　┃ '+n+(n===1?' feu sur le trajet':' feux sur le trajet'):'');
+      const best=[...kinds,'mixed'].map(k=>records[id+'-'+k]).filter(Boolean);
+      $('best').textContent=best.length?'Record '+Math.min(...best).toFixed(1)+' s'+
+        (records[id+'-clean']?'　·　Sans accroc':''):'Contrat à livrer';
+    }
+    $('map').setAttribute('aria-label','Aperçu de '+$('caption').textContent+' à '+names.get(id));
+    drawEscaleChart($('map'),world,previewRoute,here?drive.state:null,here?marker:null,preview);
     const picker=$('place');
     picker.replaceChildren(new Option('Aucun repère personnel',''));
-    const [x,z]=here?[drive.state.x,drive.state.z]:r.points[0];
+    const [x,z]=here?[drive.state.x,drive.state.z]:previewRoute.points[0];
     const byRange=r.places.map(([name,u,v,node])=>({name,node,d:Math.round(Math.hypot(u-x,v-z))}));
     byRange.sort((a,b)=>a.d-b.d||a.node-b.node);
     for(const {name,node,d} of byRange)picker.add(new Option(name+' · '+d+' m',String(node)));
-    $('landmarkTitle').textContent=here?'Repère · distance à vol d’oiseau':'Repère · distance à vol d’oiseau depuis A';
+    $('landmarkTitle').textContent=here?'Repère · distance à vol d’oiseau':'Repère · distance à vol d’oiseau depuis '+(previewWalk?'B':'A');
     picker.value=here&&marker?String(marker[3]):'';
     $('landmarks').hidden=!r.places.length;
-    $('depart').textContent=here?'Repartir du début':'Partir de '+names.get(id);
-    const best=[...kinds,'mixed'].map(k=>records[id+'-'+k]).filter(Boolean);
-    $('best').textContent=best.length?'Record '+Math.min(...best).toFixed(1)+' s'+
-      (records[id+'-clean']?'　·　Sans accroc':''):'Contrat à livrer';
+    $('depart').textContent=here&&previewWalk===!!survey?'Repartir du début':
+      previewWalk?'Partir à pied depuis B':'Lancer la livraison';
   }
   function mark(){
     marker=routes[code].places.find(p=>String(p[3])===$('place').value)||null;
@@ -54,19 +71,24 @@
     const t=delivery.state.elapsed,key=code+'-'+rideKind;
     records[key]=Math.min(records[key]||Infinity,t);
     if(clean)records[code+'-clean']=Math.min(records[code+'-clean']||Infinity,t);
+    save();
+  }
+  function save(){
     try{localStorage.setItem(store,JSON.stringify(records));}catch{}
     options();
   }
   function options(){
     const choice=$('town');
-    let complete=0,polished=0;
+    let complete=0,polished=0,mapped=0;
     for(const option of choice.options){
       const done=records[option.value+'-mixed']||kinds.some(k=>records[option.value+'-'+k]);
-      option.textContent=(done?'✓　':'')+names.get(option.value);
+      const walked=records[option.value+'-survey'];
+      if(walked)mapped++;
+      option.textContent=(done?'✓　':'')+(walked?'◇　':'')+names.get(option.value);
       if(done)complete++;
       if(records[option.value+'-clean'])polished++;
     }
-    $('count').textContent=complete+' / '+names.size+' communes　·　'+polished+' sans accroc';
+    $('count').textContent='✓ '+complete+'/'+names.size+' livrées · '+polished+' sans accroc · ◇ '+mapped+'/'+names.size+' balises';
   }
 
   function install(){
@@ -130,7 +152,16 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
 #escale78 .es-sheet strong{font:780 34px/1 system-ui;letter-spacing:-.04em}
 #escale78 .es-sheet p{margin:0;color:#c9dcdf}
 #escale78 .es-sheet small{color:#98b3be;font-size:12px}
-#escale78 .es-sheet label{display:grid;gap:5px}
+#escale78 .es-sheet label{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+#escale78 .es-sheet .es-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#escale78 .es-mode button{border:0;border-bottom:2px solid #426274;color:#b1c6d3;padding:8px 4px}
+#escale78 .es-mode [aria-pressed=true]{background:#143845;color:var(--ice);border-color:currentColor}
+#escale78 .es-mode [data-es=survey][aria-pressed=true]{background:#42243c;color:#ffabd8}
+#escale78 [data-es=caption],#escale78 .es-job strong{overflow-wrap:anywhere}
+#escale78 .es-sheet [data-es=count]{letter-spacing:.06em}
+@media(min-width:831px) and (max-height:760px){
+ #escale78 .es-sheet{padding:20px;font-size:14px}
+ #escale78 .es-sheet section{gap:7px}}
 #escale78 .es-sheet select{width:100%;min-width:0}
 #escale78 .es-row{display:flex;gap:8px;flex-wrap:wrap}
 #escale78 [data-es=status]{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:20px;
@@ -195,13 +226,16 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     </div>
     <div data-es="menu" hidden><div class="es-sheet"><section>
       <div class="es-lbl" data-es="count"></div><strong>Escale</strong>
+      <div class="es-mode" role="group" aria-label="Type de mission">
+        <button data-es="courier">Livraison</button><button data-es="survey">Balise à pied</button>
+      </div>
       <p data-es="mission"></p>
       <label>Commune de départ<select data-es="town"></select></label>
       <div data-es="best"></div>
       <button data-es="depart">Partir de cette commune</button>
       <p>ZQSD, WASD ou flèches pour avancer et tourner. Maj pour accélérer, Espace pour freiner.
       Faites glisser la vue pour regarder autour de vous.</p>
-      <p>E à l’arrêt près du contact pour prendre ou remettre le colis. V pour changer de véhicule. H pour saluer ou klaxonner. R pour recommencer.</p>
+      <p>E à l’arrêt pour le colis ou la balise. V pour changer de véhicule en livraison. H pour saluer ou klaxonner. R pour recommencer.</p>
       <p>Pour « Sans accroc », respectez les feux et évitez chocs et klaxon. Sur ordre d’une patrouille, restez à l’arrêt 3 s.</p>
       <div class="es-row"><button data-es="resume" class="es-hot">Reprendre</button>
         <button data-es="exit">Quitter</button></div>
@@ -229,15 +263,17 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('resume').onclick=()=>pause(false);
     $('pause').onclick=()=>pause(true);
     $('town').onchange=showMap;
+    $('survey').onclick=()=>{previewWalk=true;showMap();};
+    $('courier').onclick=()=>{previewWalk=false;showMap();};
     $('place').onchange=()=>{
       const id=$('town').value,r=routes[id],here=id===code;
       if(here)mark();
       const pin=r.places.find(p=>String(p[3])===$('place').value);
-      drawEscaleChart($('map'),world,r,here?drive.state:null,pin,preview);
+      drawEscaleChart($('map'),world,previewRoute,here?drive.state:null,pin,preview);
     };
     $('depart').onclick=()=>{
       const choice=$('place').value;
-      start($('town').value,drive.state.kind);
+      start($('town').value,previewWalk?'foot':drive.state.kind,previewWalk);
       $('place').value=choice;mark();
     };
     $('call').onclick=signal;
@@ -298,6 +334,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     if(audio){audio.dispose();audio=null;$('sound').setAttribute('aria-pressed','false');}
     render?.dispose();
     render=drive=delivery=world=stats=street=marker=preview=patrol=upcoming=null;
+    survey=legs=previewRoute=null;
   }
   function fail(error){
     release();
@@ -313,10 +350,10 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     held.clear();touch.clear();drag=null;
     for(const b of dialog.querySelectorAll('[data-move]'))b.removeAttribute('aria-pressed');
   }
-  function start(id,kind){
-    code=id;
+  function start(id,kind,direct=false){
+    code=id;survey=legs=null;
     const {points,name}=routes[id];
-    drive=createEscaleMobility(world,routes[id],kind);
+    drive=createEscaleMobility(world,routes[id],kind,direct?routes[id].survey.points:undefined);
     patrol=createEscalePatrol(world,drive.cars);
     upcoming=preview=null;
     lastSignal=-Infinity;heard=0;clean=true;announced=false;marker=null;street=null;
@@ -333,6 +370,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('hud').hidden=false;$('status').hidden=true;
     tilt=offset=holdUntil=flashUntil=lastRadar=0;
     stats=drawn=null;
+    if(direct&&!beginSurvey()){fail(Error('Station de départ inaccessible.'));return;}
     pause(false);
   }
   function pause(value){
@@ -342,7 +380,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('menu').hidden=!value;
     $('hud').hidden=value;
     if(value){
-      $('town').value=code;
+      $('town').value=code;previewWalk=!!survey;
       showMap();
       $('resume').focus({preventScroll:true});
     }else{
@@ -354,6 +392,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     toast=text;flashUntil=drive.state.time+2.2;
   }
   function swap(){
+    if(survey)return;
     const s=drive.state;
     const kind=kinds[(kinds.indexOf(s.kind)+1)%kinds.length];
     if(Math.abs(s.speed)>.45)flash('Arrêtez-vous pour changer de véhicule.');
@@ -374,13 +413,48 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     flash(onFoot?'Vous saluez les passants.':'Coup de klaxon');
     canvas.focus({preventScroll:true});
   }
+  function beginSurvey(){
+    const r=routes[code],s=drive.state,job=createEscaleSurvey(world,r.survey);
+    // Check clearance before dismounting, without moving the player.
+    if(!job.canInteract({...s,kind:'foot'})||!drive.setKind('foot')||!job.interact(s)){
+      flash('Revenez à B et arrêtez-vous à découvert.');return false;
+    }
+    survey=job;
+    const {points,turn}=job.state;
+    legs=[points.slice(0,turn+1),points.slice(turn)];
+    siteName=placeName(r);
+    $('title').textContent=siteName;
+    $('street').textContent='Balise　/　Relevé de terrain';
+    tilt=offset=holdUntil=lastRadar=0;
+    audio?.chime('active');
+    flash('Suivez le ruban rose à pied');
+    return true;
+  }
+  function reading(){
+    const s=survey.state;
+    if(s.phase==='done'){pause(true);return;}
+    if(!survey.interact(drive.state)){
+      flash(s.phase==='scan'||s.phase==='report'?'Arrêtez-vous près de la balise.':'Suivez les jalons dans l’ordre.');
+      return;
+    }
+    if(s.phase==='done'){
+      const key=code+'-survey';
+      records[key]=Math.min(records[key]||Infinity,s.elapsed);
+      save();flash('Relevé transmis');
+    }else{
+      $('street').textContent='Balise　/　Retour au dépôt';
+      flash('Relevé mémorisé · demi-tour vers B');
+    }
+    lastRadar=0;audio?.chime(s.phase==='done'?'done':'active');
+  }
   function transfer(){
     const {state:m}=delivery;
-    if(m.phase==='done'){pause(true);return;}
+    if(survey){reading();if(!paused)canvas.focus({preventScroll:true});return;}
     const before=m.phase;
     if(patrol.state.phase!=='idle'){
       flash('Contrôle en cours · restez à l’arrêt 3 s');return;
     }
+    if(m.phase==='done'){beginSurvey();canvas.focus({preventScroll:true});return;}
     if(!drive.canTransfer(m)){
       if(m.range>4||m.missed||m.phase==='active'&&m.index!==routes[code].points.length-1)
         flash(m.phase==='ready'?'Revenez au point de départ.':m.hint);
@@ -441,7 +515,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     if(key==='KeyE')transfer();
     else if(key==='KeyH')signal();
     else if(key==='KeyV')swap();
-    else if(key==='KeyR')start(code,drive.state.kind);
+    else if(key==='KeyR')start(code,drive.state.kind,!!survey);
     else held.add(key);
   }
 
@@ -466,8 +540,10 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
     }
     if(m.target){
-      ctx.beginPath();ctx.lineWidth=6/scale;ctx.strokeStyle='#69fadb';
-      for(const p of routes[code].points.slice(Math.max(0,m.index-1)))ctx.lineTo(...p);
+      ctx.beginPath();ctx.lineWidth=6/scale;ctx.strokeStyle=survey&&!returning(m)?'#ff81be':'#69fadb';
+      const path=survey?m.points:routes[code].points;
+      const end=survey&&!returning(m)?m.turn+1:path.length;
+      for(let j=Math.max(0,m.index-1);j<end;j++)ctx.lineTo(...path[j]);
       ctx.stroke();
       ctx.fillStyle='#ffbb5c';ctx.beginPath();ctx.arc(...m.target,9/scale,0,2*Math.PI);ctx.fill();
     }
@@ -478,7 +554,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       ctx.beginPath();ctx.arc(stop.x,stop.z,size,0,Math.PI*2);ctx.fill();ctx.stroke();
     }
     const contact=drive.people[m.phase==='ready'?0:1];
-    if(m.phase!=='done'){
+    if(!survey&&m.phase!=='done'){
       ctx.fillStyle='#ffcb73';ctx.beginPath();ctx.arc(contact.x,contact.z,7/scale,0,Math.PI*2);ctx.fill();
     }
     if(marker){
@@ -522,6 +598,21 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       check.phase==='search'?'Patrouille · contact visuel perdu':
       check.reason+' · patrouille, arrêtez-vous 3 s';
   }
+  function surveyDisplay(s,m){
+    const done=m.phase==='done',back=returning(m),use=survey.canInteract(s);
+    $('timer').textContent=done?'Relevé en '+m.elapsed.toFixed(1)+' s　/　Record '+records[code+'-survey'].toFixed(1)+' s':
+      (back?'Retour B':'Station S')+'　·　'+Math.round(m.remaining)+' m restants　/　'+Math.floor(m.elapsed)+' s';
+    $('transfer').hidden=!done&&!use;
+    $('transfer').textContent=done?'E　Carte':back?'E　Transmettre':'E　Faire le relevé';
+    const bearing=done?0:Math.atan2(m.target[0]-s.x,m.target[1]-s.z)-s.heading;
+    const turn=Math.atan2(Math.sin(bearing),Math.cos(bearing));
+    const action=m.rejoin?'Dernier jalon':m.phase==='scan'||m.phase==='report'?'Arrêtez-vous à la balise':
+      Math.abs(turn)>2.6?'Faites demi-tour':Math.abs(turn)>.42?
+        (turn>0?'← À gauche':'À droite →'):back?'Retour au dépôt':'Prochain jalon';
+    $('hint').hidden=use&&s.time>=flashUntil;
+    $('hint').textContent=s.time<flashUntil?toast:done?'Balise terminée':s.blocked?'Passage bloqué · contournez':
+      action+'　·　'+Math.round(m.range)+' m';
+  }
   function display(s,m){
     trafficDisplay();
     const ready=m.phase==='ready',done=m.phase==='done',i=kinds.indexOf(s.kind);
@@ -537,21 +628,23 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('swap').textContent='V　'+labels[(i+1)%kinds.length];
     $('surface').textContent=(s.speed<-.1?'Marche arrière':s.onRoad?'Sur route':'Hors route')+' · '+Math.round(s.y)+' m';
     $('progress').style.transform='scaleX('+m.progress+')';
+    $('swap').hidden=!!survey;
+    if(!lastRadar||s.time-lastRadar>.09){radar(s,m);lastRadar=s.time;}
+    if(survey){surveyDisplay(s,m);return;}
     $('timer').textContent=done?'Livré en '+m.elapsed.toFixed(1)+' s　/　Record '+records[code+'-'+rideKind].toFixed(1)+' s':
       ready?Math.round(m.total)+' m　·　Contrat disponible':
       Math.round(m.remaining)+' m restants　/　'+Math.floor(m.elapsed)+' s　·　Objectif '+m.par+' s';
     const close=!done&&(ready||atEnd)&&m.range<=4;
     $('transfer').hidden=!(done||close)||!done&&patrol.state.phase!=='idle';
-    $('transfer').textContent=done?'E　Autre commune':ready?'E　Prendre le colis':'E　Remettre le colis';
+    $('transfer').textContent=done?'E　Balise à pied':ready?'E　Prendre le colis':'E　Remettre le colis';
     $('hint').hidden=ready&&close&&s.time>=flashUntil&&!s.blocked&&drive.canTransfer(m);
     const reason={pedestrian:'Piéton · laissez le passage',vehicle:'Véhicule · gardez vos distances',boundary:'Limite du territoire',terrain:'Relief indisponible',slope:'Pente trop forte',building:'Façade · reculez'};
     const hint=s.blocked?reason[s.reason]:s.time<flashUntil?toast:
-      done?m.hint+(clean?'　·　Sans accroc':''):close&&!drive.canTransfer(m)?
+      done?'Colis remis'+(clean?'　·　Sans accroc':'')+'　/　M Carte':close&&!drive.canTransfer(m)?
         (Math.abs(s.speed)>.45?'Freinez pour la remise.':'Approchez le contact à découvert.'):
       ready&&m.range<=4?'Prenez le colis ou explorez librement':
       (ready?'Rejoignez le départ':m.hint)+'　·　'+range;
     if($('hint').textContent!==hint)$('hint').textContent=hint;
-    if(!lastRadar||s.time-lastRadar>.09){radar(s,m);lastRadar=s.time;}
   }
   const down=(...keys)=>Number(keys.some(k=>held.has(k)||[...touch.values()].includes(k)));
   // Drop only the 3D canvas resolution under sustained pressure. DOM and
@@ -568,14 +661,14 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         gas,
         steer:down('KeyA','ArrowLeft')-down('KeyD','ArrowRight'),
         brake:down('Space'),boost:down('ShiftLeft','ShiftRight')
-      },delivery.state);
+      },survey?{phase:'survey'}:delivery.state);
       const red=drive.lights.violations>before;
       const event=patrol.step(dt,s,red);
       if(red){
         if(delivery.state.phase==='active')clean=false;
         flash('Feu rouge franchi');
       }
-      const next=drive.lights.ahead(s);
+      const next=survey?null:drive.lights.ahead(s);
       if(event==='cleared')flash('Contrôle terminé · circulez');
       if(event==='lost')flash('Fin de recherche');
       if(event)audio?.radio(event);
@@ -587,8 +680,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       if(delivery.state.phase==='active'&&s.blocked)clean=false;
       if(!drag&&s.time>holdUntil&&Math.abs(s.speed)>.5)offset*=Math.exp(-dt*5);
       audio?.tick(s,gas,drive.cars);
-      delivery.step(dt,s);
-      const m=delivery.state;
+      if(survey)survey.step(dt,s);
+      else delivery.step(dt,s);
+      const m=survey?survey.state:delivery.state;
       if(!announced&&m.phase==='active'&&m.index===routes[code].points.length-1&&m.range<22){
         flash('Dernier arrêt　·　Freinez près du destinataire');announced=true;
       }
@@ -602,7 +696,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         if(slow>=8){scale=Math.max(.56,scale-.15);slow=0;}
         if(fast>=140){scale=Math.min(1,scale+.1);fast=0;}
         stats=render.draw(s,{yaw:s.heading+offset,pitch:(s.kind==='foot'?0:-.126)+tilt,
-          route:routes[code].points,index:m.index,target:m.target,still:still(),scale,
+          route:survey?legs[Number(returning(m))]:routes[code].points,
+          index:survey&&returning(m)?m.index-m.turn:m.index,target:m.target,still:still(),scale,
+          survey:survey&&m.phase!=='done'?surveyInfo():null,
           objects:street,cars:drive.cars,people:drive.people,lights:drive.lights,
           control:patrol.state.phase!=='idle'?patrol.unit:null});
         if(stats)stats.sampleTime=s.time;
@@ -612,14 +708,19 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       frame=requestAnimationFrame(loop);
     }catch(error){fail(error);}
   }
+  function surveyInfo(){
+    const {node,phase,site,home,remaining,progress,index,elapsed,target}=survey.state;
+    return {node,phase,name:siteName,site:site.slice(),home:home.slice(),remaining,progress,index,elapsed,
+      target:target?.slice()||null,canInteract:survey.canInteract(drive.state)};
+  }
   function snapshot(){
     if(!drive)return null;
-    return {code,paused,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
+    return {code,paused,survey:survey?surveyInfo():null,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
       junctions:{signals:drive.lights.heads.length,stops:drive.lights.stops.length,
         violations:drive.lights.violations,next:upcoming?{...upcoming}:null,
         patrol:patrol.unit?{...patrol.state}:null},
       streetLife:{cars:drive.cars.length,people:drive.people.length,heard,lastSignal,clean,
-        canTransfer:patrol.state.phase==='idle'&&drive.canTransfer(delivery.state),places:routes[code].places.length,pin:marker?.[3]??null,
+        canTransfer:!survey&&patrol.state.phase==='idle'&&drive.canTransfer(delivery.state),places:routes[code].places.length,pin:marker?.[3]??null,
         firstCar:drive.cars[0]?.travel,walked:drive.people.reduce((sum,p)=>sum+p.travel,0)},
       scene:stats&&{...stats},osmWay:routes[code].way,street:routes[code].name};
   }

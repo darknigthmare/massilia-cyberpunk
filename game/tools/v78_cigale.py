@@ -3,6 +3,7 @@ from base64 import b64encode
 from pathlib import Path
 import hashlib
 import json
+import math
 
 from tools import v78_rade_region as region
 
@@ -10,7 +11,7 @@ from build_v68 import replace_once
 
 ESCALE = ('escale-world', 'escale-physics', 'escale-delivery', 'escale-walkers',
           'escale-lights', 'escale-traffic', 'escale-mobility', 'escale-patrol', 'escale-people', 'escale-scenery', 'escale-chart',
-          'escale-beacons', 'escale-render', 'escale-audio', 'escale-runtime')
+          'escale-beacons', 'escale-survey', 'escale-relay', 'escale-render', 'escale-audio', 'escale-runtime')
 MODULES = ESCALE + ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
     'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
 BACKGROUND = Path(__file__).resolve().parents[1] / 'data/v78/cigale-dusk.webp'
@@ -32,7 +33,16 @@ def runtime(scripts):
         parts.append(source)
     route_data = (region.DATA / 'escale-routes.json').read_bytes()
     routes = json.loads(route_data)
-    street = json.loads((region.DATA / 'escale-streets.json').read_bytes())
+    street_data = (region.DATA / 'escale-streets.json').read_bytes()
+    street = json.loads(street_data)
+    survey = json.loads((region.DATA / 'escale-survey.json').read_bytes())
+    nearby = json.loads((region.DATA / 'escale-nearby.json').read_bytes())
+    for collection in (survey, nearby):
+        if (collection['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest() or
+                collection['source']['streetsSha256'] != hashlib.sha256(street_data).hexdigest()):
+            raise ValueError('Les balises et les rues ne correspondent pas.')
+    if set(survey['towns']) != set(routes) or set(nearby['towns']) - set(routes):
+        raise ValueError('Communes des balises invalides.')
     if (set(street['towns']) != set(routes) or
             street['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest()):
         raise ValueError('Les rues et les parcours ne correspondent pas.')
@@ -47,6 +57,24 @@ def runtime(scripts):
             raise ValueError('Repères ou feux invalides ' + code)
         for key in ('half', 'oneway', 'objects', 'places', 'signals'):
             routes[code][key] = row[key]
+        spec = survey['towns'][code]
+        target = next((p for p in row['places'] if p[3] == spec['node']), None)
+        path = spec['points']
+        if (target is None or len(path) < 2 or path[0] != routes[code]['points'][-1] or
+                any(len(p) != 2 or not all(map(math.isfinite, p)) for p in path) or
+                any(math.dist(a, b) < .01 for a, b in zip(path, path[1:])) or
+                abs(math.dist(target[1:3], path[-1]) - spec['gap']) > .011):
+            raise ValueError('Balise invalide ' + code)
+        routes[code]['survey'] = spec
+        # The OSM way and node namespaces overlap. Use signed menu IDs.
+        ids = {p[3] for p in row['places']}
+        for name, x, z, osm_id, kind, category in nearby['towns'].get(code, []):
+            key = -osm_id if kind == 'way' else osm_id
+            if (not name or kind not in ('node', 'way') or osm_id <= 0 or key in ids or
+                    not all(map(math.isfinite, (x, z)))):
+                raise ValueError('Repère invalide ' + code)
+            ids.add(key)
+            routes[code]['places'].append([name, x, z, key])
     meta = region.metadata()
     if set(routes) != {a['code'] for a in json.loads(meta)['anchors']}:
         raise ValueError('Parcours métropolitains incomplets.')

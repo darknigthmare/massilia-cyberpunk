@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+// Rebuild the pedestrian out-and-back paths using the bundled world, OSM
+// pins and production actor placements. Requires the v0.77 vehicle table.
+// node game/tools/escale_survey.cjs [output.json]
+// This solves travel in the simulation. The membership raster does not
+// resolve individual streams or access rights. Endpoints are outdoor
+// approaches to named pins, not surveyed doors or real-world directions.
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const zlib=require('node:zlib');
+const game=path.join(__dirname,'..'),dir=path.join(game,'data/v78');
+const data=name=>JSON.parse(fs.readFileSync(path.join(dir,name+'.json'),'utf8'));
+const info=data('rade-region'),routes=data('escale-routes'),towns=data('escale-streets').towns;
+const {width:W,height:H,step:S}=info;
+function unpack(rec){
+  const b=zlib.gunzipSync(fs.readFileSync(path.join(dir,rec.file)));
+  return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+}
+const html=fs.readFileSync(path.join(game,'SOMA_MASSILIA_URBAIN_v0_77.html'));
+const start=html.indexOf('const VEHICLE_SPECS=');
+if(start<0)throw Error('Missing v0.77 vehicle table');
+const spec=html.toString('utf8',start,html.indexOf(';',start)+1);
+const code=['world','scenery','beacons','lights','walkers','traffic','mobility','delivery','physics']
+  .map(k=>fs.readFileSync(path.join(game,'src/v78/escale-'+k+'.js'),'utf8')).join('\n');
+const [create,layout,mobility,delivery,mast]=Function(spec+code+
+  '\nreturn [createEscaleWorld,escaleStreetLayout,createEscaleMobility,createEscaleDelivery,escaleSignalMast]')();
+const grid=unpack(info.grid),world=create(info,grid,unpack(info.roads),unpack(info.buildings));
+const mask=new Uint8Array(grid,2*W*H,W*H);
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const round=n=>Math.round(n*100)/100;
+const clearance=.55; // .29 m physical radius plus .26 m steering margin
+
+function obstacles(route,name){
+  const sim=mobility(world,route,'foot'),job=delivery(name,route.points);
+  sim.step(.016,{gas:0},job.state);
+  const walls=[];
+  function wall(a,b,r){
+    walls.push({a,b,r,w:Math.min(a[0],b[0])-r,e:Math.max(a[0],b[0])+r,
+      n:Math.min(a[1],b[1])-r,s:Math.max(a[1],b[1])+r});
+  }
+  // Reserve the entire walker's segment, independent of animation phase.
+  for(const p of sim.people){
+    const point=[p.x,p.z];
+    if(p.path)wall(p.path[0],p.path[1],.31);
+    else wall(point,point,.31);
+  }
+  // Circumscribe the parked OBB expanded by pedestrian clearance, then
+  // subtract clearance as canWalk adds it to all bodies. A moving car can
+  // still delay departure from B when starting the survey directly.
+  for(const car of sim.cars){
+    const q=car.parked?[car.x,car.z]:[car.parkX,car.parkZ];
+    wall(q,q,Math.hypot(car.length/2+clearance,car.width/2+clearance)-clearance);
+  }
+  const {items}=layout(world,route,sim.people,sim.cars);
+  for(const [type,x,z] of items)wall([x,z],[x,z],type==='bench'?1.1:type==='tree'?.52:.32);
+  const used=[];
+  for(const head of sim.lights.heads){
+    const m=mast(world,head,sim.people,items,sim.cars,used);
+    if(!m)continue;
+    used.push(m);
+    wall([m.x,m.z],[m.x,m.z],.2);
+  }
+  return walls;
+}
+function pointDist2(p,a,b){
+  const dx=b[0]-a[0],dz=b[1]-a[1],x=p[0]-a[0],z=p[1]-a[1];
+  const t=Math.max(0,Math.min(1,(x*dx+z*dz)/(dx*dx+dz*dz||1)));
+  return (x-t*dx)**2+(z-t*dz)**2;
+}
+function side(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+function intersects(a,b,c,d,r){
+  if(side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0)return true;
+  return Math.min(pointDist2(a,c,d),pointDist2(b,c,d),pointDist2(c,a,b),pointDist2(d,a,b))<=r*r;
+}
+
+// At most 26 m per leg. Split at every edge of the 100 m terrain triangles
+// for the exact grade on each linear piece, including the NE–SW diagonal.
+function grade(a,b,length){
+  const x=a[0],z=a[1],dx=b[0]-x,dz=b[1]-z;
+  const cuts=[1];
+  for(const [u,d] of [[x,dx],[z,dz],[x+z,dx+dz]]){
+    if(!d)continue;
+    const t=((Math.floor(Math.min(u,u+d)/S)+1)*S-u)/d;
+    if(t>1e-8&&t<1-1e-8)cuts.push(t);
+  }
+  cuts.sort((p,q)=>p-q);
+  let y=world.height(x,z),last=0,steepest=0;
+  for(const t of cuts){
+    if(t-last<=1e-8)continue;
+    const h=world.height(x+t*dx,z+t*dz);
+    steepest=Math.max(steepest,Math.abs(h-y)/(length*(t-last)));
+    last=t;y=h;
+  }
+  return steepest;
+}
+function canWalk(id,walls,r){
+  return (a,b)=>{
+    const w=Math.min(a[0],b[0])-r,e=Math.max(a[0],b[0])+r;
+    const n=Math.min(a[1],b[1])-r,s=Math.max(a[1],b[1])+r;
+    const x0=Math.round(w/S),x1=Math.round(e/S),z0=Math.round(n/S),z1=Math.round(s/S);
+    if(x0<0||x1>=W||z0<0||z1>=H)return false;
+    for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(mask[z*W+x]!==id)return false;
+    for(const obj of walls)if(obj.w<=e&&obj.e>=w&&obj.n<=s&&obj.s>=n&&
+      intersects(a,b,obj.a,obj.b,obj.r+r))return false;
+    return !world.swept(a[0],a[1],b[0],b[1],r)&&grade(a,b,dist(a,b))<=.7;
+  };
+}
+
+function push(heap,node){
+  let i=heap.length;
+  while(i>0){
+    const p=(i-1)>>1;
+    if(node.f>=heap[p].f)break;
+    heap[i]=heap[p];i=p;
+  }
+  heap[i]=node;
+}
+function pop(heap){
+  const root=heap[0],last=heap.pop();
+  if(heap.length){
+    let i=0;
+    while(2*i+1<heap.length){
+      let j=2*i+1;
+      if(j+1<heap.length&&heap[j+1].f<heap[j].f)j++;
+      if(last.f<=heap[j].f)break;
+      heap[i]=heap[j];i=j;
+    }
+    heap[i]=last;
+  }
+  return root;
+}
+
+// Weighted A* anchored exactly at B. Traversal away from the mapped
+// carriageways costs more, but remains possible on plazas and approaches.
+function search(origin,target,ok,step,scale=1.9){
+  const first={p:origin,i:0,j:0,g:0,f:0,d:dist(origin,target)},heap=[first];
+  const vertices=new Map([[0,{g:0}]]),stride=65536;
+  let best=first,count=0,limit=12000;
+  while(heap.length&&count++<limit){
+    const current=pop(heap),vertex=vertices.get(current.i*stride+current.j);
+    if(vertex.done)continue;
+    vertex.done=true;
+    if(current.d<best.d){
+      best=current;
+      if(best.d<=3)break;
+      if(best.d<16)limit=Math.min(limit,count+600);
+    }
+    for(let i=current.i-1;i<=current.i+1;i++)for(let j=current.j-1;j<=current.j+1;j++){
+      const index=i*stride+j;
+      let v=vertices.get(index);
+      if(!v){
+        const p=[round(origin[0]+i*step),round(origin[1]+j*step)];
+        v={p,g:Infinity,weight:world.road(...p)?1:4,d:dist(p,target)};
+        vertices.set(index,v);
+      }
+      if(v.done)continue;
+      const g=current.g+(i===current.i||j===current.j?step:step*Math.SQRT2)*v.weight;
+      if(g>=v.g||!ok(current.p,v.p))continue;
+      v.g=g;
+      push(heap,{p:v.p,i,j,g,f:g+v.d*scale,d:v.d,prev:current});
+    }
+  }
+  const path=[];
+  for(let n=best;n;n=n.prev)path.push(n.p);
+  return path.reverse();
+}
+function offRoad(a,b){
+  const d=dist(a,b),n=Math.ceil(d);
+  let miss=0;
+  for(let i=0;i<n;i++){
+    const t=(i+.5)/n;
+    if(!world.road(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))miss++;
+  }
+  return d*miss/n;
+}
+function simplify(path,ok){
+  const out=[path[0]],cost=[0];
+  for(let j=1;j<path.length;j++)cost.push(cost[j-1]+offRoad(path[j-1],path[j]));
+  for(let i=0;i<path.length-1;){
+    let best=i+1;
+    for(let j=i+2;j<path.length;j++){
+      if(dist(path[i],path[j])>26)break;
+      if(ok(path[i],path[j])&&offRoad(path[i],path[j])<=cost[j]-cost[i]+.5)best=j;
+    }
+    out.push(path[best]);
+    i=best;
+  }
+  return out;
+}
+
+// The denser mesh is useful near town centres. Larger cells allow a
+// longer road search outside town before trying a more direct approach.
+function plan(origin,target,ok){
+  let best;
+  for(const [step,scale] of [[2.5,1.9],[4,2.9],[2.5,4.5]]){
+    const path=search(origin,target,ok,step,scale);
+    if(!best||dist(target,path.at(-1))<dist(target,best.at(-1)))best=path;
+    if(dist(target,best.at(-1))<=18)break;
+  }
+  return simplify(best,ok);
+}
+// Intermediate hints from OSM track and path vertices in Lambert-93
+// (amp.osm.pbf, rounded to the metre). These paths are absent from the
+// five rendered carriageway classes. Hints bias the search only.
+const trails={
+  // Meyreuil · ways 25489319, 25489333
+  6788679559:[[61626,32206],[61645,32278],[61649,32360]],
+  // Saint-Antonin-sur-Bayon · way 27791169
+  12208900075:[[71537,27412],[71644,27334],[71643,27190]]
+};
+function follow(origin,target,ok,node){
+  const points=[origin];
+  for(const hint of trails[node]||[]){
+    const path=search(points.at(-1),hint,ok,2.5,3.8);
+    if(dist(path.at(-1),hint)<12)points.push(...path.slice(1));
+  }
+  return [...simplify(points,ok),...plan(points.at(-1),target,ok).slice(1)];
+}
+
+const digest=name=>require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir,name+'.json'))).digest('hex');
+const result={source:{attribution:'© OpenStreetMap contributors · ODbL 1.0',routesSha256:digest('escale-routes'),streetsSha256:digest('escale-streets')},towns:{}};
+for(const [i,{code,name}] of info.anchors.entries()){
+  const route={...routes[code],...towns[code]},origin=route.points.at(-1),walls=obstacles(route,name);
+  const candidates=route.places.map(([title,x,z,node])=>({title,target:[x,z],node,range:dist(origin,[x,z])}))
+    .filter(p=>p.range>=48).sort((a,b)=>a.range-b.range);
+  const ok=canWalk(i+1,walls,clearance);
+  let pick;
+  for(const candidate of candidates.slice(0,4)){
+    const {target,node,title,range}=candidate;
+    const points=follow(origin,target,ok,node);
+    let distance=0,off=0;
+    for(let j=1;j<points.length;j++){
+      distance+=dist(points[j-1],points[j]);
+      off+=offRoad(points[j-1],points[j]);
+    }
+    const gap=round(dist(target,points.at(-1)));
+    const score=gap+off*.12+distance*.01;
+    if(!pick||score<pick.score)pick={node,title,range,points,gap,distance,off,score};
+    if(gap<=6&&off<20)break;
+  }
+  if(!pick||pick.gap>18||pick.distance<48||!Number.isSafeInteger(pick.node)||pick.node<=0)
+    throw Error('No safe survey approach for '+code);
+  const {node,points,gap,range,distance,off,title}=pick;
+  console.log(code,name,Math.round(range),Math.round(distance),Math.round(off),gap,title);
+  result.towns[code]={node,points,gap};
+}
+fs.writeFileSync(process.argv[2]||path.join(dir,'escale-survey.json'),JSON.stringify(result)+'\n');

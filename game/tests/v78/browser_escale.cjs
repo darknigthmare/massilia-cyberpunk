@@ -138,6 +138,40 @@ async function scenario(t){
     await press('ArrowUp');
     assert.deepEqual((await read()).junctions,frozen.junctions);
     assert.equal(await control('scene').evaluate(c=>c.getContext('webgl2').getError()),0);
+    return s;
+  });
+
+  await t.step('walk-from-depot',async()=>{
+    await control('survey').click();
+    assert.equal(await control('survey').getAttribute('aria-pressed'),'true');
+    assert.match(await control('span').textContent(),/aller-retour/);
+    await t.shot('balise-plan');
+    await control('depart').click();
+    await page.waitForFunction(()=>{
+      const s=MassiliaEscale78.snapshot();
+      return s?.survey?.phase==='out'&&s.player.kind==='foot'&&s.scene?.ridden===false;
+    });
+    const start=await read();
+    assert.equal(start.code,'13053');
+    assert.equal(start.task.phase,'ready');
+    assert.equal(start.streetLife.canTransfer,false);
+    assert.deepEqual([start.player.x,start.player.z],start.survey.home);
+    assert.equal(await control('swap').isVisible(),false);
+    assert.equal(await control('scene').evaluate(c=>c.getContext('webgl2').getError()),0);
+    await t.shot('balise');
+    await press('v');
+    await press('e');
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction(()=>MassiliaEscale78.snapshot().player.travel>.25);
+    await page.keyboard.up('ArrowUp');
+    await press('m');
+    const s=await read();
+    assert(s.paused&&s.survey.remaining<start.survey.remaining);
+    assert.equal(s.player.kind,'foot');
+    assert.equal(s.survey.phase,'out');
+    assert.equal(s.task.phase,'ready');
+    await press('ArrowUp');
+    assert.deepEqual((await read()).survey,s.survey);
     await control('exit').click();
     assert.equal(await read(),null);
     assert.deepEqual(await t.storage(),before);
@@ -148,4 +182,4 @@ async function scenario(t){
 
 run({scope:'escale',script:__filename,scenario,
   instrumentation:['Reduced motion preference. Playwright keyboard, DOM clicks and read-only snapshots.'],
-  limits:['The 276 delivery simulations are covered separately in escale-drive.test.cjs.']});
+  limits:['The full delivery and survey simulations run separately in the drive tests.']});

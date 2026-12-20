@@ -27,6 +27,17 @@ Dans l’accueil, **Escale** ouvre la rue Saint-Jacques à Marseille, au guidon 
 
 Chaque [contrat](src/v78/escale-delivery.js) a son propre récit, contact et colis fictifs. Chaque [trajet](data/v78/escale-routes.json) suit un tronçon d’une voie OpenStreetMap nommée. Les 92 départs totalisent **46,236 km** en plan, de 289 à 799 m. Les 2 522 segments gardent une bande libre de 2,20 m de chaque côté dans le modèle de collision. Les trajets évitent notamment les autoroutes, ponts et tunnels signalés, et respectent le sens unique du tronçon retenu. Il ne s’agit pas d’un service de navigation.
 
+### Balises à pied
+
+Dans **M → Balise à pied**, choisissez une commune puis **Partir à pied depuis B**. On peut aussi livrer le colis puis appuyer de nouveau sur **E** à l’arrêt au point B. Ce deuxième départ conserve la circulation, la position du joueur et le résultat de la livraison. Le départ direct ne donne aucun crédit de livraison.
+
+- Suivez le ruban rose dans le sens des chevrons. Le radar indique le prochain jalon. Pour laisser passer une voiture qui vient en face, écartez-vous de sa trajectoire et attendez avant de rejoindre le tracé.
+- Franchissez les jalons à moins de 1,40 m dans l’ordre. À la station **S**, arrêtez-vous à découvert et faites le relevé avec **E**. Faites demi-tour et suivez le ruban turquoise. À **B**, immobilisez-vous puis transmettez avec **E**. Un mur ou une vitesse supérieure à 0,12 m/s empêche les deux interactions.
+- **R** relance la marche depuis B. **V** reste indisponible pendant le relevé. **M → Livraison** permet de repartir avec un nouveau contrat. Le temps par commune n’est enregistré qu’après transmission. **◇** signale un relevé terminé dans la liste des communes, **✓** une livraison.
+- Pour commencer, essayez **Mallemort** sur environ 100 m aller-retour. Ouvrez la carte pour lire le nom du lieu, la distance aller-retour et l’écart entre le point OSM et la station.
+
+Les [92 tracés](data/v78/escale-survey.json) totalisent **44,595 km à l’aller** et **89,190 km avec le retour**, de 100 m à 4,25 km aller-retour. Les stations sont placées à **4,25 m en moyenne** des nœuds OSM visés, au plus à **17,47 m**. La carte et l’iris indiquent une station fictive à proximité d’un lieu nommé. L’algorithme privilégie les voies du modèle et contrôle les obstacles et les pentes. Certains tronçons traversent des espaces hors voirie. L’eau, les chemins privés, les entrées et les droits de passage ne sont pas vérifiés sur le terrain.
+
 ### La vie des rues
 
 Chaque départ charge les acteurs d’un seul parcours. Sur les 92 départs, on compte **184 contacts, 1 194 passants, 92 voitures en mouvement et 51 déjà garées**. Les voitures suivent le trajet, freinent et cherchent à se garer en laissant l’arrivée libre. Six modèles circulent, dont des taxis et des voitures de patrouille. Piétons et voitures ont une emprise de collision. Les trajets des personnages et les places de stationnement sont simulés.
@@ -41,7 +52,9 @@ Pour observer un feu dès le départ, ouvrir **M**, choisir **Mallemort**, puis 
 
 ### Repères et décor
 
-Les 92 communes disposent de **445 lieux nommés**, dont 367 à 200 m ou moins de la ligne du contrat. Pour les 34 communes absentes de la première sélection, le générateur conserve jusqu’à trois repères publics nommés de la commune dans un rayon de 1 200 m. Les 87 ajouts comprennent 9 lieux à 200 m ou moins et 78 au-delà. La carte classe les repères par distance à vol d’oiseau depuis le joueur ou depuis le départ prévisualisé. La présence d’un repère ne garantit aucun accès au bâtiment.
+La première couche des 92 communes comprend **445 lieux nommés**, dont 367 à 200 m ou moins de la ligne du contrat. Pour les 34 communes absentes de la première sélection, le générateur conserve jusqu’à trois repères publics nommés de la commune dans un rayon de 1 200 m. Les 87 ajouts comprennent 9 lieux à 200 m ou moins et 78 au-delà. La carte classe les repères par distance à vol d’oiseau depuis le joueur ou depuis le départ prévisualisé. La présence d’un repère ne garantit aucun accès au bâtiment.
+
+La [couche complémentaire](data/v78/escale-nearby.json) ajoute 14 entités nommées et une jonction à La Fare-les-Oliviers. Les **460 repères** sont sélectionnables sur la carte. Pour le comptage de proximité, on cherche dans les 200 m autour du tracé de livraison un repère ou un objet de rue retenu par le jeu. La couverture passe de **77 à 91 communes sur 92** hors jonction et à **92 sur 92** avec la jonction. Les coordonnées d’une voie désignent un sommet OSM vérifié. Elles ne décrivent ni sa surface ni son apparence en 3D. Le canal enterré à Grans illustre cette distinction.
 
 Le jeu utilise **683 des 929 points OSM** de mobilier, végétation et signalisation à 80 m au plus du parcours. Outre les 64 signaux, il conserve 399 arbres, 151 arrêts, 51 bancs et 18 lampadaires. Les 246 autres points sont écartés pour éviter les chevauchements. Ces éléments restent décoratifs pour les collisions. Deux plaques fictives par parcours portent le nom réel de la voie. Les ombres de contact, enduits, dalles, caniveaux, traces de roues et reflets de vitrines sont des effets graphiques.
 
@@ -55,9 +68,10 @@ L’export HTML autonome embarque les quatre flux, l’atelier et les crédits. 
 python3 -B game/tools/export_escale.py ../Massilia-Escale.html
 node --test game/tests/v78/escale-*.test.cjs
 ESCALE_DRIVE=1 node --test --test-concurrency=1 game/tests/v78/escale-drive.test.cjs game/tests/v78/escale-traffic.test.cjs
+ESCALE_SURVEY=1 node --test game/tests/v78/escale-survey-drive.test.cjs
 ```
 
-Le test complet pilote les trois modes dans chaque commune en actionnant accélérateur, frein et direction. Le pilote d’essai adapte sa vitesse à la voiture devant lui et doit livrer à l’arrêt auprès du destinataire, sans choc, feu rouge franchi ni balise manquée. Un essai négatif distinct vérifie que le passage au rouge est bien enregistré une seule fois à Mallemort. Pour l’essai sur le jeu assemblé, lancer le serveur puis, dans un second terminal avec Playwright, utiliser `node game/tests/v78/browser_escale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000` en adaptant le port à celui annoncé par le serveur.
+Le [test de marche](tests/v78/escale-survey-drive.test.cjs) pilote les deux départs dans les 92 communes, en direct et après une livraison à pied. Il contrôle les arrêts, le relevé, le retour et la transmission. Le test complet des livraisons pilote les trois modes dans chaque commune en actionnant accélérateur, frein et direction. Le pilote d’essai adapte sa vitesse à la voiture devant lui et doit livrer à l’arrêt auprès du destinataire, sans choc, feu rouge franchi ni balise manquée. Un essai négatif distinct vérifie que le passage au rouge est bien enregistré une seule fois à Mallemort. Pour l’essai sur le jeu assemblé, lancer le serveur puis, dans un second terminal avec Playwright, utiliser `node game/tests/v78/browser_escale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000` en adaptant le port à celui annoncé par le serveur.
 
 Pour recalculer les données, consulter les [sources de la région](data/v78/rade-sources.txt) et le [manifeste des hauteurs](data/v78/escale-heights.json). Le traitement de la voirie utilise osmium 4.3.2 et le même extrait PACA que les voies embarquées. Les points de rue utilisent également pyproj 3.7.2 et Shapely 2.1.2. Le script de rue se base sur les parcours installés dans le dépôt. Les calculs de recouvrement utilisent Python 3.11+, g++, GEOS C et ogr2ogr. Extraire les fichiers du CSTB sous les noms `13.csv`, `83.csv` et `84.csv` et conserver les cinq fichiers BATIMENT par département dans les sous-dossiers IGN `013`, `083`, `084`.
 
@@ -65,6 +79,8 @@ Pour recalculer les données, consulter les [sources de la région](data/v78/rad
 python3 scripts/escale_ways.py extrait.osm.pbf > /tmp/voies.json
 node game/tools/escale_routes.cjs /tmp/voies.json /tmp/escale-routes.json
 python3 scripts/escale_streets.py extrait.osm.pbf /tmp/voies.json --output /tmp/escale-streets.json
+python3 scripts/escale_nearby.py extrait.osm.pbf --output /tmp/escale-nearby.json
+node game/tools/escale_survey.cjs /tmp/escale-survey.json
 python3 scripts/escale_heights.py dossier-cstb --ign-dir dossier-ign --output /tmp/hauteurs --jobs 3
 ```
 

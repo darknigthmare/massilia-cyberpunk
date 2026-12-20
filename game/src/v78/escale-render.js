@@ -312,10 +312,10 @@ function createEscaleRender(canvas,world,rig) {
     in vec3 rel;
     in vec4 detail;
     flat in float kind;
-    uniform float t;
+    uniform float t, outbound;
     out vec4 pixel;
     void main(){
-      vec3 cyan=vec3(.183,1.,.888);
+      vec3 cyan=mix(vec3(.183,1.,.888),vec3(1.,.268,.712),outbound);
       float dist=length(rel);
       if(kind==13.){
         // A tight footprint and a softer lateral penumbra on the pavement.
@@ -380,7 +380,7 @@ function createEscaleRender(canvas,world,rig) {
       }
     }`;
 
-  let people,scenery,beacons,city,sky,nav,grain,path,disposed=false,cachedBytes=0;
+  let people,scenery,beacons,relay,city,sky,nav,grain,path,disposed=false,cachedBytes=0;
   const cache=new Map();
   function material(vs,fs,uniforms){
     const p=rig.program(gl,vs,fs);
@@ -405,11 +405,12 @@ function createEscaleRender(canvas,world,rig) {
   function initialize(){
     sky=material(skyVertex,skyFragment,'view lens');
     city=material(vertex,fragment,'eye vp lamp drive');
-    nav=material(vertex,guidance,'eye vp t');
+    nav=material(vertex,guidance,'eye vp t outbound');
     path=storage();
     people=createEscalePeople(gl,rig,world);
     scenery=createEscaleScenery(gl,rig,world);
     beacons=createEscaleBeacons(gl,rig,world);
+    relay=createEscaleRelay(gl,rig,world);
     // Two stable bands of grit, mipmapped in hardware. No network imagery.
     const noise=new Uint8Array(256*256*2);
     let seed=137;
@@ -617,6 +618,7 @@ function createEscaleRender(canvas,world,rig) {
       const y=world.height(x,z),r=destination?2.36:1.32;
       const floor=(u,v)=>[x+r*u,z+r*v,u,v];
       drape(out,[floor(-1,-1),floor(1,-1),floor(1,1),floor(-1,1)],9,.089,destination,0);
+      if(destination&&view.survey)return;
       if(!destination&&Math.hypot(x-state.x,z-state.z)<4)return;
       // Billboard and floor ring share the same surveyed point. Both are
       // tested against depth, so the beacon cannot shine through buildings.
@@ -849,11 +851,14 @@ function createEscaleRender(canvas,world,rig) {
       rig.draw(gl,modelVP,actorEye,instances,{fog:.0044,fogColor:[.59,.59,.65]},18,!!view.still);
       for(const {v} of instances)triangles+=rig.stats(gl,v.kind)?.triangles||0;
     }
+    const station=relay.draw(vp,eye,view,state);
+    triangles+=station.triangles;
     trail.push(...navigation(state,view,eye,yaw));
     if(trail.length){
       gl.useProgram(nav.p);
       gl.uniformMatrix4fv(nav.vp,false,vp);
       gl.uniform3fv(nav.eye,eye);
+      gl.uniform1f(nav.outbound,Number(!!view.survey&&['out','scan'].includes(view.survey.phase)));
       gl.uniform1f(nav.t,view.still?0:state.time);
       gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
@@ -865,12 +870,12 @@ function createEscaleRender(canvas,world,rig) {
     }
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER,null);
-    return {tiles,triangles,eye,ridden,cachedBytes,traffic,pedestrians:crowd.count,props:props.count,signals:signals.count,occluded:props.occluded};
+    return {tiles,triangles,eye,ridden,cachedBytes,traffic,pedestrians:crowd.count,props:props.count,signals:signals.count,relay:station.count,occluded:props.occluded};
   }
 
   function releaseAll(){
-    people?.dispose();scenery?.dispose();beacons?.dispose();
-    people=scenery=beacons=null;
+    people?.dispose();scenery?.dispose();beacons?.dispose();relay?.dispose();
+    people=scenery=beacons=relay=null;
     rig.dispose(gl);
     for(const item of cache.values())release(item);
     cache.clear();cachedBytes=0;

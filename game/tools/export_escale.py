@@ -69,7 +69,7 @@ body nav#boot button:is(#escale-open78,#cigale-preview){position:static;min-heig
 <section id="start">
 <small>SOMA　//　MASSILIA　2197</small>
 <h1>Escale</h1>
-<p>92 communes, 92 colis. Parcourez la métropole à moto, en coupé ou à pied pour livrer les messages qui échappent au réseau.</p>
+<p>92 communes, 92 colis, 92 balises. Livrez les messages à moto, en coupé ou à pied. Ouvrez la carte avec M pour partir en reconnaissance.</p>
 <nav id="boot" aria-label="Lancer le jeu ou visiter l’atelier"></nav>
 <noscript>Activez JavaScript dans un navigateur compatible WebGL 2 pour lancer Escale.</noscript>
 </section>

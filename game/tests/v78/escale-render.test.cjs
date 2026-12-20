@@ -56,11 +56,12 @@ function fixture(){
     const token=allocate();
     return {draw(vp,eye,values=[]){
       passes.push(key);assert(!stencil);
-      return {count:values.length,triangles:values.length*2};
+      const count=key==='relay'?Number(!!values.survey):values.length;
+      return {count,triangles:count*2};
     },dispose(){release(token);}};
   };
-  const create=Function('M4','VEHICLE_SPECS','createEscalePeople','createEscaleScenery','createEscaleBeacons',
-    source+'\nreturn createEscaleRender;')(M4,specs,pass('walk'),pass('props'),pass('lights'));
+  const create=Function('M4','VEHICLE_SPECS','createEscalePeople','createEscaleScenery','createEscaleBeacons','createEscaleRelay',
+    source+'\nreturn createEscaleRender;')(M4,specs,pass('walk'),pass('props'),pass('lights'),pass('relay'));
   return {renderer:create(canvas,world,rig),resources,handlers,items,passes,draws,
     get dynamic(){return dynamic;}};
 }
@@ -72,7 +73,7 @@ test('Escale carries local traffic, objects and pedestrians in all three views',
   for(const kind of ['foot','coupe','streetBike']){
     const s=f.renderer.draw({...player,kind},view);
     assert.deepEqual([s.traffic,s.props,s.pedestrians],[1,1,2]);
-    assert.deepEqual(f.passes.splice(0),['props','lights','walk']);
+    assert.deepEqual(f.passes.splice(0),['props','lights','walk','relay']);
     const [ambient,mount]=f.items.pop();
     assert.equal(!!mount,kind!=='foot');
     assert.equal(ambient.v.kind,'taxi');assert.equal(ambient.ridden,false);

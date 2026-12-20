@@ -1,8 +1,8 @@
 // One coordinator for the runtime and physical route tests. Only the player
 // sees the additional contact layer. NPCs query the original survey and the
 // current actor lists, so they cannot collide with their own previous pose.
-function createEscaleMobility(world,route,kind){
-  const [[x,z],[a,b]]=route.points;
+function createEscaleMobility(world,route,kind,spawn=route.points){
+  const [[x,z],[a,b]]=spawn;
   const walkers=createEscaleWalkers(world,route),traffic=createEscaleTraffic(world,route);
   const lights=createEscaleLights(world,route);
   let nearPeople=false,nearCars=false,contact='';

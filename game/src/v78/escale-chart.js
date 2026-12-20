@@ -31,7 +31,7 @@ function drawEscaleChart(canvas,world,route,player,pin=null,lights=null){
   c.beginPath();
   for(const p of points)c.lineTo(...map(...p));
   c.strokeStyle='#04121d';c.lineWidth=16;c.stroke();
-  c.strokeStyle='#6bfad6';c.lineWidth=8;c.stroke();
+  c.strokeStyle=route.surveyMode?'#ff81be':'#6bfad6';c.lineWidth=8;c.stroke();
   const labels=[];
   function dot(a,b,r,color){
     c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fillStyle=color;c.fill();
@@ -47,7 +47,7 @@ function drawEscaleChart(canvas,world,route,player,pin=null,lights=null){
     c.strokeStyle='#ffe9a4';c.lineWidth=6;c.stroke();
     labels.push([u-18,v-18,u+18,v+18]);
   }
-  for(const [letter,p,color] of [['A',points[0],'#74f3dc'],['B',points[points.length-1],'#ffbd67']]){
+  for(const [letter,p,color] of [[route.surveyMode?'B':'A',points[0],'#74f3dc'],[route.surveyMode?'S':'B',points[points.length-1],route.surveyMode?'#ff81be':'#ffbd67']]){
     const [u,v]=map(...p);
     dot(u,v,21,color);
     c.fillStyle='#061625';c.font='bold 24px sans-serif';c.textAlign='center';c.fillText(letter,u,v+8);

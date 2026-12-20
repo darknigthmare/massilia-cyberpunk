@@ -70,3 +70,16 @@ jusqu’à trois repères publics distincts à 1 200 m ou moins du tracé sont
 retenus à l’intérieur de la commune. La liste des codes concernés figure
 dans source.supplementaryTowns. Les 87 ajouts et les 64 références des
 signaux relèvent de la même base dérivée ODbL 1.0.
+
+Escale, balises et repères complémentaires
+Les 15 repères de escale-nearby.json proviennent du même extrait PACA.
+scripts/escale_nearby.py vérifie les nœuds, leur appartenance aux voies
+et aux communes, ainsi que l’écart au tracé. Le champ source.anchors
+conserve le nœud, ses coordonnées et les tags d’origine. Un libellé désigne
+la jonction des voies 542570139 et 28201509, au nœud 309752860.
+Les points de escale-survey.json sont des chemins de jeu calculés depuis
+la fin des contrats vers des approches des nœuds de escale-streets.json.
+Le générateur game/tools/escale_survey.cjs utilise aussi des sommets issus
+des voies 25489319, 25489333 et 27791169. Le relief et les obstacles restent
+ceux du modèle régional. La valeur gap est la distance en plan entre la
+station simulée et le nœud nommé, en mètres. Même base dérivée ODbL 1.0.
