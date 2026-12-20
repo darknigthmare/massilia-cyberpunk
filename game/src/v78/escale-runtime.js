@@ -30,6 +30,22 @@
     $('seek').setAttribute('aria-valuetext',text);
     relief.draw($('relief'),at);
   }
+  function focusStation(zoom){
+    const id=$('town').value,r=routes[id],active=zoom&&previewWalk;
+    $('map').hidden=active;
+    $('station').hidden=$('detail').hidden=!active;
+    $('legend').hidden=active;
+    $('zoom').hidden=!previewWalk;
+    $('zoom').setAttribute('aria-pressed',String(active));
+    $('zoom').textContent=active?'← Voir tout le trajet':'Agrandir la station S';
+    if(active){
+      const plan=drawEscaleStation($('station'),world,r,id===code?drive.state:null);
+      const note='Station S à '+plan.gap.toFixed(2).replace('.',',')+' m du repère OSM';
+      $('station').setAttribute('aria-label',placeName(r)+' · '+note);
+      $('detail').textContent=note+' (losange). La position du lieu ne désigne pas nécessairement son entrée.'+
+        (plan.playerVisible?' Flèche blanche · votre position.':'');
+    }
+  }
   function showMap(){
     const id=$('town').value,here=id===code,r=routes[id];
     const job=here?delivery.state:createEscaleDelivery(names.get(id),r.points).state;
@@ -42,7 +58,7 @@
       $('caption').textContent=placeName(r);
       $('span').textContent=Math.round(total)+' m aller-retour　/　À pied';
       $('mission').textContent='Depuis B, suivez le ruban rose. Faites le relevé à la station S puis rapportez-le à B.';
-      $('legend').textContent='B　Dépôt　　S　Station à '+Math.round(r.survey.gap)+' m du lieu　　○　Position';
+      $('legend').textContent='B　Dépôt　　S　Station à '+r.survey.gap.toFixed(2).replace('.',',')+' m du lieu　　○　Position';
       const best=records[id+'-survey'];
       $('best').textContent=best?'Relevé en '+best.toFixed(1)+' s':'Balise à relever';
     }else{
@@ -57,6 +73,12 @@
         (records[id+'-clean']?'　·　Sans accroc':''):'Contrat à livrer';
       if(records[id+'-voices'])$('best').textContent+=' · Radio libre';
     }
+    const sent=!!records[id+'-voices']&&!previewWalk;
+    $('archive').open=false;
+    $('archive').hidden=!sent;
+    const tape=sent?escaleTranscript(r.way):null;
+    $('first').textContent=tape?'01　'+tape[0]:'';
+    $('second').textContent=tape?'02　'+tape[1]:'';
     $('profile').hidden=previewWalk;
     relief=null;
     if(!previewWalk){
@@ -68,6 +90,7 @@
     }
     $('map').setAttribute('aria-label','Aperçu de '+$('caption').textContent+' à '+names.get(id));
     drawEscaleChart($('map'),world,previewRoute,here?drive.state:null,here?marker:null,preview);
+    focusStation(!$('station').hidden);
     const picker=$('place');
     picker.replaceChildren(new Option('Aucun repère personnel',''));
     const [x,z]=here?[drive.state.x,drive.state.z]:previewRoute.points[0];
@@ -195,7 +218,12 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
 #escale78 [data-es=menu]{background:#03111cc4;display:grid;place-items:center;overflow:auto;touch-action:auto;padding:16px}
 #escale78 .es-sheet{width:min(1120px,100%);display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:30px;background:#071826f7;border-top:3px solid var(--ice);padding:clamp(20px,4vw,36px)}
 #escale78 .es-sheet section{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-width:0;gap:10px;background:none;border:0;margin:0;padding:0}
-#escale78 [data-es=map]{width:100%;height:auto;max-height:43vh;border:1px solid #63948677;object-fit:contain;background:#061823}
+#escale78 [data-es=station],#escale78 [data-es=map]{width:100%;height:auto;max-height:43vh;border:1px solid #63948677;object-fit:contain;background:#061823}
+#escale78 [data-es=zoom]{border-color:#be6996;background:#301c32;color:#ffb5d8;font-size:14px}
+#escale78 [data-es=zoom]:is(:focus-visible,:hover){color:#071927;background:#ffb5d8}
+#escale78 [data-es=archive]{background:#161c32;border-left:3px solid #c29afb;padding:8px 12px}
+#escale78 [data-es=archive] summary{cursor:pointer;color:#ecd1ff;font-weight:700}
+#escale78 [data-es=archive] p{font-size:14px;padding-top:6px;line-height:1.35}
 #escale78 [data-es=caption]{font-size:clamp(18px,2.1vw,30px);letter-spacing:-.02em;line-height:1.14}
 #escale78 [data-es=best],#escale78 [data-es=pin]{color:var(--fire);font-variant-numeric:tabular-nums}
 #escale78 [data-es=pin]{max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -305,8 +333,10 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       <label>Commune de départ<select data-es="town"></select></label>
       <div data-es="best"></div>
       <button data-es="depart">Partir de cette commune</button>
+      <details data-es="archive" hidden><summary>Radio libre · Relire les deux témoignages</summary>
+        <p data-es="first"></p><p data-es="second"></p></details>
       <p>ZQSD, WASD ou flèches pour avancer et tourner. Maj pour accélérer, Espace pour freiner.
-      Faites glisser la vue pour regarder autour de vous.</p>
+      Faites glisser la vue ou maintenez C en véhicule pour regarder derrière vous.</p>
       <p>E à l’arrêt pour le colis ou la balise. V pour changer de véhicule en livraison. H pour saluer ou klaxonner. R pour recommencer.</p>
       <p>Radio libre · Pendant la livraison, F à l’arrêt pour enregistrer deux passants différents. Transmettez avec le colis.</p>
       <p>Sans accroc · Respectez les feux, évitez chocs et klaxon. Radar de patrouille à 54 km/h. Lors d’un contrôle, restez à l’arrêt 3 s en vue de la voiture.</p>
@@ -316,7 +346,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       </section><section>
       <div class="es-lbl" data-es="span"></div><b data-es="caption"></b>
       <canvas data-es="map" width="860" height="660"></canvas>
-      <small data-es="legend"></small>
+      <canvas data-es="station" width="960" height="512" hidden></canvas>
+      <small data-es="legend"></small><small data-es="detail" hidden></small>
+      <button data-es="zoom" hidden aria-pressed="false"></button>
       <label data-es="profile" hidden>
         <span class="es-level">SOL IGN　/　A → B <span data-es="measure"></span></span>
         <span class="es-trace"><canvas data-es="relief" width="900" height="90" aria-hidden="true"></canvas>
@@ -342,11 +374,13 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('pause').onclick=()=>pause(true);
     $('town').onchange=showMap;
     $('seek').oninput=inspectRelief;
+    $('zoom').onclick=()=>focusStation($('station').hidden);
     $('survey').onclick=()=>{previewWalk=true;showMap();};
     $('courier').onclick=()=>{previewWalk=false;showMap();};
     $('place').onchange=()=>{
       const id=$('town').value,r=routes[id],here=id===code;
       if(here)mark();
+      focusStation(false);
       const pin=r.places.find(p=>String(p[3])===$('place').value);
       drawEscaleChart($('map'),world,previewRoute,here?drive.state:null,pin,preview);
     };
@@ -465,6 +499,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('hud').hidden=value;
     if(value){
       $('town').value=code;previewWalk=!!survey;
+      $('station').hidden=!(survey?.state.phase==='scan');
       showMap();
       $('resume').focus({preventScroll:true});
     }else{
@@ -593,7 +628,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     canvas.onlostpointercapture=()=>{drag=null;};
   }
   const keys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
-              'Space','ShiftLeft','ShiftRight','KeyE','KeyV','KeyR','KeyP','KeyM','KeyH','KeyF','Escape'];
+              'Space','ShiftLeft','ShiftRight','KeyE','KeyV','KeyR','KeyP','KeyM','KeyH','KeyF','KeyC','Escape'];
   function capture(event){
     if(!dialog?.open)return;
     event.stopImmediatePropagation();
@@ -705,9 +740,10 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     radio.hidden=check.phase==='idle'&&!warning;
     $('speed').classList.toggle('es-fast',!!patrol.unit&&drive.state.speed>15);
     if(!radio.hidden){
+      const turning=check.visible&&patrol.unit?.diversion;
       const range=check.visible?'   /   '+Math.round(check.range)+' M':'';
       radio.dataset.unit=warning?'VIGIE   /   RADAR':search?'VIGIE   /   RECHERCHE':
-        'VIGIE   /   '+(halt?'CONTRÔLE':check.mode==='hold'?'INTERCEPTION':'POURSUITE')+range;
+        'VIGIE   /   '+(halt?'CONTRÔLE':check.mode==='hold'?'INTERCEPTION':turning?'BIFURCATION':'POURSUITE')+range;
       const ratio=warning?check.fast:search?1-check.unseen/8:halt?check.during/3:1;
       radio.style.setProperty('--unit',warning||search?'#ffcd79':halt?'#75fadd':'#90caff');
       radio.style.setProperty('--check',Math.round(100*limit(ratio,0,1))+'%');
@@ -728,8 +764,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     const action=m.rejoin?'Dernier jalon':m.phase==='scan'||m.phase==='report'?'Arrêtez-vous à la balise':
       Math.abs(turn)>2.6?'Faites demi-tour':Math.abs(turn)>.42?
         (turn>0?'← À gauche':'À droite →'):back?'Retour au dépôt':'Prochain jalon';
-    $('hint').hidden=use&&s.time>=flashUntil;
-    $('hint').textContent=s.time<flashUntil?toast:done?'Balise terminée':s.blocked?'Passage bloqué · contournez':
+    const scan=m.phase==='scan'&&use;
+    $('hint').hidden=use&&!scan&&s.time>=flashUntil;
+    $('hint').textContent=s.time<flashUntil?toast:done?'Balise terminée':scan?'M　Plan rapproché de la station':s.blocked?'Passage bloqué · contournez':
       action+'　·　'+Math.round(m.range)+' m';
   }
   function voiceDisplay(s,m){
@@ -769,7 +806,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     if(marker)$('pin').textContent=Math.round(Math.hypot(s.x-marker[1],s.z-marker[2]))+' m · '+marker[0];
     $('call').textContent=s.kind==='foot'?'H　Saluer':'H　Klaxon';
     $('km').textContent=String(Math.round(Math.abs(s.speed)*3.6)).padStart(2,'0');
-    $('kind').textContent=labels[i];
+    $('kind').textContent=rearView(s)?'VUE ARRIÈRE':labels[i];
     $('swap').textContent='V　'+labels[(i+1)%kinds.length];
     terrain=survey?null:profile.locate(s);
     const measured=Number.isFinite(terrain?.height);
@@ -800,6 +837,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       (ready?'Rejoignez le départ':m.hint)+'　·　'+range;
     if($('hint').textContent!==hint)$('hint').textContent=hint;
   }
+  const rearView=s=>s.kind!=='foot'&&held.has('KeyC');
   const down=(...keys)=>Number(keys.some(k=>held.has(k)||[...touch.values()].includes(k)));
   // Drop only the 3D canvas resolution under sustained pressure. DOM and
   // instruments retain their native resolution. Hysteresis avoids resizing
@@ -857,7 +895,8 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         flash('Dernier arrêt　·　Freinez près du destinataire');announced=true;
       }
       const braking=down('Space')||gas*s.speed<0;
-      const pos=[s.x,s.z,s.heading,s.kind,offset,tilt,code,m.phase,m.index,lastSignal,voices.state.alias,voices.state.phase,
+      const rear=rearView(s);
+      const pos=[s.x,s.z,s.heading,s.kind,rear,offset,tilt,code,m.phase,m.index,lastSignal,voices.state.alias,voices.state.phase,
         braking,patrol.state.phase,canvas.clientWidth,canvas.clientHeight];
       const changed=!drawn||pos.some((v,i)=>v!==drawn[i]);
       // Traffic keeps moving when the camera is stationary. In reduced
@@ -867,7 +906,8 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         fast=elapsed<21?fast+1:0;
         if(slow>=8){scale=Math.max(.56,scale-.15);slow=0;}
         if(fast>=140){scale=Math.min(1,scale+.1);fast=0;}
-        stats=render.draw(s,{braking,yaw:s.heading+offset,pitch:(s.kind==='foot'?0:-.126)+tilt,
+        stats=render.draw(s,{braking,yaw:s.heading+(rear?Math.PI:offset),
+          pitch:rear?-.22:(s.kind==='foot'?0:-.126)+tilt,
           route:survey?legs[Number(returning(m))]:routes[code].points,
           index:survey&&returning(m)?m.index-m.turn:m.index,target:m.target,still:still(),scale,
           survey:survey&&m.phase!=='done'?surveyInfo():null,
@@ -888,11 +928,12 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
   }
   function snapshot(){
     if(!drive)return null;
-    return {code,paused,terrain:terrain&&{...terrain},voices:survey?null:{...voices.state},survey:survey?surveyInfo():null,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
+    return {code,paused,rearView:rearView(drive.state),terrain:terrain&&{...terrain},voices:survey?null:{...voices.state},survey:survey?surveyInfo():null,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
       hazard:hazard?{...hazard}:null,
       junctions:{signals:drive.lights.heads.length,stops:drive.lights.stops.length,
         violations:drive.lights.violations,next:upcoming?{...upcoming}:null,
-        patrol:patrol.unit?{...patrol.state}:null},
+        patrol:patrol.unit?{...patrol.state,diversion:patrol.state.visible&&patrol.unit.diversion?
+          {...patrol.unit.diversion}:null}:null},
       streetLife:{cars:drive.cars.length,people:drive.people.length,heard,lastSignal,clean,
         canTransfer:!survey&&patrol.state.phase==='idle'&&drive.canTransfer(delivery.state),places:routes[code].places.length,pin:marker?.[3]??null,
         firstCar:drive.cars[0]?.travel,walked:drive.people.reduce((sum,p)=>sum+p.travel,0)},

@@ -147,6 +147,7 @@ test('signal and ground passes use the current patrol, contacts and street furni
     const marks=f.dynamic.filter((_,i)=>i%8===3);
     assert(marks.includes(13));
     assert.equal(marks.includes(14),!!control);
+    assert.equal(f.items.pop()[0].motion.alert,!!control);
   }
   f.renderer.dispose();assert.equal(f.resources.size,0);
 });

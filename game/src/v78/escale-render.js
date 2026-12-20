@@ -826,6 +826,7 @@ function createEscaleRender(canvas,world,rig) {
     let motion;
     if(car.kind==='streetBike')suspension.delete(car);
     else motion=bodyMotion(car,player.time,!!(ridden?view.braking:car.braking),view.still,far);
+    if(motion&&car.kind==='patrol')motion.alert=view.control===car;
     return {v,ground,ridden,headlight:true,preview,motion};
   }
   function contacts(out,view,eye){
@@ -1019,7 +1020,7 @@ function createEscaleRender(canvas,world,rig) {
       gl.uniformMatrix4fv(nav.vp,false,vp);
       gl.uniform3fv(nav.eye,eye);
       gl.uniform1f(nav.outbound,Number(!!view.survey&&['out','scan'].includes(view.survey.phase)));
-      gl.uniform1f(nav.t,view.still?0:state.time);
+      gl.uniform1f(nav.t,view.still?.25:state.time);
       gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
       gl.bindVertexArray(path.vao);gl.bindBuffer(gl.ARRAY_BUFFER,path.buffer);

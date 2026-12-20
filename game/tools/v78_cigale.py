@@ -10,7 +10,7 @@ from tools import v78_rade_region as region
 from build_v68 import replace_once
 
 ESCALE = ('escale-world', 'escale-physics', 'escale-delivery', 'escale-walkers',
-          'escale-lights', 'escale-traffic', 'escale-mobility', 'escale-patrol', 'escale-people', 'escale-scenery', 'escale-chart',
+          'escale-lights', 'escale-turns', 'escale-traffic', 'escale-mobility', 'escale-patrol', 'escale-people', 'escale-scenery', 'escale-chart',
           'escale-beacons', 'escale-proximity', 'escale-voices', 'escale-altitude', 'escale-survey', 'escale-relay', 'escale-render', 'escale-audio', 'escale-runtime')
 MODULES = ESCALE + ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
     'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
@@ -33,6 +33,24 @@ def runtime(scripts):
         parts.append(source)
     route_data = (region.DATA / 'escale-routes.json').read_bytes()
     routes = json.loads(route_data)
+    turns = json.loads((region.DATA / 'escale-turns.json').read_bytes())
+    network = json.loads((region.DATA / 'rade-region.json').read_bytes())
+    if (turns['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest() or
+            turns['source']['roadsSha256'] != network['roads']['sha256'] or
+            len(turns['towns']) != 16 or set(turns['towns']) - set(routes)):
+        raise ValueError('Embranchements et voirie incompatibles.')
+    for code, candidates in turns['towns'].items():
+        route = routes[code]
+        distance = sum(math.dist(a, b) for a, b in zip(route['points'], route['points'][1:]))
+        for candidate in candidates:
+            points = candidate['points']
+            if (not 0 < candidate['at'] <= distance + .001 or
+                    not all(type(candidate[k]) is int and candidate[k] > 0 for k in ('node', 'way')) or
+                    candidate['way'] == route['way'] or not isinstance(candidate['name'], str) or
+                    len(points) < 2 or any(len(p) != 2 or not all(map(math.isfinite, p)) for p in points) or
+                    sum(math.dist(a, b) for a, b in zip(points, points[1:])) > 60.001):
+                raise ValueError('Embranchement invalide ' + code)
+        route['turns'] = candidates
     terrain = json.loads((region.DATA / 'escale-altitude.json').read_bytes())
     if (terrain['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest() or
             set(terrain['towns']) != set(routes)):

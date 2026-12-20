@@ -7,10 +7,11 @@ const zlib=require('node:zlib');
 const game=path.join(__dirname,'../..');
 const info=require('../../data/v78/rade-region.json');
 const routes=require('../../data/v78/escale-routes.json');
+const turns=require('../../data/v78/escale-turns.json').towns;
 const {towns}=require('../../data/v78/escale-streets.json');
 
 const moduleSource=name=>fs.readFileSync(path.join(game,'src/v78/escale-'+name+'.js'),'utf8');
-const source=['world','physics','delivery','walkers','traffic','lights','mobility','scenery'].map(moduleSource).join('\n');
+const source=['world','physics','delivery','walkers','turns','traffic','lights','mobility','scenery'].map(moduleSource).join('\n');
 function catalogue(){
   const data=fs.readFileSync(path.join(game,'SOMA_MASSILIA_URBAIN_v0_77.html'));
   const start=data.indexOf('const VEHICLE_SPECS='),end=data.indexOf(';',start);
@@ -29,7 +30,7 @@ const mask=new Uint8Array(grid,2*info.width*info.height,info.width*info.height);
 
 const makePatrol=Function(moduleSource('patrol')+';return createEscalePatrol;')();
 function start(code,kind){
-  return mobility(world,{...routes[code],...towns[code]},kind);
+  return mobility(world,{...routes[code],...towns[code],turns:turns[code]},kind);
 }
 
 // Test-only pursuit controller. Compute a steering demand from a point a

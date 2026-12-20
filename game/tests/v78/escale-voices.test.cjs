@@ -3,17 +3,19 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const load=(key,name)=>Function('"use strict";'+fs.readFileSync(path.join(__dirname,'../../src/v78/escale-'+key+'.js'),'utf8')+'\nreturn '+name)();
-const create=load('voices','createEscaleVoices');
+const {create,transcript,ways}=load('voices',
+  '{create:createEscaleVoices,transcript:escaleTranscript,ways:Object.keys(escaleRadioTapes)}');
+const routes=require('../../data/v78/escale-routes.json');
 const predict=load('proximity','escaleProximity');
 
-function fixture(){
+function fixture(way=5){
   const world={swept:()=>false};
   const p={kind:'foot',x:0,z:0,heading:0,valid:true,speed:0};
   const people=[{role:'sender',x:0,z:1},{role:'receiver',x:0,z:2},
     {role:'walker',id:1,x:0,z:4,y:2,heading:0,speed:0},
     {role:'walker',id:2,x:0,z:7,y:2,heading:0,speed:0}];
   const drive={people,state:p,cars:[],carBetween:()=>false};
-  const radio=create(world,drive,5);
+  const radio=create(world,drive,way);
   const job={phase:'active'},patrol={phase:'idle'};
   const step=(count=1)=>{
     let event;
@@ -91,4 +93,44 @@ test('cross traffic and stopped vehicles are visible only with closing motion',(
   p.heading=-Math.PI/2;p.speed=6;
   assert.equal(predict(world,drive).side,'devant');
   car.z=8;assert.equal(predict(world,drive),null);
+});
+
+test('each of the 92 routes has its own two short lines in recording and replay order',()=>{
+  const keys=Object.values(routes).map(r=>String(r.way));
+  assert.equal(new Set(keys).size,92);
+  assert.deepEqual(ways.sort(),keys.sort());
+  const distinct=new Set();
+  for(const [code,{way}] of Object.entries(routes)){
+    const lines=transcript(way);
+    assert.equal(lines.length,2,code);
+    const f=fixture(way);
+    for(const text of lines){
+      assert.equal(text,text.trim(),code);
+      assert.match(text,/^[^<>\r\n]+[.!?]$/u,code);
+      assert(text.length<=64&&text.split(/\s+/).length<=13,code+' HUD reading budget');
+      distinct.add(text);
+      f.step();
+      const alias=f.v.alias;
+      assert(alias&&f.begin());
+      assert.equal(f.step(16),'recorded');
+      assert.equal(f.v.line,alias+'　« '+text+' »',code);
+    }
+    assert.equal(f.v.phase,'sealed');
+    assert.deepEqual(transcript(way),lines,code);
+  }
+  assert.equal(distinct.size,184);
+});
+
+test('the map receives a copy and cannot edit an active recording or another town',()=>{
+  const marseille=routes['13055'].way,aix=routes['13001'].way;
+  const f=fixture(marseille);
+  assert(f.begin());f.step(8);
+  const local=transcript(marseille);
+  assert.match(local[0],/Saint-Jacques/);
+  assert.match(local[1],/cylindre/);
+  local.reverse();
+  assert.match(transcript(aix)[0],/fontaine/);
+  assert.equal(f.step(8),'recorded');
+  assert.match(f.v.line,/Saint-Jacques/);
+  assert.deepEqual(transcript(marseille),local.reverse());
 });

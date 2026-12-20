@@ -4,6 +4,8 @@
 
 La v0.78 poursuit **les toitures, les parcours et la continuité du jeu**. Elle restitue six profils pyramidaux renseignés dans OSM, corrige le guidage des escortes et du run Port, et sécurise les actions d’arme et les échecs de transfert entre cellules. Les références *Syndicate*, *Cyberpunk 2077* et *E.Y.E: Divine Cybermancy* orientent les systèmes propres à Massilia.
 
+**Cap · [Plans de station et poursuites](game/README_v78.md#balises-à-pied)** ajoute un plan de l’arrivée aux 92 marches. Dans **M → Balise à pied**, choisissez **Agrandir la station S** pour distinguer votre objectif du lieu référencé. Les patrouilles peuvent suivre un véhicule dans une rue adjacente. Maintenez **C** à moto ou en coupé pour regarder derrière vous. Les 92 communes ont chacune une histoire Radio libre à découvrir et à relire après la livraison.
+
 **Vigie · [Profil du sol et patrouilles](game/README_v78.md#profil-du-sol)** apporte les altitudes IGN sur les 92 livraisons. Sur la carte **M**, déplacez le curseur du profil entre A et B. En conduite, le tableau de bord indique la variation du terrain sur les 40 prochains mètres. Une patrouille témoin peut vous demander de vous arrêter après un choc, un passage au rouge ou une seconde au-dessus de 54 km/h. Les visages, les gestes et les véhicules ont aussi évolué.
 
 **Corniche · [Radio libre](game/README_v78.md#radio-libre)** permet de transmettre les témoignages de deux habitants pendant chaque livraison. Arrêtez-vous à portée d’un passant signalé en violet, appuyez sur **F** puis restez à l’arrêt pendant la liaison. Recommencez avec un autre volontaire et remettez le colis. Le radar signale aussi les véhicules ou piétons dont la trajectoire risque de croiser la vôtre.

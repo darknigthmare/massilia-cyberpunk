@@ -272,7 +272,7 @@ assert.equal(core.v70.trace,4);assert.equal(root.__SOMA_V78__.snapshot().version
                                                        'cigale-rider', 'cigale-roadster', 'cigale-studio',
                                    'rade-fleet', 'rade-arsenal', 'rade-scenery', 'rade-region',
                                    'escale-courier', 'escale-heights', 'escale-streets', 'escale-crossings', 'escale-survey', 'escale-voices',
-                                   'escale-altitude', 'escale-vigie'])
+                                   'escale-altitude', 'escale-vigie', 'escale-cap'])
         self.assertTrue(report['renderingModified'])
 
     def test_atomic_publication_refuses_escape_symlink_and_cleans_failures(self):

@@ -53,6 +53,10 @@ function buildRadeRoad(m,kind,spec) {
   // one still denotes the paint that can be changed in the workshop.
   const stop=red.slice(),reverse=ice.slice(),repeater=signal.slice();
   stop[8]=-1;reverse[8]=-2;repeater[8]=-3;
+  // Keep the patrol circuits independent of decorative lights, taxi signs
+  // and plates. Each face has a single circuit, including the distant LOD.
+  const patrolBlue=mat('#126fff',.2,.12,3,'glass'),patrolRed=mat('#ff2137',.2,.12,3,'glass');
+  patrolBlue[8]=-4;patrolRed[8]=-5;
   const mix=(a,b,t)=>a.map((x,i)=>x+t*(b[i]-x));
   const line=(path,r,c,n=6)=>tube(path,r,c,n);
   const unit=t=>Math.max(0,Math.min(t,1));
@@ -277,6 +281,12 @@ function buildRadeRoad(m,kind,spec) {
         if(car&&e<0)face(.409*x,y-.018,.024,width*.095,.027,.014,reverse);
       }
       face(.955*x,y-.085,.012,.06,.025,.02,car?repeater:signal);
+      if(kind==='patrol'){
+        // Front grille and boot repeaters stay visible behind tall traffic.
+        face(.323*x,y-.108,.024,.154,.055,.013,rubber);
+        for(const i of [-1,1])face(.323*x+i*.034,y-.108,.034,.057,.032,.006,
+          s>0?patrolBlue:patrolRed);
+      }
       face(.736*x,floor+.078,.028,width*.301,.047,.009,rubber);
       face(.736*x,floor+.081,.033,width*.238,.015,.006,e>0?cyan:red);
       if(armoured||offroad)box([x*.46,floor+.17,z+e*.025],[.052,.32,.045],steel);
@@ -378,12 +388,36 @@ function buildRadeRoad(m,kind,spec) {
     const span=A-arch-.08;
     const p=(u,v)=>[s*(W+.004),v,u*span];
     quad(p(-1,floor+.116),p(.93,floor+.116),p(.72,floor+.15),p(-1,floor+.155),trim);
-    if(!car||oneOf('taxi','patrol')){
+    if(!car||kind==='taxi'){
       const y=B-.224;
       quad(p(-1,y),p(.32,y),p(.49,y+.091),p(-1,y+.091),trim);
       for(let j=0;j<3;j++){
         const a=.38+j*.149;
         quad(p(a,y),p(a+.082,y),p(a+.252,y+.091),p(a+.17,y+.091),j===1?pearl:trim);
+      }
+    }
+    if(kind==='patrol'){
+      // Reverse the longitudinal reading direction on the opposite door.
+      // The lettering is opaque geometry, without an extra texture pass.
+      const mark=(u,v,d=.01)=>[s*(W+d),B-.347+v,-s*u];
+      const band=(u,v,a,b,c,d,slant=0)=>quad(mark(u,v,d),mark(a,v,d),
+        mark(a+slant,b,d),mark(u+slant,b,d),c);
+      const navy=mat('#091735',.37,.14,0,'paint');
+      band(-.948,-.127,.928,.161,trim,.012,.023);
+      band(-.948,-.127,.928,-.098,navy,.013);
+      for(const side of sides){
+        const x=side*.701;
+        band(x-.141,-.097,x-.055,.161,navy,.014,.078);
+        band(x-.007,-.097,x+.041,.161,side===s?honey:night,.014,.078);
+      }
+      // POLICE in a compact block alphabet on a 15 cm cap height.
+      const glyphs=['75744','75557','44447','72227','74447','74747'];
+      for(let j=0;j<glyphs.length;j++)for(let row=0;row<5;row++){
+        const mask=Number(glyphs[j][row]),v=.103-.032*row;
+        for(let i=0;i<3;i++)if(mask&(4>>i)){
+          const x=(j*4+i-11.5)*.043;
+          band(x,v-.032,x+.043,v,navy,.014);
+        }
       }
     }
     if(kind==='taxi'){
@@ -488,7 +522,8 @@ function buildRadeRoad(m,kind,spec) {
     }
   }
   if(oneOf('patrol','riotVan','security','medevac','service','prison')){
-    beacon(H,t1-.267,U*1.467,kind==='service'?signal:blue,kind==='medevac'?blue:kind==='service'?signal:red);
+    if(kind==='patrol')beacon(H,t1-.267,U*1.467,patrolBlue,patrolRed);
+    else beacon(H,t1-.267,U*1.467,kind==='service'?signal:blue,kind==='medevac'?blue:kind==='service'?signal:red);
   }
   if(kind==='taxi'){
     const z=(t0+t1)/2;

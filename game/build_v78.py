@@ -53,7 +53,7 @@ SOURCE_DATA = ('data/v78/harbour.webp', 'data/v78/terminal.css', 'data/v78/cigal
                'data/v78/rade-roads.bin', 'data/v78/rade-buildings.bin',
                'data/v78/escale-heights.json', 'data/v78/escale-heights.bin', 'data/v78/escale-routes.json',
                'data/v78/escale-streets.json', 'data/v78/escale-nearby.json', 'data/v78/escale-survey.json',
-               'data/v78/escale-toponymy.json', 'data/v78/escale-altitude.json')
+               'data/v78/escale-toponymy.json', 'data/v78/escale-altitude.json', 'data/v78/escale-turns.json')
 ORIGINAL_ROOT_FILES = frozenset({
     'LANCER_JEU.cmd', 'MANIFEST_v67.json', 'README.md', 'README_v67.md',
     'RECONSTRUIRE_JEU.cmd', 'SOMA_MASSILIA_AUDIT_COMPLET_v0_67.md',
@@ -201,7 +201,7 @@ def build_release():
                                    'cigale-rider', 'cigale-roadster', 'cigale-studio',
                                    'rade-fleet', 'rade-arsenal', 'rade-scenery', 'rade-region',
                                    'escale-courier', 'escale-heights', 'escale-streets', 'escale-crossings', 'escale-survey', 'escale-voices',
-                                   'escale-altitude', 'escale-vigie'],
+                                   'escale-altitude', 'escale-vigie', 'escale-cap'],
               'campaignGeographicRenderingModified': True,
               'newGeographicCells': 0,
               'geographicWorld': parent_report['geographicWorld'],

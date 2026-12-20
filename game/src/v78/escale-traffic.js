@@ -80,7 +80,9 @@ function createEscaleTraffic(world,route){
     cars.push(leader);
     leader.speed=VEHICLE_SPECS[leader.kind].cruise;
   }
+  let turns=null,branch=null;
   function position(at){
+    if(branch&&at>=branch.start)return branch.pose(at);
     const t=Math.max(0,Math.min(1,1-(stop-at)/17));
     return pose(at,lane+(offset-lane)*t*t*(3-2*t));
   }
@@ -123,6 +125,8 @@ function createEscaleTraffic(world,route){
         cars.push(c);break;
       }
     }
+    if(leader.kind==='patrol'&&route.turns?.length)
+      turns=createEscaleTurns(world,route.turns,t=>pose(t,lane),leader,clear,cars);
     prepared=true;
   }
   function signal(player){
@@ -138,7 +142,7 @@ function createEscaleTraffic(world,route){
       // Stop lines and the vehicle's path share the same arc length.
       // Never pull a car back after its bumper entered the junction.
       const gap=line.at-s-c.length/2;
-      if(gap>60)break;
+      if(gap>60||branch&&line.at>branch.turn.at+1)break;
       if(gap<0||line.phase==='green')continue;
       // At amber, brake only if there is enough room. Commit to that
       // decision through the approach so the car doesn't start creeping.
@@ -159,6 +163,18 @@ function createEscaleTraffic(world,route){
     dt=Math.min(.1,dt);
     const c=leader,spec=VEHICLE_SPECS[c.kind];
     const fx=Math.sin(c.heading),fz=Math.cos(c.heading);
+    const fix=turns&&patrol?.unit===c?patrol.sighting():null;
+    if(fix&&!branch&&(offset===lane||s<stop-17)){
+      branch=turns.choose(s,c.speed,fix,stop);
+      if(branch){
+        // Commit once. Never snap back onto the original street on loss
+        // of contact. The patrol will park clear of the intersection.
+        stop=branch.stop;offset=lane;
+        const end=branch.pose(stop);
+        c.parkX=end.x;c.parkZ=end.z;
+        c.diversion={node:branch.turn.node,way:branch.turn.way,name:branch.turn.name};
+      }
+    }
     let room=stop-s;
     // Look ahead only within sight, distinguishing objects on the verge
     // from hazards in the lane. The final body check below also covers
@@ -174,7 +190,9 @@ function createEscaleTraffic(world,route){
     observe(player,radius);
     for(const q of people)observe(q,.34);
     let target=Math.min(spec.maxSpeed*(horn>0 ? .83 : 1),Math.sqrt(2*7*Math.max(0,room)));
-    const order=patrol?.unit===c?patrol.speedLimit():Infinity;
+    const order=patrol?.unit===c?patrol.speedLimit(branch&&fix?branch.target(fix)-s:undefined):Infinity;
+    if(branch&&s<=branch.end)
+      target=Math.min(target,Math.sqrt(branch.speed**2+20*Math.max(0,branch.start-s)));
     target=Math.min(target,order);
     const gap=stopForLight(c,lights);
     if(gap<Infinity){
@@ -183,7 +201,7 @@ function createEscaleTraffic(world,route){
       target=Math.min(target,Math.sqrt(2*4.5*Math.max(0,gap-1.5)));
     }
     for(const bend of bends){
-      if(bend.at>s+24)break;
+      if(bend.at>s+24||branch&&bend.at>=branch.start)break;
       if(bend.at>=s-2)
         target=Math.min(target,Math.sqrt(bend.limit**2+12*Math.max(0,bend.at-s-2)));
     }

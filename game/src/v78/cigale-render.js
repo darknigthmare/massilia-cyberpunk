@@ -34,6 +34,7 @@ function makeCigaleRender() {
     uniform vec3 uEye, uLight, uFog;
     uniform vec4 uClimate;
     uniform vec4 uRoad;
+    uniform vec4 uBody; // Half-length, waist height, blue and red circuits.
     uniform float uLamp,uBike,uArm;
     uniform vec3 uPaint;
     #ifdef HARBOUR
@@ -68,7 +69,14 @@ function makeCigaleRender() {
       vec3 base=pow(max(albedo,vec3(.001)),vec3(2.2));
       // Escale sends the live lamp states. With no driver (workshop)
       // keep display illumination, with no reversing lights.
-      if(finish.w<-.5){
+      bool beacon=finish.w< -3.5;
+      if(beacon){
+        float level=finish.w> -4.5?uBody.z:uBody.w;
+        // The unlit bar is smoked glass, with coloured lenses under it.
+        // Keep the ribs opaque so the two sides remain distinct at night.
+        base=mix(vec3(.006,.011,.022)+base*.025,base,level);
+        emit*=level;
+      }else if(finish.w<-.5){
         float level=finish.w>-1.5?(uRoad.x>0.?mix(.16,1.,uRoad.y):1.):
                     finish.w>-2.5?uRoad.z:step(.01,uRoad.w*local.x);
         base*=.09+.91*level;
@@ -87,6 +95,16 @@ function makeCigaleRender() {
       if(kind==5.)base*=1.+grain*.068;
       if(kind==7.)base*=1.+grain*.33;
       if(kind==9.)rough+=.13*fade*sin(local.y*1870.);
+      bool panel=uRoad.x>0.&&finish.w>.5;
+      bool glazing=uRoad.x>0.&&kind==8.&&tint.a<.99;
+      if(panel){
+        // Shape the clear coat over the shoulder and lower door return
+        // without changing the silhouette, door seams or wheel contacts.
+        float rise=smoothstep(.22,uBody.y+.05,local.y);
+        n=normalize(n+vec3(0.,(.40*rise-.176)*(1.-abs(n.y)),0.));
+        base*=mix(.45,1.14,rise);
+        rough+=.13*(1.-rise);
+      }
       rough=clamp(rough*(1.-.25*uClimate.z)+grain*.045,.19,.96);
       float sky=clamp(n.y*.5+.5,0.,1.);
       float day=uClimate.x;
@@ -96,14 +114,17 @@ function makeCigaleRender() {
       vec3 skySpec=mix(vec3(.055,.058,.098),vec3(.35,.52,.86),smoothstep(-.09,.5,env.y));
       skySpec+=vec3(.95,.49,.204)*pow(max(0.,1.-abs(env.y-.08)),20.);
       skySpec+=vec3(.19,.62,.9)*smoothstep(.92,.97,dot(env,normalize(vec3(.4,.65,-.4))));
-      if(uRoad.x>0.&&(kind==4.||kind==8.)){
-        // A broad clear-coat highlight and narrow window reflections.
-        // Aligned to the reflected direction; no screen-space texture.
-        float az=dot(env.xz,vec2(.71,.48));
-        float fins=smoothstep(.57,.74,cos(az*43.+env.y*9.));
-        float band=1.-smoothstep(.02,.19,abs(env.y-.19));
-        skySpec+=mix(vec3(.16,.71,.88),vec3(1.,.6,.24),step(0.,az))*band*(.28+fins*.84);
-        skySpec+=vec3(.37,.52,.78)*smoothstep(.4,.62,env.y)*(1.-rough);
+      if(panel||glazing){
+        // Abstract reflected shop bays follow the view across the doors.
+        // Suppress their fine divisions when a whole bay is subpixel.
+        float az=dot(env.xz,vec2(.71,.48))+.084*local.z+.034*local.x;
+        float fins=smoothstep(.18,.68,cos(az*33.+env.y*4.));
+        float band=1.-smoothstep(.015,.13,abs(env.y-.135));
+        float firstFloor=1.-smoothstep(.058,.136,abs(env.y-.393));
+        float visible=1.-smoothstep(20.,40.,length(uEye-world));
+        vec3 shop=mix(vec3(.16,.85,.96),vec3(1.,.52,.185),smoothstep(-.07,.23,az));
+        skySpec+=shop*(band*.56+(.95*band+.55*firstFloor)*fins*visible);
+        skySpec+=vec3(.29,.50,.84)*smoothstep(.37,.78,env.y)*(1.-rough);
       }
       #ifdef HARBOUR
       vec2 uv=vec2(.5+atan(env.z,env.x)*.157,.706-.58*env.y);
@@ -122,9 +143,29 @@ function makeCigaleRender() {
       float seat=length((pt-vec3(.122,.835,-.19))*vec3(9.,11.,4.));
       ao-=uClimate.w*.66*exp(-seat);
       float opacity=kind==8.?tint.a:1.;
+      if(glazing)opacity=mix(.31,.68,1.-clamp(dot(n,v),0.,1.));
       lit*=mix(1.,ao,uBike)*mix(.42+.58*ground,1.,uArm);
       if(kind!=8.)lit*=tint.w;
       lit+=emit*base*2.;
+      if(uRoad.x>0.){
+        // Coloured light catches the deck above the tail strip, and the
+        // nose just behind the headlights. Work entirely in vehicle metres.
+        float aft=step(local.z,0.);
+        vec2 delta=vec2(uBody.x-abs(local.z)-.04,local.y-uBody.y+.20);
+        float lampFalloff=max(0.,1.-dot(delta,delta)*8.);
+        float tailPower=.029+.155*uRoad.y;
+        vec3 spill=mix(vec3(.05,.151,.208)*smoothstep(.14,.46,abs(local.x)),
+                       vec3(1.,.017,.009)*tailPower,aft);
+        lit+=spill*lampFalloff*lampFalloff;
+        if(uBody.z+uBody.w>0.){
+          // Local reflection of the active lightbar in roof and glazing.
+          vec3 q=vec3(abs(local.x)-.24,local.y-1.647,local.z-(.208*uBody.x-.267));
+          float hot=max(0.,1.-dot(q,q)*1.76);
+          vec3 lamp=mix(vec3(1.,.035,.04)*uBody.w,vec3(.025,.25,1.)*uBody.z,
+                        smoothstep(-.24,.24,local.x));
+          lit+=lamp*hot*hot*.81;
+        }
+      }
       // Tail and running lights colour adjacent bodywork in the model's rest frame.
       float rear=length((local-vec3(0,.923,-1.006))*vec3(.44,1.,1.));
       lit+=uBike*vec3(.93,.018,.002)*.47*exp(-rear*24.);
@@ -172,7 +213,7 @@ function makeCigaleRender() {
     const loc=name=>gl.getUniformLocation(p,name);
     return {p,models:new Map(),bytes:0,shadow:harbour?null:shadow(gl),vp:loc('uVP'),joint:loc('uJoint[0]'),
       paint:loc('uPaint'),bike:loc('uBike'),arm:loc('uArm'),eye:loc('uEye'),lamp:loc('uLamp'),
-      climate:loc('uClimate'),road:loc('uRoad'),fog:loc('uFog'),light:loc('uLight')};
+      climate:loc('uClimate'),road:loc('uRoad'),body:loc('uBody'),fog:loc('uFog'),light:loc('uLight')};
   }
   // An inspection needs bounds before the first frame. Hand off that exact
   // mesh to the next upload rather than rebuilding the same vertex stream.
@@ -247,8 +288,14 @@ function makeCigaleRender() {
       if(paint?.length===3&&typeof paint[0]==='number')gl.uniform3fv(ctx.paint,paint);
       else gl.uniform3f(ctx.paint,-1,-1,-1);
       gl.uniform4f(ctx.climate,day,weather.fog,weather.rain||0,item.ridden?1:0);
-      const motion=item.motion;
+      const motion=model.road&&item.motion;
       gl.uniform4f(ctx.road,motion?1:0,motion?.brake?1:0,motion?.reverse?1:0,motion?.turn||0);
+      const active=motion?.alert===true&&model.stats.kind==='patrol';
+      // The phase is shared with the two world-space flares in Escale.
+      // Never use wall time; pause and motion reduction also apply to glass.
+      const wave=active&&!still?.5*Math.cos((item.preview?.time||0)*6.28):0;
+      gl.uniform4f(ctx.body,motion?model.spec.length*.5:0,motion?2*model.spec.wheelRadius+.165:0,
+        active?.5+wave:0,active?.5-wave:0);
       gl.uniformMatrix4fv(ctx.joint,false,matrices);
     }
     for(const frame of frames){

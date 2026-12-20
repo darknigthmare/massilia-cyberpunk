@@ -12,7 +12,7 @@ function createEscalePatrol(world,cars,obscured){
     const range=forward>.42*d?48:forward<-.55*d?28:12;
     if(d>range||world.swept(unit.x,unit.z,player.x,player.z,.12)||
        obscured?.(unit,player))return null;
-    return {x:player.x,z:player.z,range:d,forward};
+    return {x:player.x,z:player.z,heading:player.heading,speed:player.speed,range:d,forward};
   }
   function finish(result){
     if(result==='cleared')state.checks++;else state.lost++;
@@ -58,15 +58,16 @@ function createEscalePatrol(world,cars,obscured){
     state.phase=state.during>0?'checking':'request';
     if(state.during>=3-1e-8)return finish('cleared');
   }
-  // The driver receives only a speed ceiling for its current lane. When
-  // sight is lost, the aim point stays fixed in world coordinates.
-  function speedLimit(){
+  // The driver can project only the last sighting onto a side street.
+  // Search never uses the hidden player's current coordinates.
+  const sighting=()=>fix&&state.mode!=='hold'?{...fix}:null;
+  function speedLimit(along){
     if(!fix||!unit||state.phase==='idle')return Infinity;
     if(state.mode==='hold')return 0;
-    const gap=(fix.x-unit.x)*Math.sin(unit.heading)+(fix.z-unit.z)*Math.cos(unit.heading);
+    const gap=along??((fix.x-unit.x)*Math.sin(unit.heading)+(fix.z-unit.z)*Math.cos(unit.heading));
     const searching=state.mode==='search';
     const room=Math.max(0,gap-(searching?1.5:6));
     return Math.min(searching?6:15.3,Math.sqrt(10*room),1.25*room);
   }
-  return {state,step,unit,speedLimit};
+  return {state,step,unit,speedLimit,sighting};
 }

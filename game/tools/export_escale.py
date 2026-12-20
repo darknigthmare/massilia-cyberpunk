@@ -76,13 +76,17 @@ body nav#boot button:is(#escale-open78,#cigale-preview){position:static;min-heig
 <section id="guide" aria-label="Guide de jeu et crédits">
 <div><h2>Sur la route</h2>
 <p><b>ZQSD, WASD ou flèches</b> pour avancer et tourner. Accélérez avec <b>Maj</b> et freinez avec <b>Espace</b>.</p>
-<p>Faites glisser la vue pour regarder autour de vous. À l’arrêt, appuyez sur <b>V</b> pour changer de véhicule.</p></div>
+<p>Faites glisser la vue pour regarder autour de vous. À l’arrêt, appuyez sur <b>V</b> pour changer de véhicule. Maintenez <b>C</b> en roulant pour regarder derrière vous.</p>
+<p>À pied ou au volant, une patrouille peut vous suivre dans une rue adjacente après un signalement en véhicule.</p></div>
 <div><h2>Votre livraison</h2>
 <p>À l’arrêt, appuyez sur <b>E</b> pour prendre le colis. Franchissez les repères dans l’ordre et arrêtez-vous à l’arrivée pour le remettre avec <b>E</b>.</p>
 <p>À l’approche d’un feu, ralentissez et arrêtez-vous avant le trait blanc au rouge. Si une patrouille demande un contrôle, restez à l’arrêt trois secondes. <b>Son</b> active le moteur et les alertes.</p>
 <p><b>H</b> pour saluer ou klaxonner. <b>Échap</b> ou <b>M</b> pour ouvrir la carte, le choix de commune et les repères personnels. <b>R</b> relance le parcours. Vos meilleurs temps restent sur cet appareil si le stockage est disponible.</p></div>
+<div><h2>Radio libre et balises</h2>
+<p>En livraison, approchez deux passants violets et recueillez leurs témoignages à l’arrêt avec <b>F</b>. Après remise du colis, leurs deux répliques se relisent sur la carte de la commune.</p>
+<p>Dans <b>M → Balise à pied</b>, choisissez <b>Agrandir la station S</b> pour distinguer votre point de relevé du lieu OSM. À l’arrêt, utilisez <b>E</b> en S puis au dépôt B.</p></div>
 <details open><summary>Carte et crédits</summary>
-<p>Les missions sont fictives. Relief de surface échantillonné à 100 m, hauteurs partielles et décors interprétés.</p>
+<p>Les missions sont fictives. Relief de surface échantillonné à 100 m, hauteurs partielles et décors interprétés. Le profil de livraison indique le sol IGN RGE ALTI sous le trajet. Un pont peut être au-dessus de ce terrain.</p>
 <p>© <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>.
 Extrait Geofabrik du 19 décembre 2026. Base dérivée sous <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
 <p>Hauteurs du bâti issues de la BDNB Open 2026-02.b du CSTB et de la BD TOPO IGN v3.5 des 15 décembre 2025 et 15 septembre 2026.

@@ -147,6 +147,25 @@ async function scenario(t){
     assert.deepEqual(storage,before);
     return {end,scores};
   });
+  await t.step('radio-archive-by-commune',async()=>{
+    const control=name=>page.locator('#escale78 [data-es="'+name+'"]');
+    const scores=await t.storage();
+    await page.evaluate(()=>radioTest.press('KeyM'));
+    assert(await control('archive').isVisible());
+    await control('archive').locator('summary').click();
+    assert.match(await control('first').innerText(),/Saint-Jacques/);
+    assert.match(await control('second').innerText(),/sur cylindre/);
+    await t.shot('archive');
+    await control('town').selectOption('13001');
+    assert(await control('archive').isHidden());
+    assert.equal(await control('first').textContent(),'');
+    assert.equal(await control('second').textContent(),'');
+    await control('town').selectOption('13055');
+    assert(await control('archive').isVisible());
+    assert(await control('first').isHidden());
+    assert.deepEqual(await t.storage(),scores);
+    return {archive:'13055',unvisited:'13001'};
+  });
 }
 run({scope:'escale-voices',script:__filename,scenario,
   instrumentation:['Escale-only frame clock, keyboard events and read-only snapshots. The 3D canvas is hidden during transit.'],

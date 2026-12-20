@@ -206,8 +206,8 @@ test('the trike and four motorcycles match the catalogue axles and rolling radii
 function loadRig(){
   const html=readFileSync(join(game,'SOMA_MASSILIA_URBAIN_v0_77.html'),'utf8');
   const shared=html.slice(html.indexOf('const M4={'),html.indexOf('class Geo{'));
-  const api=vm.createContext({VEHICLE_SPECS:specs});
-  vm.runInContext([shared,...['cigale-mesh','cigale-pose','rade-road','rade-marine','rade-arsenal','rade-models'].map(read)].join('\n'),api);
+  const api=vm.createContext({VEHICLE_SPECS:specs,performance});
+  vm.runInContext([shared,...['cigale-mesh','cigale-pose','rade-road','rade-marine','rade-arsenal','rade-models','cigale-render'].map(read)].join('\n'),api);
   return {...api,pose:api.makeCigalePose()};
 }
 
@@ -250,6 +250,7 @@ test('six Escale car bodies keep a contiguous opaque cabin and distance range',(
   const rig=loadRig();
   for(const kind of ['micro','hatch','coupe','patrol','taxi','sedan']){
     const m=rig.makeRadeModel(kind,false);
+    assert(m.stats.bytes<2*1024*1024&&m.stats.triangles<=10300,kind+' mesh budget');
     assert(0<m.cabin&&m.cabin<m.near&&m.near<m.opaque,kind);
     assert.equal((m.cabin%3)+(m.near%3),0);
     const tags=new Set();
@@ -259,7 +260,49 @@ test('six Escale car bodies keep a contiguous opaque cabin and distance range',(
       if(i>=m.near)tags.add(m.data[offset+15]);
     }
     for(const circuit of [-1,-2,-3])assert(tags.has(circuit),kind+' missing light circuit');
+    for(const circuit of [-4,-5]){
+      assert.equal(tags.has(circuit),kind==='patrol');
+      if(kind!=='patrol')continue;
+      const positions=new Set();
+      for(let i=0;i<m.count;i++){
+        const k=16*i;
+        if(m.data[k+15]!==circuit)continue;
+        assert(i>=m.near&&i<m.opaque,'response light must survive distance culling');
+        assert.equal(Math.sign(m.data[k]),circuit===-4?1:-1);
+        positions.add(m.data[k+1]>1.56?'roof':m.data[k+2]>0?'front':'rear');
+      }
+      assert.deepEqual(positions,new Set(['roof','front','rear']));
+    }
   }
+});
+
+test('patrol lights alternate on simulation time and reset for every shared material draw',()=>{
+  const rig=loadRig().makeCigaleRender(),sent=[];
+  // Capture the exact values crossing the GL boundary. Both opaque and
+  // glazed passes must see the same instant, even for successive vehicles.
+  const gl=new Proxy({
+    isContextLost:()=>false,getShaderParameter:()=>true,getProgramParameter:()=>true,
+    getUniformLocation:(p,name)=>name,uniform4f:(name,x,y,blue,red)=>{
+      if(name==='uBody')sent.push([blue,red]);
+    }
+  },{get(t,key){return key in t?t[key]:()=>({});}});
+  const car=(kind,time,alert)=>({v:{kind,x:0,z:0},preview:{time,rotation:0,wind:0,spring:0},
+    motion:alert===undefined?undefined:{alert,occupied:true,pitch:0,roll:0}});
+  function draw(items,still=false){
+    rig.draw(gl,new Float32Array(16),[0,2,4],items,{fog:0,fogColor:[0,0,0]},18,still);
+    const body=sent.splice(0,items.length);
+    assert.deepEqual(sent.splice(0),body);
+    return body;
+  }
+  const wave=car('patrol',0,true);
+  const first=draw([wave,car('patrol',0,false),car('taxi',0,true),car('patrol',0)]);
+  assert.deepEqual(first,[[1,0],[0,0],[0,0],[0,0]]);
+  assert.deepEqual(draw([wave]),[first[0]]);
+  const [[blue,red]]=draw([car('patrol',.5,true)]);
+  assert(blue<.001&&red>.999);
+  assert.deepEqual(draw([wave,car('patrol',.5,true)],true),[[.5,.5],[.5,.5]]);
+  assert.deepEqual(draw([car('patrol',1,false)]),[[0,0]]);
+  rig.dispose(gl);
 });
 
 test('the airborne transform banks, animates rotors and respects reduced motion',()=>{

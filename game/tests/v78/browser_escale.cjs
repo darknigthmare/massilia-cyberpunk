@@ -165,6 +165,16 @@ async function scenario(t){
     assert.match(await control('span').textContent(),/aller-retour/);
     assert(await control('profile').isHidden());
     await t.shot('balise-plan');
+    const frozen=await read();
+    await control('zoom').click();
+    assert(await control('station').isVisible());
+    assert(await control('map').isHidden());
+    assert.match(await control('detail').textContent(),/6,30 m du repère OSM/);
+    await t.shot('balise-detail');
+    await control('zoom').click();
+    assert(await control('station').isHidden());
+    assert(await control('map').isVisible());
+    assert.deepEqual((await read()).player,frozen.player);
     await control('depart').click();
     await page.waitForFunction(()=>{
       const s=MassiliaEscale78.snapshot();
