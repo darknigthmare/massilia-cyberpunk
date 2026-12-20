@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path');
 const game=path.join(__dirname,'../..');
 const source=fs.readFileSync(path.join(game,'src/v78/escale-render.js'),'utf8');
 const specs={streetBike:{width:.78,wheelbase:1.46},coupe:{width:1.86,wheelbase:2.6},
+  patrol:{width:1.88,wheelbase:2.7,wheelRadius:.34,length:4.22},
   taxi:{width:1.84,wheelbase:2.7,wheelRadius:.34,length:4.22}};
 
 // Record the WebGL commands at the interface to the native rig. Compilation
@@ -53,13 +54,13 @@ function fixture(){
   const pass=key=>(g,model,terrain)=>{
     assert.equal(g,gl);assert.equal(model,rig);assert.equal(terrain,world);
     const token=allocate();
-    return {draw(vp,eye,values){
+    return {draw(vp,eye,values=[]){
       passes.push(key);assert(!stencil);
       return {count:values.length,triangles:values.length*2};
     },dispose(){release(token);}};
   };
-  const create=Function('M4','VEHICLE_SPECS','createEscalePeople','createEscaleScenery',
-    source+'\nreturn createEscaleRender;')(M4,specs,pass('walk'),pass('props'));
+  const create=Function('M4','VEHICLE_SPECS','createEscalePeople','createEscaleScenery','createEscaleBeacons',
+    source+'\nreturn createEscaleRender;')(M4,specs,pass('walk'),pass('props'),pass('lights'));
   return {renderer:create(canvas,world,rig),resources,handlers,items,passes,draws,
     get dynamic(){return dynamic;}};
 }
@@ -71,7 +72,7 @@ test('Escale carries local traffic, objects and pedestrians in all three views',
   for(const kind of ['foot','coupe','streetBike']){
     const s=f.renderer.draw({...player,kind},view);
     assert.deepEqual([s.traffic,s.props,s.pedestrians],[1,1,2]);
-    assert.deepEqual(f.passes.splice(0),['props','walk']);
+    assert.deepEqual(f.passes.splice(0),['props','lights','walk']);
     const [ambient,mount]=f.items.pop();
     assert.equal(!!mount,kind!=='foot');
     assert.equal(ambient.v.kind,'taxi');assert.equal(ambient.ridden,false);
@@ -100,4 +101,17 @@ test('brake strip and rear spill only light up during braking',()=>{
     assert.equal(spill.includes(1),braking);
   }
   f.renderer.dispose();
+});
+
+test('signal and ground passes use the current patrol, contacts and street furniture',()=>{
+  const f=fixture(),unit={...car,...specs.patrol,kind:'patrol'};
+  const view={people:[{x:60120,z:45134}],cars:[unit],lights:[{}]};
+  for(const control of [null,unit,null]){
+    const s=f.renderer.draw(player,{...view,control});
+    assert.equal(s.signals,1);
+    const marks=f.dynamic.filter((_,i)=>i%8===3);
+    assert(marks.includes(13));
+    assert.equal(marks.includes(14),!!control);
+  }
+  f.renderer.dispose();assert.equal(f.resources.size,0);
 });

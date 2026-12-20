@@ -1,6 +1,6 @@
 // Static survey preview, drawn only on pause and on a change of destination.
 // North is up. Real landmarks are cartographic references, never waypoints.
-function drawEscaleChart(canvas,world,route,player,pin=null){
+function drawEscaleChart(canvas,world,route,player,pin=null,lights=null){
   const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const {points,places}=route;
   const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
@@ -9,7 +9,9 @@ function drawEscaleChart(canvas,world,route,player,pin=null){
   const scale=Math.min((w-88)/(Math.max(...xs)-Math.min(...xs)+140),
                        (h-100)/(Math.max(...zs)-Math.min(...zs)+150));
   const map=(u,v)=>[w/2+(u-x)*scale,h/2+(v-z)*scale];
-  const tiles=world.tiles(x,z,Math.max(w,h)*.5/scale+48);
+  // The regional index permits 16 × 16 local tiles. Keep the route and
+  // distant pin visible even when the outer map margin is beyond this area.
+  const tiles=world.tiles(x,z,Math.min(1499,Math.max(w,h)*.5/scale+48));
   c.fillStyle='#061823';c.fillRect(0,0,w,h);
   c.beginPath();c.strokeStyle='#122f40';c.lineWidth=1;
   for(let i=0;i<w;i+=50){c.moveTo(i,0);c.lineTo(i,h);}
@@ -34,6 +36,16 @@ function drawEscaleChart(canvas,world,route,player,pin=null){
   function dot(a,b,r,color){
     c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fillStyle=color;c.fill();
     c.strokeStyle='#071828';c.lineWidth=3;c.stroke();
+  }
+  // Only draw the stop bars relevant to the courier's direction.
+  // Source signal nodes from neighbouring roads are not driving orders.
+  for(const line of lights?.stops||[]){
+    const [u,v]=map(line.x,line.z);
+    const dx=line.fz*15,dz=-line.fx*15;
+    c.beginPath();c.moveTo(u-dx,v-dz);c.lineTo(u+dx,v+dz);
+    c.strokeStyle='#021729';c.lineWidth=12;c.stroke();
+    c.strokeStyle='#ffe9a4';c.lineWidth=6;c.stroke();
+    labels.push([u-18,v-18,u+18,v+18]);
   }
   for(const [letter,p,color] of [['A',points[0],'#74f3dc'],['B',points[points.length-1],'#ffbd67']]){
     const [u,v]=map(...p);

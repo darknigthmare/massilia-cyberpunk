@@ -57,3 +57,16 @@ vers le sud. La sélection porte sur la commune du parcours et ses abords
 à 80 m pour le mobilier et la végétation, à 200 m pour les lieux nommés.
 Les demi-largeurs de chaussée correspondent aux classes de la simulation.
 Les modèles, personnages, mouvements, plaques et contrats sont fictifs.
+
+Escale, complément de signalisation et repères
+Le générateur lit le même extrait PACA, avec scripts/escale_signal_tags.py
+pour les feux. La première valeur de signals[id] indique si la voie OSM du
+contrat contient ce nœud. Sur la voie retenue, 1 désigne le sens de parcours
+et -1 le sens opposé. Sur les autres voies le sens est interprété selon la
+géométrie voisine. Zéro indique une direction absente ou non exploitable.
+Les lignes d’arrêt, phases, durées et potences ne sont pas des données OSM.
+Pour les communes dépourvues de lieu nommé dans la première sélection,
+jusqu’à trois repères publics distincts à 1 200 m ou moins du tracé sont
+retenus à l’intérieur de la commune. La liste des codes concernés figure
+dans source.supplementaryTowns. Les 87 ajouts et les 64 références des
+signaux relèvent de la même base dérivée ODbL 1.0.

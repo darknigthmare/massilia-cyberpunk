@@ -88,6 +88,20 @@ function createEscaleRender(canvas,world,rig) {
     const vec3 sky=vec3(.416,.617,.705);
     const vec3 teal=vec3(.22,.985,.915);
     const vec3 honey=vec3(1.,.638,.292);
+    // Staggered limestone. Keep mortar and chamfer in the same footprint
+    // as the individual slab's colour. Let sub-pixel joints average away.
+    vec3 paving(vec2 uv,vec2 aa,vec2 grit){
+      uv.x+=.5*mod(floor(uv.y),2.);
+      vec2 p=fract(uv)-.5;
+      float id=hash(floor(uv));
+      vec2 q=abs(p);
+      float joint=max(band(q.x-.5,.011,aa.x),band(q.y-.5,.016,aa.y));
+      float bevel=band(p.x+.464,.013,aa.x)+band(p.y+.455,.019,aa.y);
+      float relief=(1.-smoothstep(.056,.41,max(aa.x,aa.y)));
+      vec3 stone=mix(vec3(.348,.375,.401),vec3(.53,.48,.399),.29+.48*id);
+      return stone*(.812+.176*grit.x+.14*grit.y+
+                    relief*(.149*bevel-.433*joint+.098*(id-.5)));
+    }
     // Flat footprints are not changed by the simulated recesses, shutters,
     // transoms, lights, shopfronts and limestone string courses below.
     vec3 facade(vec3 ray,vec3 n,float shade,float dist,vec2 grit){
@@ -99,15 +113,18 @@ function createEscaleRender(canvas,world,rig) {
       if(seed<.19)lime=mix(vec3(.418,.54,.572),vec3(.685,.7,.664),seed*4.);
       if(seed>.78)lime=mix(vec3(.72,.404,.337),vec3(.784,.657,.539),id*.34);
       vec3 wood=seed<.57?vec3(.112,.301,.309):vec3(.221,.194,.233);
-      float shop=step(.49,seed)*(1.-step(1.,story));
+      float shop=step(.49,seed)*(1.-step(1.,abs(story)));
       vec3 wall=lime*(.938+.103*grit.y+.052*(grit.x-.5));
       if(story<1.){
         vec2 mortar=st*vec2(4.,8.);
         mortar.x+=mod(floor(mortar.y),2.)*.5;
-        float joints=max(band(fract(mortar.x)-.5,.015,aa.x*4.),
-                         band(fract(mortar.y)-.5,.023,aa.y*8.));
+        vec2 groove=abs(fract(mortar)-.5);
+        float joints=max(band(groove.x-.5,.015,aa.x*4.),
+                         band(groove.y-.5,.023,aa.y*8.));
         wall=mix(wall,vec3(.61,.577,.536),.54);
-        wall*=.988-.117*joints-.182*(1.-smoothstep(.03,.24,st.y));
+        wall*=.952+.068*hash(floor(mortar)+seed)-.21*joints;
+        wall*=1.-.33*(1.-smoothstep(.02,.24,st.y));
+        wall+=.082*band(st.y-.108,.007,aa.y);
       }
       float course=band(p.y-.412,.016,aa.y);
       wall*=1.-.265*band(p.y-.378,.021,aa.y);
@@ -122,40 +139,62 @@ function createEscaleRender(canvas,world,rig) {
       if(shop<.5&&door<.5){
         float shutter=panel(vec2(abs(p.x)-.302*open,p.y),vec2(mix(.19,.084,open),.244),aa);
         float slat=band(fract(p.y*35.)-.5,.199,aa.y*35.);
-        vec3 leaf=wood*(.79+.244*slat+.14*id);
+        vec3 leaf=wood*(.677+.4*slat+.18*id);
+        float stile=abs(abs(p.x)-.302*open);
+        leaf+=.091*band(stile-mix(.17,.067,open),.009,aa.x);
+        leaf*=1.-.58*band(abs(p.y)-.171,.009,aa.y);
         wall*=1.-.291*panel(vec2(abs(p.x+.022)-.302,p.y+.029),vec2(.087,.245),aa);
         wall=mix(wall,leaf,shutter);
         glass*=open;surround*=open;
       }
-      wall=mix(wall,vec3(.833,.763,.672),surround);
+      // The stone frame projects slightly. Its shadow falls down and to
+      // one side, with a deeper reveal below the lintel.
+      float undercut=panel(p+vec2(.021,.036),size+vec2(.041,.045),aa);
+      wall*=1.-.262*undercut;
+      wall=mix(wall,vec3(.857,.788,.691)*(.89+.133*grit.x),surround);
+      wall*=1.-.34*panel(p+vec2(.008,-.006),size+.011,aa)*surround;
       vec3 stone=wall*shade;
       // Sky glints shift with view direction. A still interior has a
       // separate warm light, blinds, recessed side and central mullion.
       vec3 reflection=reflect(ray,n);
       vec3 pane=mix(night,sky,smoothstep(-.26,.65,reflection.y+.22*p.y));
+      // A broken skyline in the glass is an optical approximation. The
+      // direction changes with the camera, the pattern stays in world space.
+      float lateral=dot(reflection.xz,vec2(n.z,-n.x));
+      float skyline=.09+.26*hash(vec2(floor(lateral*11.),floor(seed*97.)));
+      float silhouette=1.-smoothstep(skyline-.025,skyline+.025,reflection.y);
+      pane*=1.-.42*silhouette;
       pane+=vec3(.614,.321,.162)*pow(max(0.,dot(reflection,sun)),14.);
       float lit=step(.665,id);
       vec3 glow=mix(vec3(1.,.685,.376),vec3(.456,.832,.843),step(.924,id));
       float curtains=band(abs(p.x)-size.x*.714,.042,aa.x);
       float blinds=band(fract(p.y*17.)-.5,.24,aa.y*17.)*step(.106,p.y);
       pane=mix(pane,glow*(.86+.175*p.y-.171*curtains-.194*blinds),lit);
+      float grazing=1.-clamp(dot(n,-ray),0.,1.);
+      float awning=band(fract((lateral+.4*reflection.y)*3.2)-.5,.035,.038);
+      pane+=grazing*grazing*(vec3(.091,.161,.188)+.14*teal*awning)*silhouette;
       float frame=max(band(p.x,.011,aa.x),band(p.y-size.y*.422,.012,aa.y));
       frame=max(frame,panel(p,size,aa)-panel(p,size-.018,aa));
       pane=mix(pane,night*.78,frame*.95);
       float recess=smoothstep(-size.x,-size.x+.065,p.x)*(1.-smoothstep(size.y-.065,size.y,p.y));
-      pane*=.82+.18*recess;
+      pane*=.62+.38*recess;
       stone=mix(stone,pane,glass);
       if(shop>.5){
-        vec3 neon=id>.67?vec3(1.,.315,.438):id>.25?teal:honey;
+        vec3 neon=seed>.83?vec3(1.,.315,.438):seed>.62?teal:honey;
         float fascia=panel(p-vec2(0.,.458),vec2(.462,.079),aa);
         stone=mix(stone,night,fascia);
         float bar=band(p.y-.405,.01,aa.y)+.4*band(p.y-.53,.009,aa.y);
         float slots=step(.415,hash(vec2(floor((p.x+.5)*27.),cell.x+seed)));
         stone+=neon*fascia*(bar+.67*slots*band(p.y-.474,.019,aa.y));
         stone+=.202*neon*exp(-abs(p.y-.415)*21.);
+        // Brushed kick plate and a recessed lower edge beneath shop glass.
+        float kick=panel(vec2(p.x,p.y+.277),vec2(.405,.055),aa);
+        stone=mix(stone,vec3(.141,.187,.209)*(.71+.46*grit.y),kick);
+        stone+=.135*band(p.y+.224,.005,aa.y)*glass;
       }
-      float sill=panel(vec2(p.x,p.y+size.y+.025),vec2(size.x+.053,.016),aa);
+      float sill=panel(vec2(p.x,p.y+size.y+.025),vec2(size.x+.053,.016),aa)*(1.-max(shop,door));
       stone+=vec3(.137,.133,.122)*sill;
+      stone*=.59+.41*smoothstep(-.03,.099,st.y);
       return mix(stone,shade*lime*.81,smoothstep(105.,294.,dist)*.55);
     }
     vec3 road(vec3 ray,vec2 grit,float dist){
@@ -165,18 +204,37 @@ function createEscaleRender(canvas,world,rig) {
       float fade=1.-smoothstep(53.,174.,dist);
       float wheel=abs(abs(across-.49*halfWidth)-.738);
       float wear=1.-smoothstep(.02,.31,wheel);
-      vec3 asphalt=mix(vec3(.107,.137,.171),vec3(.211,.23,.265),grit.y);
-      asphalt+=(grit.x-.5)*.084-.018*wear;
-      float sheen=smoothstep(.31,.93,grit.y)*pow(1.-abs(ray.y),3.);
+      vec3 asphalt=mix(vec3(.094,.119,.149),vec3(.191,.211,.242),grit.y);
+      asphalt+=(grit.x-.5)*.139-.027*wear;
+      float damp=smoothstep(.42,.77,grit.y+.14*(grit.x-.5));
+      float sheen=(.119+.65*damp+.11*wear)*pow(1.-abs(ray.y),3.);
       asphalt+=mix(vec3(.086,.126,.177),vec3(.501,.258,.141),
         pow(max(0.,dot(ray.xz,sun.xz)),9.))*sheen;
+      // Streaks in the two wheel tracks catch the cold storefront light.
+      float streak=band(wheel-.082,.012,aa.x)+band(wheel-.194,.016,aa.x);
+      asphalt+=vec3(.039,.099,.131)*sheen*(wear+.67*streak);
+      // A recessed runnel and a slotted drain against the curb.
+      asphalt*=.51+.49*smoothstep(.012,.22,edge);
+      float drain=mod(along,15.2)-3.8;
+      float grate=panel(vec2(edge-.091,drain),vec2(.078,.345),aa);
+      float slot=band(mod(drain,.066)-.033,.017,aa.y)*band(edge-.09,.06,aa.x);
+      asphalt=mix(asphalt,vec3(.236,.247,.259)*(.95-.81*slot),grate*fade);
       float rim=band(edge-.278,.064,aa.x);
       float dash=band(mod(along,5.6)-2.8,1.42,aa.y);
       float axis=halfWidth<3.1?0.:band(across,.059,aa.x)*dash;
-      float pale=max(axis,rim)*(.664+.29*grit.x)*fade;
+      float pale=max(axis,rim)*(.67+.24*grit.x)*smoothstep(.02,.24,grit.x)*fade;
       asphalt=mix(asphalt,mix(foam,honey*.88,step(4.5,halfWidth)*.46),pale);
       float studs=band(edge-.09,.048,aa.x)*band(mod(along,3.8)-1.9,.103,aa.y);
       asphalt+=studs*teal*.512*fade;
+      // Flush cast iron service covers stay in lane coordinates even on
+      // slopes. Suppress the small rings before they become sub-pixel.
+      vec2 lid=vec2(detail.x-.42*halfWidth,mod(along,26.6)-13.3);
+      float r=length(lid),blur=max(aa.x,aa.y);
+      float rimLight=band(r-.296,.011,blur);
+      float ribs=band(mod(r,.051)-.0255,.012,blur);
+      vec3 iron=vec3(.151,.169,.197)*(.86+.33*grit.x-.28*ribs)+.096*rimLight;
+      float cover=(1.-smoothstep(.32-blur,.32+blur,r))*(1.-smoothstep(.032,.19,blur));
+      asphalt=mix(asphalt,iron,cover);
       return asphalt;
     }
     void main(){
@@ -185,7 +243,11 @@ function createEscaleRender(canvas,world,rig) {
       vec3 n=normalize(cross(dFdx(rel),dFdy(rel)));
       vec2 world=rel.xz+eye.xz;
       vec2 uv=kind==2.?detail.xy*3.:world;
-      vec2 grit=vec2(texture(grain,uv*.296).r,texture(grain,uv*.0053).g);
+      // Mid-scale aggregates survive projection better than sub-centimetre
+      // noise. Reuse both channels of the two mipmapped samples.
+      vec2 chips=texture(grain,uv*.079).rg;
+      vec2 mottling=texture(grain,uv*.0053).rg;
+      vec2 grit=vec2(chips.r,.74*mottling.g+.26*chips.g);
       float direct=max(0.,dot(n,sun));
       float shade=.549+.394*direct+.111*n.y;
       vec3 c;
@@ -194,9 +256,13 @@ function createEscaleRender(canvas,world,rig) {
       else if(kind==0.){
         float h=rel.y+eye.y;
         float urban=smoothstep(.008,.292,detail.x);
-        vec3 soil=mix(vec3(.177,.272,.219),vec3(.459,.421,.314),grit.y);
-        soil=mix(soil,vec3(.344,.358,.373),urban);
-        c=soil*(.798+.241*grit.x+.169*grit.y+.122*direct);
+        vec3 soil=mix(vec3(.189,.266,.181),vec3(.506,.417,.289),grit.y);
+        soil*=.682+.369*grit.x+.124*grit.y+.176*mottling.x;
+        // Continue the pavement across dense blocks. The density grid is
+        // a material cue, not a land-use or pedestrian access survey.
+        vec2 slabs=world*vec2(1.038,1.56);
+        vec3 plaza=paving(slabs,max(vec2(.001),fwidth(slabs)*.53),grit);
+        c=mix(soil,plaza*.881,urban)*(.945+.183*direct);
         if(h<.5&&detail.x<.015){
           c=mix(vec3(.063,.197,.263),haze(ray)*.73,
                 smoothstep(.5,.98,1.-abs(ray.y))*(.47+.462*grit.y));
@@ -208,12 +274,17 @@ function createEscaleRender(canvas,world,rig) {
         c=mix(vec3(.591,.329,.262),vec3(.737,.491,.322),detail.z);
         c*=.886+.08*roll-.156*seam+.088*grit.y;
       }else if(kind==4.){
-        vec2 p=world*vec2(1.47,2.4),aa=fwidth(p)*.49;
-        p.x+=.5*mod(floor(p.y),2.);
-        float joint=max(band(fract(p.x)-.5,.009,aa.x),band(fract(p.y)-.5,.016,aa.y));
         float lip=abs(detail.x)-detail.z;
-        c=vec3(.417,.421,.419)*(.845+.134*grit.x+.091*grit.y-.29*joint);
-        c=mix(c,foam*.811,band(lip-.081,.079,.016));
+        vec2 p=vec2(detail.y*1.52,(lip-.173)*3.);
+        vec2 aa=max(vec2(.001),fwidth(p)*.51);
+        c=paving(p,aa,grit);
+        float cut=band(fract(detail.y*1.13)-.5,.009,aa.x);
+        float top=band(lip-.083,.083,aa.y/3.);
+        vec3 curb=vec3(.654,.643,.603)*(.914+.133*grit.x-.42*cut);
+        c=mix(c,curb,top);
+        c*=.53+.47*smoothstep(.012,.049,lip);
+        c*=1.-.33*band(lip-.171,.009,aa.y/3.);
+        c*=1.-.227*smoothstep(.858,1.18,lip);
       }else if(kind==5.)c=vec3(.839,.767,.661)*shade;
       else if(kind==6.)c=vec3(.117,.162,.204)*(.86+.55*direct);
       else c=mix(honey,teal,detail.z)*1.24;
@@ -246,7 +317,21 @@ function createEscaleRender(canvas,world,rig) {
     void main(){
       vec3 cyan=vec3(.183,1.,.888);
       float dist=length(rel);
-      if(kind==11.){
+      if(kind==13.){
+        // A tight footprint and a softer lateral penumbra on the pavement.
+        vec2 p=detail.xy;
+        float contact=exp(-6.*dot(p,p));
+        vec2 offset=(p-vec2(.31,0.))*vec2(.72,1.34);
+        float penumbra=1.-smoothstep(.0,.48,dot(offset,offset));
+        pixel=vec4(.023,.037,.06,(.58*contact+.26*penumbra)*detail.z);
+      }else if(kind==14.){
+        vec2 p=detail.xy;
+        float side=detail.z;
+        float brightness=.66+.3*cos(t*6.28+side*3.141593);
+        vec3 hue=mix(vec3(.026,.38,1.),vec3(1.,.04,.08),side);
+        float r=dot(p,p);
+        pixel=vec4(hue+vec3(.62)*exp(-r*32.),brightness*exp(-r*4.8));
+      }else if(kind==11.){
         // Extra intensity on the physical brake strip while stopping.
         vec2 uv=abs(detail.xy);
         float glow=exp(-uv.y*3.)*(1.-smoothstep(.48,1.,uv.x));
@@ -295,7 +380,7 @@ function createEscaleRender(canvas,world,rig) {
       }
     }`;
 
-  let people,scenery,city,sky,nav,grain,path,disposed=false,cachedBytes=0;
+  let people,scenery,beacons,city,sky,nav,grain,path,disposed=false,cachedBytes=0;
   const cache=new Map();
   function material(vs,fs,uniforms){
     const p=rig.program(gl,vs,fs);
@@ -324,6 +409,7 @@ function createEscaleRender(canvas,world,rig) {
     path=storage();
     people=createEscalePeople(gl,rig,world);
     scenery=createEscaleScenery(gl,rig,world);
+    beacons=createEscaleBeacons(gl,rig,world);
     // Two stable bands of grit, mipmapped in hardware. No network imagery.
     const noise=new Uint8Array(256*256*2);
     let seed=137;
@@ -618,6 +704,39 @@ function createEscaleRender(canvas,world,rig) {
     const preview={rotation:car.rotation,time:player.time,wind:Math.min(1,Math.abs(car.speed)/16),spring:0};
     return {v,ground,ridden,headlight:true,preview};
   }
+  function contacts(out,view,eye){
+    // Share the guidance pass. Each quad follows the same relief splits as
+    // the ground and is depth-tested, including against the pedestrians.
+    function shade(x,z,r,alpha){
+      const on=(u,v)=>[x+r*(.876*u+.48*v),z+r*(-.48*u+.876*v),u,v];
+      drape(out,[on(-1,-1),on(1,-1),on(1,1),on(-1,1)],13,.041,alpha,0);
+    }
+    for(const p of view.people||[]){
+      const d=Math.hypot(p.x-eye[0],p.z-eye[2]);
+      if(d<48)shade(p.x,p.z,.67,clamp((48-d)/16,0,1));
+    }
+    for(const [type,x,z] of view.objects?.items||[]){
+      const d=Math.hypot(x-eye[0],z-eye[2]);
+      if(d>=50)continue;
+      const a=clamp((50-d)/20,0,1);
+      if(type==='tree')shade(x,z,2.7,a*.58);
+      shade(x,z,type==='bench'?1.1:.51,a*.86);
+    }
+  }
+  function policeLight(out,car,ground,yaw){
+    // The light bar of buildRadeRoad's patrol sedan sits 8.7 cm over
+    // its 1.56 m roof. Depth testing occludes flares behind buildings.
+    const {up,right,forward}=ground;
+    for(const side of [0,1]){
+      const x=(side?-1:1)*(car.width*.455-.058)*.833*1.467*.248;
+      const z=car.length*.104-.267;
+      const axis=k=>x*right[k]+1.647*up[k]+z*forward[k];
+      const p=(u,v)=>[car.x+axis(0)+u*.82*Math.cos(yaw),car.y+.034+axis(1)+v*.42,
+        car.z+axis(2)-u*.82*Math.sin(yaw),14,u,v,side,0];
+      const a=p(-1,-1),b=p(1,-1),c=p(1,1),d=p(-1,1);
+      out.push(...a,...b,...c,...a,...c,...d);
+    }
+  }
   function lights(out,car,ground){
     const spec=VEHICLE_SPECS[car.kind];
     const sin=Math.sin(car.heading),cos=Math.cos(car.heading);
@@ -705,9 +824,11 @@ function createEscaleRender(canvas,world,rig) {
     gl.uniform2f(sky.lens,proj[0],proj[5]);
     gl.depthFunc(gl.LEQUAL);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LESS);
     const props=scenery.draw(vp,eye,view.objects||[],state);
+    const signals=beacons.draw(vp,eye,view.lights,state,view.people,view.objects,view.cars);
     const crowd=people.draw(vp,eye,view.people||[],state.time,view.still);
-    triangles+=props.triangles+crowd.triangles;
+    triangles+=props.triangles+crowd.triangles+signals.triangles;
     const trail=[],instances=[];
+    contacts(trail,view,eye);
     let traffic=0;
     for(const car of view.cars||[]){
       if(traffic===3)break;
@@ -716,6 +837,7 @@ function createEscaleRender(canvas,world,rig) {
       const item=vehicleFrame(car,state,false);
       instances.push(item);traffic++;
       lights(trail,car,item.ground);
+      if(view.control===car)policeLight(trail,car,item.ground,yaw);
     }
     if(ridden)instances.push(vehicleFrame(state,state,true));
     if(instances.length){
@@ -743,12 +865,12 @@ function createEscaleRender(canvas,world,rig) {
     }
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER,null);
-    return {tiles,triangles,eye,ridden,cachedBytes,traffic,pedestrians:crowd.count,props:props.count,occluded:props.occluded};
+    return {tiles,triangles,eye,ridden,cachedBytes,traffic,pedestrians:crowd.count,props:props.count,signals:signals.count,occluded:props.occluded};
   }
 
   function releaseAll(){
-    people?.dispose();scenery?.dispose();
-    people=scenery=null;
+    people?.dispose();scenery?.dispose();beacons?.dispose();
+    people=scenery=beacons=null;
     rig.dispose(gl);
     for(const item of cache.values())release(item);
     cache.clear();cachedBytes=0;

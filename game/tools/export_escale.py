@@ -79,7 +79,7 @@ body nav#boot button:is(#escale-open78,#cigale-preview){position:static;min-heig
 <p>Faites glisser la vue pour regarder autour de vous. À l’arrêt, appuyez sur <b>V</b> pour changer de véhicule.</p></div>
 <div><h2>Votre livraison</h2>
 <p>À l’arrêt, appuyez sur <b>E</b> pour prendre le colis. Franchissez les repères dans l’ordre et arrêtez-vous à l’arrivée pour le remettre avec <b>E</b>.</p>
-<p>Activez <b>Son</b> pour entendre le moteur, le roulage et les confirmations.</p>
+<p>À l’approche d’un feu, ralentissez et arrêtez-vous avant le trait blanc au rouge. Si une patrouille demande un contrôle, restez à l’arrêt trois secondes. <b>Son</b> active le moteur et les alertes.</p>
 <p><b>H</b> pour saluer ou klaxonner. <b>Échap</b> ou <b>M</b> pour ouvrir la carte, le choix de commune et les repères personnels. <b>R</b> relance le parcours. Vos meilleurs temps restent sur cet appareil si le stockage est disponible.</p></div>
 <details open><summary>Carte et crédits</summary>
 <p>Les missions sont fictives. Relief de surface échantillonné à 100 m, hauteurs partielles et décors interprétés.</p>

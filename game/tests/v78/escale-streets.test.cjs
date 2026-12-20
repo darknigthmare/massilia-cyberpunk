@@ -31,28 +31,55 @@ function range(points,x,z){
   return nearest;
 }
 
-test('the 92 street extracts use the same metre frame and retain distinct, nearby OSM nodes',()=>{
-  assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),source.routesSha256);
+test('the 92 street extracts retain local OSM nodes and bounded municipal landmarks',()=>{
+  const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+  assert.equal(sha(raw),source.routesSha256);
+  const outlines=fs.readFileSync(path.join(game,'data/v69/acquisition/amp-communes-2026-10-25.geojson'));
+  assert.equal(sha(outlines),source.outlinesSha256);
+  assert.equal(info.sources[path.basename(source.url)],source.sha256);
   for(const key of ['crs','west','north'])assert.equal(source[key],info[key]);
   assert.equal(source.roadsSha256,info.roads.sha256);
   assert.deepEqual(Object.keys(towns).sort(),Object.keys(routes).sort());
-  const ids=new Set(),counts={};
-  let names=0;
+  assert.deepEqual([source.objectRange,source.placeRange,source.supplementaryRange,source.supplementaryLimit],
+    [80,200,1200,3]);
+  const ids=new Set(),counts={},extra=new Set(source.supplementaryTowns);
+  assert.equal(extra.size,34);
+  assert.deepEqual([...extra].sort(),source.supplementaryTowns);
+  let local=0,supplementary=0,within200=0;
   for(const [code,{objects,places}] of Object.entries(towns)){
-    const {points}=routes[code];
-    for(const [list,limit] of [[objects,source.objectRange],[places,source.placeRange]]){
+    const {points}=routes[code],extended=extra.has(code);
+    assert(places.length>0,code+' missing a landmark');
+    if(extended){
+      assert(places.length<=source.supplementaryLimit);
+      assert.equal(new Set(places.map(p=>p[0].toLowerCase())).size,places.length);
+      supplementary+=places.length;
+    }else local+=places.length;
+    let previous=0;
+    for(const list of [objects,places]){
       for(const [label,x,z,id] of list){
         assert(Number.isSafeInteger(id)&&id>0&&!ids.has(id));
         ids.add(id);
-        assert(range(points,x,z)<=limit+.08);
-        if(list===places){assert(label.trim());names++;}
-        else counts[label]=(counts[label]||0)+1;
+        const metres=range(points,x,z);
+        if(list===places){
+          assert(label.trim());
+          if(metres<=source.placeRange)within200++;
+          assert(metres<=(extended?source.supplementaryRange:source.placeRange));
+          if(extended)assert(metres>=previous);
+          previous=metres;
+        }else{
+          assert(metres<=source.objectRange+1e-8);
+          counts[label]=(counts[label]||0)+1;
+        }
       }
     }
   }
-  assert.equal(names,358);
+  // The supplemental public feed must leave the fixed 2026-12-19 local
+  // survey unchanged, including labels, IDs and rounded metric coordinates.
+  const original=Object.keys(towns).sort().map(k=>[k,towns[k].objects,extra.has(k)?[]:towns[k].places]);
+  assert.equal(sha(JSON.stringify(original)),'ecb288d9fd716847595a36d7807f7116fe7fff0a1e7509491ae3013d84acf904');
+  assert.deepEqual([local,supplementary,within200],[358,87,367]);
   assert.deepEqual(counts,{tree:448,stop:318,signal:64,bench:64,lamp:35});
-  assert.equal(ids.size,1287);
+  assert.equal(ids.size,1374);
 });
 
 test('street meshes, contact clearance and map preview use the actual delivery route',()=>{

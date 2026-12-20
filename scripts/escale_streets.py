@@ -21,11 +21,18 @@ from shapely import LineString, Point, STRtree, contains_xy, prepare
 from shapely.geometry import shape
 from shapely.ops import transform
 
+if __package__:
+    from .escale_signal_tags import signal_tags
+else:
+    from escale_signal_tags import signal_tags
+
 
 DATA = Path(__file__).resolve().parents[1] / 'game/data/v78'
 HALF = (0, 5.6, 4.6, 3.8, 3.2, 2.4)  # Escale model metres, not surveyed widths.
 OBJECT_RANGE = 80
 PLACE_RANGE = 200
+SUPPLEMENTARY_RANGE = 1200
+SUPPLEMENTARY_LIMIT = 3
 OBJECTS = {
     ('natural', 'tree'): 'tree', ('amenity', 'bench'): 'bench',
     ('highway', 'street_lamp'): 'lamp', ('highway', 'traffic_signals'): 'signal',
@@ -46,6 +53,22 @@ PLACES = {
 }
 
 
+# Keep the short-range feed intact. Only when that feed is empty, prefer
+# landmarks such as squares, libraries and named mountain passes within the
+# same administrative boundary. A location label does not promise road access.
+LANDMARKS = {
+    'amenity': ('townhall', 'marketplace', 'library', 'theatre', 'arts_centre', 'cinema',
+                'community_centre', 'fountain', 'post_office', 'exhibition_centre'),
+    'tourism': ('museum', 'viewpoint', 'gallery', 'information', 'artwork'),
+    'historic': ('castle', 'city_gate', 'monument', 'ruins', 'fort', 'archaeological_site',
+                 'wayside_cross', 'memorial'),
+    'railway': ('station', 'halt'),
+    'leisure': ('park', 'stadium', 'garden'),
+    'place': ('square',),
+    'natural': ('peak', 'saddle'),
+}
+
+
 # Manual label review of the fixed extract: exclude bare personal names
 # and initials even when the node is tagged as a shop or restaurant.
 BARE_NAMES = {331100382, 4732618022, 5173620323, 7749927817, 9507817091,
@@ -55,7 +78,8 @@ PRIVATE_SERVICES = re.compile(r'\b(PMI|protection|enfance|école|famille|soins)\
 
 def scan_nodes(pbf):
     tags = [*OBJECTS, ('public_transport', 'platform'),
-            *((key, value) for key, values in PLACES.items() for value in values)]
+            *((key, value) for group in (PLACES, LANDMARKS)
+              for key, values in group.items() for value in values)]
     nodes = osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.TagFilter(*tags))
     for node in nodes:
         if not node.location.valid():
@@ -71,11 +95,18 @@ def scan_nodes(pbf):
                 fields.get('tram') == 'yes' or fields.get('bus') == 'yes'):
             kind = 'stop'
         if kind is not None:
-            yield node.id, lon, lat, kind, ''
-        elif any(fields.get(k) in values for k, values in PLACES.items()):
-            name = unicodedata.normalize('NFC', ' '.join(fields.get('name', '').split()))
-            if 1 < len(name) <= 68 and all(c.isprintable() and c not in '<>@' for c in name):
-                yield node.id, lon, lat, '', name
+            yield node.id, lon, lat, 'objects', kind
+            continue
+        name = unicodedata.normalize('NFC', ' '.join(fields.get('name', '').split()))
+        if (not 1 < len(name) <= 68 or node.id in BARE_NAMES or PRIVATE_SERVICES.search(name)
+                or any(not c.isprintable() or c in '<>@' for c in name)):
+            continue
+        if any(fields.get(k) in values for k, values in PLACES.items()):
+            yield node.id, lon, lat, 'places', name
+        if fields.get('tourism') == 'information' and fields.get('information') not in ('map', 'guidepost', 'office'):
+            continue
+        if any(fields.get(k) in values for k, values in LANDMARKS.items()):
+            yield node.id, lon, lat, 'supplementary', name
 
 
 def sha(path):
@@ -105,24 +136,43 @@ def along_routes(routes, region, outlines, candidates):
     lines = [LineString(routes[c]['points']) for c in codes]
     index = STRtree(lines)
     seen = set()
-    for osm_id, lon, lat, kind, name in candidates:
-        if not kind and (osm_id in BARE_NAMES or PRIVATE_SERVICES.search(name)):
-            continue
+    ranges = dict(objects=OBJECT_RANGE, places=PLACE_RANGE, supplementary=SUPPLEMENTARY_RANGE)
+    nearby = set()
+    alternatives = collections.defaultdict(list)
+    for osm_id, lon, lat, group, label in candidates:
         east, north = project(lon, lat)
         x, z = round(east - region['west'], 1), round(region['north'] - north, 1)
         if not (0 <= x < (region['width'] - 1) * region['step'] and
                 0 <= z < (region['height'] - 1) * region['step']):
             continue
         point = Point(x, z)
-        radius = OBJECT_RANGE if kind else PLACE_RANGE
+        radius = ranges[group]
         for i in sorted(index.query(point, predicate='dwithin', distance=radius)):
             code = codes[i]
             if not contains_xy(areas[code], region['west'] + x, region['north'] - z):
                 continue
-            if (kind or name, x, z) not in seen:
-                seen.add((kind or name, x, z))
-                yield code, 'objects' if kind else 'places', [kind or name, x, z, osm_id]
+            if (group, label, x, z) not in seen:
+                seen.add((group, label, x, z))
+                row = [label, x, z, osm_id]
+                if group == 'supplementary':
+                    alternatives[code].append((lines[i].distance(point), osm_id, row))
+                else:
+                    if group == 'places':
+                        nearby.add(code)
+                    yield code, group, row
             break
+    for code in codes:
+        if code in nearby:
+            continue
+        # Break ties by OSM ID, and retain just the nearest occurrence of a name.
+        names = set()
+        for _, _, row in sorted(alternatives[code]):
+            key = row[0].casefold()
+            if key not in names:
+                names.add(key)
+                yield code, 'supplementary', row
+                if len(names) == SUPPLEMENTARY_LIMIT:
+                    break
 
 
 def build(pbf, ways, candidates):
@@ -142,18 +192,28 @@ def build(pbf, ways, candidates):
         if tag['avoid'] or tag['name'] != route['name'] or tag['direction'] not in (-1, 0, 1):
             raise ValueError(f'Attributs OSM incohérents pour la voie {way}')
         towns[code] = dict(half=widths[way], oneway=bool(tag['direction']), objects=[], places=[])
+    supplemented = set()
     for code, group, row in along_routes(routes, region, outlines, candidates):
+        if group == 'supplementary':
+            supplemented.add(code)
+            group = 'places'
         towns[code][group].append(row)
-    for town in towns.values():
-        for group in ('objects', 'places'):
-            town[group].sort(key=lambda row: row[3])
+    for code, town in towns.items():
+        town['objects'].sort(key=lambda row: row[3])
+        if code not in supplemented:
+            town['places'].sort(key=lambda row: row[3])
+        if not town['places']:
+            raise ValueError(f'Aucun repère public pour la commune {code}')
+    signal_tags(pbf, towns, routes, tags)
     source = dict(credit='© contributeurs OpenStreetMap',
                   licence='https://opendatacommons.org/licenses/odbl/1-0/',
                   url='https://download.geofabrik.de/europe/france/' + expected[0],
                   sha256=expected[1], routesSha256=sha(routes_path), outlinesSha256=sha(outlines),
                   roadsSha256=region['roads']['sha256'], crs=region['crs'],
                   west=region['west'], north=region['north'], objectRange=OBJECT_RANGE,
-                  placeRange=PLACE_RANGE, osmType='node', halfWidth='model')
+                  placeRange=PLACE_RANGE, supplementaryRange=SUPPLEMENTARY_RANGE,
+                  supplementaryLimit=SUPPLEMENTARY_LIMIT, supplementaryTowns=sorted(supplemented),
+                  osmType='node', halfWidth='model')
     return dict(source=source, towns=towns)
 
 

@@ -4,6 +4,7 @@
 function createEscaleMobility(world,route,kind){
   const [[x,z],[a,b]]=route.points;
   const walkers=createEscaleWalkers(world,route),traffic=createEscaleTraffic(world,route);
+  const lights=createEscaleLights(world,route);
   let nearPeople=false,nearCars=false,contact='';
   function blocked(x,z,r){
     // Spawn and vehicle changes must use the requested body's actual shape.
@@ -36,16 +37,20 @@ function createEscaleMobility(world,route,kind){
       const reach=2.2+18*h;
       nearPeople=walkers.blocked(state.x,state.z,reach);
       nearCars=traffic.blocked(state.x,state.z,reach);
+      const previous={x:state.x,z:state.z,heading:state.heading,kind:state.kind};
       contact='';
       drive.step(h,stopped?{brake:true}:controls);
       if(state.blocked)stopped=contact||state.reason;
       walkers.step(h,state,mission,traffic.cars);
-      traffic.step(h,state,walkers.people);
+      // Both drivers see the same phase. Advance the clock only after
+      // their motion has been assessed, never from a camera/render tick.
+      traffic.step(h,state,walkers.people,lights);
+      lights.step(h,state,previous);
     }
     if(stopped){state.reason=stopped;state.blocked=true;}
     return state;
   }
   const signal=()=>walkers.signal(state)+traffic.signal(state);
   const canTransfer=mission=>state.valid&&walkers.canTransfer(state,mission);
-  return {state,step,setKind:drive.setKind,people:walkers.people,cars:traffic.cars,signal,canTransfer};
+  return {state,step,setKind:drive.setKind,people:walkers.people,cars:traffic.cars,lights,signal,canTransfer};
 }

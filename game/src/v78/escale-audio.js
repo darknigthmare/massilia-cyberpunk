@@ -90,5 +90,14 @@ function createEscaleAudio(){
     }
     previous=v;
   }
-  return {tick,chime,signal,pause:value=>value?ctx.suspend():ctx.resume(),dispose:()=>ctx.close()};
+  function radio(event){
+    if(event==='request'){
+      note(660,740,.18,.4);note(494,440,.17,.48,.33);
+    }else if(event==='red'){
+      note(220,147,.14,.45);
+    }else if(event==='green'){
+      note(659,880,.084,.2);
+    }else if(event==='cleared')note(493,740,.126,.42);
+  }
+  return {tick,chime,signal,radio,pause:value=>value?ctx.suspend():ctx.resume(),dispose:()=>ctx.close()};
 }

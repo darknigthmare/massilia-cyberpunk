@@ -13,7 +13,7 @@ const {towns}=require('../../data/v78/escale-streets.json');
 const modes=['foot','streetBike','coupe'];
 
 const moduleSource=name=>fs.readFileSync(path.join(game,'src/v78/escale-'+name+'.js'),'utf8');
-const source=['world','physics','delivery','walkers','traffic','mobility','scenery'].map(moduleSource).join('\n');
+const source=['world','physics','delivery','walkers','traffic','lights','mobility','scenery'].map(moduleSource).join('\n');
 function catalogue(){
   const data=fs.readFileSync(path.join(game,'SOMA_MASSILIA_URBAIN_v0_77.html'));
   const start=data.indexOf('const VEHICLE_SPECS='),end=data.indexOf(';',start);
@@ -54,8 +54,7 @@ function onEdge(edge,x,z){
 }
 
 function start(code,kind){
-  const {half,oneway}=towns[code];
-  return mobility(world,{...routes[code],half,oneway},kind);
+  return mobility(world,{...routes[code],...towns[code]},kind);
 }
 
 test('92 routes in the AMP survey, 276 valid spawns and clear swept corridors',()=>{
@@ -123,7 +122,8 @@ function drive({code,name},kind) {
     path.push({x,z,fx,fz,length,at:total,limit:0});
     total+=length;
   }
-  let index=0;
+  const waited=new Set();
+  let index=0,stopping=null;
   for(let frame=0;frame<(total/2+20)/dt;frame++){
     // Project on the current leg. At a bend switch as soon as the
     // adjacent projection is nearer. Never skip to a distant crossing.
@@ -164,10 +164,20 @@ function drive({code,name},kind) {
       const gap=lead-car.length/2-(foot?.29:bike?1.09:2.025);
       speed=Math.min(speed,Math.max(0,car.speed+.55*(gap-3-.55*p.speed)));
     }
+    // Use the same light and bumper distance as the HUD. Stop at
+    // amber unless forced to brake too hard, then wait for green.
+    const light=sim.lights.ahead(p);
+    if(light&&(light.phase==='red'||light.phase==='amber'&&
+       (stopping===light.id||light.distance>p.speed**2/(18*p.grip)+.8))){
+      stopping=light.id;
+      speed=Math.min(speed,Math.sqrt(10*Math.max(0,light.distance-1.6)));
+      if(p.speed===0&&light.phase==='red'&&light.distance<12)waited.add(light.id);
+    }else stopping=null;
     const brake=total-at<2||p.speed>speed+.3;
     const gas=p.speed<speed?1:0;
     sim.step(dt,{gas,steer:Math.max(-1,Math.min(1,steer)),boost:true,brake},job);
     mission.step(dt,p);
+    if(sim.lights.violations)assert.fail(label+' crossed red at '+at.toFixed(2)+' m');
     if(p.blocked||!p.onRoad||job.missed)
       assert.fail(label+' at '+at.toFixed(2)+' m, target '+job.index+' '+(p.reason||job.hint));
     if(job.index===last&&job.range<=4&&p.speed===0){
@@ -177,7 +187,7 @@ function drive({code,name},kind) {
       assert(!sim.canTransfer(job),label+' second transfer');
       assert.equal(job.progress,1,label);
       assert(p.travel>=total*.9,label+' distance');
-      return p.travel;
+      return {metres:p.travel,waits:waited.size};
     }
   }
   assert.fail(label+' timed out at '+p.travel.toFixed(2)+' m, target '+job.index);
@@ -187,14 +197,39 @@ const full=process.env.ESCALE_DRIVE==='1';
 test(full?'all 276 deliveries under physical controls':'physical deliveries in all three modes at Marseille',t=>{
   const sample=full?info.anchors:info.anchors.filter(a=>a.code==='13055');
   assert.equal(sample.length,full?92:1);
-  let metres=0;
+  let metres=0,waits=0;
   const failures=[];
   for(const commune of sample)for(const mode of modes){
-    try{metres+=drive(commune,mode);}
+    try{
+      const result=drive(commune,mode);
+      metres+=result.metres;waits+=result.waits;
+    }
     catch(e){failures.push(commune.code+' '+mode+' '+e.message);}
   }
   assert.deepEqual(failures,[]);
+  if(full)assert(waits>0,'no red light stops recorded on any route');
   t.diagnostic(sample.length*modes.length+' deliveries, '+metres.toFixed(1)+' m travelled');
+  t.diagnostic(waits+' red light stops, no violations');
+});
+
+test('a rider who deliberately ignores the first red on avenue de Craponne is recorded once',()=>{
+  const sim=start('13053','streetBike'),p=sim.state;
+  const mission=delivery('Mallemort',routes['13053'].points);
+  mission.interact(p);
+  let light=sim.lights.ahead(p);
+  for(let i=0;i<300&&light&&(light.phase!=='red'||light.remaining<=4);i++){
+    sim.step(.1,{brake:true},mission.state);
+    mission.step(.1,p);
+    light=sim.lights.ahead(p);
+  }
+  assert(light&&light.phase==='red'&&light.remaining>4&&light.distance<20);
+  for(let i=0;i<80&&p.travel<28;i++){
+    sim.step(.05,{gas:1,boost:true},mission.state);
+    mission.step(.05,p);
+    assert(!p.blocked&&p.onRoad);
+  }
+  assert(p.travel>=28&&p.speed>0);
+  assert.equal(sim.lights.violations,1);
 });
 
 test('dynamic contacts stop the actual player body, signal both groups and allow backing away',()=>{
@@ -202,7 +237,7 @@ test('dynamic contacts stop the actual player body, signal both groups and allow
   // forced to walk into a player's path merely to make a test predictable.
   const flat={road:()=>true,inside:()=>true,height:()=>0,blocked:()=>false,swept:()=>false};
   const factory=Function('createEscaleWalkers','createEscaleTraffic',
-    '"use strict";'+moduleSource('physics')+'\n'+moduleSource('mobility')+';return createEscaleMobility;');
+    '"use strict";'+moduleSource('physics')+'\n'+moduleSource('lights')+'\n'+moduleSource('mobility')+';return createEscaleMobility;');
   for(const reason of ['pedestrian','vehicle']){
     const actor={x:0,z:6},mission={phase:'ready'};
     let hits=0,moved=0;
@@ -223,7 +258,7 @@ test('dynamic contacts stop the actual player body, signal both groups and allow
       };
     }
     const make=factory(()=>group('pedestrian'),()=>group('vehicle'));
-    const sim=make(flat,{points:[[0,0],[0,30]]},'streetBike');
+    const sim=make(flat,{points:[[0,0],[0,30]],objects:[]},'streetBike');
     assert(sim.canTransfer(mission));
     assert.equal(sim.signal(),3);
     const p=sim.state;

@@ -31,6 +31,9 @@ async function scenario(t){
     const s=await read();
     assert.equal(s.code,'13055');
     assert.equal(s.osmWay,6311875);
+    assert.equal(s.junctions.signals,3);
+    assert.equal(s.junctions.stops,1);
+    assert.equal(s.junctions.patrol.phase,'idle');
     assert.equal(s.player.kind,'streetBike');
     assert(s.scene.ridden&&s.scene.triangles>30000&&s.scene.tiles>0);
     assert(s.scene.traffic>0&&s.scene.pedestrians>0&&s.scene.props>0);
@@ -69,6 +72,7 @@ async function scenario(t){
     await press('ArrowUp');
     const stopped=await read();
     assert.deepEqual(stopped.player,state.player);
+    assert.deepEqual(stopped.junctions,state.junctions);
     assert.equal(stopped.streetLife.walked,state.streetLife.walked);
     assert.equal(stopped.streetLife.firstCar,state.streetLife.firstCar);
     assert(await control('map').isVisible());
@@ -78,7 +82,20 @@ async function scenario(t){
     await t.shot('dispatch');
     return state;
   });
-  await t.step('change-commune-and-return',async()=>{
+  await t.step('extended-landmark-preview',async()=>{
+    // Aurons used to have no named pin. Its distant landmarks require
+    // the largest survey frame within the regional tile budget.
+    await control('town').selectOption('13008');
+    const options=await control('place').locator('option').count();
+    assert(options>1);
+    await control('place').selectOption({index:options-1});
+    await t.shot('aurons');
+    const s=await read();
+    assert.equal(s.code,'13055');
+    assert(s.paused&&Number.isSafeInteger(s.streetLife.pin));
+    return {options};
+  });
+  await t.step('change-commune',async()=>{
     await control('town').selectOption('13001');
     await control('depart').click();
     await page.waitForFunction(()=>{
@@ -91,8 +108,36 @@ async function scenario(t){
     assert.equal(s.streetLife.pin,null);
     assert(s.streetLife.people>2&&s.streetLife.canTransfer);
     assert.equal(await control('scene').evaluate(c=>c.getContext('webgl2').getError()),0);
+    assert.equal(s.junctions.stops,2);
+    assert.equal(s.junctions.signals,14);
+    assert.equal(s.junctions.next,null);
+    assert(s.scene.signals>0);
     await t.shot('aix');
+    return s;
+  });
+  await t.step('mallemort-signal-and-return',async()=>{
     await press('Escape');
+    await control('town').selectOption('13053');
+    await control('depart').click();
+    await page.waitForFunction(()=>MassiliaEscale78.snapshot()?.code==='13053');
+    await press('v');
+    await page.waitForFunction(()=>{
+      const s=MassiliaEscale78.snapshot();
+      return s.player.kind==='streetBike'&&s.scene?.ridden&&s.scene.signals>0&&s.junctions.next;
+    });
+    const s=await read();
+    assert.equal(s.junctions.signals,5);
+    assert.equal(s.junctions.stops,1);
+    assert.equal(s.junctions.violations,0);
+    assert(s.junctions.next.distance>18&&s.junctions.next.distance<19);
+    assert(await control('light').isVisible());
+    assert.match(await control('light').textContent(),/^(Rouge|Orange|Vert) · 19 m/);
+    await t.shot('mallemort');
+    await press('m');
+    const frozen=await read();
+    await press('ArrowUp');
+    assert.deepEqual((await read()).junctions,frozen.junctions);
+    assert.equal(await control('scene').evaluate(c=>c.getContext('webgl2').getError()),0);
     await control('exit').click();
     assert.equal(await read(),null);
     assert.deepEqual(await t.storage(),before);

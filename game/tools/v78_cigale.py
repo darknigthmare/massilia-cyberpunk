@@ -9,8 +9,8 @@ from tools import v78_rade_region as region
 from build_v68 import replace_once
 
 ESCALE = ('escale-world', 'escale-physics', 'escale-delivery', 'escale-walkers',
-          'escale-traffic', 'escale-mobility', 'escale-people', 'escale-scenery', 'escale-chart',
-          'escale-render', 'escale-audio', 'escale-runtime')
+          'escale-lights', 'escale-traffic', 'escale-mobility', 'escale-patrol', 'escale-people', 'escale-scenery', 'escale-chart',
+          'escale-beacons', 'escale-render', 'escale-audio', 'escale-runtime')
 MODULES = ESCALE + ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
     'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
 BACKGROUND = Path(__file__).resolve().parents[1] / 'data/v78/cigale-dusk.webp'
@@ -40,7 +40,12 @@ def runtime(scripts):
         if (row['half'] not in (2.4, 3.2, 3.8, 4.6) or type(row['oneway']) is not bool or
                 not all(isinstance(row[k], list) for k in ('objects', 'places'))):
             raise ValueError('Rue invalide ' + code)
-        for key in ('half', 'oneway', 'objects', 'places'):
+        signal_ids = {str(node[3]) for node in row['objects'] if node[0] == 'signal'}
+        if (not row['places'] or set(row['signals']) != signal_ids or
+                any(len(tag) != 2 or type(tag[0]) is not bool or type(tag[1]) is not int or
+                    tag[1] not in (-1, 0, 1) for tag in row['signals'].values())):
+            raise ValueError('Repères ou feux invalides ' + code)
+        for key in ('half', 'oneway', 'objects', 'places', 'signals'):
             routes[code][key] = row[key]
     meta = region.metadata()
     if set(routes) != {a['code'] for a in json.loads(meta)['anchors']}:

@@ -131,7 +131,25 @@ function createEscaleTraffic(world,route){
       world.swept(player.x,player.z,leader.x,leader.z,.05))return 0;
     horn=1.5;return 1;
   }
-  function step(dt,player,people=[]){
+  let holding=null;
+  function stopForLight(c,lights){
+    if(!lights)return Infinity;
+    for(const line of lights.stops){
+      // Stop lines and the vehicle's path share the same arc length.
+      // Never pull a car back after its bumper entered the junction.
+      const gap=line.at-s-c.length/2;
+      if(gap>60)break;
+      if(gap<0||line.phase==='green')continue;
+      // At amber, brake only if there is enough room. Commit to that
+      // decision through the approach so the car doesn't start creeping.
+      if(line.phase==='amber'&&holding!==line&&gap<c.speed**2/14+.8)continue;
+      holding=line;
+      return gap;
+    }
+    holding=null;
+    return Infinity;
+  }
+  function step(dt,player,people=[],lights){
     if(!cars.length||leader.parked||!Number.isFinite(dt)||dt<=0)return;
     if(!prepared)reserve(people);
     dt=Math.min(.1,dt);
@@ -152,14 +170,22 @@ function createEscaleTraffic(world,route){
     observe(player,radius);
     for(const q of people)observe(q,.34);
     let target=Math.min(spec.maxSpeed*(horn>0 ? .83 : 1),Math.sqrt(2*7*Math.max(0,room)));
+    const gap=stopForLight(c,lights);
+    if(gap<Infinity){
+      // Prefer a gradual stop 1.5 m short of the paint, leaving clearance
+      // for a bumper approaching at an angle on a bend.
+      target=Math.min(target,Math.sqrt(2*4.5*Math.max(0,gap-1.5)));
+    }
     for(const bend of bends){
       if(bend.at>s+24)break;
       if(bend.at>=s-2)
         target=Math.min(target,Math.sqrt(bend.limit**2+12*Math.max(0,bend.at-s-2)));
     }
     horn=Math.max(0,horn-dt);
-    const speed=Math.max(c.speed-spec.brake*dt,Math.min(target,c.speed+dt*spec.accel));
-    const at=Math.min(stop,s+(speed+c.speed)*.5*dt);
+    let speed=Math.max(c.speed-spec.brake*dt,Math.min(target,c.speed+dt*spec.accel));
+    const limit=s+Math.max(0,gap-.5);
+    const at=Math.min(stop,limit,s+(speed+c.speed)*.5*dt);
+    if(at===limit)speed=0;
     const p=position(at);
     const headingDelta=Math.atan2(Math.sin(p.heading-c.heading),Math.cos(p.heading-c.heading));
     const ds=Math.hypot(c.x-p.x,c.z-p.z);
@@ -174,7 +200,7 @@ function createEscaleTraffic(world,route){
     const angle=Math.atan2(headingDelta*spec.wheelbase,Math.max(.001,ds));
     const lock=Math.max(-spec.maxSteer,Math.min(spec.maxSteer,angle));
     c.steering+=Math.max(-spec.steerRate*dt,Math.min(spec.steerRate*dt,lock-c.steering));
-    c.braking=speed<c.speed-.005||room<.5||horn>0;
+    c.braking=speed<c.speed-.005||room<.5||gap<=1.5||horn>0;
     c.travel+=ds;c.rotation=c.travel/spec.wheelRadius%(Math.PI*2);
     c.x=p.x;c.z=p.z;c.y=world.height(p.x,p.z);c.heading=p.heading;
     s=at;c.parked=s>=stop;c.speed=c.parked?0:speed;
