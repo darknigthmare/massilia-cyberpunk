@@ -294,6 +294,10 @@ const SQUAD_CELL='V52-MC-33',BRIEF_CELL='V52-MC-W06-S05',WORK_CELL='V52-MC-W06-S
       await A(g=>{const c=window.__SOMA__.camera,h=window.__SOMA__.zone.robots.find(r=>r.id===g.id).world79.base;c.x=g.homeX-Math.sin(h)*4;c.z=g.homeZ-Math.cos(h)*4;},gd);
       await page.waitForTimeout(3000);
       const unseen=(await world()).units.find(u=>u.id===gd.id);assert.equal(unseen.hostile,false);
+      // Leave the perimeter first: a glimpse during the approach must not start the 10 s summons before the timed entry.
+      await A(g=>{const S=window.__SOMA__,c=S.camera,z=S.zone;for(let k=0;k<48;k++){const a=k/48*Math.PI*2;for(const d of [20,26,16]){const x=g.homeX+Math.sin(a)*d,y=g.homeZ+Math.cos(a)*d;
+        if(Math.abs(x)<z.w/2-4&&Math.abs(y)<z.h/2-4&&!S.blockedIn(z.id,x,y,.36)){c.x=x;c.z=y;return;}}}},gd);
+      await page.waitForTimeout(1500);
       const spot=await A(g=>{const S=window.__SOMA__,c=S.camera,h=S.zone.robots.find(r=>r.id===g.id).world79.base;
         for(const d of [4,3,5,2.2])for(const o of [0,.3,-.3]){const x=g.homeX+Math.sin(h+o)*d,z=g.homeZ+Math.cos(h+o)*d;if(!S.blockedIn(S.zone.id,x,z,.36)&&!lineBlocked(g.homeX,g.homeZ,x,z)){c.x=x;c.z=z;c.yaw=h+o+Math.PI;window.__w79t0=performance.now();return {x,z,d};}}return null;},gd);
       assert(spot,'free spot in front of the guard');
