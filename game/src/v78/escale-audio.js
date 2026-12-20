@@ -71,7 +71,24 @@ function createEscaleAudio(){
     }
   }
   let stride=0,impact=-1,previous=0;
-  function tick(s,gas,cars=[]){
+  // The local two-tone siren is active only during visual pursuit.
+  // Use one continuous voice, without pending notes across pause or exit.
+  const siren=ctx.createOscillator(),spatial=ctx.createStereoPanner(),level=channel();
+  siren.type='triangle';siren.connect(spatial).connect(level);siren.start();
+  function alert(s,patrol,t){
+    const c=patrol?.unit,check=patrol?.state;
+    if(!c||!check.visible||check.phase!=='request'){
+      level.gain.setTargetAtTime(0,t,.045);
+      return;
+    }
+    const range=Math.max(1,check.range);
+    const side=((c.z-s.z)*Math.sin(s.heading)-(c.x-s.x)*Math.cos(s.heading))/range;
+    spatial.pan.setTargetAtTime(Math.min(1,Math.max(-1,side)),t,.09);
+    level.gain.setTargetAtTime(.17/(1+range/18),t,.08);
+    siren.frequency.setTargetAtTime(s.time%1.12<.56?660:494,t,.026);
+  }
+  function tick(s,gas,cars=[],patrol){
+    alert(s,patrol,ctx.currentTime);
     street(s,cars,ctx.currentTime);
     const t=ctx.currentTime,v=Math.abs(s.speed),foot=s.kind==='foot',bike=s.kind==='streetBike';
     const load=Math.max(0,gas*Math.sign(s.speed)),rpm=bike?48+6*v:36+5*v;

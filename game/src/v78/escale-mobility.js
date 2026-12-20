@@ -25,7 +25,7 @@ function createEscaleMobility(world,route,kind,spawn=route.points){
   const drive=createEscalePhysics(layer,{x,z,heading:Math.atan2(a-x,b-z)},kind);
   const {state}=drive;
   if(contact&&!state.valid)state.reason=contact;
-  function step(dt,controls,mission){
+  function step(dt,controls,mission,patrol){
     if(!state.valid||!Number.isFinite(dt)||dt<=0)return state;
     // Keep mobile actor decisions at least as frequent as the 100 ms
     // maximum runtime frame. The drive still performs its 120 Hz sweeps.
@@ -44,7 +44,7 @@ function createEscaleMobility(world,route,kind,spawn=route.points){
       walkers.step(h,state,mission,traffic.cars);
       // Both drivers see the same phase. Advance the clock only after
       // their motion has been assessed, never from a camera/render tick.
-      traffic.step(h,state,walkers.people,lights);
+      traffic.step(h,state,walkers.people,lights,patrol);
       lights.step(h,state,previous);
     }
     if(stopped){state.reason=stopped;state.blocked=true;}
@@ -52,5 +52,5 @@ function createEscaleMobility(world,route,kind,spawn=route.points){
   }
   const signal=()=>walkers.signal(state)+traffic.signal(state);
   const canTransfer=mission=>state.valid&&walkers.canTransfer(state,mission);
-  return {state,step,setKind:drive.setKind,people:walkers.people,cars:traffic.cars,carBetween:traffic.swept,lights,signal,canTransfer};
+  return {state,step,setKind:drive.setKind,people:walkers.people,cars:traffic.cars,carBetween:traffic.swept,obscured:traffic.obscured,lights,signal,canTransfer};
 }

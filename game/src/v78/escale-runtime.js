@@ -15,12 +15,21 @@
   let drag,offset=0,tilt=0,holdUntil=0,flashUntil=0,lastRadar=0,toast='',rideKind;
   let audio,street,lastSignal=-Infinity,heard=0,clean=true,announced=false,marker=null;
   let patrol,upcoming,preview,previewRoute,previewWalk=false,hazard=null,lastWarning=-Infinity;
+  let relief=null,profile=null,terrain=null;
   let survey=null,legs,siteName,voices,quoteUntil=0;
   const placeName=r=>r.places.find(p=>p[3]===r.survey.node)[0];
   const returning=m=>m.phase==='back'||m.phase==='report'||m.phase==='done';
   const phaseInfo={
     green:['Vert','#78f7d1'],amber:['Orange','#ffbe55'],red:['Rouge','#ff8080']
   };
+  function inspectRelief(){
+    if(!relief)return;
+    const at=Number($('seek').value),n=relief.ground(at);
+    const text=Math.round(at)+' m depuis A  ·  '+(n===null?'Aucune mesure':Math.round(n)+' m NGF');
+    $('measure').textContent=text;
+    $('seek').setAttribute('aria-valuetext',text);
+    relief.draw($('relief'),at);
+  }
   function showMap(){
     const id=$('town').value,here=id===code,r=routes[id];
     const job=here?delivery.state:createEscaleDelivery(names.get(id),r.points).state;
@@ -47,6 +56,15 @@
       $('best').textContent=best.length?'Record '+Math.min(...best).toFixed(1)+' s'+
         (records[id+'-clean']?'　·　Sans accroc':''):'Contrat à livrer';
       if(records[id+'-voices'])$('best').textContent+=' · Radio libre';
+    }
+    $('profile').hidden=previewWalk;
+    relief=null;
+    if(!previewWalk){
+      relief=here?profile:createEscaleProfile(r);
+      const seek=$('seek');
+      seek.max=String(relief.end);
+      seek.value=String(here?profile.locate(drive.state)?.at||0:0);
+      inspectRelief();
     }
     $('map').setAttribute('aria-label','Aperçu de '+$('caption').textContent+' à '+names.get(id));
     drawEscaleChart($('map'),world,previewRoute,here?drive.state:null,here?marker:null,preview);
@@ -93,7 +111,7 @@
       if(done)complete++;
       if(records[option.value+'-clean'])polished++;
     }
-    $('count').textContent='✓ '+complete+'/'+names.size+' livrées · '+polished+' sans accroc · ◇ '+mapped+'/'+names.size+' balises · '+transmitted+' radios';
+    $('count').textContent='✓ '+complete+'/'+names.size+' livrées · '+polished+' sans accroc · ◇ '+mapped+'/'+names.size+' balises · '+transmitted+(transmitted>1?' radios':' radio');
   }
 
   function install(){
@@ -145,7 +163,13 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
  background:#051724f5;border-bottom:2px solid currentColor;padding:7px 10px;margin-bottom:8px;
  font:700 14px/1.26 ui-monospace,monospace;font-variant-numeric:tabular-nums}
 #escale78 [data-es=light]::before{content:'';width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
-#escale78 [data-es=radio]{margin-top:7px;padding-top:6px;border-top:1px solid #6aaaff88;color:#acd8ff;font-size:14px;font-weight:700}
+#escale78 [data-es=radio]{margin-top:8px;padding:8px 9px;border-left:3px solid var(--unit);color:#e3f3ff;
+ background:#081734ed;font:650 13px/1.35 system-ui}
+#escale78 [data-es=radio]::before{content:attr(data-unit);display:block;color:var(--unit);letter-spacing:.08em;
+ font:700 11px/1.5 ui-monospace,monospace}
+#escale78 [data-es=radio]::after{content:'';display:block;height:3px;margin-top:6px;
+ background:linear-gradient(90deg,var(--unit) var(--check),#29466c var(--check))}
+#escale78 [data-es=speed].es-fast{color:#ffb179}
 #escale78 [data-es=band]{display:flex;gap:8px;align-items:center;margin-top:8px;
  border-top:1px solid #d5c1ff61;padding-top:7px;color:#eedfff;font:650 13px/1.26 system-ui}
 #escale78 [data-es=band] svg{width:24px;min-width:20px;height:20px;color:#dec0ff}
@@ -171,7 +195,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
 #escale78 [data-es=menu]{background:#03111cc4;display:grid;place-items:center;overflow:auto;touch-action:auto;padding:16px}
 #escale78 .es-sheet{width:min(1120px,100%);display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:30px;background:#071826f7;border-top:3px solid var(--ice);padding:clamp(20px,4vw,36px)}
 #escale78 .es-sheet section{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-width:0;gap:10px;background:none;border:0;margin:0;padding:0}
-#escale78 [data-es=map]{width:100%;height:auto;max-height:53vh;border:1px solid #63948677;object-fit:contain;background:#061823}
+#escale78 [data-es=map]{width:100%;height:auto;max-height:43vh;border:1px solid #63948677;object-fit:contain;background:#061823}
 #escale78 [data-es=caption]{font-size:clamp(18px,2.1vw,30px);letter-spacing:-.02em;line-height:1.14}
 #escale78 [data-es=best],#escale78 [data-es=pin]{color:var(--fire);font-variant-numeric:tabular-nums}
 #escale78 [data-es=pin]{max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -184,6 +208,19 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
 #escale78 .es-mode [aria-pressed=true]{background:#143845;color:var(--ice);border-color:currentColor}
 #escale78 .es-mode [data-es=survey][aria-pressed=true]{background:#42243c;color:#ffabd8}
 #escale78 [data-es=caption],#escale78 .es-job strong{overflow-wrap:anywhere}
+#escale78 [data-es=menu]{place-items:safe center}
+#escale78 [data-es=profile]{display:block;padding:7px 10px 6px;background:#06151fde;border:1px solid #5db0a94d}
+#escale78 .es-level{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;
+ color:#87e8da;font:700 12px/1.3 ui-monospace,monospace}
+#escale78 [data-es=measure]{color:#ffcd86}
+#escale78 .es-trace{display:block;position:relative;margin:3px 0 0}
+#escale78 [data-es=relief]{display:block;width:100%;height:43px}
+#escale78 [data-es=seek]{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}
+#escale78 .es-trace:focus-within{outline:2px solid #ffbd62;outline-offset:1px}
+#escale78 [data-es=alt]{margin-top:5px;color:#8effe2;font:650 clamp(11px,1vw,14px)/1.4 ui-monospace,monospace;
+ background:#041820e0;padding:4px 7px;border-right:2px solid currentColor}
+@media(min-width:831px) and (max-height:760px){#escale78 [data-es=map]{max-height:38vh}}
+@media(max-width:600px),(max-height:540px){#escale78 [data-es=alt]{display:none}}
 #escale78 .es-sheet [data-es=count]{letter-spacing:.06em}
 @media(min-width:831px) and (max-height:760px){
  #escale78 .es-sheet{padding:20px;font-size:14px}
@@ -247,7 +284,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         <div data-es="pin" hidden></div><div data-es="street"></div><div class="es-lbl">© OpenStreetMap</div></div>
       <div class="es-drive"><div data-es="warning" role="status" hidden></div><div data-es="light" hidden></div><div class="es-lbl" data-es="kind"></div>
         <div data-es="speed"><span data-es="km"></span> <small>km/h</small></div>
-        <div data-es="surface"></div></div>
+        <div data-es="surface"></div><div data-es="alt" hidden></div></div>
       <div data-es="tag" hidden></div>
       <div class="es-center">
         <div data-es="quote" role="status" hidden></div>
@@ -272,7 +309,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       Faites glisser la vue pour regarder autour de vous.</p>
       <p>E à l’arrêt pour le colis ou la balise. V pour changer de véhicule en livraison. H pour saluer ou klaxonner. R pour recommencer.</p>
       <p>Radio libre · Pendant la livraison, F à l’arrêt pour enregistrer deux passants différents. Transmettez avec le colis.</p>
-      <p>Sans accroc · Respectez les feux, évitez chocs et klaxon. Contrôle de police · arrêt 3 s.</p>
+      <p>Sans accroc · Respectez les feux, évitez chocs et klaxon. Radar de patrouille à 54 km/h. Lors d’un contrôle, restez à l’arrêt 3 s en vue de la voiture.</p>
       <div class="es-row"><button data-es="resume" class="es-hot">Reprendre</button>
         <button data-es="exit">Quitter</button></div>
       <small>Mode indépendant de la campagne. Records et mentions enregistrés localement si le stockage est disponible.</small>
@@ -280,9 +317,14 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       <div class="es-lbl" data-es="span"></div><b data-es="caption"></b>
       <canvas data-es="map" width="860" height="660"></canvas>
       <small data-es="legend"></small>
+      <label data-es="profile" hidden>
+        <span class="es-level">SOL IGN　/　A → B <span data-es="measure"></span></span>
+        <span class="es-trace"><canvas data-es="relief" width="900" height="90" aria-hidden="true"></canvas>
+          <input type="range" min="0" step="any" value="0" data-es="seek" aria-label="Explorer le profil du sol IGN sur la livraison"></span>
+      </label>
       <label data-es="landmarks"><span data-es="landmarkTitle"></span><select data-es="place"></select></label>
       <small>© contributeurs OpenStreetMap · ODbL 1.0 · BDNB CSTB 2026-02.b, IGN BD TOPO 09/2026 et toponymie sous Licence Ouverte · Copernicus WorldDEM-30.
-      Relief à 100 m, hauteurs partielles, décors et cycles des feux simulés.</small></section>
+      Profil du sol IGN RGE ALTI, hors tabliers des ponts. Relief 3D à 100 m, hauteurs partielles, décors et cycles des feux simulés.</small></section>
     </div></div>
     <div data-es="status"><span data-es="message"></span><button data-es="cancel">Retour</button></div>`;
     document.body.append(dialog);
@@ -299,6 +341,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('resume').onclick=()=>pause(false);
     $('pause').onclick=()=>pause(true);
     $('town').onchange=showMap;
+    $('seek').oninput=inspectRelief;
     $('survey').onclick=()=>{previewWalk=true;showMap();};
     $('courier').onclick=()=>{previewWalk=false;showMap();};
     $('place').onchange=()=>{
@@ -371,7 +414,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     if(audio){audio.dispose();audio=null;$('sound').setAttribute('aria-pressed','false');}
     render?.dispose();
     render=drive=delivery=world=stats=street=marker=preview=patrol=upcoming=null;
-    survey=legs=previewRoute=voices=null;
+    survey=legs=previewRoute=voices=relief=profile=terrain=null;
   }
   function fail(error){
     release();
@@ -390,8 +433,10 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
   function start(id,kind,direct=false){
     code=id;survey=legs=null;
     const {points,name}=routes[id];
+    profile=createEscaleProfile(routes[id]);
+    relief=terrain=null;
     drive=createEscaleMobility(world,routes[id],kind,direct?routes[id].survey.points:undefined);
-    patrol=createEscalePatrol(world,drive.cars);
+    patrol=createEscalePatrol(world,drive.cars,drive.obscured);
     voices=createEscaleVoices(world,drive,routes[id].way);
     quoteUntil=0;
     upcoming=preview=hazard=null;lastWarning=-Infinity;
@@ -498,7 +543,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     if(survey){reading();if(!paused)canvas.focus({preventScroll:true});return;}
     const before=m.phase;
     if(patrol.state.phase!=='idle'){
-      flash('Contrôle en cours · restez à l’arrêt 3 s');return;
+      flash(patrol.state.phase==='search'?'Attendez la fin de la recherche.':'Contrôle en cours · restez à l’arrêt 3 s');return;
     }
     if(m.phase==='done'){beginSurvey();canvas.focus({preventScroll:true});return;}
     if(!drive.canTransfer(m)){
@@ -609,6 +654,14 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       ctx.beginPath();ctx.arc(hazard.x,hazard.z,11/scale,0,Math.PI*2);
       ctx.strokeStyle='#ff825d';ctx.lineWidth=5/scale;ctx.stroke();
     }
+    // Never draw a position through an obstruction or during search.
+    if(patrol.state.visible){
+      const car=patrol.unit;
+      ctx.save();ctx.translate(car.x,car.z);ctx.rotate(-car.heading);
+      ctx.lineWidth=3/scale;ctx.strokeStyle='#e7f8ff';ctx.fillStyle='#2671e3';
+      ctx.beginPath();ctx.moveTo(0,12/scale);ctx.lineTo(9/scale,-8/scale);
+      ctx.lineTo(-9/scale,-8/scale);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    }
     const contact=drive.people[m.phase==='ready'?0:1];
     if(!survey&&m.phase!=='done'){
       ctx.fillStyle='#ffcb73';ctx.beginPath();ctx.arc(contact.x,contact.z,7/scale,0,Math.PI*2);ctx.fill();
@@ -648,11 +701,20 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         light.textContent=text;
       }
     }
-    radio.hidden=check.phase==='idle';
-    if(!radio.hidden)radio.textContent=check.phase==='checking'?
-      'Contrôle radio · gardez l’arrêt '+Math.ceil(3-check.during)+' s':
-      check.phase==='search'?'Patrouille · contact visuel perdu':
-      check.reason+' · patrouille, arrêtez-vous 3 s';
+    const warning=check.fast>0,search=check.phase==='search',halt=check.phase==='checking';
+    radio.hidden=check.phase==='idle'&&!warning;
+    $('speed').classList.toggle('es-fast',!!patrol.unit&&drive.state.speed>15);
+    if(!radio.hidden){
+      const range=check.visible?'   /   '+Math.round(check.range)+' M':'';
+      radio.dataset.unit=warning?'VIGIE   /   RADAR':search?'VIGIE   /   RECHERCHE':
+        'VIGIE   /   '+(halt?'CONTRÔLE':check.mode==='hold'?'INTERCEPTION':'POURSUITE')+range;
+      const ratio=warning?check.fast:search?1-check.unseen/8:halt?check.during/3:1;
+      radio.style.setProperty('--unit',warning||search?'#ffcd79':halt?'#75fadd':'#90caff');
+      radio.style.setProperty('--check',Math.round(100*limit(ratio,0,1))+'%');
+      radio.textContent=warning?'Ralentissez · seuil de 54 km/h':halt?
+        'Gardez l’arrêt · '+Math.ceil(3-check.during)+' s':search?
+        'Contact perdu · '+Math.ceil(8-check.unseen)+' s':check.reason+' · arrêtez-vous 3 s';
+    }
   }
   function surveyDisplay(s,m){
     const done=m.phase==='done',back=returning(m),use=survey.canInteract(s);
@@ -673,7 +735,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
   function voiceDisplay(s,m){
     const v=voices.state,active=m.phase==='active'&&!survey,live=v.phase==='recording';
     const sent=!survey&&v.phase==='delivered',point=stats?.voicePin;
-    $('band').hidden=!active&&!sent;
+    $('band').hidden=!active&&!sent||patrol.state.phase!=='idle';
     $('tag').hidden=!active||!v.alias||!point||point[0]<.07||point[0]>.93||point[1]<.14||point[1]>.8;
     $('quote').hidden=!active||s.time>=quoteUntil||patrol.state.phase!=='idle';
     $('listen').hidden=!active||!v.available;
@@ -709,7 +771,16 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('km').textContent=String(Math.round(Math.abs(s.speed)*3.6)).padStart(2,'0');
     $('kind').textContent=labels[i];
     $('swap').textContent='V　'+labels[(i+1)%kinds.length];
-    $('surface').textContent=(s.speed<-.1?'Marche arrière':s.onRoad?'Sur route':'Hors route')+' · '+Math.round(s.y)+' m';
+    terrain=survey?null:profile.locate(s);
+    const measured=Number.isFinite(terrain?.height);
+    $('surface').textContent=(s.speed<-.1?'Marche arrière':s.onRoad?'Sur route':'Hors route')+
+      (measured?'':' · modèle '+Math.round(s.y)+' m');
+    $('alt').hidden=!measured;
+    if(measured){
+      const delta=terrain.next===null?null:Math.round(terrain.next-terrain.height);
+      $('alt').textContent='Sol IGN '+Math.round(terrain.height)+' m'+
+        (delta===null?'':'  /  '+(delta>0?'+':'')+delta+' m sur 40 m');
+    }
     $('progress').style.transform='scaleX('+m.progress+')';
     $('swap').hidden=!!survey;
     if(!lastRadar||s.time-lastRadar>.09){radar(s,m);lastRadar=s.time;}
@@ -744,9 +815,12 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         gas,
         steer:down('KeyA','ArrowLeft')-down('KeyD','ArrowRight'),
         brake:down('Space'),boost:down('ShiftLeft','ShiftRight')
-      },survey?{phase:'survey'}:delivery.state);
+      },survey?{phase:'survey'}:delivery.state,patrol);
       const red=drive.lights.violations>before;
+      const seen=patrol.state.visible;
       const event=patrol.step(dt,s,red);
+      if(seen!==patrol.state.visible)lastRadar=0;
+      if(event==='request'&&delivery.state.phase==='active')clean=false;
       if(red){
         if(delivery.state.phase==='active')clean=false;
         flash('Feu rouge franchi');
@@ -768,7 +842,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       if(!street)street=escaleStreetLayout(world,routes[code],drive.people,drive.cars);
       if(delivery.state.phase==='active'&&s.blocked)clean=false;
       if(!drag&&s.time>holdUntil&&Math.abs(s.speed)>.5)offset*=Math.exp(-dt*5);
-      audio?.tick(s,gas,drive.cars);
+      audio?.tick(s,gas,drive.cars,patrol);
       if(survey)survey.step(dt,s);
       else delivery.step(dt,s);
       const m=survey?survey.state:delivery.state;
@@ -782,7 +856,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       if(!announced&&m.phase==='active'&&m.index===routes[code].points.length-1&&m.range<22){
         flash('Dernier arrêt　·　Freinez près du destinataire');announced=true;
       }
-      const pos=[s.x,s.z,s.heading,s.kind,offset,tilt,code,m.phase,m.index,lastSignal,voices.state.alias,voices.state.phase,canvas.clientWidth,canvas.clientHeight];
+      const braking=down('Space')||gas*s.speed<0;
+      const pos=[s.x,s.z,s.heading,s.kind,offset,tilt,code,m.phase,m.index,lastSignal,voices.state.alias,voices.state.phase,
+        braking,patrol.state.phase,canvas.clientWidth,canvas.clientHeight];
       const changed=!drawn||pos.some((v,i)=>v!==drawn[i]);
       // Traffic keeps moving when the camera is stationary. In reduced
       // motion mode keep the state and the submitted mesh in sync at 10 Hz.
@@ -791,7 +867,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         fast=elapsed<21?fast+1:0;
         if(slow>=8){scale=Math.max(.56,scale-.15);slow=0;}
         if(fast>=140){scale=Math.min(1,scale+.1);fast=0;}
-        stats=render.draw(s,{yaw:s.heading+offset,pitch:(s.kind==='foot'?0:-.126)+tilt,
+        stats=render.draw(s,{braking,yaw:s.heading+offset,pitch:(s.kind==='foot'?0:-.126)+tilt,
           route:survey?legs[Number(returning(m))]:routes[code].points,
           index:survey&&returning(m)?m.index-m.turn:m.index,target:m.target,still:still(),scale,
           survey:survey&&m.phase!=='done'?surveyInfo():null,
@@ -812,7 +888,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
   }
   function snapshot(){
     if(!drive)return null;
-    return {code,paused,voices:survey?null:{...voices.state},survey:survey?surveyInfo():null,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
+    return {code,paused,terrain:terrain&&{...terrain},voices:survey?null:{...voices.state},survey:survey?surveyInfo():null,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
       hazard:hazard?{...hazard}:null,
       junctions:{signals:drive.lights.heads.length,stops:drive.lights.stops.length,
         violations:drive.lights.violations,next:upcoming?{...upcoming}:null,

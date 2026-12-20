@@ -30,11 +30,11 @@ function radeGlove(m,kind) {
 function makeRadeModel(kind,arm) {
   const spec=arm?null:VEHICLE_SPECS[kind],m=makeCigaleMesh();
   const bike=!!spec?.motorcycle||kind==='trike',road=!bike&&!!spec?.wheelRadius;
-  let turns=[];
+  let turns=[],ranges;
   if(arm)buildRadeArsenal(m,kind);
   else if(kind==='streetBike'){buildCigaleBike(m);buildCigaleWheels(m);}
   else if(bike)buildRadeMoto(m,kind,spec);
-  else if(road)buildRadeRoad(m,kind,spec);
+  else if(road)ranges=buildRadeRoad(m,kind,spec);
   else turns=buildRadeMarine(m,kind,spec);
   const body=m.vertices;
   if(bike){buildCigaleRider(m);buildCigaleJacket(m);buildCigaleHead(m);}
@@ -60,7 +60,8 @@ function makeRadeModel(kind,arm) {
       const a=i*16+j,b=opaque*16+j,t=data[b];data[b]=data[a];data[a]=t;
     }
   }
-  return {data,count,body,bike,arm,road,spec,turns,opaque,axle:road?(axleMax+axleMin)/2:0,
+  return {data,count,body,bike,arm,road,spec,turns,opaque,near:ranges?.near||0,cabin:ranges?.cabin||0,
+    axle:road?(axleMax+axleMin)/2:0,
     stats:{kind,min,max,triangles:end/3,bike:body/3,bytes:data.byteLength,nodes:m.counts}};
 }
 function radeJoints(pose,model,item,still) {
@@ -82,8 +83,17 @@ function radeJoints(pose,model,item,still) {
   if(road){
     const x=model.axle;
     const y=spec.wheelRadius,z=spec.wheelbase*.5;
+    // Load transfer tilts only the sprung body. Shadow and rolling hubs
+    // stay on the original contact plane, even under heavy braking.
+    if(item.motion&&!still){
+      const {pitch,roll}=item.motion;
+      matrices.set(times(base,pivot([0,y,0],[pitch,0,roll])));
+    }
+    const steer=v.steering||0,tan=Math.tan(steer);
     for(const [id,p] of [[2,[-x,y,z]],[4,[x,y,z]],[3,[0,y,-z]]]){
-      const spin=pivot(p,[a.rotation||0,id===3?0:v.steering||0,0]);
+      // Ackermann steering: the front hubs aim around a common turn centre.
+      const lock=id===3?0:Math.atan2(tan,1-p[0]*tan/spec.wheelbase);
+      const spin=pivot(p,[a.rotation||0,lock,0]);
       matrices.set(times(base,spin),16*id);
     }
   }

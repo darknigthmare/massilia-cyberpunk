@@ -34,7 +34,22 @@ test('all survey approaches end strictly within 10 m of their OSM node',()=>{
     // offset in Alleins. Do not compare the rounded display distance.
     if(Math.round((u-x)*100)**2+Math.round((v-z)*100)**2<=500**2)close++;
   }
-  assert(close>=83,'survey sites within five metres: '+close);
+  assert(close>=86,'survey sites within five metres: '+close);
+});
+
+test('closer facade approaches retain the six original OSM places',()=>{
+  // Independent of the region-wide count. Improving another commune must
+  // not hide a regression here or a change to an unrelated nearby pin.
+  for(const [code,node,limit] of [
+    ['13001',9063982519,4.3],['13041',5774628809,7.5],['13050',690066380,7.9],
+    ['13069',8174683603,5],['13085',1373831389,5],['13107',475373630,5.4]
+  ]){
+    const row=towns[code];
+    assert.equal(row.node,node,code);
+    const [,x,z]=streets[code].places.concat(source.extraPlaces[code]||[]).find(p=>p[3]===node);
+    const [u,v]=row.points.at(-1);
+    assert(Math.hypot(u-x,v-z)<=limit,code+' exterior marker');
+  }
 });
 
 test('the whole pedestrian footprint stays over two metres from the mapped Riu de Savar',()=>{

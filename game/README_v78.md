@@ -22,10 +22,18 @@ Dans l’accueil, **Escale** ouvre la rue Saint-Jacques à Marseille, au guidon 
 - Conduire avec **ZQSD**, **WASD** ou les **flèches**. **Maj** donne la pleine accélération ou permet de courir. **Espace** freine. Faire glisser la vue pour regarder autour de soi. **Son** active le moteur, le roulage, les pas et les confirmations sonores.
 - À l’arrêt, **V** alterne entre la Cigale, le coupé et la marche si le gabarit passe. Un changement pendant une livraison classe le temps en mode mixte. **R** relance le trajet. **M** ou **Échap** ouvre la carte et suspend les déplacements, y compris ceux des passants et des voitures.
 - Dans la carte, **A** indique la prise en charge et **B** la remise. Choisir une commune pour prévisualiser son parcours. Un repère personnel rose permet de retrouver un lieu sur le radar. Sa distance est mesurée à vol d’oiseau. Le repère disparaît au prochain départ.
-- **H** salue à pied et klaxonne en véhicule. Les personnes à proximité peuvent réagir. Pour décrocher **Sans accroc**, respecter les feux et éviter les collisions et le klaxon pendant le transport. Le salut à pied reste permis.
+- **H** salue à pied et klaxonne en véhicule. Les personnes à proximité peuvent réagir. Pour décrocher **Sans accroc**, respecter les feux et éviter les chocs, les contrôles de vitesse et les coups de klaxon pendant le transport. Le salut à pied reste permis.
 - Les meilleurs temps utilisent uniquement la clé locale `massilia.escale78.scores.v1` si le navigateur autorise le stockage. La position et le colis disparaissent en quittant Escale. La sauvegarde de campagne reste indépendante.
 
 Chaque [contrat](src/v78/escale-delivery.js) a son propre récit, contact et colis fictifs. Chaque [trajet](data/v78/escale-routes.json) suit un tronçon d’une voie OpenStreetMap nommée. Les 92 départs totalisent **46,236 km** en plan, de 289 à 799 m. Les 2 522 segments gardent une bande libre de 2,20 m de chaque côté dans le modèle de collision. Les trajets évitent notamment les autoroutes, ponts et tunnels signalés, et respectent le sens unique du tronçon retenu. Il ne s’agit pas d’un service de navigation.
+
+### Profil du sol
+
+Sur **M → Livraison**, faites glisser le curseur sous la carte ou utilisez les touches de direction après avoir sélectionné le profil au clavier. **Début** et **Fin** lisent les deux extrémités. À l’ouverture, le curseur se place sur la projection du joueur sur la ligne de livraison si elle est proche. Pour comparer une autre commune, le profil démarre en A. Le sélecteur n’agit ni sur le véhicule ni sur l’avancement du contrat.
+
+L’indicateur **Sol IGN** du tableau de bord donne l’altitude du terrain sur la ligne en mètres NGF et sa variation 40 m plus loin. La variation disparaît près de B. L’indicateur est masqué pendant les marches de reconnaissance, sur petit écran et hors du couloir du contrat. La mention « modèle » correspond à la hauteur simulée par la grille régionale.
+
+Les [92 profils](data/v78/escale-altitude.json) couvrent 46,236 km, avec 10 031 points à 5 m d’intervalle au maximum. Ils gardent les 2 614 sommets des parcours. La source est le modèle numérique de terrain RGE ALTI de l’IGN, en Lambert-93 et NGF-IGN69. Les réponses du service WMS ont été demandées avec un pas de 1 m. La résolution effective et la précision d’un levé à 1 m ne sont pas garanties. Sur les 10 031 valeurs, 1 354 correspondent à des centres de pixels du service et 8 677 sont interpolées. Aucune valeur manquante sur cette livraison. Le profil de terrain nu peut diverger de la chaussée, notamment sur les ponts ou dans les tunnels. La grille de surface 3D Copernicus, les pentes physiques et les collisions conservent leurs données propres.
 
 ### Radio libre
 
@@ -44,7 +52,9 @@ Dans **M → Balise à pied**, choisissez une commune puis **Partir à pied depu
 - **R** relance la marche depuis B. **V** reste indisponible pendant le relevé. **M → Livraison** permet de repartir avec un nouveau contrat. Le temps par commune n’est enregistré qu’après transmission. **◇** signale un relevé terminé dans la liste des communes, **✓** une livraison.
 - Pour commencer, essayez **Mallemort** sur environ 100 m aller-retour. Ouvrez la carte pour lire le nom du lieu, la distance aller-retour et l’écart entre le point OSM et la station.
 
-Les [92 tracés](data/v78/escale-survey.json) totalisent **44,480 km à l’aller** et **88,960 km avec le retour**, de 100 m à 4,25 km aller-retour. Les stations sont placées à **3,61 m en moyenne** des nœuds OSM visés, au plus à **9,20 m**. Pour **83 communes sur 92**, l’écart exact en plan ne dépasse pas 5 m. La carte et l’iris indiquent une station fictive à proximité d’un lieu nommé. L’algorithme privilégie les voies du modèle et contrôle les obstacles et les pentes. Certains tronçons traversent des espaces hors voirie. L’eau, les chemins privés, les entrées et les droits de passage ne sont pas vérifiés sur le terrain.
+Les [92 tracés](data/v78/escale-survey.json) totalisent **44,532 km à l’aller** et **89,065 km avec le retour**, de 100 m à 4,25 km aller-retour. Les stations sont placées à **3,50 m en moyenne** des nœuds OSM visés, au plus à **8,70 m**. Pour **86 communes sur 92**, l’écart exact en plan ne dépasse pas 5 m. La carte et l’iris indiquent une station fictive à proximité d’un lieu nommé. L’algorithme privilégie les voies du modèle et contrôle les obstacles et les pentes. Certains tronçons traversent des espaces hors voirie. L’eau, les chemins privés, les entrées et les droits de passage ne sont pas vérifiés sur le terrain.
+
+Vigie rapproche les stations d’Aix-en-Provence, Gardanne, Lambesc, Pélissanne, Roquefort-la-Bédoule et Simiane-Collongue en conservant les six nœuds de référence. Sur le dernier segment à Pélissanne et Roquefort-la-Bédoule, le planificateur garde respectivement 49 et 42 cm de rayon devant les façades, au lieu de 55 cm. Le piéton conserve son rayon de collision de 29 cm. Aucune porte OSM explicite n’a été identifiée pour les neuf stations examinées.
 
 À Gardanne et Vauvenargues, la pharmacie Caselles Cohen et l’Hôtel Sainte Victoire remplacent deux cibles trop éloignées d’une approche praticable. Les précédents repères restent consultables. À Saint-Zacharie, le tracé passe à 3,07 m de l’axe OSM du Riu de Savar. Cet écart ne donne pas la largeur de la berge. La simplification des emprises et de l’hydrographie ne permet pas de déduire un accès piéton réel.
 
@@ -54,13 +64,17 @@ Chaque départ charge les acteurs d’un seul parcours. Sur les 92 départs, on 
 
 L’[alerte de proximité](src/v78/escale-proximity.js) estime les rapprochements à partir des dimensions, vitesses et orientations actuelles, à 36 m au plus, sur un horizon de 2,2 secondes. Elle indique le côté, la distance et la nature de l’obstacle sur le HUD, avec un cercle orange sur le radar. Une perte de contact supprime l’indication. L’estimation suppose une vitesse et une direction constantes. L’alerte n’actionne pas le frein.
 
+Les passants portent six coiffures et quatre types de veste civile. Les contacts gardent une tenue identifiable. Le regard et les gestes suivent l’échange pendant Radio libre. L’animation de la bouche est rythmée, sans doublage. Les voitures proches reçoivent des jantes, des optiques, des conducteurs et des détails d’habitacle. Le roulis et le tangage de la suspension sont visuels. Les détails proches sont retirés au-delà de 42 m. Dans l’atelier et sur les voitures stationnées, la place du conducteur reste libre.
+
 ### Carrefours et contrôles
 
 Pour observer un feu dès le départ, ouvrir **M**, choisir **Mallemort**, puis partir à moto ou en coupé. Le premier trait d’arrêt se trouve à environ 20 m sur l’avenue de Craponne. Le compteur indique la couleur, la distance entre l’avant du véhicule et la ligne, et les secondes avant le prochain changement. Le radar reprend la couleur. La carte de pause signale les lignes qui s’appliquent au parcours. Le son reste facultatif.
 
 - Les [64 signaux relevés](data/v78/escale-streets.json) se répartissent dans 16 communes. Les voitures suivent **14 lignes d’arrêt sur 11 parcours**. Les autres signaux concernent une voie voisine (43), le sens opposé (4) ou le départ sans distance d’approche (3). Les cycles, les orientations manquantes, les lignes et les supports sont interprétés. Les 58 potences sont implantées hors chaussée. Pour 6 points sans place disponible, le jeu projette le signal au-dessus du nœud. Les 14 feux régissant un parcours disposent tous d’une potence.
 - La [simulation](src/v78/escale-lights.js) compte le passage du nez du véhicule au rouge en marche avant. Faire marche arrière ou passer à pied ne déclenche aucune infraction. Le chronomètre continue pendant une attente au feu et s’arrête en pause. Le conducteur conserve la commande du frein.
-- Sur 16 trajets, la voiture en tête est une [patrouille](src/v78/escale-patrol.js). Si elle voit un véhicule franchir un rouge ou heurter une personne ou une autre voiture, elle demande un **contrôle radio**. Rester immobile trois secondes sans interruption pour repartir. Le transfert du colis est suspendu pendant le contrôle. Une perte de vue de huit secondes met fin à la recherche. Les voitures de fond déjà garées ne sont pas des témoins. Il n’y a ni poursuite intercommunale ni sanction dans la campagne.
+- Sur 16 trajets, le véhicule de tête est une [patrouille](src/v78/escale-patrol.js). Elle intervient si elle voit le joueur motorisé franchir un rouge, heurter une personne ou une autre voiture, ou dépasser 54 km/h pendant une seconde continue. Le seuil de vitesse est une règle fictive du jeu. La ligne de visée tient compte du bâti et de l’autre voiture. Les véhicules de fond garés ne déclenchent aucun contrôle.
+- **Interception** indique que la patrouille freine devant vous. En **poursuite**, elle adapte son allure pour suivre le joueur sur sa propre voie en tenant compte des feux, des virages et des obstacles. Elle ne change pas de rue. Avec le son activé, la sirène est localisée. Sur le radar, le triangle bleu disparaît à la perte de vue.
+- À la demande de contrôle, restez immobile trois secondes sans interruption en vue de la patrouille. Les transferts et les prises de témoignage restent suspendus pendant le contrôle. Si la patrouille perd le contact, elle ne connaît que votre dernière position observée. La recherche expire après huit secondes sans nouvelle observation. La campagne et les autres communes ne reçoivent aucune sanction.
 
 ### Repères et décor
 
@@ -88,8 +102,10 @@ node --test game/tests/v78/escale-*.test.cjs
 ESCALE_DRIVE=1 node --test --test-concurrency=1 game/tests/v78/escale-drive.test.cjs game/tests/v78/escale-traffic.test.cjs
 ESCALE_SURVEY=1 node --test game/tests/v78/escale-survey-drive.test.cjs
 ESCALE_VOICES=1 node --test game/tests/v78/escale-voices-drive.test.cjs
-python3 -B -m unittest scripts.test_escale_heights
+python3 -B -m unittest scripts.test_escale_heights scripts.test_escale_altitude
 ```
+
+Le [test des patrouilles](tests/v78/escale-patrol-drive.test.cjs) place un signalement fictif à proximité immédiate des 16 unités et mesure leur freinage, le contrôle et le redémarrage. Un scénario distinct à Marseille fait accélérer et freiner la moto depuis la rue Saint-Jacques pour déclencher un véritable contrôle de vitesse dans la simulation.
 
 Le [test Radio libre](tests/v78/escale-voices-drive.test.cjs) pilote les 92 livraisons à pied avec deux enregistrements à l’arrêt avant la remise. Le [test de marche](tests/v78/escale-survey-drive.test.cjs) pilote les deux départs dans les 92 communes, en direct et après une livraison à pied. Il contrôle les arrêts, le relevé, le retour et la transmission. Le test complet des livraisons pilote les trois modes dans chaque commune en actionnant accélérateur, frein et direction. Le pilote d’essai adapte sa vitesse à la voiture devant lui et doit livrer à l’arrêt auprès du destinataire, sans choc, feu rouge franchi ni balise manquée. Un essai négatif distinct vérifie que le passage au rouge est bien enregistré une seule fois à Mallemort. Pour l’essai sur le jeu assemblé, lancer le serveur puis, dans un second terminal avec Playwright, utiliser `node game/tests/v78/browser_escale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000` en adaptant le port à celui annoncé par le serveur.
 
@@ -102,6 +118,8 @@ node game/tests/v78/browser_escale_voices.cjs --url http://127.0.0.1:8790/SOMA_M
 Pour recalculer les données, consulter les [sources de la région](data/v78/rade-sources.txt) et le [manifeste des hauteurs](data/v78/escale-heights.json). Le traitement de la voirie utilise osmium 4.3.2 et le même extrait PACA que les voies embarquées. Les points de rue utilisent également pyproj 3.7.2 et Shapely 2.1.2. Le script de rue se base sur les parcours installés dans le dépôt. Les calculs de recouvrement utilisent Python 3.11+, g++, GEOS C et ogr2ogr. Extraire les fichiers du CSTB sous les noms `13.csv`, `83.csv` et `84.csv` et conserver les cinq fichiers BATIMENT par département dans les sous-dossiers IGN `013`, `083`, `084`.
 
 ```sh
+python3 scripts/escale_altitude.py /tmp/rge-escale --download --output /tmp/escale-altitude.json
+python3 scripts/escale_altitude.py /tmp/rge-escale --check
 python3 scripts/escale_ways.py extrait.osm.pbf > /tmp/voies.json
 node game/tools/escale_routes.cjs /tmp/voies.json /tmp/escale-routes.json
 python3 scripts/escale_streets.py extrait.osm.pbf /tmp/voies.json --output /tmp/escale-streets.json

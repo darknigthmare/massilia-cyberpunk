@@ -11,7 +11,7 @@ from build_v68 import replace_once
 
 ESCALE = ('escale-world', 'escale-physics', 'escale-delivery', 'escale-walkers',
           'escale-lights', 'escale-traffic', 'escale-mobility', 'escale-patrol', 'escale-people', 'escale-scenery', 'escale-chart',
-          'escale-beacons', 'escale-proximity', 'escale-voices', 'escale-survey', 'escale-relay', 'escale-render', 'escale-audio', 'escale-runtime')
+          'escale-beacons', 'escale-proximity', 'escale-voices', 'escale-altitude', 'escale-survey', 'escale-relay', 'escale-render', 'escale-audio', 'escale-runtime')
 MODULES = ESCALE + ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
     'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
 BACKGROUND = Path(__file__).resolve().parents[1] / 'data/v78/cigale-dusk.webp'
@@ -33,6 +33,18 @@ def runtime(scripts):
         parts.append(source)
     route_data = (region.DATA / 'escale-routes.json').read_bytes()
     routes = json.loads(route_data)
+    terrain = json.loads((region.DATA / 'escale-altitude.json').read_bytes())
+    if (terrain['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest() or
+            set(terrain['towns']) != set(routes)):
+        raise ValueError('Profils IGN et parcours incompatibles.')
+    for code, route in routes.items():
+        samples = terrain['towns'][code]
+        distance = sum(math.dist(a, b) for a, b in zip(route['points'], route['points'][1:]))
+        if (len(samples) < 2 or samples[0][0] != 0 or abs(samples[-1][0] - distance) > .001 or
+                any(not math.isfinite(d) or (h is not None and not math.isfinite(h)) for d, h in samples) or
+                any(not 0 < b[0] - a[0] <= 5.001 for a, b in zip(samples, samples[1:]))):
+            raise ValueError('Profil IGN invalide ' + code)
+        route['altitude'] = samples
     street_data = (region.DATA / 'escale-streets.json').read_bytes()
     street = json.loads(street_data)
     survey = json.loads((region.DATA / 'escale-survey.json').read_bytes())

@@ -17,7 +17,7 @@ function fixture(world){
   const handles=new Set(),draws=[],buffers=[];
   const alloc=()=>{const h={};handles.add(h);return h;};
   const release=h=>assert.equal(handles.delete(h),true);
-  let frame,palette,vao,buffer;
+  let frame,palette,expression,vao,buffer;
   const rig={program:alloc};
   const gl={ARRAY_BUFFER:1,STATIC_DRAW:2,FLOAT:3,DEPTH_TEST:4,CULL_FACE:5,BLEND:6,TRIANGLES:7,
     enabled:new Set(),isContextLost:()=>false,getUniformLocation:(_,id)=>id,
@@ -49,10 +49,14 @@ function fixture(world){
       assert.equal(name,'palette[0]');assert.equal(values.length,15);assert(values.every(Number.isFinite));
       palette=Array.from(values);
     },
+    uniform4fv(name,values){
+      assert.equal(name,'expression');assert.equal(values.length,4);assert(values.every(Number.isFinite));
+      expression=Array.from(values);
+    },
     drawArrays(mode,start,count){
       assert.equal(mode,gl.TRIANGLES);assert(gl.enabled.has(gl.DEPTH_TEST));assert(!gl.enabled.has(gl.BLEND));
       assert(start>=0&&count>0&&count%3===0&&(start+count)*16<=vao.buffer.data.length);
-      draws.push({frame,palette,start,count});
+      draws.push({frame,palette,expression,start,count});
     }};
   const renderer=create(gl,rig,world);
   const draw=(people,time=0,still=false)=>{
@@ -126,4 +130,56 @@ test('crowd has fixed mesh and draw budgets, distance culling and cleanup',()=>{
   gl.isContextLost=()=>true;
   assert.equal(draw(list).triangles,0);
   renderer.dispose();assert.equal(handles.size,0);
+});
+
+test('radio speech animates the open hand, head and terminal without changing walker state',()=>{
+  const {draw,draws,renderer,buffers}=fixture();
+  const person=Object.freeze({...actor,role:'walker',parcel:false,gesture:1,speaking:true});
+  draw([person],.12);
+  assert.equal(draws.length,4);
+  const a=draws[0],screen=draws[3];
+  assert(screen.start>draws[2].start);
+  draw([person],.33);
+  const b=draws[0];
+  assert.notEqual(a.expression[2],b.expression[2]);
+  assert(a.expression[2]>0&&a.expression[2]<=1);
+  const bone=(view,i)=>view.frame.slice(16*i,16*i+16);
+  for(const i of [1,3,5])assert.notDeepEqual(bone(a,i),bone(b,i));
+  for(const i of [8,11])assert.deepEqual(bone(a,i),bone(b,i));
+  // The recorder sits upright at chest height in front of the speaker.
+  const mesh=buffers[0],arm=bone(a,3),ys=[],zs=[];
+  for(let i=screen.start;i<screen.start+screen.count;i++){
+    const [x,y,z,j]=mesh.subarray(i*16,i*16+4);
+    assert.equal(j,3);
+    ys.push(arm[1]*x+arm[5]*y+arm[9]*z+arm[13]);
+    zs.push(arm[2]*x+arm[6]*y+arm[10]*z+arm[14]);
+  }
+  assert(Math.max(...ys)-Math.min(...ys)>.15);
+  assert(Math.min(...ys)>origin(a.frame,0)[1]&&Math.max(...ys)<origin(a.frame,1)[1]);
+  assert(Math.min(...zs)>origin(a.frame,0)[2]+.18);
+  draw([person],.12);assert.deepEqual(a,draws[0]);
+  draw([person],.12,true);const calm=draws[0];
+  draw([person],1.22,true);assert.deepEqual(draws[0],calm);
+  assert.deepEqual(calm.expression.slice(0,3),[0,0,0]);
+  draw([{...person,speaking:false}],1.55);
+  assert.equal(draws.length,3);assert.equal(draws[0].expression[2],0);
+  assert.equal(draws[0].expression[0],1);
+  renderer.dispose();
+});
+
+test('six hair meshes and four civilian layers share the same static buffers at both distances',()=>{
+  const {draw,draws,buffers,renderer}=fixture();
+  const civilian={...actor,parcel:false,role:'walker'};
+  for(const z of [actor.z,actor.z+30]){
+    const styles=new Set(),layers=new Set();
+    for(let i=0;i<6;i++)for(let j=0;j<4;j++){
+      draw([{...civilian,z,seed:(i<<13)|(j<<3)}]);
+      assert.equal(draws.length,3);
+      styles.add(draws[1].start);layers.add(draws[2].start);
+      assert.equal(draws[0].expression[2],0);
+    }
+    assert.equal(styles.size,6);assert.equal(layers.size,4);
+  }
+  assert.equal(buffers.length,2);
+  renderer.dispose();
 });

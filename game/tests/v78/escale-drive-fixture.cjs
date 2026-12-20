@@ -27,6 +27,7 @@ const grid=load(info.grid),roads=load(info.roads);
 const world=makeWorld(info,grid,roads,load(info.buildings));
 const mask=new Uint8Array(grid,2*info.width*info.height,info.width*info.height);
 
+const makePatrol=Function(moduleSource('patrol')+';return createEscalePatrol;')();
 function start(code,kind){
   return mobility(world,{...routes[code],...towns[code]},kind);
 }
@@ -39,7 +40,7 @@ function drive({code,name},kind,voicesFactory=null) {
   const sim=start(code,kind),p=sim.state;
   const mission=delivery(name,points),job=mission.state;
   const label=code+' '+kind;
-  const voices=voicesFactory?.(world,sim,routes[code].way),patrol={phase:'idle'};
+  const voices=voicesFactory?.(world,sim,routes[code].way),police=makePatrol(world,sim.cars,sim.obscured),patrol=police.state;
   assert(p.valid&&p.kind===kind,label);
   assert(sim.canTransfer(job),label+' sender out of reach');
   mission.interact(p);
@@ -116,7 +117,9 @@ function drive({code,name},kind,voicesFactory=null) {
     if(listen&&p.speed===0&&v.phase==='idle')voices.begin(job,patrol);
     const brake=listen||total-at<2||p.speed>speed+.3;
     const gas=p.speed<speed?1:0;
-    sim.step(dt,{gas,steer:Math.max(-1,Math.min(1,steer)),boost:true,brake},job);
+    sim.step(dt,{gas,steer:Math.max(-1,Math.min(1,steer)),boost:true,brake},job,police);
+    police.step(dt,p,sim.lights.violations>0);
+    assert.equal(patrol.phase,'idle',label+' triggered control');
     mission.step(dt,p);
     voices?.step(dt,job,patrol);
     if(sim.lights.violations)assert.fail(label+' crossed red at '+at.toFixed(2)+' m');

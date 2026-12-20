@@ -100,7 +100,7 @@ function grade(a,b,length){
   }
   return steepest;
 }
-function canWalk(id,walls,r){
+function canWalk(id,walls,r,buildingRadius=r){
   return (a,b)=>{
     const w=Math.min(a[0],b[0])-r,e=Math.max(a[0],b[0])+r;
     const n=Math.min(a[1],b[1])-r,s=Math.max(a[1],b[1])+r;
@@ -109,7 +109,7 @@ function canWalk(id,walls,r){
     for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(mask[z*W+x]!==id)return false;
     for(const obj of walls)if(obj.w<=e&&obj.e>=w&&obj.n<=s&&obj.s>=n&&
       intersects(a,b,obj.a,obj.b,obj.r+r))return false;
-    return !world.swept(a[0],a[1],b[0],b[1],r)&&grade(a,b,dist(a,b))<=.7;
+    return !world.swept(a[0],a[1],b[0],b[1],buildingRadius)&&grade(a,b,dist(a,b))<=.7;
   };
 }
 
@@ -270,6 +270,48 @@ function measure(points,target){
   }
   return {distance,off,gap:round(dist(target,points.at(-1)))};
 }
+// Local bends picked from the existing footprint geometry. These are
+// route hints, never changes to a place, footprint or collision rule.
+// Each row has an existing guide point, corner(s) if needed and a rough
+// exterior probe. The west side of Roquefort's town hall requires going
+// around the whole wing. The nearest point across its wall is not visible.
+const facades={
+  9063982519:[[58568.5,26458],[58575.1,26439],[58573.5,26437]], // Naya
+  5774628809:[[60536.77,35582.45],[60540.8,35574.9],[60548,35579]], // Gardanne
+  690066380:[[41980,13964],[41971.2,13967.2]], // Lambesc
+  8174683603:[[33851.36,16409],[33867.3,16390.4],[33871.9,16388.5]], // Pélissanne
+  1373831389:[[70500,57868],[70523.25,57856.75],[70524.75,57835.75],
+    [70524.75,57816.25],[70531.5,57814.75],[70557,57811],[70560.75,57810.25],
+    [70574.25,57818.5],[70574.5,57821.5]], // Roquefort-la-Bédoule
+  475373630:[[57200,37929.5],[57204.9,37950.2],[57211.3,37948.5]] // Simiane
+};
+function refineFacade(pick,id,walls,ok){
+  const hints=facades[pick.node];
+  if(!hints)return;
+  const join=pick.points.findIndex(p=>dist(p,hints[0])<.001);
+  if(join<0)throw Error('Missing approach connection for '+pick.title);
+  const points=pick.points.slice(0,join+1).concat(hints.slice(1,-1));
+  for(let i=join+1;i<points.length;i++){
+    const a=points[i-1],b=points[i],d=dist(a,b);
+    if(d<2.5||d>26||!ok(a,b))throw Error('Blocked corner for '+pick.title);
+  }
+  // Keep the 0.55 m envelope on the route and around all actors. Only the
+  // final straight line at these two walls has less building clearance,
+  // still 0.20 m and 0.13 m beyond the 0.29 m player radius respectively.
+  const radius={8174683603:.49,1373831389:.42}[pick.node]||clearance;
+  const straight=canWalk(id,walls,clearance,radius);
+  const [x,z]=hints.at(-1),from=points.at(-1);
+  let stop,gap=pick.gap-.1;
+  for(let i=-25;i<=25;i++)for(let j=-25;j<=25;j++){
+    const p=[round(x+i/100),round(z+j/100)],d=dist(p,pick.target),length=dist(from,p);
+    if(d>=gap||length<2.5||length>26||!straight(from,p))continue;
+    stop=p;gap=d;
+  }
+  if(!stop)throw Error('No safe facade approach for '+pick.title);
+  points.push(stop);
+  Object.assign(pick,measure(points,pick.target),{points});
+}
+
 const digest=name=>require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir,name+'.json'))).digest('hex');
 const result={source:{attribution:'© OpenStreetMap contributors · ODbL 1.0',routesSha256:digest('escale-routes'),streetsSha256:digest('escale-streets'),extraPlaces},towns:{}};
 for(const [i,{code,name}] of info.anchors.entries()){
@@ -300,6 +342,7 @@ for(const [i,{code,name}] of info.anchors.entries()){
     const trial=measure(refined,pick.target);
     if(trial.gap<pick.gap&&trial.distance>=48)Object.assign(pick,trial,{points:refined});
   }
+  if(pick)refineFacade(pick,i+1,walls,ok);
   if(!pick||pick.gap>=10||pick.distance<48||!Number.isSafeInteger(pick.node)||pick.node<=0)
     throw Error('No safe survey approach for '+code);
   const {node,points,gap,range,distance,off,title}=pick;

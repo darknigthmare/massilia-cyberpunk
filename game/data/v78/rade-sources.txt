@@ -103,3 +103,16 @@ Le champ historical conserve séparément la fermeture de l’établissement
 Vénaqua Club de Venelles d’après le registre public des entreprises.
 Voir game/REPERES_v78.md pour les vérifications à Venelles et Roquevaire.
 Ces sources complémentaires ne modifient pas le statut IGN des noms.
+
+Profil des 92 livraisons d’Escale — IGN, RGE ALTI, Géoplateforme.
+Données obtenues le 20 décembre 2026, Licence Ouverte 2.0.
+https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+https://data.geopf.fr/wms-r — ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES
+Les dates des levés individuels ne sont pas fournies. Le catalogue indique un
+arrêt de mise à jour en 2024. Les requêtes en Lambert-93 demandent un pas de
+1 m, sans garantie de résolution native. Altitudes du terrain nu en NGF-IGN69,
+interpolées sur les centres de pixels de l’export WMS. Cette série ne remplace
+pas le modèle de surface de la simulation et ne décrit pas les tabliers de pont.
+escale-altitude.json conserve les requêtes et les empreintes des réponses.
+scripts/escale_altitude.py peut rejouer les réponses BIL et XML archivées
+avec --check. Les données ou métadonnées en ligne peuvent évoluer.

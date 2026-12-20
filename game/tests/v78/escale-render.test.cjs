@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const game=path.join(__dirname,'../..');
 const source=fs.readFileSync(path.join(game,'src/v78/escale-render.js'),'utf8');
-const specs={streetBike:{width:.78,wheelbase:1.46},coupe:{width:1.86,wheelbase:2.6},
+const specs={streetBike:{width:.78,wheelbase:1.46},coupe:{width:1.86,wheelbase:2.6,wheelRadius:.35,length:4.05},
   patrol:{width:1.88,wheelbase:2.7,wheelRadius:.34,length:4.22},
   taxi:{width:1.84,wheelbase:2.7,wheelRadius:.34,length:4.22}};
 
@@ -149,4 +149,41 @@ test('signal and ground passes use the current patrol, contacts and street furni
     assert.equal(marks.includes(14),!!control);
   }
   f.renderer.dispose();assert.equal(f.resources.size,0);
+});
+
+test('coupe load transfer and lights follow the driver, without advancing during a redraw',()=>{
+  const f=fixture(),driver={...player,kind:'coupe',speed:7,steering:.2,time:.1};
+  function draw(view){
+    f.renderer.draw(driver,view);
+    return f.items.pop()[0].motion;
+  }
+  const first=draw({});
+  assert.equal(first.pitch,0);assert.equal(first.roll,0);
+  assert.equal(first.turn,1);assert.equal(first.occupied,true);
+  driver.speed=5.8;driver.time=.2;
+  const stopping=draw({braking:true});
+  assert(stopping.brake&&stopping.roll>0&&stopping.pitch>0);
+  assert(f.dynamic.some((x,i)=>i%8===3&&x===11));
+  assert.deepEqual(draw({braking:true}),stopping);
+  driver.speed=-2;driver.time=.6;
+  const reversing=draw({});
+  assert(reversing.reverse&&!reversing.brake);
+  assert.equal(reversing.roll,0);assert.equal(reversing.pitch,0);
+  assert.equal(reversing.turn,0);
+  assert(!f.dynamic.some((x,i)=>i%8===3&&x===11));
+  assert(f.dynamic.some((x,i)=>i%8===3&&x===12));
+  driver.time=.7;driver.speed=-1;
+  const still=draw({still:true});
+  assert(still.reverse&&still.turn===1&&!still.pitch&&!still.roll);
+  f.renderer.dispose();
+});
+
+test('parked seats stay vacant and distant cars drop their near fittings',()=>{
+  const f=fixture(),parked=Object.freeze({...car,parked:true,speed:0});
+  f.renderer.draw(player,{cars:[parked,{...car,z:player.z+43},car]});
+  const [a,b,c]=f.items.pop().map(i=>i.motion);
+  assert(!a.occupied&&!a.far);
+  assert(b.occupied&&b.far);
+  assert(c.occupied&&!c.far);
+  f.renderer.dispose();
 });

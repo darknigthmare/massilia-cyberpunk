@@ -34,6 +34,8 @@ async function scenario(t){
     assert.equal(s.junctions.signals,3);
     assert.equal(s.junctions.stops,1);
     assert.equal(s.junctions.patrol.phase,'idle');
+    assert(Number.isFinite(s.terrain?.height));
+    assert.match(await control('alt').textContent(),/Sol IGN .* m/);
     assert.equal(s.player.kind,'streetBike');
     assert(s.scene.ridden&&s.scene.triangles>30000&&s.scene.tiles>0);
     assert(s.scene.traffic>0&&s.scene.pedestrians>0&&s.scene.props>0);
@@ -81,6 +83,22 @@ async function scenario(t){
     assert(Number.isSafeInteger((await read()).streetLife.pin));
     await t.shot('dispatch');
     return state;
+  });
+  await t.step('delivery-profile-keyboard',async()=>{
+    const frozen=await read(),slider=control('seek');
+    assert(frozen.paused&&await control('profile').isVisible());
+    await slider.focus();
+    await press('Home');
+    const start=await control('measure').textContent();
+    assert.match(start,/^0 m depuis A .* NGF$/);
+    await press('End');
+    const finish=await control('measure').textContent();
+    assert.notEqual(finish,start);
+    assert.equal(await slider.getAttribute('aria-valuetext'),finish);
+    assert.equal(Number(await slider.inputValue()),Number(await slider.getAttribute('max')));
+    assert.deepEqual((await read()).player,frozen.player);
+    assert.deepEqual((await read()).task,frozen.task);
+    return {start,finish};
   });
   await t.step('extended-landmark-preview',async()=>{
     // Aurons used to have no named pin. Its distant landmarks require
@@ -145,6 +163,7 @@ async function scenario(t){
     await control('survey').click();
     assert.equal(await control('survey').getAttribute('aria-pressed'),'true');
     assert.match(await control('span').textContent(),/aller-retour/);
+    assert(await control('profile').isHidden());
     await t.shot('balise-plan');
     await control('depart').click();
     await page.waitForFunction(()=>{

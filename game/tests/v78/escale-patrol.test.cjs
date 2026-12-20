@@ -57,3 +57,43 @@ test('a lost sighting expires, regained sight resets the timer, pause freezes it
   assert.equal(p.state.phase,'idle');
   assert.equal(p.state.checks,0);
 });
+
+test('speeding needs one continuous second in sight, interrupted by another car',()=>{
+  let blocked=false;
+  const p=patrol(clear,[unit],()=>blocked),fast={...rider,speed:16};
+  for(let i=0;i<9;i++)p.step(.1,fast,false);
+  assert.equal(p.state.requests,0);
+  blocked=true;p.step(.1,fast,false);
+  assert.equal(p.state.fast,0);
+  blocked=false;
+  for(let i=0;i<10;i++)p.step(.1,{...fast,speed:15},false);
+  assert.equal(p.state.requests,0);
+  for(let i=0;i<10;i++)p.step(.1,fast,false);
+  assert.equal(p.state.requests,1);
+  assert.equal(p.state.reason,'Vitesse');
+  assert.equal(p.state.mode,'follow');
+  assert(p.speedLimit()>0&&p.speedLimit()<=15.3);
+  assert.equal(p.state.visible,true);
+  for(let i=0;i<15;i++)p.step(.1,fast,false);
+  assert.equal(p.state.requests,1);
+});
+
+test('search stops at the last visible point and cannot validate a hidden standstill',()=>{
+  let blocked=false;
+  const car={...unit},p=patrol(clear,[car],()=>blocked);
+  p.step(.1,rider,true);
+  for(let i=0;i<20;i++)p.step(.1,{...rider,speed:0},false);
+  blocked=true;
+  const hidden={...rider,x:501,speed:0};
+  p.step(.1,hidden,false);
+  assert.equal(p.state.during,0);
+  assert.equal(p.state.range,null);
+  assert.equal(p.state.visible,false);
+  assert.equal(p.speedLimit(),6);
+  car.x=rider.x;
+  assert.equal(p.speedLimit(),0);
+  for(let i=0;i<79;i++)p.step(.1,hidden,false);
+  assert.equal(p.state.checks,0);
+  assert.equal(p.state.lost,1);
+  assert.equal(p.speedLimit(),Infinity);
+});

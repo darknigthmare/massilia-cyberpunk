@@ -149,7 +149,11 @@ function createEscaleTraffic(world,route){
     holding=null;
     return Infinity;
   }
-  function step(dt,player,people=[],lights){
+  // Exclude the observing car's own body from the line of sight.
+  function obscured(unit,player){
+    return cars.some(c=>c!==unit&&hits(c,unit.x,unit.z,player.x,player.z,.05));
+  }
+  function step(dt,player,people=[],lights,patrol){
     if(!cars.length||leader.parked||!Number.isFinite(dt)||dt<=0)return;
     if(!prepared)reserve(people);
     dt=Math.min(.1,dt);
@@ -170,6 +174,8 @@ function createEscaleTraffic(world,route){
     observe(player,radius);
     for(const q of people)observe(q,.34);
     let target=Math.min(spec.maxSpeed*(horn>0 ? .83 : 1),Math.sqrt(2*7*Math.max(0,room)));
+    const order=patrol?.unit===c?patrol.speedLimit():Infinity;
+    target=Math.min(target,order);
     const gap=stopForLight(c,lights);
     if(gap<Infinity){
       // Prefer a gradual stop 1.5 m short of the paint, leaving clearance
@@ -200,10 +206,10 @@ function createEscaleTraffic(world,route){
     const angle=Math.atan2(headingDelta*spec.wheelbase,Math.max(.001,ds));
     const lock=Math.max(-spec.maxSteer,Math.min(spec.maxSteer,angle));
     c.steering+=Math.max(-spec.steerRate*dt,Math.min(spec.steerRate*dt,lock-c.steering));
-    c.braking=speed<c.speed-.005||room<.5||gap<=1.5||horn>0;
+    c.braking=speed<c.speed-.005||room<.5||gap<=1.5||horn>0||order<.1;
     c.travel+=ds;c.rotation=c.travel/spec.wheelRadius%(Math.PI*2);
     c.x=p.x;c.z=p.z;c.y=world.height(p.x,p.z);c.heading=p.heading;
     s=at;c.parked=s>=stop;c.speed=c.parked?0:speed;
   }
-  return {cars,step,signal,blocked,swept};
+  return {cars,step,signal,blocked,swept,obscured};
 }

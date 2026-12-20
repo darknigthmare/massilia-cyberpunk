@@ -230,6 +230,38 @@ test('road draw ranges isolate glass and the two hubs remain fixed through a tur
   }
 });
 
+test('road suspension acts on the body while both front hubs steer around one turn centre',()=>{
+  const rig=loadRig(),model=rig.makeRadeModel('coupe',false);
+  const v={kind:'coupe',x:0,z:0,heading:0,steering:.31,speed:7};
+  const motion={pitch:.012,roll:.018};
+  const draw=(m,still)=>rig.radeJoints(rig.pose,model,{v,motion:m},still).matrices;
+  const neutral=draw(null,false),loaded=draw(motion,false);
+  assert(loaded[9]<0&&loaded[1]>0);
+  assert.deepEqual(loaded.subarray(32),neutral.subarray(32));
+  assert.deepEqual(draw(motion,true),neutral);
+  const radius=model.spec.wheelbase/Math.tan(v.steering);
+  for(const [side,node] of [[-1,2],[1,4]]){
+    const m=loaded.subarray(node*16);
+    assert(Math.abs(side*model.axle+model.spec.wheelbase*m[0]/m[8]-radius)<.00001);
+  }
+});
+
+test('six Escale car bodies keep a contiguous opaque cabin and distance range',()=>{
+  const rig=loadRig();
+  for(const kind of ['micro','hatch','coupe','patrol','taxi','sedan']){
+    const m=rig.makeRadeModel(kind,false);
+    assert(0<m.cabin&&m.cabin<m.near&&m.near<m.opaque,kind);
+    assert.equal((m.cabin%3)+(m.near%3),0);
+    const tags=new Set();
+    for(let i=0;i<m.count;i++){
+      const offset=16*i;
+      if(i<m.cabin)assert.equal(m.data[offset+3],0);
+      if(i>=m.near)tags.add(m.data[offset+15]);
+    }
+    for(const circuit of [-1,-2,-3])assert(tags.has(circuit),kind+' missing light circuit');
+  }
+});
+
 test('the airborne transform banks, animates rotors and respects reduced motion',()=>{
   const rig=loadRig(),v={kind:'airTaxi',x:2,y:15,z:12,heading:0,bank:.3};
   const m=rig.makeRadeModel(v.kind,false);

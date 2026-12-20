@@ -33,6 +33,7 @@ function makeCigaleRender() {
     flat in float kind;
     uniform vec3 uEye, uLight, uFog;
     uniform vec4 uClimate;
+    uniform vec4 uRoad;
     uniform float uLamp,uBike,uArm;
     uniform vec3 uPaint;
     #ifdef HARBOUR
@@ -65,6 +66,14 @@ function makeCigaleRender() {
       float alt=hash(floor(local*130.))-.5;
       vec3 albedo=finish.w>.5&&uPaint.r>=0.?uPaint:tint.rgb;
       vec3 base=pow(max(albedo,vec3(.001)),vec3(2.2));
+      // Escale sends the live lamp states. With no driver (workshop)
+      // keep display illumination, with no reversing lights.
+      if(finish.w<-.5){
+        float level=finish.w>-1.5?(uRoad.x>0.?mix(.16,1.,uRoad.y):1.):
+                    finish.w>-2.5?uRoad.z:step(.01,uRoad.w*local.x);
+        base*=.09+.91*level;
+        emit*=level;
+      }
       if(uBike>.5&&local.z>.68&&local.y>.77&&kind==8.&&emit>2.){
         emit*=uLamp;
         base*=.18+.82*uLamp;
@@ -87,6 +96,15 @@ function makeCigaleRender() {
       vec3 skySpec=mix(vec3(.055,.058,.098),vec3(.35,.52,.86),smoothstep(-.09,.5,env.y));
       skySpec+=vec3(.95,.49,.204)*pow(max(0.,1.-abs(env.y-.08)),20.);
       skySpec+=vec3(.19,.62,.9)*smoothstep(.92,.97,dot(env,normalize(vec3(.4,.65,-.4))));
+      if(uRoad.x>0.&&(kind==4.||kind==8.)){
+        // A broad clear-coat highlight and narrow window reflections.
+        // Aligned to the reflected direction; no screen-space texture.
+        float az=dot(env.xz,vec2(.71,.48));
+        float fins=smoothstep(.57,.74,cos(az*43.+env.y*9.));
+        float band=1.-smoothstep(.02,.19,abs(env.y-.19));
+        skySpec+=mix(vec3(.16,.71,.88),vec3(1.,.6,.24),step(0.,az))*band*(.28+fins*.84);
+        skySpec+=vec3(.37,.52,.78)*smoothstep(.4,.62,env.y)*(1.-rough);
+      }
       #ifdef HARBOUR
       vec2 uv=vec2(.5+atan(env.z,env.x)*.157,.706-.58*env.y);
       vec3 quay=textureLod(uHarbour,clamp(uv,.001,.999),rough*5.).rgb;
@@ -154,7 +172,7 @@ function makeCigaleRender() {
     const loc=name=>gl.getUniformLocation(p,name);
     return {p,models:new Map(),bytes:0,shadow:harbour?null:shadow(gl),vp:loc('uVP'),joint:loc('uJoint[0]'),
       paint:loc('uPaint'),bike:loc('uBike'),arm:loc('uArm'),eye:loc('uEye'),lamp:loc('uLamp'),
-      climate:loc('uClimate'),fog:loc('uFog'),light:loc('uLight')};
+      climate:loc('uClimate'),road:loc('uRoad'),fog:loc('uFog'),light:loc('uLight')};
   }
   // An inspection needs bounds before the first frame. Hand off that exact
   // mesh to the next upload rather than rebuilding the same vertex stream.
@@ -229,13 +247,17 @@ function makeCigaleRender() {
       if(paint?.length===3&&typeof paint[0]==='number')gl.uniform3fv(ctx.paint,paint);
       else gl.uniform3f(ctx.paint,-1,-1,-1);
       gl.uniform4f(ctx.climate,day,weather.fog,weather.rain||0,item.ridden?1:0);
+      const motion=item.motion;
+      gl.uniform4f(ctx.road,motion?1:0,motion?.brake?1:0,motion?.reverse?1:0,motion?.turn||0);
       gl.uniformMatrix4fv(ctx.joint,false,matrices);
     }
     for(const frame of frames){
       bind(frame);
       const {model:m,item}=frame;
       const bodyOnly=m.bike&&!item.ridden||m.arm&&!item.held;
-      gl.drawArrays(gl.TRIANGLES,0,bodyOnly?m.body:m.opaque);
+      const first=item.motion?.far?m.near:item.motion?.occupied?0:m.cabin;
+      gl.drawArrays(gl.TRIANGLES,first,(bodyOnly?m.body:m.opaque)-first);
+      if(item.motion)item.motion.omitted=first/3;
     }
     const glass=frames.filter(f=>f.model.count!==f.model.opaque);
     if(glass.length){

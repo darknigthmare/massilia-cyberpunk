@@ -49,12 +49,109 @@ function buildRadeRoad(m,kind,spec) {
   const red=mat('#ff2f36',.18,.18,1.97,'glass'),blue=mat('#268aff',.17,.13,1.85,'glass');
   const pearl=mat('#e2e4d7',.3,.33,0,'paint'),honey=mat('#e8ac55',.3,.41,0,'paint');
   const darkRed=mat('#861c30',.23,.32,.16,'glass');
+  // Negative finish tags are reserved for the lamp circuits. A value of
+  // one still denotes the paint that can be changed in the workshop.
+  const stop=red.slice(),reverse=ice.slice(),repeater=signal.slice();
+  stop[8]=-1;reverse[8]=-2;repeater[8]=-3;
   const mix=(a,b,t)=>a.map((x,i)=>x+t*(b[i]-x));
   const line=(path,r,c,n=6)=>tube(path,r,c,n);
   const unit=t=>Math.max(0,Math.min(t,1));
   // Swept rims and tires. All spoke faces, tread nibs and wheel bolts are
   // local to one of the rotating axles, never to the body.
   const section=R*(sport?.695:offroad?.72:.607),outer=W+.019;
+  // An occupied cabin is a separate vertex range. Its seat and wheel
+  // anchors match the dashboard below, including the low coupe canopy.
+  if(car){
+    const x=(W-.058)*.474,z=L*front-.744,h=H-.069-B;
+    const jacket=kind==='coupe'?mat('#d55d31',.71,.06,0,'fabric'):night;
+    const head=B+Math.min(.403,h*.692);
+    const shoulder=head-.121;
+    loft('y',[[B+.021,x,z+.128,.156,.073],[shoulder,x,z+.088,.197,.082],
+      [shoulder+.044,x,z+.084,.105,.065]],jacket,10);
+    loft('y',[[head-.088,x,z+.117,.065,.074],[head-.035,x,z+.111,.088,.101],
+      [head+.038,x,z+.094,.09,.11],[head+.087,x,z+.092,.056,.075]],carbon,12);
+    box([x,head+.002,z+.194],[.162,.041,.018],smoke);
+    box([x,head+.008,z+.205],[.137,.008,.004],cyan);
+    for(const s of sides){
+      line([[x+s*.161,shoulder,z+.09],[x+s*.201,shoulder-.039,z+.187],
+        [x+s*.136,B+.17,z+.314]],.042,jacket,7);
+      rod([x+s*.136,B+.17,z+.29],[x+s*.136,B+.17,z+.34],.048,rubber,8);
+    }
+    line([[x+.152,shoulder+.022,z+.149],[x-.112,B+.033,z+.214]],.019,rubber);
+  }
+  const cabin=m.vertices;
+  // Keep the near fittings in one opaque prefix of the same VBO. The
+  // distant draw skips this range, retaining the complete car silhouette,
+  // glazing and running lights. No separate LOD mesh or material pass.
+  if(car){
+    for(const s of sides)for(const e of sides){
+      group(e>0?'wheelF':'wheelR');
+      const z=e*A,pos=d=>s*(outer+d);
+      const radial=(a,r,d)=>[pos(d),R*(1+r*Math.cos(a)),z+R*r*Math.sin(a)];
+      const rim=sport?.741:.682;
+      for(let i=0;i<5;i++){
+        const a=i*tau/5;
+        rod(radial(a,.153,.025),radial(a,.153,.029),.008,metal,5);
+      }
+      // Ventilated rotor holes and paired, directional turbine vanes.
+      for(let i=0;i<spokes*2;i++){
+        const a=i*tau/(spokes*2);
+        const p=(angle,r,d)=>radial(angle,r*rim,d);
+        quad(p(a+.179,.69,.008),p(a+.249,.69,.008),
+          p(a+.258,.78,.008),p(a+.188,.78,.008),rubber);
+        if(sport&&i%2===0){
+          quad(p(a+.14,.97,.015),p(a+.26,.958,.012),
+            p(a+.03,.38,.023),p(a-.12,.314,.02),bronze);
+        }
+      }
+      // Small reflectors on the shoulder make rolling visible at low speed.
+      for(let i=0;i<3;i++){
+        const a=i*.142+.404;
+        quad(radial(a,.804,.002),radial(a+.103,.804,.002),
+          radial(a+.136,.884,.001),radial(a+.033,.884,.001),i===2?trim:metal);
+      }
+    }
+    group('frame');
+    // Narrow horizontal cabin lights and gauge markings are only visible
+    // through the near glass. Keep all geometry below the roof plane.
+    for(const s of sides){
+      box([s*W*.545,B+.118,L*front-.261],[.362,.009,.013],cyan);
+      for(let j=0;j<4;j++)box([s*(W*.323+j*.053),B+.087,L*front-.355],[.033,.016,.014],metal);
+    }
+    if(kind==='coupe'){
+      const tail=-F,h=B-.07;
+      // Diffuser, inset ducts with staggered vanes and ceramic edges.
+      for(const s of sides){
+        const x=s*W*.64;
+        box([x,floor+.203,tail-.008],[.341,.091,.028],carbon);
+        for(let i=-2;i<=2;i++)
+          box([x+i*.055,floor+.203,tail-.025],[.019,.063,.016],steel,[0,0,s*.27]);
+        for(let i=0;i<3;i++){
+          const u=s*(.143+.137*i);
+          box([u,floor-.006,tail+.075],[.029,.096,.185],carbon,[.113,0,0]);
+          box([u,floor-.055,tail+.075],[.017,.008,.179],trim,[.113,0,0]);
+        }
+        // A chiseled shoulder intake and layered copper blades.
+        const p=(d,y,z)=>[s*(W+d),y,z];
+        quad(p(.012,B-.185,-.743),p(.012,B-.231,-.158),
+          p(.012,floor+.176,-.49),p(.012,floor+.172,-.782),carbon);
+        for(let i=0;i<4;i++){
+          const z=-.721+i*.083;
+          quad(p(.016,B-.228,z),p(.036,B-.228,z+.034),
+            p(.041,floor+.197,z+.079),p(.015,floor+.197,z+.034),i===0?trim:steel);
+        }
+        // Shot-peened upper grille behind the segmented stop lamps.
+        for(let i=0;i<8;i++){
+          const u=s*(.047+i*.041);
+          box([u,h-.152,tail-.016],[.018,.041,.013],steel,[0,0,s*.48]);
+        }
+      }
+      // Copper division down the carbon roof with two flanking keylines.
+      for(const x of [-.087,-.049,.049,.087])
+        box([x,H+.002,L*(upperFront+upperRear)/2],[Math.abs(x)<.06?.041:.011,.006,(upperFront-upperRear)*L-.12],trim);
+    }
+  }
+  const near=m.vertices;
   for(const s of sides)for(const e of sides){
     group(e>0?'wheelF':'wheelR');
     const z=e*A,pos=d=>s*(outer+d);
@@ -78,7 +175,7 @@ function buildRadeRoad(m,kind,spec) {
     rim(.014,.025,truck?.267:.19,offroad?steel:metal,12);
     rim(.025,.028,.106,night,10);
     rim(.028,.03,.067,sport?cyan:trim,8);
-    for(let i=0;i<5;i++){
+    if(!car)for(let i=0;i<5;i++){
       const a=i*tau/5;
       rod(radial(a,.153,.025),radial(a,.153,.029),.008,metal,5);
     }
@@ -160,7 +257,7 @@ function buildRadeRoad(m,kind,spec) {
       for(let i=0;i<5;i++)face(0,y-.101+gh*(i-2)*.185,.018,width*.825,.008,.009,steel);
       for(const s of sides)line([[s*.074,y+.024,z+.013],[0,y-.025,z+.018]],.012,metal);
     }else{
-      face(0,y+.024,.017,width*1.53,.022,.014,red);
+      face(0,y+.024,.017,width*1.53,.022,.014,car?stop:red);
       face(0,h-.006,.008,width*1.845,.019,.02,trim);
     }
     for(const s of sides){
@@ -176,9 +273,10 @@ function buildRadeRoad(m,kind,spec) {
           [x*.937,y+.017,z+e*.022],[x*.965,y-.047,z+e*.017]],.013,c);
         const count=sport?3:luxury?6:4;
         for(let i=0;i<count;i++)face((.555+i*.34/count)*x,y-.017,.022,
-          width*.197/count,.035,.01,c);
+          width*.197/count,.035,.01,car&&e<0?stop:c);
+        if(car&&e<0)face(.409*x,y-.018,.024,width*.095,.027,.014,reverse);
       }
-      face(.955*x,y-.085,.012,.06,.025,.02,signal);
+      face(.955*x,y-.085,.012,.06,.025,.02,car?repeater:signal);
       face(.736*x,floor+.078,.028,width*.301,.047,.009,rubber);
       face(.736*x,floor+.081,.033,width*.238,.015,.006,e>0?cyan:red);
       if(armoured||offroad)box([x*.46,floor+.17,z+e*.025],[.052,.32,.045],steel);
@@ -274,7 +372,7 @@ function buildRadeRoad(m,kind,spec) {
     loft('z',[[mz-.063,s*(w-.081),my,.077,.045],[mz-.002,s*(w-.081),my,.079,.049],
       [mz+.052,s*(w-.075),my,.047,.03]],armoured?steel:paint,10,.59);
     box([s*(w-.081),my,mz-.065],[.118,.062,.007],metal);
-    box([s*(w-.081),my,mz+.051],[.093,.012,.008],signal);
+    box([s*(w-.081),my,mz+.051],[.093,.012,.008],car?repeater:signal);
     // Angular accent flashes and a low sill stripe. All anchors remain
     // ahead of the rear wheel opening and behind the front opening.
     const span=A-arch-.08;
@@ -408,7 +506,18 @@ function buildRadeRoad(m,kind,spec) {
     const wing=kind==='hatch',z=wing?t0-.044:-.426*L,h=wing?H+.034:B+.167;
     for(const s of sides)box([s*X*.58,h-.056,z+.045],[.054,.129,.118],night);
     box([0,h,z],[X*1.932,.051,.194],carbon,[.115,0,0]);
-    box([0,h-.012,z-.092],[X*1.181,.022,.021],red);
+    box([0,h-.012,z-.092],[X*1.181,.022,.021],stop);
+    if(!wing){
+      // Swept wing tips, end plates and a pair of aft stabilisers.
+      for(const s of sides){
+        const x=s*X*.932;
+        box([x,h+.012,z],[.026,.108,.267],paint,[.106,0,0]);
+        box([x,h+.071,z],[.028,.01,.278],trim,[.106,0,0]);
+        line([[s*X*.76,h-.013,z-.031],[s*X*.558,h-.119,z+.069]],.016,steel);
+        for(let i=0;i<3;i++)
+          box([s*(.551+i*.05),h-.004,z-.099],[.026,.025,.012],stop);
+      }
+    }
   }
   if(oneOf('rover','service','van','security')){
     for(const s of sides){
@@ -473,7 +582,7 @@ function buildRadeRoad(m,kind,spec) {
       }
     }
   }
-  if(!truck)return;
+  if(!truck)return {near,cabin};
 
   // Commercial bodies share the cab and the reinforced flat deck. Leave a
   // gap for the back of the cab and the cargo container's hinge hardware.

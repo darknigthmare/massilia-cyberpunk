@@ -793,13 +793,40 @@ function createEscaleRender(canvas,world,rig) {
 
   // All traffic models share the native axle rig. Each transform is relative
   // to the player to preserve millimetre details at the east of the region.
-  function vehicleFrame(car,player,ridden){
+  const suspension=new WeakMap();
+  function bodyMotion(car,time,brake,still,far){
+    // Sample only the simulation clock. Repeated draws at the same instant
+    // are inert. Discontinuities (restart, swap, off-camera) clear the pose.
+    let a=suspension.get(car);
+    if(!a||time<a.time||time-a.time>.25||still){
+      a={time,speed:car.speed,pitch:0,roll:0};
+      suspension.set(car,a);
+    }
+    if(time>a.time){
+      const dt=time-a.time,spec=VEHICLE_SPECS[car.kind];
+      const accel=(car.speed-a.speed)/dt;
+      const lateral=car.speed**2*Math.tan(car.steering||0)/spec.wheelbase;
+      const ease=1-Math.exp(-dt*12);
+      // Positive pitch lowers the nose. Keep combined travel under the
+      // 45 mm clearance between the tyre crown and wheel arch.
+      a.pitch+=ease*(clamp(-accel*.00155,-.012,.014)-a.pitch);
+      a.roll+=ease*(clamp(lateral*.0031,-.022,.022)-a.roll);
+      a.time=time;a.speed=car.speed;
+    }
+    const turn=Math.abs(car.steering)>.105&&Math.abs(car.speed)>.5&&
+      (still||time%.76<.38)?Math.sign(car.steering):0;
+    return {pitch:a.pitch,roll:a.roll,brake,turn,reverse:car.speed<-.08,far,occupied:!car.parked};
+  }
+  function vehicleFrame(car,player,ridden,view,far=false){
     const ground=roadPose(car);
     ground.height+=car.y-player.y;
     const v={kind:car.kind,x:car.x-player.x,z:car.z-player.z,heading:car.heading,
       steering:car.steering,speed:car.speed,lean:car.lean||0};
     const preview={rotation:car.rotation,time:player.time,wind:Math.min(1,Math.abs(car.speed)/16),spring:0};
-    return {v,ground,ridden,headlight:true,preview};
+    let motion;
+    if(car.kind==='streetBike')suspension.delete(car);
+    else motion=bodyMotion(car,player.time,!!(ridden?view.braking:car.braking),view.still,far);
+    return {v,ground,ridden,headlight:true,preview,motion};
   }
   function contacts(out,view,eye){
     // Share the guidance pass. Each quad follows the same relief splits as
@@ -834,19 +861,21 @@ function createEscaleRender(canvas,world,rig) {
       out.push(...a,...b,...c,...a,...c,...d);
     }
   }
-  function lights(out,car,ground){
+  function lights(out,car,ground,motion,player=false){
     const spec=VEHICLE_SPECS[car.kind];
     const sin=Math.sin(car.heading),cos=Math.cos(car.heading);
     const rear=-spec.length*.5;
-    for(const end of car.braking?[-1,1]:[1]){
+    const tail=motion.brake||motion.reverse;
+    for(const end of [-1,1]){
+      if(end<0?!tail:player)continue; // Player headlamps use the city pass.
       const ray=end<0?2.36:7.8;
       const spill=(u,v)=>{
         const x=u*(spec.width*.58+v*ray*.29),z=end*(v*ray-rear-.03);
         return [car.x+cos*x+sin*z,car.z-sin*x+cos*z,u,v];
       };
-      drape(out,[spill(-1,0),spill(1,0),spill(1,1),spill(-1,1)],12,.047,end<0?1:0,0);
+      drape(out,[spill(-1,0),spill(1,0),spill(1,1),spill(-1,1)],12,.047,end<0&&motion.brake?1:0,0);
     }
-    if(!car.braking)return;
+    if(!motion.brake)return;
     const {right,up,forward}=ground;
     // Match the sedan family's rear belt and light strip in buildRadeRoad.
     const h=2*spec.wheelRadius+.165-.115+.024-.07*clamp((.067-.041/spec.length)/.057,0,1);
@@ -962,12 +991,16 @@ function createEscaleRender(canvas,world,rig) {
       if(traffic===3)break;
       const dx=car.x-eye[0],dz=car.z-eye[2];
       if(dx*dx+dz*dz>148*148||dx*dir[0]+dz*dir[2]<-3)continue;
-      const item=vehicleFrame(car,state,false);
+      const item=vehicleFrame(car,state,false,view,dx*dx+dz*dz>42*42);
       instances.push(item);traffic++;
-      lights(trail,car,item.ground);
+      lights(trail,car,item.ground,item.motion);
       if(view.control===car)policeLight(trail,car,item.ground,yaw);
     }
-    if(ridden)instances.push(vehicleFrame(state,state,true));
+    if(ridden){
+      const vehicle=vehicleFrame(state,state,true,view);
+      instances.push(vehicle);
+      if(vehicle.motion)lights(trail,state,vehicle.ground,vehicle.motion,true);
+    }else suspension.delete(state);
     if(instances.length){
       gl.bindVertexArray(null);
       const actorEye=[eye[0]-state.x,eye[1]-state.y,eye[2]-state.z];
@@ -975,7 +1008,8 @@ function createEscaleRender(canvas,world,rig) {
       M4.lookAt(viewModel,actorEye,dir.map((v,i)=>actorEye[i]+v),[0,1,0]);
       M4.mul(modelVP,proj,viewModel);
       rig.draw(gl,modelVP,actorEye,instances,{fog:.0044,fogColor:[.59,.59,.65]},18,!!view.still);
-      for(const {v} of instances)triangles+=rig.stats(gl,v.kind)?.triangles||0;
+      for(const {v,motion} of instances)
+        triangles+=(rig.stats(gl,v.kind)?.triangles||0)-(motion?.omitted||0);
     }
     const station=relay.draw(vp,eye,view,state);
     triangles+=station.triangles;
