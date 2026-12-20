@@ -152,6 +152,20 @@
         & #v43-cred small {grid-column:1/-1}
         & [data-v72-hud-slot="status"] {grid-template-columns:1fr}
       }
+      /* Keep the middle of the first-person view clear on short displays.
+         The objective, shortcut glyphs and their live counts remain in place. */
+      @media(max-height:740px) {
+        &[data-visor78="compact"] {
+          & :is(#v52-hud b,#v52-hud span,#terrain56-hud) {display:none!important}
+          & #v52-hud {padding:2px 6px;background:transparent;text-shadow:0 1px 3px #000}
+          & #quick28 {grid-template-columns:repeat(4,minmax(0,1fr))}
+          & #quick28:not(:hover):not(:focus-within) button {font-size:0;min-height:32px;padding:5px 2px}
+          & #quick28 button b {justify-content:center;gap:4px;margin:0}
+          & :is(#v70-hud,.weapon) {align-self:flex-end;width:fit-content!important;max-width:min(100%,225px)!important}
+          & .weapon {grid-template-columns:1fr auto;gap:2px 12px}
+          & .weapon .ammo {grid-area:1/2/3/3}
+        }
+      }
       @media(prefers-reduced-motion:no-preference) {
         & :is(#v78-view,#quick28 button,#v34-launcher) {transition:background-color .13s,border-color .13s}
         & .bar i {transition:width .1s linear}

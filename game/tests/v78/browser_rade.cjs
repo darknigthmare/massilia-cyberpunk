@@ -118,6 +118,33 @@ async function scenario(t) {
     return frame;
   });
 
+  await step('compare-compact-and-full-visor-above-the-equipped-model', async () => {
+    const initial=page.viewportSize();
+    const read=()=>page.evaluate(()=>{
+      const visible=selector=>!!document.querySelector(selector)?.getClientRects().length;
+      const slot=document.querySelector('[data-v72-hud-slot="context"]');
+      return {mode:document.getElementById('v72-hud-layout').dataset.visor78,
+        top:slot.getBoundingClientRect().top, terrain:visible('#terrain56-hud'),
+        shortcuts:document.querySelectorAll('#quick28 button').length,
+        weapon:window.__SOMA_CIGALE78__.snapshot().weapon};
+    });
+    try {
+      await page.setViewportSize({width:960,height:540});
+      await page.mouse.move(1,1);
+      const compact=await read();
+      assert.equal(compact.mode,'compact');
+      assert(!compact.terrain&&compact.shortcuts===4&&compact.weapon);
+      await shot('visiere-compacte');
+      await page.keyboard.press('End');
+      const full=await read();
+      assert.equal(full.mode,'full');
+      assert.equal(full.weapon,compact.weapon);
+      assert(full.top<compact.top);
+      await page.keyboard.press('End');
+      return {compact,full};
+    } finally {await page.setViewportSize(initial);}
+  });
+
   await step('read-the-native-story-and-contract-from-f6', async () => {
     await page.keyboard.press('F6');
     await page.locator('#fieldGuide34.open #v78-rade-entry').click();

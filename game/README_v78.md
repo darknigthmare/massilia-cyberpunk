@@ -87,6 +87,8 @@ Le test lit les fichiers livrés dans le jeu, sans dépendance géographique. Il
 
 ## Vie de quartier et commandes
 
+Sur les écrans de 740 pixels de haut ou moins, la visière compacte à pied garde l’objectif et réduit les raccourcis aux pictogrammes et quantités pour dégager l’arme. Quand la barre est visible, un survol ou le focus clavier affiche les noms. **Fin** ou **Détails** rétablit les lectures techniques et les intitulés.
+
 Au démarrage, les flèches parcourent les neuf commandes de l’accueil. **Entrée** valide la sélection. Choisissez **Explorer Marseille réelle** pour rejoindre le centre ou **Reprendre** pour retrouver la campagne. Le survol reste une vue indépendante.
 
 | En jeu | Commande | Effet |
