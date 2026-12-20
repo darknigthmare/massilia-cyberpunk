@@ -11,13 +11,17 @@ async function scenario(t){
   const read=()=>page.evaluate(()=>window.MassiliaEscale78.snapshot());
   const press=key=>page.keyboard.press(key);
   const control=name=>page.locator('#escale78 [data-es="'+name+'"]');
-  const before=await t.step('title-with-escale',async()=>{
+  let before;
+  await t.step('title-with-escale',async()=>{
     await page.goto(opts.url,{waitUntil:'domcontentloaded'});
-    await page.locator('#escale-open78').waitFor();
+    // The inherited title appears before the campaign has migrated its
+    // save and initialised the real terrain. Compare only after startup.
+    await t.ready();
+    await page.locator('#boot.open[data-harbour] #escale-open78').waitFor();
     await t.shot('title');
-    const storage=await t.storage();
+    before=await t.storage();
     await page.locator('#escale-open78').click();
-    return storage;
+    return {storageKeys:Object.keys(before)};
   });
   await t.step('marseille-3d',async()=>{
     await page.waitForFunction(()=>window.MassiliaEscale78?.snapshot()?.scene);
