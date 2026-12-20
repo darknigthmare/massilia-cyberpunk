@@ -1,7 +1,7 @@
 // Street-level view of the regional survey. All distances are metres.
 // No simulation, requestAnimationFrame or edits to the streamed records here.
 function createEscaleRender(canvas,world,rig) {
-  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true});
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:true});
   if(!gl)throw Error('WebGL 2 requis pour la vue au sol.');
   const clamp=(a,b,c)=>Math.min(c,Math.max(a,b));
   const tau=Math.PI*2;
@@ -246,7 +246,20 @@ function createEscaleRender(canvas,world,rig) {
     void main(){
       vec3 cyan=vec3(.183,1.,.888);
       float dist=length(rel);
-      if(kind==8.){
+      if(kind==11.){
+        // Extra intensity on the physical brake strip while stopping.
+        vec2 uv=abs(detail.xy);
+        float glow=exp(-uv.y*3.)*(1.-smoothstep(.48,1.,uv.x));
+        float hot=(1.-smoothstep(.08,.31,uv.y))*(1.-smoothstep(.68,.77,uv.x));
+        pixel=vec4(1.,.017+.32*hot,.018+.17*hot,.78*glow+.56*hot);
+      }else if(kind==12.){
+        // A soft spill on the road, draped on the same triangles as the lane.
+        float across=abs(detail.x),along=detail.y;
+        float falloff=(1.-smoothstep(.12,1.,along))*smoothstep(.0,.13,along);
+        float strength=1.-smoothstep(.0,1.,across);
+        pixel=vec4(mix(vec3(.81,.939,1.),vec3(1.,.074,.042),detail.z),
+                   strength*falloff*mix(.27,.44,detail.z));
+      }else if(kind==8.){
         float x=abs(detail.x),s=detail.y;
         float aa=max(.008,fwidth(x)*.53);
         float core=(1.-smoothstep(.028,.057+aa,x));
@@ -282,7 +295,7 @@ function createEscaleRender(canvas,world,rig) {
       }
     }`;
 
-  let city,sky,nav,grain,path,disposed=false,cachedBytes=0;
+  let people,scenery,city,sky,nav,grain,path,disposed=false,cachedBytes=0;
   const cache=new Map();
   function material(vs,fs,uniforms){
     const p=rig.program(gl,vs,fs);
@@ -309,6 +322,8 @@ function createEscaleRender(canvas,world,rig) {
     city=material(vertex,fragment,'eye vp lamp drive');
     nav=material(vertex,guidance,'eye vp t');
     path=storage();
+    people=createEscalePeople(gl,rig,world);
+    scenery=createEscaleScenery(gl,rig,world);
     // Two stable bands of grit, mipmapped in hardware. No network imagery.
     const noise=new Uint8Array(256*256*2);
     let seed=137;
@@ -444,14 +459,17 @@ function createEscaleRender(canvas,world,rig) {
   function bake(tile){
     const out=[];
     for(const item of tile.buildings)block(out,item);
-    for(const road of tile.roads){
+    const streets=[],walks=[];
+    // Keep major roads continuous at crossings within this tile.
+    const roads=tile.roads.slice().sort((a,b)=>b.half-a.half||a.id-b.id);
+    for(const road of roads){
       const {a,b,half}=road,dx=b[0]-a[0],dz=b[1]-a[1];
       const length=Math.hypot(dx,dz);
       if(length<.002)continue;
       const start=((dx*a[0]+dz*a[1])/length)%106.4;
       lantern(out,road,length);
-      ribbon(out,a,b,half,3,.034,start);
-      ribbon(out,a,b,half,4,.013,start,1.18);
+      ribbon(streets,a,b,half,3,.034,start);
+      ribbon(walks,a,b,half,4,.013,start,1.18);
     }
     const x0=tile.x,z0=tile.z;
     // Density is interpolated for colour only. It never changes altitude.
@@ -462,9 +480,14 @@ function createEscaleRender(canvas,world,rig) {
       out.push(...a,...b,...c,...b,...c,...d);
     }
     const chunk=storage();
-    chunk.count=out.length/8;
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.STATIC_DRAW);
-    cachedBytes+=out.length*4;
+    chunk.solids=out.length/8;
+    chunk.streets=streets.length/8;
+    chunk.walks=walks.length/8;
+    chunk.count=chunk.solids+chunk.streets+chunk.walks;
+    const data=new Float32Array(chunk.count*8);
+    data.set(out);data.set(streets,out.length);data.set(walks,out.length+streets.length);
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    cachedBytes+=data.byteLength;
     return chunk;
   }
   function chunkFor(tile){
@@ -569,7 +592,8 @@ function createEscaleRender(canvas,world,rig) {
   function roadPose(state){
     const {x,z,heading,kind}=state;
     const s=Math.sin(heading),c=Math.cos(heading);
-    const span=kind==='streetBike'?.73:1.3,side=kind==='streetBike'?.31:.79;
+    const vehicle=VEHICLE_SPECS[kind];
+    const span=vehicle.wheelbase*.5,side=kind==='streetBike'?.31:vehicle.width*.425;
     const at=(u,v)=>world.height(x+c*u+s*v,z-s*u+c*v);
     const slope=(at(0,span)-at(0,-span))/(span*2);
     const camber=(at(side,0)-at(-side,0))/(side*2);
@@ -581,7 +605,42 @@ function createEscaleRender(canvas,world,rig) {
     const up=unit([-camber*c-slope*s,1,camber*s-slope*c]);
     const right=[up[1]*forward[2]-up[2]*forward[1],up[2]*forward[0]-up[0]*forward[2],
       up[0]*forward[1]-up[1]*forward[0]];
-    return {forward,up,right,height:state.onRoad?.034:0};
+    return {forward,up,right,height:state.onRoad===false?0:.034};
+  }
+
+  // All traffic models share the native axle rig. Each transform is relative
+  // to the player to preserve millimetre details at the east of the region.
+  function vehicleFrame(car,player,ridden){
+    const ground=roadPose(car);
+    ground.height+=car.y-player.y;
+    const v={kind:car.kind,x:car.x-player.x,z:car.z-player.z,heading:car.heading,
+      steering:car.steering,speed:car.speed,lean:car.lean||0};
+    const preview={rotation:car.rotation,time:player.time,wind:Math.min(1,Math.abs(car.speed)/16),spring:0};
+    return {v,ground,ridden,headlight:true,preview};
+  }
+  function lights(out,car,ground){
+    const spec=VEHICLE_SPECS[car.kind];
+    const sin=Math.sin(car.heading),cos=Math.cos(car.heading);
+    const rear=-spec.length*.5;
+    for(const end of car.braking?[-1,1]:[1]){
+      const ray=end<0?2.36:7.8;
+      const spill=(u,v)=>{
+        const x=u*(spec.width*.58+v*ray*.29),z=end*(v*ray-rear-.03);
+        return [car.x+cos*x+sin*z,car.z-sin*x+cos*z,u,v];
+      };
+      drape(out,[spill(-1,0),spill(1,0),spill(1,1),spill(-1,1)],12,.047,end<0?1:0,0);
+    }
+    if(!car.braking)return;
+    const {right,up,forward}=ground;
+    // Match the sedan family's rear belt and light strip in buildRadeRoad.
+    const h=2*spec.wheelRadius+.165-.115+.024-.07*clamp((.067-.041/spec.length)/.057,0,1);
+    const lamp=(u,v)=>{
+      const x=u*spec.width*.48,y=h+v*.146,z=rear-.012;
+      const axis=k=>x*right[k]+y*up[k]+z*forward[k];
+      return [car.x+axis(0),car.y+.034+axis(1),car.z+axis(2),11,u,v,0,0];
+    };
+    const a=lamp(-1,-1),b=lamp(1,-1),c=lamp(1,1),d=lamp(-1,1);
+    out.push(...a,...b,...c,...a,...c,...d);
   }
 
   const rotation=M4.create(),proj=M4.create(),vp=M4.create();
@@ -600,7 +659,8 @@ function createEscaleRender(canvas,world,rig) {
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
     gl.depthMask(true);gl.depthFunc(gl.LESS);
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.stencilMask(0xff);gl.clearStencil(0);gl.disable(gl.STENCIL_TEST);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,grain);
     gl.useProgram(city.p);
     gl.uniformMatrix4fv(city.vp,false,vp);
@@ -608,7 +668,7 @@ function createEscaleRender(canvas,world,rig) {
     gl.uniform4f(city.lamp,state.x,state.z,Math.sin(state.heading),Math.cos(state.heading));
     gl.uniform1f(city.drive,ridden?(state.kind==='coupe'?2:1):0);
     let triangles=0,tiles=0;
-    // Submit close solids first. A 200 m square fits within 142 m of
+    // A 200 m square fits within 142 m of
     // its centre, with an additional margin for overhanging footprints.
     const visible=[];
     for(const tile of world.tiles(eye[0],eye[2],390)){
@@ -617,34 +677,57 @@ function createEscaleRender(canvas,world,rig) {
       if(d2>550*550||dx*Math.sin(yaw)+dz*Math.cos(yaw)<-197)continue;
       visible.push({tile,d2});
     }
-    visible.sort((a,b)=>a.d2-b.d2);
+    // Give each sample a single painted surface instead of competing
+    // equal-depth fragments. Bit 0 claims the road, bit 1 the shoulder.
+    // A road may cover a shoulder from another tile but never vice versa.
+    // Stable tile order keeps ownership independent of camera movement.
+    visible.sort((a,b)=>a.tile.id-b.tile.id);
+    gl.stencilOp(gl.KEEP,gl.KEEP,gl.INVERT);
     for(const entry of visible){
       const mesh=chunkFor(entry.tile);
       gl.bindVertexArray(mesh.vao);
-      gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+      gl.drawArrays(gl.TRIANGLES,0,mesh.solids);
+      if(mesh.streets){
+        gl.enable(gl.STENCIL_TEST);
+        gl.stencilMask(1);gl.stencilFunc(gl.EQUAL,0,1);
+        gl.drawArrays(gl.TRIANGLES,mesh.solids,mesh.streets);
+        gl.stencilMask(2);gl.stencilFunc(gl.EQUAL,0,3);
+        gl.drawArrays(gl.TRIANGLES,mesh.solids+mesh.streets,mesh.walks);
+        gl.disable(gl.STENCIL_TEST);
+      }
       triangles+=mesh.count/3;
       tiles++;
     }
+    gl.stencilMask(0xff);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);
     gl.bindVertexArray(null);
     gl.useProgram(sky.p);
     gl.uniformMatrix4fv(sky.view,false,rotation);
     gl.uniform2f(sky.lens,proj[0],proj[5]);
     gl.depthFunc(gl.LEQUAL);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LESS);
-    if(ridden){
-      // Use a player-relative frame so moving joints keep sub-centimetre
-      // accuracy even at the opposite end of the Lambert-93 rectangle.
+    const props=scenery.draw(vp,eye,view.objects||[]);
+    const crowd=people.draw(vp,eye,view.people||[],state.time,view.still);
+    triangles+=props.triangles+crowd.triangles;
+    const trail=[],instances=[];
+    let traffic=0;
+    for(const car of view.cars||[]){
+      if(traffic===3)break;
+      const dx=car.x-eye[0],dz=car.z-eye[2];
+      if(dx*dx+dz*dz>148*148||dx*dir[0]+dz*dir[2]<-3)continue;
+      const item=vehicleFrame(car,state,false);
+      instances.push(item);traffic++;
+      lights(trail,car,item.ground);
+    }
+    if(ridden)instances.push(vehicleFrame(state,state,true));
+    if(instances.length){
+      gl.bindVertexArray(null);
       const actorEye=[eye[0]-state.x,eye[1]-state.y,eye[2]-state.z];
       const viewModel=M4.create(),modelVP=M4.create();
       M4.lookAt(viewModel,actorEye,dir.map((v,i)=>actorEye[i]+v),[0,1,0]);
       M4.mul(modelVP,proj,viewModel);
-      const v={kind:state.kind,x:0,z:0,heading:state.heading,steering:state.steering,
-        speed:state.speed,lean:state.lean};
-      const preview={rotation:state.rotation,time:state.time,wind:Math.min(1,Math.abs(state.speed)/16),spring:0};
-      const instance={v,ground:roadPose(state),ridden:true,headlight:true,preview};
-      rig.draw(gl,modelVP,actorEye,[instance],{fog:0,fogColor:[0,0,0]},18,!!view.still);
-      triangles+=rig.stats(gl,v.kind)?.triangles||0;
+      rig.draw(gl,modelVP,actorEye,instances,{fog:.0044,fogColor:[.59,.59,.65]},18,!!view.still);
+      for(const {v} of instances)triangles+=rig.stats(gl,v.kind)?.triangles||0;
     }
-    const trail=navigation(state,view,eye,yaw);
+    trail.push(...navigation(state,view,eye,yaw));
     if(trail.length){
       gl.useProgram(nav.p);
       gl.uniformMatrix4fv(nav.vp,false,vp);
@@ -660,10 +743,12 @@ function createEscaleRender(canvas,world,rig) {
     }
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER,null);
-    return {tiles,triangles,eye,ridden,cachedBytes};
+    return {tiles,triangles,eye,ridden,cachedBytes,traffic,pedestrians:crowd.count,props:props.count};
   }
 
   function releaseAll(){
+    people?.dispose();scenery?.dispose();
+    people=scenery=null;
     rig.dispose(gl);
     for(const item of cache.values())release(item);
     cache.clear();cachedBytes=0;

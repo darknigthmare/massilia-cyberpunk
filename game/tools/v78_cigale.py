@@ -1,13 +1,16 @@
 """Install the same articulated roadster in the campaign and title screen."""
 from base64 import b64encode
 from pathlib import Path
+import hashlib
 import json
 
 from tools import v78_rade_region as region
 
 from build_v68 import replace_once
 
-ESCALE = ('escale-world', 'escale-physics', 'escale-delivery', 'escale-render', 'escale-audio', 'escale-runtime')
+ESCALE = ('escale-world', 'escale-physics', 'escale-delivery', 'escale-walkers',
+          'escale-traffic', 'escale-mobility', 'escale-people', 'escale-scenery', 'escale-chart',
+          'escale-render', 'escale-audio', 'escale-runtime')
 MODULES = ESCALE + ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
     'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
 BACKGROUND = Path(__file__).resolve().parents[1] / 'data/v78/cigale-dusk.webp'
@@ -27,7 +30,18 @@ def runtime(scripts):
         if not isinstance(source, str) or not source.strip() or '</script' in source.lower():
             raise ValueError('Module Cigale invalide ' + key)
         parts.append(source)
-    routes = json.loads((region.DATA / 'escale-routes.json').read_bytes())
+    route_data = (region.DATA / 'escale-routes.json').read_bytes()
+    routes = json.loads(route_data)
+    street = json.loads((region.DATA / 'escale-streets.json').read_bytes())
+    if (set(street['towns']) != set(routes) or
+            street['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest()):
+        raise ValueError('Les rues et les parcours ne correspondent pas.')
+    for code, row in street['towns'].items():
+        if (row['half'] not in (2.4, 3.2, 3.8, 4.6) or type(row['oneway']) is not bool or
+                not all(isinstance(row[k], list) for k in ('objects', 'places'))):
+            raise ValueError('Rue invalide ' + code)
+        for key in ('half', 'oneway', 'objects', 'places'):
+            routes[code][key] = row[key]
     meta = region.metadata()
     if set(routes) != {a['code'] for a in json.loads(meta)['anchors']}:
         raise ValueError('Parcours métropolitains incomplets.')

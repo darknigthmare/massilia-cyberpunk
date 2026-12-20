@@ -13,24 +13,48 @@
   const limit=(v,min,max)=>Math.max(min,Math.min(v,max));
   let dialog,world,canvas,render,drive,delivery,code,controller,frame,last,stats,paused;
   let drag,offset=0,tilt=0,holdUntil=0,flashUntil=0,lastRadar=0,toast='',rideKind;
-  let audio;
+  let audio,street,lastSignal=-Infinity,heard=0,clean=true,announced=false,marker=null;
+  function showMap(){
+    const id=$('town').value,here=id===code,r=routes[id];
+    const job=here?delivery.state:createEscaleDelivery(names.get(id),r.points).state;
+    $('caption').textContent=r.name;
+    $('span').textContent=Math.round(job.total)+' m　/　'+(r.oneway?'Sens unique':'Parcours balisé');
+    $('mission').textContent=job.brief;
+    $('map').setAttribute('aria-label','Aperçu de '+r.name+' à '+names.get(id));
+    drawEscaleChart($('map'),world,r,here?drive.state:null,here?marker:null);
+    const picker=$('place');
+    picker.replaceChildren(new Option('Aucun repère personnel',''));
+    r.places.forEach(([name,,,node])=>picker.add(new Option(name,String(node))));
+    picker.value=here&&marker?String(marker[3]):'';
+    $('landmarks').hidden=!r.places.length;
+    $('depart').textContent=here?'Repartir du début':'Partir de '+names.get(id);
+    const best=[...kinds,'mixed'].map(k=>records[id+'-'+k]).filter(Boolean);
+    $('best').textContent=best.length?'Record '+Math.min(...best).toFixed(1)+' s'+
+      (records[id+'-clean']?'　·　Sans accroc':''):'Contrat à livrer';
+  }
+  function mark(){
+    marker=routes[code].places.find(p=>String(p[3])===$('place').value)||null;
+    lastRadar=0;
+  }
   const records={};
   const store='massilia.escale78.scores.v1';
   function remember(){
     const t=delivery.state.elapsed,key=code+'-'+rideKind;
     records[key]=Math.min(records[key]||Infinity,t);
+    if(clean)records[code+'-clean']=Math.min(records[code+'-clean']||Infinity,t);
     try{localStorage.setItem(store,JSON.stringify(records));}catch{}
     options();
   }
   function options(){
     const choice=$('town');
-    let complete=0;
+    let complete=0,polished=0;
     for(const option of choice.options){
       const done=records[option.value+'-mixed']||kinds.some(k=>records[option.value+'-'+k]);
       option.textContent=(done?'✓　':'')+names.get(option.value);
       if(done)complete++;
+      if(records[option.value+'-clean'])polished++;
     }
-    $('count').textContent=complete+' / '+names.size+' communes livrées';
+    $('count').textContent=complete+' / '+names.size+' communes　·　'+polished+' sans accroc';
   }
 
   function install(){
@@ -80,7 +104,12 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
  display:grid;justify-items:center;gap:10px;width:42%;text-shadow:0 1px 5px #000}
 #escale78 [data-es=hint]{background:#071927db;color:#fff4db;font-weight:650;padding:7px 14px}
 #escale78 [data-es=menu]{background:#03111cc4;display:grid;place-items:center;overflow:auto;touch-action:auto;padding:16px}
-#escale78 .es-sheet{max-width:520px;display:grid;gap:14px;background:#071826f7;border-top:3px solid var(--ice);padding:clamp(20px,4vw,36px)}
+#escale78 .es-sheet{width:min(1120px,100%);display:grid;grid-template-columns:1.04fr 1fr;gap:30px;background:#071826f7;border-top:3px solid var(--ice);padding:clamp(20px,4vw,36px)}
+#escale78 .es-sheet section{display:grid;align-content:center;min-width:0;gap:11px;background:none;border:0;margin:0;padding:0}
+#escale78 [data-es=map]{width:100%;height:auto;max-height:53vh;border:1px solid #63948677;object-fit:contain;background:#061823}
+#escale78 [data-es=caption]{font-size:clamp(18px,2.1vw,30px);letter-spacing:-.02em;line-height:1.14}
+#escale78 [data-es=best],#escale78 [data-es=pin]{color:var(--fire);font-variant-numeric:tabular-nums}
+#escale78 [data-es=pin]{max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #escale78 .es-sheet strong{font:780 34px/1 system-ui;letter-spacing:-.04em}
 #escale78 .es-sheet p{margin:0;color:#c9dcdf}
 #escale78 .es-sheet small{color:#98b3be;font-size:12px}
@@ -91,6 +120,8 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
  padding:30px;text-align:center;background:#061423;color:var(--ice);font-size:20px}
 #escale78 .es-touch{display:none}
 @media(max-width:830px),(max-height:560px){
+ #escale78 .es-sheet{grid-template-columns:1fr;gap:20px;max-width:540px}
+ #escale78 .es-top button{padding:6px 9px;min-height:34px}
  #escale78 .es-job{padding:8px 12px;font-size:13px;width:min(56vw,340px)}
  #escale78 .es-lbl{font-size:10px}#escale78 .es-top{flex-direction:column}
  #escale78 .es-nav{font-size:12px}#escale78 [data-es=radar]{width:116px}
@@ -98,7 +129,8 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
  #escale78 .es-help{display:none}}
 @media(max-height:520px){
  #escale78 [data-es=story],#escale78 [data-es=client]{display:none}
- #escale78 [data-es=radar]{width:100px}}
+ #escale78 [data-es=radar]{width:100px}
+ #escale78 [data-es=pin]{display:none}}
 @media(max-width:520px){
  #escale78 .es-job{width:calc(100vw - 150px)}
  #escale78 .es-center{width:90%;bottom:176px}}
@@ -129,32 +161,39 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         <div class="es-bar"><div data-es="progress"></div></div>
         <div data-es="timer"></div>
       </div>
-      <div class="es-top"><button data-es="pause">Pause</button><button data-es="sound" aria-pressed="false">Son</button><button data-es="swap"></button></div>
+      <div class="es-top"><button data-es="pause">Pause</button><button data-es="sound" aria-pressed="false">Son</button><button data-es="call">H　Klaxon</button><button data-es="swap"></button></div>
       <div class="es-nav"><canvas width="460" height="306" data-es="radar" aria-label="Navigation dans le sens de la marche"></canvas>
-        <div data-es="street"></div><div class="es-lbl">© OpenStreetMap</div></div>
+        <div data-es="pin" hidden></div><div data-es="street"></div><div class="es-lbl">© OpenStreetMap</div></div>
       <div class="es-drive"><div class="es-lbl" data-es="kind"></div>
         <div data-es="speed"><span data-es="km"></span> <small>km/h</small></div>
         <div data-es="surface"></div></div>
       <div class="es-center"><div data-es="hint" role="status"></div>
         <button data-es="transfer" class="es-hot"></button>
-        <div class="es-help">ZQSD / flèches　·　Espace freiner　·　Maj accélérer</div></div>
+        <div class="es-help">ZQSD / flèches　·　Espace freiner　·　M carte</div></div>
       <div class="es-touch"><button data-move="ArrowLeft" aria-label="Gauche">◀</button><button data-move="ArrowRight" aria-label="Droite">▶</button>
         <button data-move="ArrowDown" aria-label="Reculer">↓</button><button data-move="Space" aria-label="Freiner">■</button>
         <button data-move="ArrowUp" aria-label="Avancer">↑</button></div>
     </div>
-    <div data-es="menu" hidden><div class="es-sheet">
+    <div data-es="menu" hidden><div class="es-sheet"><section>
       <div class="es-lbl" data-es="count"></div><strong>Escale</strong>
       <p data-es="mission"></p>
       <label>Commune de départ<select data-es="town"></select></label>
+      <div data-es="best"></div>
       <button data-es="depart">Partir de cette commune</button>
       <p>ZQSD, WASD ou flèches pour avancer et tourner. Maj pour accélérer, Espace pour freiner.
       Faites glisser la vue pour regarder autour de vous.</p>
-      <p>E pour prendre ou livrer le colis à l’arrêt. V pour changer de véhicule. R pour recommencer. Échap pour la pause.</p>
+      <p>E à l’arrêt près du contact pour prendre ou remettre le colis. V pour changer de véhicule. H pour saluer ou klaxonner. R pour recommencer.</p>
+      <p>Pour la mention « Sans accroc », terminez sans collision et sans klaxonner.</p>
       <div class="es-row"><button data-es="resume" class="es-hot">Reprendre</button>
-        <button data-es="reset">Rejouer</button><button data-es="exit">Quitter</button></div>
+        <button data-es="exit">Quitter</button></div>
       <small>Mode indépendant de la campagne. Seuls vos meilleurs temps sont conservés sur cet appareil si le stockage est disponible.</small>
+      </section><section>
+      <div class="es-lbl" data-es="span"></div><b data-es="caption"></b>
+      <canvas data-es="map" width="860" height="660"></canvas>
+      <small>A　Départ　　B　Remise　　○　Position</small>
+      <label data-es="landmarks">Repère personnel · distance à vol d’oiseau<select data-es="place"></select></label>
       <small>© contributeurs OpenStreetMap · ODbL 1.0 · BDNB CSTB 2026-02.b, IGN BD TOPO 09/2026 · Copernicus WorldDEM-30.
-      Relief à 100 m, hauteurs partielles et décors interprétés.</small>
+      Relief à 100 m, hauteurs partielles et décors interprétés.</small></section>
     </div></div>
     <div data-es="status"><span data-es="message"></span><button data-es="cancel">Retour</button></div>`;
     document.body.append(dialog);
@@ -170,8 +209,19 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('cancel').onclick=$('exit').onclick=close;
     $('resume').onclick=()=>pause(false);
     $('pause').onclick=()=>pause(true);
-    $('depart').onclick=()=>start($('town').value,drive.state.kind);
-    $('reset').onclick=()=>start(code,drive.state.kind);
+    $('town').onchange=showMap;
+    $('place').onchange=()=>{
+      const id=$('town').value,r=routes[id],here=id===code;
+      if(here)mark();
+      const pin=r.places.find(p=>String(p[3])===$('place').value);
+      drawEscaleChart($('map'),world,r,here?drive.state:null,pin);
+    };
+    $('depart').onclick=()=>{
+      const choice=$('place').value;
+      start($('town').value,drive.state.kind);
+      $('place').value=choice;mark();
+    };
+    $('call').onclick=signal;
     $('swap').onclick=swap;
     $('sound').hidden=!root.AudioContext;
     $('sound').onclick=()=>{
@@ -228,7 +278,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     cancelAnimationFrame(frame);clear();
     if(audio){audio.dispose();audio=null;$('sound').setAttribute('aria-pressed','false');}
     render?.dispose();
-    render=drive=delivery=world=stats=null;
+    render=drive=delivery=world=stats=street=marker=null;
   }
   function fail(error){
     release();
@@ -246,8 +296,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
   }
   function start(id,kind){
     code=id;
-    const {points,name}=routes[id],[[x,z],[a,b]]=points;
-    drive=createEscalePhysics(world,{x,z,heading:Math.atan2(a-x,b-z)},kind);
+    const {points,name}=routes[id];
+    drive=createEscaleMobility(world,routes[id],kind);
+    lastSignal=-Infinity;heard=0;clean=true;announced=false;marker=null;street=null;
     if(!drive.state.valid){fail(Error('Départ impraticable.'));return;}
     delivery=createEscaleDelivery(names.get(id),points);
     const {state:m}=delivery;
@@ -271,6 +322,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('hud').hidden=value;
     if(value){
       $('town').value=code;
+      showMap();
       $('resume').focus({preventScroll:true});
     }else{
       canvas.focus({preventScroll:true});
@@ -292,14 +344,33 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     }
     canvas.focus({preventScroll:true});
   }
+  function signal(){
+    if(!drive||paused||drive.state.time-lastSignal<1.15)return;
+    const s=drive.state,onFoot=s.kind==='foot';
+    if(!onFoot&&delivery.state.phase==='active')clean=false;
+    heard=drive.signal();lastSignal=s.time;
+    audio?.signal(onFoot);
+    flash(onFoot?'Vous saluez les passants.':'Coup de klaxon');
+    canvas.focus({preventScroll:true});
+  }
   function transfer(){
     const {state:m}=delivery;
     if(m.phase==='done'){pause(true);return;}
     const before=m.phase;
+    if(!drive.canTransfer(m)){
+      if(m.range>4||m.missed||m.phase==='active'&&m.index!==routes[code].points.length-1)
+        flash(m.phase==='ready'?'Revenez au point de départ.':m.hint);
+      else if(Math.abs(drive.state.speed)>.45)flash('Immobilisez-vous près du contact.');
+      else flash('Rapprochez-vous du contact, sans obstacle.');
+      canvas.focus({preventScroll:true});return;
+    }
     flash(delivery.interact(drive.state));
     if(before==='ready'&&m.phase==='active')rideKind=drive.state.kind;
     if(m.phase!==before)audio?.chime(m.phase);
-    if(m.phase==='done')remember();
+    if(m.phase==='done'){
+      remember();
+      if(clean)flash('Colis remis　·　Sans accroc');
+    }
     canvas.focus({preventScroll:true});
   }
   function controls(){
@@ -328,14 +399,14 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     canvas.onlostpointercapture=()=>{drag=null;};
   }
   const keys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
-              'Space','ShiftLeft','ShiftRight','KeyE','KeyV','KeyR','KeyP','Escape'];
+              'Space','ShiftLeft','ShiftRight','KeyE','KeyV','KeyR','KeyP','KeyM','KeyH','Escape'];
   function capture(event){
     if(!dialog?.open)return;
     event.stopImmediatePropagation();
     const key=event.code;
     if(event.type==='keyup'){held.delete(key);return;}
     if(event.ctrlKey||event.metaKey||event.altKey||!keys.includes(key))return;
-    if(key==='Escape'||key==='KeyP'&&drive&&event.target!==$('town')){
+    if(key==='Escape'||(key==='KeyP'||key==='KeyM')&&drive&&event.target?.tagName!=='SELECT'){
       event.preventDefault();
       if(!event.repeat){if(drive)pause(!paused);else close();}
       return;
@@ -344,6 +415,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     event.preventDefault();
     if(event.repeat)return;
     if(key==='KeyE')transfer();
+    else if(key==='KeyH')signal();
     else if(key==='KeyV')swap();
     else if(key==='KeyR')start(code,drive.state.kind);
     else held.add(key);
@@ -375,7 +447,24 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       ctx.stroke();
       ctx.fillStyle='#ffbb5c';ctx.beginPath();ctx.arc(...m.target,9/scale,0,2*Math.PI);ctx.fill();
     }
+    const contact=drive.people[m.phase==='ready'?0:1];
+    if(m.phase!=='done'){
+      ctx.fillStyle='#ffcb73';ctx.beginPath();ctx.arc(contact.x,contact.z,7/scale,0,Math.PI*2);ctx.fill();
+    }
+    if(marker){
+      ctx.beginPath();ctx.arc(marker[1],marker[2],9/scale,0,Math.PI*2);
+      ctx.strokeStyle='#ff9ac4';ctx.lineWidth=4/scale;ctx.stroke();
+    }
     ctx.restore();
+    // Public map pins, without through-wall tracking of pedestrians or cars.
+    if(marker){
+      const dx=marker[1]-x,dz=marker[2]-z;
+      ctx.save();ctx.translate(230,194);ctx.rotate(s.heading-Math.atan2(dx,dz));
+      if(Math.hypot(dx,dz)*scale>95){
+        ctx.fillStyle='#ff9ac4';ctx.beginPath();ctx.moveTo(0,-95);ctx.lineTo(9,-74);ctx.lineTo(-9,-74);ctx.fill();
+      }
+      ctx.restore();
+    }
     ctx.fillStyle='#fff';ctx.strokeStyle='#08202d';ctx.lineWidth=4;
     ctx.beginPath();ctx.moveTo(230,171);ctx.lineTo(247,214);ctx.lineTo(230,205);ctx.lineTo(213,214);
     ctx.closePath();ctx.fill();ctx.stroke();
@@ -392,6 +481,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     const range=Math.round(m.range)+' m';
     $('story').hidden=!ready||m.range>8;
     $('client').hidden=!ready;
+    $('pin').hidden=!marker;
+    if(marker)$('pin').textContent=Math.round(Math.hypot(s.x-marker[1],s.z-marker[2]))+' m · '+marker[0];
+    $('call').textContent=s.kind==='foot'?'H　Saluer':'H　Klaxon';
     $('km').textContent=String(Math.round(Math.abs(s.speed)*3.6)).padStart(2,'0');
     $('kind').textContent=labels[i];
     $('swap').textContent='V　'+labels[(i+1)%kinds.length];
@@ -400,12 +492,15 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('timer').textContent=done?'Livré en '+m.elapsed.toFixed(1)+' s　/　Record '+records[code+'-'+rideKind].toFixed(1)+' s':
       ready?Math.round(m.total)+' m　·　Contrat disponible':
       Math.round(m.remaining)+' m restants　/　'+Math.floor(m.elapsed)+' s　·　Objectif '+m.par+' s';
-    $('transfer').hidden=!done&&(!(ready||atEnd)||m.range>4);
+    const close=!done&&(ready||atEnd)&&m.range<=4;
+    $('transfer').hidden=!(done||close);
     $('transfer').textContent=done?'E　Autre commune':ready?'E　Prendre le colis':'E　Remettre le colis';
-    $('hint').hidden=ready&&m.range<=4&&s.time>=flashUntil&&!s.blocked;
-    const reason={boundary:'Limite du territoire',terrain:'Relief indisponible',slope:'Pente trop forte',building:'Façade · reculez'};
+    $('hint').hidden=ready&&close&&s.time>=flashUntil&&!s.blocked&&drive.canTransfer(m);
+    const reason={pedestrian:'Piéton · laissez le passage',vehicle:'Véhicule · gardez vos distances',boundary:'Limite du territoire',terrain:'Relief indisponible',slope:'Pente trop forte',building:'Façade · reculez'};
     const hint=s.blocked?reason[s.reason]:s.time<flashUntil?toast:
-      done?m.hint:ready&&m.range<=4?'Prenez le colis ou explorez librement':
+      done?m.hint+(clean?'　·　Sans accroc':''):close&&!drive.canTransfer(m)?
+        (Math.abs(s.speed)>.45?'Freinez pour la remise.':'Approchez le contact à découvert.'):
+      ready&&m.range<=4?'Prenez le colis ou explorez librement':
       (ready?'Rejoignez le départ':m.hint)+'　·　'+range;
     if($('hint').textContent!==hint)$('hint').textContent=hint;
     if(!lastRadar||s.time-lastRadar>.09){radar(s,m);lastRadar=s.time;}
@@ -424,20 +519,29 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         gas,
         steer:down('KeyA','ArrowLeft')-down('KeyD','ArrowRight'),
         brake:down('Space'),boost:down('ShiftLeft','ShiftRight')
-      });
+      },delivery.state);
+      if(!street)street=escaleStreetLayout(world,routes[code],drive.people,drive.cars);
+      if(delivery.state.phase==='active'&&s.blocked)clean=false;
       if(!drag&&s.time>holdUntil&&Math.abs(s.speed)>.5)offset*=Math.exp(-dt*5);
-      audio?.tick(s,gas);
+      audio?.tick(s,gas,drive.cars);
       delivery.step(dt,s);
       const m=delivery.state;
-      const pos=[s.x,s.z,s.heading,s.kind,offset,tilt,code,m.phase,m.index,canvas.clientWidth,canvas.clientHeight];
+      if(!announced&&m.phase==='active'&&m.index===routes[code].points.length-1&&m.range<22){
+        flash('Dernier arrêt　·　Freinez près du destinataire');announced=true;
+      }
+      const pos=[s.x,s.z,s.heading,s.kind,offset,tilt,code,m.phase,m.index,lastSignal,canvas.clientWidth,canvas.clientHeight];
       const changed=!drawn||pos.some((v,i)=>v!==drawn[i]);
-      if(changed||!stats||!still()&&scale>.6){
+      // Traffic keeps moving when the camera is stationary. In reduced
+      // motion mode keep the state and the submitted mesh in sync at 10 Hz.
+      if(changed||!stats||!still()||s.time-(stats.sampleTime||0)>=.1){
         slow=elapsed>45?slow+1:0;
         fast=elapsed<21?fast+1:0;
         if(slow>=8){scale=Math.max(.56,scale-.15);slow=0;}
         if(fast>=140){scale=Math.min(1,scale+.1);fast=0;}
         stats=render.draw(s,{yaw:s.heading+offset,pitch:(s.kind==='foot'?0:-.126)+tilt,
-          route:routes[code].points,index:m.index,target:m.target,still:still(),scale});
+          route:routes[code].points,index:m.index,target:m.target,still:still(),scale,
+          objects:street,cars:drive.cars,people:drive.people});
+        if(stats)stats.sampleTime=s.time;
         drawn=pos;
       }
       display(s,m);
@@ -447,6 +551,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
   function snapshot(){
     if(!drive)return null;
     return {code,paused,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
+      streetLife:{cars:drive.cars.length,people:drive.people.length,heard,lastSignal,clean,
+        canTransfer:drive.canTransfer(delivery.state),places:routes[code].places.length,pin:marker?.[3]??null,
+        firstCar:drive.cars[0]?.travel,walked:drive.people.reduce((sum,p)=>sum+p.travel,0)},
       scene:stats&&{...stats},osmWay:routes[code].way,street:routes[code].name};
   }
   root.MassiliaEscale78=Object.freeze({open,close,capture,snapshot});

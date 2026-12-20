@@ -18,14 +18,22 @@ Sous Windows, utiliser `LANCER_JEU.cmd`. La préparation du jeu livré ne télé
 
 Dans l’accueil, **Escale** ouvre la rue Saint-Jacques à Marseille, au guidon de la Cigale RR. Depuis la campagne en pause, **Atlas • 92 communes → Escale au sol** permet de partir de la commune sélectionnée. L’exploration libre est possible avant et après le contrat. Les trois modes de déplacement utilisent le même terrain et les mêmes emprises de collision.
 
-- Appuyer sur **E** à l’arrêt pour prendre un colis. Suivre la ligne cyan et franchir les balises dans l’ordre, dans un rayon de 4 m. À la balise orange, freiner et appuyer sur **E** pour livrer. Le délai est indicatif.
+- Appuyer sur **E** à l’arrêt près de la personne qui porte le colis. Suivre la ligne cyan et franchir les balises dans l’ordre, dans un rayon de 4 m. À la balise orange, freiner près du destinataire et appuyer sur **E** pour livrer. Une paroi entre le contact et le joueur empêche la remise. Le délai est indicatif.
 - Conduire avec **ZQSD**, **WASD** ou les **flèches**. **Maj** donne la pleine accélération ou permet de courir. **Espace** freine. Faire glisser la vue pour regarder autour de soi. **Son** active le moteur, le roulage, les pas et les confirmations sonores.
-- À l’arrêt, **V** alterne entre la Cigale, le coupé et la marche si le gabarit passe. Un changement pendant une livraison classe le temps en mode mixte. **R** relance le trajet. **Échap** ouvre la pause et la sélection de commune.
+- À l’arrêt, **V** alterne entre la Cigale, le coupé et la marche si le gabarit passe. Un changement pendant une livraison classe le temps en mode mixte. **R** relance le trajet. **M** ou **Échap** ouvre la carte et suspend les déplacements, y compris ceux des passants et des voitures.
+- Dans la carte, **A** indique la prise en charge et **B** la remise. Choisir une commune pour prévisualiser son parcours. Un repère personnel rose permet de retrouver un lieu sur le radar. Sa distance est mesurée à vol d’oiseau. Le repère disparaît au prochain départ.
+- **H** salue à pied et klaxonne en véhicule. Les personnes à proximité peuvent réagir. Pour décrocher **Sans accroc**, ne heurter aucun obstacle et éviter le klaxon pendant le transport. Le salut à pied reste permis.
 - Les meilleurs temps utilisent uniquement la clé locale `massilia.escale78.scores.v1` si le navigateur autorise le stockage. La position et le colis disparaissent en quittant Escale. La sauvegarde de campagne reste indépendante.
 
 Chaque [contrat](src/v78/escale-delivery.js) a son propre récit, contact et colis fictifs. Chaque [trajet](data/v78/escale-routes.json) suit un tronçon d’une voie OpenStreetMap nommée. Les 92 départs totalisent **46,236 km** en plan, de 289 à 799 m. Les 2 522 segments gardent une bande libre de 2,20 m de chaque côté dans le modèle de collision. Les trajets évitent notamment les autoroutes, ponts et tunnels signalés, et respectent le sens unique du tronçon retenu. Il ne s’agit pas d’un service de navigation.
 
-Le terrain régional a une maille de 100 m. En dehors des parcours vérifiés, le modèle simplifie les talus, les niveaux superposés et le littoral. La voirie est un sous-ensemble simplifié à 2 m. Les vitrines, ouvertures, balcons et lampadaires sont interprétés. La circulation, les PNJ, les combats et les sauvegardes de la campagne restent dans son périmètre de 168 cellules. Les 92 contrats n’ajoutent aucune cellule haute résolution.
+### La vie des rues
+
+Chaque départ charge les acteurs d’un seul parcours. Sur les 92 départs, on compte **184 contacts, 1 194 passants, 92 voitures en mouvement et 51 déjà garées**. Les voitures suivent le trajet, freinent et cherchent à se garer en laissant l’arrivée libre. Six modèles circulent, dont des taxis et des patrouilles sans pouvoir d’interpellation. Piétons et voitures ont une emprise de collision. Les trajets des personnages et les places de stationnement sont simulés.
+
+Le [relevé de rue](data/v78/escale-streets.json) fournit 358 lieux nommés dans 58 communes et 929 points de mobilier ou de végétation dans 66 communes. Le jeu conserve **619 positions** dans 61 communes, dont 399 arbres, 151 arrêts, 51 bancs et 18 lampadaires. Les autres points, dont les 64 signaux, sont écartés pour éviter les chevauchements avec les chaussées simplifiées, bâtiments, acteurs et autres objets. Aucune régulation par feu n’en découle. Le mobilier reste décoratif. Deux plaques fictives par parcours portent le nom réel de la voie. Seize communes ne disposent d’aucun point ou lieu retenu dans ce relevé local.
+
+Le terrain régional a une maille de 100 m. En dehors des parcours vérifiés, le modèle simplifie les talus, les niveaux superposés et le littoral. La voirie est un sous-ensemble simplifié à 2 m. Les vitrines, ouvertures, balcons et lampadaires sont interprétés. La circulation locale d’Escale reste distincte des PNJ, combats et sauvegardes de la campagne dans ses 168 cellules. Les 92 contrats n’ajoutent aucune cellule haute résolution.
 
 ### Reproduire et vérifier Escale
 
@@ -37,13 +45,14 @@ node --test game/tests/v78/escale-*.test.cjs
 ESCALE_DRIVE=1 node --test game/tests/v78/escale-drive.test.cjs
 ```
 
-Le test complet pilote les trois modes dans chaque commune en actionnant accélérateur, frein et direction. Il exige une remise à l’arrêt après le dernier passage. Pour l’essai sur le jeu assemblé, lancer le serveur puis, dans un second terminal avec Playwright, utiliser `node game/tests/v78/browser_escale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000` en adaptant le port à celui annoncé par le serveur.
+Le test complet pilote les trois modes dans chaque commune en actionnant accélérateur, frein et direction. Le pilote d’essai adapte sa vitesse à la voiture devant lui et doit livrer à l’arrêt auprès du destinataire, sans choc ni balise manquée. Le jeu laisse au joueur le contrôle du freinage. Pour l’essai sur le jeu assemblé, lancer le serveur puis, dans un second terminal avec Playwright, utiliser `node game/tests/v78/browser_escale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000` en adaptant le port à celui annoncé par le serveur.
 
-Pour recalculer les données, consulter les [sources de la région](data/v78/rade-sources.txt) et le [manifeste des hauteurs](data/v78/escale-heights.json). Le traitement de la voirie utilise osmium 4.3.2 et le même extrait PACA que les voies embarquées. Les calculs de recouvrement utilisent Python 3.11+, g++, GEOS C et ogr2ogr. Extraire les fichiers du CSTB sous les noms `13.csv`, `83.csv` et `84.csv` et conserver les cinq fichiers BATIMENT par département dans les sous-dossiers IGN `013`, `083`, `084`.
+Pour recalculer les données, consulter les [sources de la région](data/v78/rade-sources.txt) et le [manifeste des hauteurs](data/v78/escale-heights.json). Le traitement de la voirie utilise osmium 4.3.2 et le même extrait PACA que les voies embarquées. Les points de rue utilisent également pyproj 3.7.2 et Shapely 2.1.2. Le script de rue se base sur les parcours installés dans le dépôt. Les calculs de recouvrement utilisent Python 3.11+, g++, GEOS C et ogr2ogr. Extraire les fichiers du CSTB sous les noms `13.csv`, `83.csv` et `84.csv` et conserver les cinq fichiers BATIMENT par département dans les sous-dossiers IGN `013`, `083`, `084`.
 
 ```sh
 python3 scripts/escale_ways.py extrait.osm.pbf > /tmp/voies.json
 node game/tools/escale_routes.cjs /tmp/voies.json /tmp/escale-routes.json
+python3 scripts/escale_streets.py extrait.osm.pbf /tmp/voies.json --output /tmp/escale-streets.json
 python3 scripts/escale_heights.py dossier-cstb --ign-dir dossier-ign --output /tmp/hauteurs --jobs 3
 ```
 

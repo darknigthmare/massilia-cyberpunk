@@ -44,8 +44,35 @@ function createEscaleAudio(){
     const notes=phase==='done'?[493.88,739.99,987.77,1174.66]:[493.88,739.99];
     notes.forEach((f,i)=>note(f,f,.19,.54,i*.094));
   };
+  // Mix the nearest moving motor in listener space. Parked cars are silent.
+  const motorGain=channel(),engine=ctx.createOscillator(),pan=ctx.createStereoPanner();
+  engine.type='triangle';engine.connect(pan).connect(motorGain);engine.start();
+  function street(s,cars,t){
+    let nearby=null,range=58;
+    for(const c of cars){
+      if(c.parked||c.speed<.18)continue;
+      const d=Math.hypot(s.x-c.x,s.z-c.z);
+      if(d<range){nearby=c;range=d;}
+    }
+    const gain=nearby ? .15*(1-range/58)**2 : 0;
+    motorGain.gain.setTargetAtTime(gain,t,.22);
+    if(!nearby)return;
+    const dx=nearby.x-s.x,dz=nearby.z-s.z;
+    const side=(dz*Math.sin(s.heading)-dx*Math.cos(s.heading))/Math.max(1,range);
+    pan.pan.setTargetAtTime(side,t,.1);
+    engine.frequency.setTargetAtTime(47+nearby.speed*5.4,t,.12);
+  }
+  function signal(foot){
+    if(foot){
+      note(1046,1480,.13,.24);note(1397,1046,.09,.19,.12);
+    }else{
+      note(392,388,.32,.39);note(493.9,487,.26,.4);
+      note(784,775,.11,.32);
+    }
+  }
   let stride=0,impact=-1,previous=0;
-  function tick(s,gas){
+  function tick(s,gas,cars=[]){
+    street(s,cars,ctx.currentTime);
     const t=ctx.currentTime,v=Math.abs(s.speed),foot=s.kind==='foot',bike=s.kind==='streetBike';
     const load=Math.max(0,gas*Math.sign(s.speed)),rpm=bike?48+6*v:36+5*v;
     motor.frequency.setTargetAtTime(rpm+load*9,t,.096);
@@ -63,5 +90,5 @@ function createEscaleAudio(){
     }
     previous=v;
   }
-  return {tick,chime,pause:value=>value?ctx.suspend():ctx.resume(),dispose:()=>ctx.close()};
+  return {tick,chime,signal,pause:value=>value?ctx.suspend():ctx.resume(),dispose:()=>ctx.close()};
 }

@@ -44,3 +44,16 @@ escale-heights.json. Les parcours, les noms de voie et les hauteurs
 appariées aux emprises OSM sont mis à disposition sous ODbL 1.0.
 https://www.openstreetmap.org/copyright
 https://opendatacommons.org/licenses/odbl/1-0/
+
+Escale, mobilier et lieux nommés
+© contributeurs OpenStreetMap, extrait PACA Geofabrik du 19 décembre 2026.
+La base dérivée escale-streets.json est mise à disposition sous ODbL 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Le générateur scripts/escale_streets.py conserve les identifiants des
+nœuds OSM. Les coordonnées en mètres ont pour origine le coin nord-ouest
+de la grille Lambert-93. L’axe horizontal pointe vers l’est, le second
+vers le sud. La sélection porte sur la commune du parcours et ses abords
+à 80 m pour le mobilier et la végétation, à 200 m pour les lieux nommés.
+Les demi-largeurs de chaussée correspondent aux classes de la simulation.
+Les modèles, personnages, mouvements, plaques et contrats sont fictifs.
