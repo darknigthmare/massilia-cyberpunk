@@ -14,8 +14,8 @@
   let dialog,world,canvas,render,drive,delivery,code,controller,frame,last,stats,paused;
   let drag,offset=0,tilt=0,holdUntil=0,flashUntil=0,lastRadar=0,toast='',rideKind;
   let audio,street,lastSignal=-Infinity,heard=0,clean=true,announced=false,marker=null;
-  let patrol,upcoming,preview,previewRoute,previewWalk=false;
-  let survey=null,legs,siteName;
+  let patrol,upcoming,preview,previewRoute,previewWalk=false,hazard=null,lastWarning=-Infinity;
+  let survey=null,legs,siteName,voices,quoteUntil=0;
   const placeName=r=>r.places.find(p=>p[3]===r.survey.node)[0];
   const returning=m=>m.phase==='back'||m.phase==='report'||m.phase==='done';
   const phaseInfo={
@@ -46,6 +46,7 @@
       const best=[...kinds,'mixed'].map(k=>records[id+'-'+k]).filter(Boolean);
       $('best').textContent=best.length?'Record '+Math.min(...best).toFixed(1)+' s'+
         (records[id+'-clean']?'　·　Sans accroc':''):'Contrat à livrer';
+      if(records[id+'-voices'])$('best').textContent+=' · Radio libre';
     }
     $('map').setAttribute('aria-label','Aperçu de '+$('caption').textContent+' à '+names.get(id));
     drawEscaleChart($('map'),world,previewRoute,here?drive.state:null,here?marker:null,preview);
@@ -82,16 +83,17 @@
   }
   function options(){
     const choice=$('town');
-    let complete=0,polished=0,mapped=0;
+    let complete=0,polished=0,mapped=0,transmitted=0;
     for(const option of choice.options){
       const done=records[option.value+'-mixed']||kinds.some(k=>records[option.value+'-'+k]);
       const walked=records[option.value+'-survey'];
       if(walked)mapped++;
+      if(records[option.value+'-voices'])transmitted++;
       option.textContent=(done?'✓　':'')+(walked?'◇　':'')+names.get(option.value);
       if(done)complete++;
       if(records[option.value+'-clean'])polished++;
     }
-    $('count').textContent='✓ '+complete+'/'+names.size+' livrées · '+polished+' sans accroc · ◇ '+mapped+'/'+names.size+' balises';
+    $('count').textContent='✓ '+complete+'/'+names.size+' livrées · '+polished+' sans accroc · ◇ '+mapped+'/'+names.size+' balises · '+transmitted+' radios';
   }
 
   function install(){
@@ -137,11 +139,32 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
 #escale78 .es-drive{position:absolute;right:var(--pad);bottom:var(--pad);text-align:right;text-shadow:1px 2px 8px #000}
 #escale78 [data-es=speed]{font:italic 780 clamp(42px,5vw,82px)/1 system-ui;letter-spacing:-.06em}
 #escale78 [data-es=speed] small{font:700 14px ui-monospace;color:var(--ice);letter-spacing:0}
+#escale78 [data-es=warning]{margin-bottom:6px;color:#ffdfb1;background:#381725ed;
+ border-right:3px solid #ff9778;font:700 clamp(11px,1.3vw,16px)/1.2 system-ui;padding:7px 10px}
 #escale78 [data-es=light]{display:inline-flex;align-items:center;gap:8px;color:var(--lamp);
  background:#051724f5;border-bottom:2px solid currentColor;padding:7px 10px;margin-bottom:8px;
  font:700 14px/1.26 ui-monospace,monospace;font-variant-numeric:tabular-nums}
 #escale78 [data-es=light]::before{content:'';width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 #escale78 [data-es=radio]{margin-top:7px;padding-top:6px;border-top:1px solid #6aaaff88;color:#acd8ff;font-size:14px;font-weight:700}
+#escale78 [data-es=band]{display:flex;gap:8px;align-items:center;margin-top:8px;
+ border-top:1px solid #d5c1ff61;padding-top:7px;color:#eedfff;font:650 13px/1.26 system-ui}
+#escale78 [data-es=band] svg{width:24px;min-width:20px;height:20px;color:#dec0ff}
+#escale78 [data-es=tag]{position:absolute;transform:translate(-50%,-100%);pointer-events:none;
+ padding:5px 9px;border-bottom:2px solid #cc9eff;background:#120d29e8;color:#f9f2ff;
+ font:700 13px/1.18 system-ui;white-space:nowrap;letter-spacing:.02em}
+#escale78 [data-es=tag]::after{content:'';position:absolute;left:calc(50% - 5px);
+ bottom:-7px;border-top:6px solid #cc9eff;border-left:5px solid transparent;border-right:5px solid transparent}
+#escale78 [data-es=listen]{color:#fff3ff;background:#24193aeb;border:1px solid #c299ff;
+ position:relative;min-width:min(214px,98%);overflow:hidden}
+#escale78 [data-es=listen]:hover{background:#402367}
+#escale78 [data-es=listen]::before{content:'';position:absolute;bottom:0;left:0;right:0;
+ height:4px;background:#d8b8ff;transform:scaleX(var(--tape,0));transform-origin:left}
+#escale78 [data-es=quote]{max-width:38ch;color:#fff4ff;font:600 16px/1.34 system-ui;
+ padding:10px 16px;background:#120d29e8;border-left:3px solid #cfabff}
+@media(max-width:600px){
+ #escale78 [data-es=tag]{font-size:11px}
+ #escale78 [data-es=quote]{font-size:13px;padding:6px 9px}
+ #escale78 [data-es=band] svg{display:none}}
 #escale78 .es-center{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);text-align:center;
  display:grid;justify-items:center;gap:10px;width:42%;text-shadow:0 1px 5px #000}
 #escale78 [data-es=hint]{background:#071927db;color:#fff4db;font-weight:650;padding:7px 14px}
@@ -213,14 +236,23 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
         <div class="es-bar"><div data-es="progress"></div></div>
         <div data-es="timer"></div>
         <div data-es="radio" role="status" hidden></div>
+        <div data-es="band" hidden>
+          <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M2 9v2M6 5v10M10 2v16M14 7v6M18 4v12M22 9v2"/></svg>
+          <span data-es="frequency"></span>
+        </div>
       </div>
       <div class="es-top"><button data-es="pause">Pause</button><button data-es="sound" aria-pressed="false">Son</button><button data-es="call">H　Klaxon</button><button data-es="swap"></button></div>
       <div class="es-nav"><canvas width="460" height="306" data-es="radar" aria-label="Navigation dans le sens de la marche"></canvas>
         <div data-es="pin" hidden></div><div data-es="street"></div><div class="es-lbl">© OpenStreetMap</div></div>
-      <div class="es-drive"><div data-es="light" hidden></div><div class="es-lbl" data-es="kind"></div>
+      <div class="es-drive"><div data-es="warning" role="status" hidden></div><div data-es="light" hidden></div><div class="es-lbl" data-es="kind"></div>
         <div data-es="speed"><span data-es="km"></span> <small>km/h</small></div>
         <div data-es="surface"></div></div>
-      <div class="es-center"><div data-es="hint" role="status"></div>
+      <div data-es="tag" hidden></div>
+      <div class="es-center">
+        <div data-es="quote" role="status" hidden></div>
+        <div data-es="hint" role="status"></div>
+        <button data-es="listen" hidden></button>
         <button data-es="transfer" class="es-hot"></button>
         <div class="es-help">ZQSD / flèches　·　Espace freiner　·　M carte</div></div>
       <div class="es-touch"><button data-move="ArrowLeft" aria-label="Gauche">◀</button><button data-move="ArrowRight" aria-label="Droite">▶</button>
@@ -239,7 +271,8 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       <p>ZQSD, WASD ou flèches pour avancer et tourner. Maj pour accélérer, Espace pour freiner.
       Faites glisser la vue pour regarder autour de vous.</p>
       <p>E à l’arrêt pour le colis ou la balise. V pour changer de véhicule en livraison. H pour saluer ou klaxonner. R pour recommencer.</p>
-      <p>Pour « Sans accroc », respectez les feux et évitez chocs et klaxon. Sur ordre d’une patrouille, restez à l’arrêt 3 s.</p>
+      <p>Radio libre · Pendant la livraison, F à l’arrêt pour enregistrer deux passants différents. Transmettez avec le colis.</p>
+      <p>Sans accroc · Respectez les feux, évitez chocs et klaxon. Contrôle de police · arrêt 3 s.</p>
       <div class="es-row"><button data-es="resume" class="es-hot">Reprendre</button>
         <button data-es="exit">Quitter</button></div>
       <small>Mode indépendant de la campagne. Records et mentions enregistrés localement si le stockage est disponible.</small>
@@ -290,6 +323,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       canvas.focus({preventScroll:true});
     };
     $('transfer').onclick=transfer;
+    $('listen').onclick=listen;
     dialog.oncancel=e=>{e.preventDefault();if(!drive)close();else pause(!paused);};
     dialog.onclose=()=>{if(!dialog.open&&controller)close();};
     root.addEventListener('blur',()=>pause(true));
@@ -337,7 +371,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     if(audio){audio.dispose();audio=null;$('sound').setAttribute('aria-pressed','false');}
     render?.dispose();
     render=drive=delivery=world=stats=street=marker=preview=patrol=upcoming=null;
-    survey=legs=previewRoute=null;
+    survey=legs=previewRoute=voices=null;
   }
   function fail(error){
     release();
@@ -358,7 +392,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     const {points,name}=routes[id];
     drive=createEscaleMobility(world,routes[id],kind,direct?routes[id].survey.points:undefined);
     patrol=createEscalePatrol(world,drive.cars);
-    upcoming=preview=null;
+    voices=createEscaleVoices(world,drive,routes[id].way);
+    quoteUntil=0;
+    upcoming=preview=hazard=null;lastWarning=-Infinity;
     lastSignal=-Infinity;heard=0;clean=true;announced=false;marker=null;street=null;
     if(!drive.state.valid){fail(Error('Départ impraticable.'));return;}
     delivery=createEscaleDelivery(names.get(id),points);
@@ -450,6 +486,13 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     }
     lastRadar=0;audio?.chime(s.phase==='done'?'done':'active');
   }
+  function listen(){
+    if(!drive||paused||survey||delivery.state.phase!=='active'||patrol.state.phase!=='idle')return;
+    if(voices.begin(delivery.state,patrol.state)){
+      audio?.radio('link');quoteUntil=0;
+    }else if(voices.state.phase==='idle')flash('À l’arrêt, à moins de 8 m d’un passant visible.');
+    canvas.focus({preventScroll:true});
+  }
   function transfer(){
     const {state:m}=delivery;
     if(survey){reading();if(!paused)canvas.focus({preventScroll:true});return;}
@@ -469,8 +512,13 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     if(before==='ready'&&m.phase==='active')rideKind=drive.state.kind;
     if(m.phase!==before)audio?.chime(m.phase);
     if(m.phase==='done'){
+      const sent=voices.deliver(m);
+      if(sent){
+        const key=code+'-voices';
+        records[key]=Math.min(records[key]||Infinity,m.elapsed);
+        flash('Radio libre · deux voix transmises');
+      }else if(clean)flash('Colis remis　·　Sans accroc');
       remember();
-      if(clean)flash('Colis remis　·　Sans accroc');
     }
     canvas.focus({preventScroll:true});
   }
@@ -500,7 +548,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     canvas.onlostpointercapture=()=>{drag=null;};
   }
   const keys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
-              'Space','ShiftLeft','ShiftRight','KeyE','KeyV','KeyR','KeyP','KeyM','KeyH','Escape'];
+              'Space','ShiftLeft','ShiftRight','KeyE','KeyV','KeyR','KeyP','KeyM','KeyH','KeyF','Escape'];
   function capture(event){
     if(!dialog?.open)return;
     event.stopImmediatePropagation();
@@ -516,6 +564,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     event.preventDefault();
     if(event.repeat)return;
     if(key==='KeyE')transfer();
+    else if(key==='KeyF')listen();
     else if(key==='KeyH')signal();
     else if(key==='KeyV')swap();
     else if(key==='KeyR')start(code,drive.state.kind,!!survey);
@@ -555,6 +604,10 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       ctx.fillStyle=phaseInfo[stop.phase][1];
       ctx.strokeStyle='#031320';ctx.lineWidth=3/scale;
       ctx.beginPath();ctx.arc(stop.x,stop.z,size,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
+    if(hazard){
+      ctx.beginPath();ctx.arc(hazard.x,hazard.z,11/scale,0,Math.PI*2);
+      ctx.strokeStyle='#ff825d';ctx.lineWidth=5/scale;ctx.stroke();
     }
     const contact=drive.people[m.phase==='ready'?0:1];
     if(!survey&&m.phase!=='done'){
@@ -617,7 +670,33 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
     $('hint').textContent=s.time<flashUntil?toast:done?'Balise terminée':s.blocked?'Passage bloqué · contournez':
       action+'　·　'+Math.round(m.range)+' m';
   }
+  function voiceDisplay(s,m){
+    const v=voices.state,active=m.phase==='active'&&!survey,live=v.phase==='recording';
+    const sent=!survey&&v.phase==='delivered',point=stats?.voicePin;
+    $('band').hidden=!active&&!sent;
+    $('tag').hidden=!active||!v.alias||!point||point[0]<.07||point[0]>.93||point[1]<.14||point[1]>.8;
+    $('quote').hidden=!active||s.time>=quoteUntil||patrol.state.phase!=='idle';
+    $('listen').hidden=!active||!v.available;
+    if(!active&&!sent)return;
+    $('frequency').textContent=sent?'Radio libre · voix transmises':v.count===2?
+      'Radio libre · à transmettre au point B':'Radio libre　'+v.count+'/2 · '+(live?'Gardez l’arrêt':v.range!==null?
+        (v.range<=8?'F à l’arrêt':'Approchez le passant'):'Témoignages facultatifs');
+    if(!$('listen').hidden){
+      $('listen').style.setProperty('--tape',v.ratio);
+      $('listen').textContent=live?'Enregistrement　'+Math.round(100*v.ratio)+' %':'F　Écouter '+v.alias;
+    }
+    if(!$('tag').hidden){
+      $('tag').textContent=v.alias+'　·　'+Math.round(v.range)+' m';
+      $('tag').style.left=100*point[0]+'%';$('tag').style.top=100*point[1]+'%';
+    }
+  }
   function display(s,m){
+    voiceDisplay(s,m);
+    $('warning').hidden=!hazard;
+    if(hazard){
+      const message=hazard.type+' '+hazard.side+' · '+Math.ceil(hazard.distance)+' m';
+      if($('warning').textContent!==message)$('warning').textContent=message;
+    }
     trafficDisplay();
     const ready=m.phase==='ready',done=m.phase==='done',i=kinds.indexOf(s.kind);
     const atEnd=m.index===routes[code].points.length-1;
@@ -680,6 +759,12 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       else if(upcoming&&next?.id===upcoming.id&&upcoming.phase==='red'&&next.phase==='green'&&
               next.distance<15&&Math.abs(s.speed)<.5)audio?.radio('green');
       upcoming=next;
+      const previousHazard=hazard;
+      hazard=escaleProximity(world,drive);
+      if(!!hazard!==!!previousHazard)lastRadar=0;
+      if(hazard&&hazard.seconds<1.35&&s.time-lastWarning>3&&!event){
+        audio?.radio('warning');lastWarning=s.time;
+      }
       if(!street)street=escaleStreetLayout(world,routes[code],drive.people,drive.cars);
       if(delivery.state.phase==='active'&&s.blocked)clean=false;
       if(!drag&&s.time>holdUntil&&Math.abs(s.speed)>.5)offset*=Math.exp(-dt*5);
@@ -687,10 +772,17 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       if(survey)survey.step(dt,s);
       else delivery.step(dt,s);
       const m=survey?survey.state:delivery.state;
+      const voiceEvent=!survey&&voices.step(dt,m,patrol.state);
+      if(voiceEvent){
+        audio?.radio(voiceEvent);
+        if(voiceEvent==='recorded'){
+          $('quote').textContent=voices.state.line;quoteUntil=s.time+4.8;
+        }else flash('Liaison interrompue · recommencez à l’arrêt');
+      }
       if(!announced&&m.phase==='active'&&m.index===routes[code].points.length-1&&m.range<22){
         flash('Dernier arrêt　·　Freinez près du destinataire');announced=true;
       }
-      const pos=[s.x,s.z,s.heading,s.kind,offset,tilt,code,m.phase,m.index,lastSignal,canvas.clientWidth,canvas.clientHeight];
+      const pos=[s.x,s.z,s.heading,s.kind,offset,tilt,code,m.phase,m.index,lastSignal,voices.state.alias,voices.state.phase,canvas.clientWidth,canvas.clientHeight];
       const changed=!drawn||pos.some((v,i)=>v!==drawn[i]);
       // Traffic keeps moving when the camera is stationary. In reduced
       // motion mode keep the state and the submitted mesh in sync at 10 Hz.
@@ -703,6 +795,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
           route:survey?legs[Number(returning(m))]:routes[code].points,
           index:survey&&returning(m)?m.index-m.turn:m.index,target:m.target,still:still(),scale,
           survey:survey&&m.phase!=='done'?surveyInfo():null,
+          voice:survey?null:voices.pin(),
           objects:street,cars:drive.cars,people:drive.people,lights:drive.lights,
           control:patrol.state.phase!=='idle'?patrol.unit:null});
         if(stats)stats.sampleTime=s.time;
@@ -719,7 +812,8 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
   }
   function snapshot(){
     if(!drive)return null;
-    return {code,paused,survey:survey?surveyInfo():null,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
+    return {code,paused,voices:survey?null:{...voices.state},survey:survey?surveyInfo():null,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
+      hazard:hazard?{...hazard}:null,
       junctions:{signals:drive.lights.heads.length,stops:drive.lights.stops.length,
         violations:drive.lights.violations,next:upcoming?{...upcoming}:null,
         patrol:patrol.unit?{...patrol.state}:null},

@@ -200,7 +200,7 @@ def build_release():
                                    'civilian-vehicles', 'pedestrians', 'civic-markers', 'outdoor-sky',
                                    'cigale-rider', 'cigale-roadster', 'cigale-studio',
                                    'rade-fleet', 'rade-arsenal', 'rade-scenery', 'rade-region',
-                                   'escale-courier', 'escale-heights', 'escale-streets', 'escale-crossings', 'escale-survey'],
+                                   'escale-courier', 'escale-heights', 'escale-streets', 'escale-crossings', 'escale-survey', 'escale-voices'],
               'campaignGeographicRenderingModified': True,
               'newGeographicCells': 0,
               'geographicWorld': parent_report['geographicWorld'],

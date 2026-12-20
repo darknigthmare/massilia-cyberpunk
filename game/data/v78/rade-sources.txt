@@ -35,6 +35,9 @@ d’origine viennent de la BD TOPO IGN v3.5 du 15 décembre 2025, retraitée
 par le CSTB. Les géométries et hauteurs signalées fictives sont écartées.
 © IGN, BD TOPO v3.5, 15 septembre 2026, BATIMENT.HAUTEUR, départements
 13, 83 et 84. Bâtiments en service à hauteur positive avec donnée altimétrique.
+Les 5 986 fragments OSM rattachés à 2 477 parents IGN correspondent aux
+champs ignFragments et ignPartitions. Une hauteur commune à un groupe
+ne mesure pas la hauteur individuelle de chacun de ses fragments.
 Les sources peuvent contenir des interpolations. Ces deux éditions ne
 constituent pas des mesures indépendantes.
 Licence Ouverte 2.0
@@ -73,6 +76,8 @@ signaux relèvent de la même base dérivée ODbL 1.0.
 
 Escale, balises et repères complémentaires
 Les 15 repères de escale-nearby.json proviennent du même extrait PACA.
+Les nœuds supplémentaires 5774628809 et 7588236297 et leurs coordonnées
+géographiques sont dans source.extraPlaces de escale-survey.json.
 scripts/escale_nearby.py vérifie les nœuds, leur appartenance aux voies
 et aux communes, ainsi que l’écart au tracé. Le champ source.anchors
 conserve le nœud, ses coordonnées et les tags d’origine. Un libellé désigne
@@ -87,9 +92,14 @@ station simulée et le nœud nommé, en mètres. Même base dérivée ODbL 1.0.
 Escale, toponymie officielle
 IGN BD TOPO, service Géoplateforme WFS BDTOPO_V3:toponymie, consultation
 du 20 décembre 2026. Licence Ouverte 2.0, https://www.etalab.gouv.fr/licence-ouverte-open-licence/
-escale-toponymy.json conserve l’URL complète, la graphie, le type,
+escale-toponymy.json conserve les URL par commune, la graphie, le type,
 le statut du nom, la clé CLEABS et les coordonnées originales en Lambert-93.
-Les cinq points sont des positions de libellé de l’IGN, pas des entrées.
+Les 37 points dans 14 communes sont des positions de libellés de l’IGN.
+Ils ne désignent pas nécessairement des entrées.
 Le générateur scripts/escale_toponymy.py lit ce service ou une réponse
-GeoJSON archivée via --response. Une mise à jour du service peut modifier
+GeoJSON archivée par commune via --response. Une mise à jour du service peut modifier
 le résultat. La version utilisée en jeu est conservée dans le dépôt.
+Le champ historical conserve séparément la fermeture de l’établissement
+Vénaqua Club de Venelles d’après le registre public des entreprises.
+Voir game/REPERES_v78.md pour les vérifications à Venelles et Roquevaire.
+Ces sources complémentaires ne modifient pas le statut IGN des noms.

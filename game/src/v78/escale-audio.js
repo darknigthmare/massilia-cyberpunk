@@ -91,7 +91,14 @@ function createEscaleAudio(){
     previous=v;
   }
   function radio(event){
-    if(event==='request'){
+    if(event==='warning'){
+      note(830,622,.095,.13);note(830,622,.095,.13,.17);
+    }else if(event==='link'){
+      note(311,494,.12,.19);note(622,988,.08,.19,.09);
+    }else if(event==='recorded'){
+      note(740,740,.11,.15);note(988,988,.12,.28,.13);
+    }else if(event==='interrupted')note(340,142,.085,.29);
+    else if(event==='request'){
       note(660,740,.18,.4);note(494,440,.17,.48,.33);
     }else if(event==='red'){
       note(220,147,.14,.45);

@@ -303,7 +303,7 @@ function createEscalePeople(gl,rig,world){
       joint(7+i*3,u,hip-.439*cos(thigh),-.439*sin(thigh),angle+bend);
       joint(8+i*3,u,foot,step,-incline+.12*pace*sin(2*flight*Math.PI));
 
-      const carrying=!i&&contact,greet=i?wave:0;
+      const carrying=!i&&(contact||actor.speaking),greet=i&&!actor.speaking?wave:0;
       const forward=carrying?-.18-.58*wave:-side*swing*.36-.49*greet;
       const forearm=carrying?-1.49:forward-.23-.18*pace-1.73*greet;
       const shoulder=.224*side*width;
@@ -368,7 +368,7 @@ function createEscalePeople(gl,rig,world){
       range(...mesh.heads[hair]);
       range(...mesh.jackets[actor.role==='walker'?1+((actor.seed>>>3)&1):0]);
       if(actor.parcel)range(...mesh.parcel);
-      else if(actor.role==='receiver')range(...mesh.scanner);
+      else if(actor.role==='receiver'||actor.speaking)range(...mesh.scanner);
       stats.count++;
     }
     gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);

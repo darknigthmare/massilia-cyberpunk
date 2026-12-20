@@ -31,7 +31,12 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const round=n=>Math.round(n*100)/100;
 const clearance=.55; // .29 m physical radius plus .26 m steering margin
 
-function obstacles(route,name){
+// Full axis of the Riu de Savar, OSM way 28244480, in local Lambert-93.
+// A 2.5 m exclusion on either side keeps the entire steering capsule
+// off this mapped line. OSM does not define the actual bank width here.
+const stream=[[79197.23,42234.95],[79161.35,42261.11],[79120.26,42298.61],
+  [79069.82,42341.73],[79039.81,42358.36],[79020.86,42367.74],[78993.73,42393.26],[78948.48,42418.82]];
+function obstacles(route,name,code){
   const sim=mobility(world,route,'foot'),job=delivery(name,route.points);
   sim.step(.016,{gas:0},job.state);
   const walls=[];
@@ -39,6 +44,7 @@ function obstacles(route,name){
     walls.push({a,b,r,w:Math.min(a[0],b[0])-r,e:Math.max(a[0],b[0])+r,
       n:Math.min(a[1],b[1])-r,s:Math.max(a[1],b[1])+r});
   }
+  if(code==='83120')for(let i=1;i<stream.length;i++)wall(stream[i-1],stream[i],2.5);
   // Reserve the entire walker's segment, independent of animation phase.
   for(const p of sim.people){
     const point=[p.x,p.z];
@@ -218,28 +224,83 @@ function follow(origin,target,ok,node){
   return [...simplify(points,ok),...plan(points.at(-1),target,ok).slice(1)];
 }
 
+// If the coarse mesh stops outside the target radius, try a
+// final approach from the last two vertices. Keep full capsule clearance,
+// bounded lengths and at least 2.5 m between successive guide points.
+function approach(points,target,ok){
+  if(points.length<2)return;
+  for(let tenth=10;tenth<100;tenth++){
+    const r=tenth/10;
+    let best;
+    for(let i=0;i<180;i++){
+      const a=i*Math.PI/90;
+      const p=[round(target[0]+r*Math.cos(a)),round(target[1]+r*Math.sin(a))];
+      // Rounding each coordinate to centimetres can move a point just
+      // outside the desired five-metre range. Check the real endpoints.
+      if(tenth===50&&dist(target,p)>5+1e-8)continue;
+      for(const skip of [1,0]){
+        const from=points.at(-1-skip),length=dist(from,p);
+        if(length<2.5||length>26||!ok(from,p))continue;
+        const cost=length+(skip?0:dist(points.at(-2),from));
+        if(!best||cost<best.cost)best={p,cost,skip};
+      }
+    }
+    if(best){
+      points.splice(points.length-best.skip,best.skip,best.p);
+      return;
+    }
+  }
+}
+
+// Original pins 528992045 and 305120632 lie more than 10 m inside
+// solid footprints. Keep both in the street inventory and use these two
+// nearby OSM nodes for surveys only. Extracted from the same Geofabrik
+// PBF as escale-streets.json, by node ID. Project EPSG:4326 -> EPSG:2154,
+// subtract west and invert north at the local origin, then round to 0.1 m.
+// Rows: [OSM name, x, z, node ID, longitude, latitude].
+const extraPlaces={
+  '13041':[['Pharmacie Caselles Cohen',60545.3,35585.9,5774628809,5.4769,43.4505185]],
+  '13111':[['Hôtel Sainte Victoire',70588.5,23600.5,7588236297,5.6057368,43.5553874]]
+};
+function measure(points,target){
+  let distance=0,off=0;
+  for(let j=1;j<points.length;j++){
+    distance+=dist(points[j-1],points[j]);
+    off+=offRoad(points[j-1],points[j]);
+  }
+  return {distance,off,gap:round(dist(target,points.at(-1)))};
+}
 const digest=name=>require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir,name+'.json'))).digest('hex');
-const result={source:{attribution:'© OpenStreetMap contributors · ODbL 1.0',routesSha256:digest('escale-routes'),streetsSha256:digest('escale-streets')},towns:{}};
+const result={source:{attribution:'© OpenStreetMap contributors · ODbL 1.0',routesSha256:digest('escale-routes'),streetsSha256:digest('escale-streets'),extraPlaces},towns:{}};
 for(const [i,{code,name}] of info.anchors.entries()){
-  const route={...routes[code],...towns[code]},origin=route.points.at(-1),walls=obstacles(route,name);
-  const candidates=route.places.map(([title,x,z,node])=>({title,target:[x,z],node,range:dist(origin,[x,z])}))
+  const route={...routes[code],...towns[code]},origin=route.points.at(-1),walls=obstacles(route,name,code);
+  const candidates=(extraPlaces[code]||route.places).map(([title,x,z,node])=>({title,target:[x,z],node,range:dist(origin,[x,z])}))
     .filter(p=>p.range>=48).sort((a,b)=>a.range-b.range);
   const ok=canWalk(i+1,walls,clearance);
   let pick;
   for(const candidate of candidates.slice(0,4)){
     const {target,node,title,range}=candidate;
     const points=follow(origin,target,ok,node);
-    let distance=0,off=0;
-    for(let j=1;j<points.length;j++){
-      distance+=dist(points[j-1],points[j]);
-      off+=offRoad(points[j-1],points[j]);
-    }
-    const gap=round(dist(target,points.at(-1)));
+    const {distance,off,gap}=measure(points,target);
     const score=gap+off*.12+distance*.01;
-    if(!pick||score<pick.score)pick={node,title,range,points,gap,distance,off,score};
+    if(!pick||score<pick.score)pick={node,title,range,target,points,gap,distance,off,score};
     if(gap<=6&&off<20)break;
   }
-  if(!pick||pick.gap>18||pick.distance<48||!Number.isSafeInteger(pick.node)||pick.node<=0)
+  // Select the place before refining its approach, so a change to the
+  // final few metres cannot displace a reachable town landmark.
+  if(pick&&pick.gap>=10){
+    approach(pick.points,pick.target,ok);
+    Object.assign(pick,measure(pick.points,pick.target));
+  }
+  // Once a valid site exists, refine just the last leg. Keep its original
+  // approach if a closer point would make the survey too short.
+  if(pick&&pick.gap>5){
+    const refined=pick.points.slice();
+    approach(refined,pick.target,ok);
+    const trial=measure(refined,pick.target);
+    if(trial.gap<pick.gap&&trial.distance>=48)Object.assign(pick,trial,{points:refined});
+  }
+  if(!pick||pick.gap>=10||pick.distance<48||!Number.isSafeInteger(pick.node)||pick.node<=0)
     throw Error('No safe survey approach for '+code);
   const {node,points,gap,range,distance,off,title}=pick;
   console.log(code,name,Math.round(range),Math.round(distance),Math.round(off),gap,title);

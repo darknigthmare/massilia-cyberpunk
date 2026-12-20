@@ -11,9 +11,9 @@ const specs={streetBike:{width:.78,wheelbase:1.46},coupe:{width:1.86,wheelbase:2
 
 // Record the WebGL commands at the interface to the native rig. Compilation
 // and actual fragment coverage belong to the assembled browser scenario.
-function fixture(){
+function fixture(buildings=[]){
   const resources=new Set(),handlers={},draws=[],items=[],passes=[];
-  let stencil=false,mask,read,dynamic;
+  let stencil=false,mask,read,dynamic,roofPass=false;
   function allocate(){const p={};resources.add(p);return p;}
   function release(p){assert(resources.delete(p));}
   const gl=new Proxy({
@@ -21,7 +21,8 @@ function fixture(){
     disable(k){if(k==='STENCIL_TEST')stencil=false;},
     stencilMask(value){mask=value;},
     stencilFunc(func,ref,bits){assert.equal(func,'EQUAL');assert.equal(ref,0);read=bits;},
-    drawArrays(...args){draws.push({stencil,mask,read,args});},
+    bindFramebuffer(target,buffer){roofPass=!!buffer;},
+    drawArrays(...args){draws.push({stencil,mask,read,args,roofPass});},
     bufferData(target,data,usage){
       assert.ok(data.every(Number.isFinite));
       if(usage==='DYNAMIC_DRAW')dynamic=data;
@@ -45,12 +46,14 @@ function fixture(){
   };
   const world={
     height:(x,z)=>12+(x-60120)*.05+(z-45130)*.11,
-    tiles:()=>[{id:1,x:60000,z:45000,buildings:[],roads:[
+    tiles:()=>[{id:1,x:60000,z:45000,buildings,roads:[
       {id:2,a:[60110,45130],b:[60124,45130],half:2.4},
       {id:1,a:[60120,45122],b:[60120,45136],half:3.2}
     ]}],blocked:()=>false
   };
-  const M4={create:()=>new Float32Array(16),lookAt(){},mul(){},perspective(){}};
+  // Test projection looks south, with a square 90 degree field of view.
+  const M4={create:()=>new Float32Array(16),lookAt(){},perspective(){},
+    mul(v){v.set([-1,0,0,0,0,1,0,0,0,0,1,1,0,0,-.2,0]);}};
   const pass=key=>(g,model,terrain)=>{
     assert.equal(g,gl);assert.equal(model,rig);assert.equal(terrain,world);
     const token=allocate();
@@ -65,8 +68,39 @@ function fixture(){
   return {renderer:create(canvas,world,rig),resources,handlers,items,passes,draws,
     get dynamic(){return dynamic;}};
 }
-const player={kind:'foot',x:60120,y:12,z:45130,heading:0,steering:0,rotation:0,time:9,speed:0};
+const player={kind:'foot',x:60120,y:12,z:45130,heading:0,steering:0,rotation:0,time:9,travel:0,speed:0};
 const car={kind:'taxi',x:60120.5,y:13.125,z:45140,heading:0,speed:4,rotation:2,steering:.11};
+test('voice pin projects metres relative to the eye and rejects points outside the clip volume',()=>{
+  const f=fixture();
+  const project=(x,y,z)=>f.renderer.draw(player,{voice:{x:player.x+x,y:player.y+1.66+y,z:player.z+z}}).voicePin;
+  assert.deepEqual(project(1,.5,2),[.25,.375]);
+  assert.deepEqual(project(-1,-.5,2),[.75,.625]);
+  for(const p of [[0,0,-1],[0,0,.03],[0,3,2],[4,0,1]])assert.equal(project(...p),null);
+  assert.equal(f.renderer.draw(player,{}).voicePin,null);
+  f.renderer.dispose();
+});
+test('local lighting reuses the visible roof triangles and refreshes on a grid crossing or restoration',()=>{
+  const f=fixture([{id:29,base:12,top:17,indices:[0,1,2,2,3,0],
+    ring:[[60114,45141],[60114,45146],[60119,45146],[60119,45141]]}]);
+  const roofs=()=>f.draws.filter(d=>d.roofPass);
+  const first=f.renderer.draw(player,{});
+  const same=f.renderer.draw({...player,z:player.z+1},{});
+  assert.equal(roofs().length,1);
+  const pass=roofs()[0];
+  assert.equal(pass.args[2],6);
+  assert.equal(pass.stencil,false);
+  assert.equal(first.triangles-same.triangles,2);
+  assert.equal(first.cachedBytes,same.cachedBytes);
+  f.renderer.draw({...player,z:player.z+18},{});
+  assert.equal(roofs().length,2);
+  f.handlers.webglcontextlost({preventDefault(){}});
+  assert.equal(f.resources.size,0);
+  f.handlers.webglcontextrestored();
+  f.renderer.draw({...player,z:player.z+18},{});
+  assert.equal(roofs().length,3);
+  f.renderer.dispose();
+  assert.equal(f.resources.size,0);
+});
 test('Escale carries local traffic, objects and pedestrians in all three views',()=>{
   const f=fixture();
   const view={people:[{},{}],objects:[{}],cars:[car,{...car,z:45000},{...car,z:45340}]};

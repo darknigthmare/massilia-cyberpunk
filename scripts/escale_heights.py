@@ -7,7 +7,9 @@ Run python3 scripts/escale_heights.py /path/to/csvs for the BDNB pass only.
 Add --ign-dir /path/to/ign for the combined layer. The IGN directory contains
 013/BATIMENT.{shp,shx,dbf,prj,cpg} and likewise for departments 083 and 084,
 from the September 2026 BDTOPO 3-5 Lambert-93 shapefiles (BATI theme). GDAL's
-ogr2ogr utility is only needed for this second pass. No runtime download.
+ogr2ogr utility is only needed for this second pass. After the one-to-one
+matches it can assign a common IGN height to a contiguous partition of OSM
+footprints with no other height or level information. No runtime download.
 """
 import argparse
 import gzip
@@ -108,6 +110,14 @@ def merge(base, source, extra, supplement):
     for key, value in supplement.items():
         if key.startswith('ign') or key == 'ambiguousIGN':
             stats[key] = value
+    # Fragments count as attributed OSM footprints, not as independent
+    # height observations. Keep both denominators in the public report.
+    groups, parts = stats['ignPartitions'], stats['ignFragments']
+    if not 2 * groups <= parts <= min(16 * groups, stats['matchedEstimatedIGN']):
+        raise ValueError('Décompte des partitions IGN incohérent')
+    stats['ignDirectMatches'] = stats['matchedIGN'] - parts
+    stats['ignPartitionRule'] = dict(minimumCoverageEach=.90, minParts=2, maxParts=16,
+                                     contiguous=True, disjointInteriors=True, missingOSMLevels=True)
     stats['ignSources'] = ign_sources()
     stats['ignEdition'] = 'IGN BD TOPO 3.5, 2026-09-15, BATIMENT.HAUTEUR'
     stats['ignSelection'] = 'ETAT = En service, HAUTEUR > 0, ACQU_ALTI ≠ Pas de Z'

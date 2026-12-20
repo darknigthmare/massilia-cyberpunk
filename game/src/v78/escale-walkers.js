@@ -130,11 +130,11 @@ function createEscaleWalkers(world,route){
       const p=trail.actor,contact=p.role!=='walker',d=distance(p.x,p.z,player);
       const sender=p.role==='sender';
       p.parcel=sender?mission.phase==='ready':contact&&mission.phase==='done';
-      const greet=contact&&(sender?mission.phase==='ready':mission.phase==='active')&&d<13&&visible(p,player);
+      const greet=(p.speaking||contact&&(sender?mission.phase==='ready':mission.phase==='active'))&&d<13&&visible(p,player);
       const alerted=trail.signal>0;
       trail.signal=Math.max(0,trail.signal-dt);
       p.gesture=clamp(p.gesture+(alerted||greet?dt*3:-dt*2),0,1);
-      if(contact||alerted){
+      if(contact||alerted||p.speaking&&greet){
         const face=greet?Math.atan2(player.x-p.x,player.z-p.z):alerted?trail.heard:trail.rest;
         turn(p,face,dt);
         p.speed=0;

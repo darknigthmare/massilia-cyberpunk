@@ -27,6 +27,14 @@ Dans l’accueil, **Escale** ouvre la rue Saint-Jacques à Marseille, au guidon 
 
 Chaque [contrat](src/v78/escale-delivery.js) a son propre récit, contact et colis fictifs. Chaque [trajet](data/v78/escale-routes.json) suit un tronçon d’une voie OpenStreetMap nommée. Les 92 départs totalisent **46,236 km** en plan, de 289 à 799 m. Les 2 522 segments gardent une bande libre de 2,20 m de chaque côté dans le modèle de collision. Les trajets évitent notamment les autoroutes, ponts et tunnels signalés, et respectent le sens unique du tronçon retenu. Il ne s’agit pas d’un service de navigation.
 
+### Radio libre
+
+Après la prise du colis, deux habitants peuvent confier à la radio locale les deux volets d’un récit fictif. La participation est facultative. Les volontaires sont des passants ordinaires, distincts des contacts de livraison. Huit récits abordent notamment le coût des prothèses, l’accès à l’eau et la vie des dockers.
+
+- Approchez un passant signalé en violet, à pied ou à bord d’un véhicule. À **8 m au maximum**, arrêtez-vous et appuyez une fois sur **F** ou sur le bouton **Écouter**. Le passant s’immobilise, se tourne et lève son terminal.
+- Restez à l’arrêt pendant **1,6 seconde**. Une perte de portée, une voiture entre vous, un mur, un mouvement ou un contrôle de police interrompent la prise en cours. Les témoignages déjà recueillis restent disponibles pendant ce contrat.
+- Après deux prises auprès de personnes différentes, remettez le colis avec **E**. La remise valide une seule transmission. La carte conserve la mention **Radio libre** par commune et le compteur des communes servies. Le meilleur temps avec les deux prises reste dans la clé de records d’Escale. Les dialogues sont affichés en texte et accompagnés de signaux sonores si le son est activé.
+
 ### Balises à pied
 
 Dans **M → Balise à pied**, choisissez une commune puis **Partir à pied depuis B**. On peut aussi livrer le colis puis appuyer de nouveau sur **E** à l’arrêt au point B. Ce deuxième départ conserve la circulation, la position du joueur et le résultat de la livraison. Le départ direct ne donne aucun crédit de livraison.
@@ -36,11 +44,15 @@ Dans **M → Balise à pied**, choisissez une commune puis **Partir à pied depu
 - **R** relance la marche depuis B. **V** reste indisponible pendant le relevé. **M → Livraison** permet de repartir avec un nouveau contrat. Le temps par commune n’est enregistré qu’après transmission. **◇** signale un relevé terminé dans la liste des communes, **✓** une livraison.
 - Pour commencer, essayez **Mallemort** sur environ 100 m aller-retour. Ouvrez la carte pour lire le nom du lieu, la distance aller-retour et l’écart entre le point OSM et la station.
 
-Les [92 tracés](data/v78/escale-survey.json) totalisent **44,595 km à l’aller** et **89,190 km avec le retour**, de 100 m à 4,25 km aller-retour. Les stations sont placées à **4,25 m en moyenne** des nœuds OSM visés, au plus à **17,47 m**. La carte et l’iris indiquent une station fictive à proximité d’un lieu nommé. L’algorithme privilégie les voies du modèle et contrôle les obstacles et les pentes. Certains tronçons traversent des espaces hors voirie. L’eau, les chemins privés, les entrées et les droits de passage ne sont pas vérifiés sur le terrain.
+Les [92 tracés](data/v78/escale-survey.json) totalisent **44,480 km à l’aller** et **88,960 km avec le retour**, de 100 m à 4,25 km aller-retour. Les stations sont placées à **3,61 m en moyenne** des nœuds OSM visés, au plus à **9,20 m**. Pour **83 communes sur 92**, l’écart exact en plan ne dépasse pas 5 m. La carte et l’iris indiquent une station fictive à proximité d’un lieu nommé. L’algorithme privilégie les voies du modèle et contrôle les obstacles et les pentes. Certains tronçons traversent des espaces hors voirie. L’eau, les chemins privés, les entrées et les droits de passage ne sont pas vérifiés sur le terrain.
+
+À Gardanne et Vauvenargues, la pharmacie Caselles Cohen et l’Hôtel Sainte Victoire remplacent deux cibles trop éloignées d’une approche praticable. Les précédents repères restent consultables. À Saint-Zacharie, le tracé passe à 3,07 m de l’axe OSM du Riu de Savar. Cet écart ne donne pas la largeur de la berge. La simplification des emprises et de l’hydrographie ne permet pas de déduire un accès piéton réel.
 
 ### La vie des rues
 
 Chaque départ charge les acteurs d’un seul parcours. Sur les 92 départs, on compte **184 contacts, 1 194 passants, 92 voitures en mouvement et 51 déjà garées**. Les voitures suivent le trajet, freinent et cherchent à se garer en laissant l’arrivée libre. Six modèles circulent, dont des taxis et des voitures de patrouille. Piétons et voitures ont une emprise de collision. Les trajets des personnages et les places de stationnement sont simulés.
+
+L’[alerte de proximité](src/v78/escale-proximity.js) estime les rapprochements à partir des dimensions, vitesses et orientations actuelles, à 36 m au plus, sur un horizon de 2,2 secondes. Elle indique le côté, la distance et la nature de l’obstacle sur le HUD, avec un cercle orange sur le radar. Une perte de contact supprime l’indication. L’estimation suppose une vitesse et une direction constantes. L’alerte n’actionne pas le frein.
 
 ### Carrefours et contrôles
 
@@ -54,13 +66,15 @@ Pour observer un feu dès le départ, ouvrir **M**, choisir **Mallemort**, puis 
 
 La première couche des 92 communes comprend **445 lieux nommés**, dont 367 à 200 m ou moins de la ligne du contrat. Pour les 34 communes absentes de la première sélection, le générateur conserve jusqu’à trois repères publics nommés de la commune dans un rayon de 1 200 m. Les 87 ajouts comprennent 9 lieux à 200 m ou moins et 78 au-delà. La carte classe les repères par distance à vol d’oiseau depuis le joueur ou depuis le départ prévisualisé. La présence d’un repère ne garantit aucun accès au bâtiment.
 
-La [couche complémentaire](data/v78/escale-nearby.json) ajoute 14 entités nommées et une jonction à La Fare-les-Oliviers. Ces **460 repères OSM** sont sélectionnables sur la carte. Pour le comptage de proximité, on cherche dans les 200 m autour du tracé de livraison un repère ou un objet de rue retenu par le jeu. La couverture passe de **77 à 91 communes sur 92** hors jonction et à **92 sur 92** avec la jonction. Les coordonnées d’une voie désignent un sommet OSM vérifié. Elles ne décrivent ni sa surface ni son apparence en 3D. Le canal enterré à Grans illustre cette distinction.
+La [couche complémentaire](data/v78/escale-nearby.json) ajoute 14 entités nommées et une jonction à La Fare-les-Oliviers. Ces 460 repères OSM, plus les deux nœuds de reconnaissance, sont sélectionnables sur la carte. Pour le comptage de proximité, on cherche dans les 200 m autour du tracé de livraison un repère ou un objet de rue retenu par le jeu. La couverture passe de **77 à 91 communes sur 92** hors jonction et à **92 sur 92** avec la jonction. Les coordonnées d’une voie désignent un sommet OSM vérifié. Elles ne décrivent ni sa surface ni son apparence en 3D. Le canal enterré à Grans illustre cette distinction.
 
-À La Fare-les-Oliviers, la [toponymie IGN](data/v78/escale-toponymy.json) ajoute **cinq noms** à la liste. Suchier et Les Émeries, à 50,07 et 124,98 m du parcours, ont le statut « Validé » dans la source. Les places Jean Henri Fabre, de la Picholine et du 15 août 1979 ont le statut « Collecté ». Il s’agit du statut du nom, sans validation d’une entrée ou d’une adresse. Les identifiants CLEABS restent distincts des numéros OSM.
+La [toponymie IGN](data/v78/escale-toponymy.json) ajoute **37 noms dans 14 communes**, dont 18 au statut « Validé » et 19 au statut « Collecté ». À La Fare-les-Oliviers, cinq noms ont été retenus. Suchier et Les Émeries, à 50,07 et 124,98 m du parcours, ont le statut « Validé » dans la source. Les places Jean Henri Fabre, de la Picholine et du 15 août 1979 ont le statut « Collecté ». Il s’agit du statut du nom, sans validation d’une entrée ou d’une adresse. Les identifiants CLEABS restent distincts des numéros OSM.
 
-Au total, **465 repères** sont sélectionnables. En excluant la jonction, **79/92 parcours** ont un nom proche et **92/92** disposent d’un nom ou d’un objet de rue proche. Le second résultat tient même sans les trois noms collectés. Ces indicateurs décrivent le voisinage des livraisons. Les stations des reconnaissances restent liées aux nœuds OSM d’origine.
+Au total, **499 repères** sont sélectionnables. En excluant la jonction, **92/92 parcours** ont un nom à 200 m ou moins du tracé. Sans les noms au statut « Collecté », la couverture de proximité atteint **90/92**. À Roquevaire et Venelles, [les sources locales et les registres publics](REPERES_v78.md) corroborent les noms sans changer leur statut IGN. Vénaqua Club est un repère historique. Ces indicateurs décrivent le voisinage des livraisons. Chaque station de reconnaissance est associée à un nœud OSM, y compris les deux nouvelles cibles de Gardanne et de Vauvenargues.
 
 Le jeu utilise **683 des 929 points OSM** de mobilier, végétation et signalisation à 80 m au plus du parcours. Outre les 64 signaux, il conserve 399 arbres, 151 arrêts, 51 bancs et 18 lampadaires. Les 246 autres points sont écartés pour éviter les chevauchements. Ces éléments restent décoratifs pour les collisions. Deux plaques fictives par parcours portent le nom réel de la voie. Les ombres de contact, enduits, dalles, caniveaux, traces de roues et reflets de vitrines sont des effets graphiques.
+
+La carte d’éclairage locale de 512 × 512 texels réutilise les toits visibles pour approcher les zones d’ombre au sol. Elle est réactualisée par pas de 16 m et occupe environ 1,33 Mio avec ses niveaux de détail. Les trottoirs, granulats, reflets des vitrines, pièces en profondeur et lueurs des enseignes sont simulés. Ils ne modifient pas les collisions.
 
 Le terrain régional a une maille de 100 m. En dehors des parcours vérifiés, le modèle simplifie les talus, les niveaux superposés et le littoral. La voirie est un sous-ensemble simplifié à 2 m. Les vitrines, ouvertures, balcons et lampadaires sont interprétés. La circulation locale d’Escale reste distincte des PNJ, combats et sauvegardes de la campagne dans ses 168 cellules. Les 92 contrats n’ajoutent aucune cellule haute résolution.
 
@@ -73,9 +87,17 @@ python3 -B game/tools/export_escale.py ../Massilia-Escale.html
 node --test game/tests/v78/escale-*.test.cjs
 ESCALE_DRIVE=1 node --test --test-concurrency=1 game/tests/v78/escale-drive.test.cjs game/tests/v78/escale-traffic.test.cjs
 ESCALE_SURVEY=1 node --test game/tests/v78/escale-survey-drive.test.cjs
+ESCALE_VOICES=1 node --test game/tests/v78/escale-voices-drive.test.cjs
+python3 -B -m unittest scripts.test_escale_heights
 ```
 
-Le [test de marche](tests/v78/escale-survey-drive.test.cjs) pilote les deux départs dans les 92 communes, en direct et après une livraison à pied. Il contrôle les arrêts, le relevé, le retour et la transmission. Le test complet des livraisons pilote les trois modes dans chaque commune en actionnant accélérateur, frein et direction. Le pilote d’essai adapte sa vitesse à la voiture devant lui et doit livrer à l’arrêt auprès du destinataire, sans choc, feu rouge franchi ni balise manquée. Un essai négatif distinct vérifie que le passage au rouge est bien enregistré une seule fois à Mallemort. Pour l’essai sur le jeu assemblé, lancer le serveur puis, dans un second terminal avec Playwright, utiliser `node game/tests/v78/browser_escale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000` en adaptant le port à celui annoncé par le serveur.
+Le [test Radio libre](tests/v78/escale-voices-drive.test.cjs) pilote les 92 livraisons à pied avec deux enregistrements à l’arrêt avant la remise. Le [test de marche](tests/v78/escale-survey-drive.test.cjs) pilote les deux départs dans les 92 communes, en direct et après une livraison à pied. Il contrôle les arrêts, le relevé, le retour et la transmission. Le test complet des livraisons pilote les trois modes dans chaque commune en actionnant accélérateur, frein et direction. Le pilote d’essai adapte sa vitesse à la voiture devant lui et doit livrer à l’arrêt auprès du destinataire, sans choc, feu rouge franchi ni balise manquée. Un essai négatif distinct vérifie que le passage au rouge est bien enregistré une seule fois à Mallemort. Pour l’essai sur le jeu assemblé, lancer le serveur puis, dans un second terminal avec Playwright, utiliser `node game/tests/v78/browser_escale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000` en adaptant le port à celui annoncé par le serveur.
+
+Le [test navigateur de Radio libre](tests/v78/browser_escale_voices.cjs) part du menu de la campagne assemblée, suit le parcours de Marseille à pied au clavier et vérifie que seul le stockage local d’Escale change après la remise. Il pilote l’horloge d’Escale et masque la vue 3D pendant les déplacements. La vue est affichée et contrôlée pendant la première prise et à la remise. Ces mesures ne permettent pas d’évaluer la fluidité. Avec le serveur sur le port 8790 et Playwright installé, lancer la commande suivante.
+
+```sh
+node game/tests/v78/browser_escale_voices.cjs --url http://127.0.0.1:8790/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000
+```
 
 Pour recalculer les données, consulter les [sources de la région](data/v78/rade-sources.txt) et le [manifeste des hauteurs](data/v78/escale-heights.json). Le traitement de la voirie utilise osmium 4.3.2 et le même extrait PACA que les voies embarquées. Les points de rue utilisent également pyproj 3.7.2 et Shapely 2.1.2. Le script de rue se base sur les parcours installés dans le dépôt. Les calculs de recouvrement utilisent Python 3.11+, g++, GEOS C et ogr2ogr. Extraire les fichiers du CSTB sous les noms `13.csv`, `83.csv` et `84.csv` et conserver les cinq fichiers BATIMENT par département dans les sous-dossiers IGN `013`, `083`, `084`.
 
@@ -89,7 +111,7 @@ node game/tools/escale_survey.cjs /tmp/escale-survey.json
 python3 scripts/escale_heights.py dossier-cstb --ign-dir dossier-ign --output /tmp/hauteurs --jobs 3
 ```
 
-Le rapprochement en Lambert-93 requiert au moins 80 % de recouvrement de chaque polygone et écarte les ambiguïtés. Les valeurs explicites d’OSM sont prioritaires, suivies de la BDNB puis de la BD TOPO de septembre 2026. La [couche complémentaire](data/v78/escale-heights.bin) contient un entier non signé de 16 bits en petit-boutiste par emprise, en décimètres. Zéro indique une absence de correspondance. Les fichiers sources de la campagne et du survol régional restent inchangés.
+Pour une paire individuelle, le rapprochement en Lambert-93 requiert au moins 80 % de recouvrement de chaque polygone et écarte les ambiguïtés. 5 986 fragments OSM adjacents sans hauteur ni étage reprennent la hauteur de 2 477 bâtiments parents IGN. L’union doit être contiguë sans chevauchement. Le recouvrement minimum de 90 % s’applique aux fragments et à la couverture du parent. Ces hauteurs communes ne décrivent pas les décrochements de toiture entre fragments. Les valeurs explicites d’OSM sont prioritaires, suivies de la BDNB puis de la BD TOPO de septembre 2026. La [couche complémentaire](data/v78/escale-heights.bin) contient un entier non signé de 16 bits en petit-boutiste par emprise, en décimètres. Zéro indique une absence de correspondance. Les fichiers sources de la campagne et du survol régional restent inchangés.
 
 
 ## La Cigale RR et sa pilote
@@ -142,7 +164,7 @@ Ouvrir **Échap → Atlas • 92 communes**, chercher une commune par nom ou cod
 | Limites AMP | 92 contours. Les repères utilisent 91 localités OSM et un point intérieur calculé pour la commune 13099. |
 | Surface | 881 × 691 points à 100 m, dont 315 155 dans les contours. Modèle de surface Copernicus GLO-30, altitude EGM2008. Exagération verticale progressive en vue générale jusqu’à ×3,2. |
 | Voirie | 73 432 sections, 302 182 sommets. Sélection de routes principales et résidentielles découpées sur le périmètre puis simplifiées à 2 m. |
-| Bâti | 982 543 emprises fermées simples. 1 239 hauteurs OSM déclarées, 465 653 issues de la BDNB et 38 497 de la BD TOPO IGN. Parmi ces dernières, 11 129 sont interpolées par l’IGN. Restent 3 783 hauteurs déduites à 3 m par niveau et 473 371 volumes par défaut de 8 m. |
+| Bâti | 982 543 emprises fermées simples. 1 239 hauteurs OSM déclarées, 465 653 issues de la BDNB et 44 483 de la BD TOPO IGN. Parmi ces dernières, 13 092 sont interpolées par l’IGN. Restent 3 783 hauteurs déduites à 3 m par niveau et 467 385 volumes par défaut de 8 m. |
 | Campagne | 168 cellules physiques inchangées. Ce survol ne crée aucun déplacement de personnage, aucune collision et aucun nouveau point de sauvegarde. |
 
 Les objets proches sont construits en mémoire par secteurs. Les façades, ouvertures et couleurs du survol sont des conventions visuelles. Les routes suivent la surface échantillonnée, y compris aux ponts et tunnels. Les zones basses et planes peuvent prendre une teinte d’eau. Les volumes ne reconstituent ni relations multipolygones ni cours intérieures et peuvent inclure des dépendances. Les lignes ne forment pas un graphe navigable. Aucune certification architecturale 1:1 ne découle de ces décomptes.

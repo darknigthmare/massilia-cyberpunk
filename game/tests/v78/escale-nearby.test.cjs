@@ -111,32 +111,62 @@ test('the only road junction is a shared vertex of two separate mapped roads',()
   assert.equal(missing.size,0);
 });
 
-test('IGN fills the last gap even if the junction and all collected names are excluded',()=>{
-  const {towns:ign,source:ref}=require('../../data/v78/escale-toponymy.json');
+const {towns:ign,source:ref,historical}=require('../../data/v78/escale-toponymy.json');
+test('IGN map labels retain distinct CLEABS, official spelling, WFS provenance and local positions',()=>{
   assert.equal(ref.routesSha256,crypto.createHash('sha256').update(rawRoutes).digest('hex'));
   assert.equal(ref.crs,'EPSG:2154');
-  assert.deepEqual(Object.keys(ign),['13037']);
-  const rows=ign['13037'];
-  assert.equal(rows.length,5);
-  assert.equal(new Set(rows.map(r=>r[3])).size,5);
-  assert.deepEqual(rows.filter(r=>r[4]==='Validé').map(r=>r[0]),['Suchier','Les Émeries']);
-  const area=areas.get('13037');
-  const projected=area.type==='Polygon'?[area.coordinates]:area.coordinates;
-  const local={type:'MultiPolygon',coordinates:projected.map(poly=>poly.map(ring=>ring.map(p=>project(...p))))};
-  for(const [name,x,z,key,status] of rows){
-    const [east,north,spelling,kind]=ref.anchors[key];
-    assert.equal(name.toLowerCase(),spelling);
-    assert.equal(status,kind==='Quartier'?'Validé':'Collecté');
-    assert(contains(local,x,z));
-    assert(Math.abs(east-region.west-x)<=.0051);
-    assert(Math.abs(region.north-north-z)<=.0051);
-    assert(distance(routes['13037'].points,x,z)<=200);
+  assert.equal(ref.url,ref.urls['13037']);
+  assert.deepEqual(Object.keys(ref.urls),Object.keys(ign));
+  assert.equal(ign['13037'].length,5);
+  assert.deepEqual(ign['13037'].filter(r=>r[4]==='Validé').map(r=>r[0]),['Suchier','Les Émeries']);
+  const former=ign['13113'].find(([name])=>name==='Vénaqua Club');
+  assert.equal(former[4],'Collecté');
+  assert.equal(historical[former[3]].closed,'2026-03-06');
+  assert.equal(historical[former[3]].siret,'49036111000011');
+  const keys=new Set(),counts={'Validé':0,'Collecté':0};
+  for(const [code,rows] of Object.entries(ign)){
+    const area=areas.get(code);
+    const projected=area.type==='Polygon'?[area.coordinates]:area.coordinates;
+    const local={type:'MultiPolygon',coordinates:projected.map(poly=>poly.map(ring=>ring.map(p=>project(...p))))};
+    const url=new URL(ref.urls[code]);
+    assert.equal(url.origin+url.pathname,'https://data.geopf.fr/wfs/ows');
+    assert.equal(url.searchParams.get('typeNames'),'BDTOPO_V3:toponymie');
+    assert.equal(url.searchParams.get('srsName'),ref.crs);
+    const [west,south,eastLimit,northLimit]=url.searchParams.get('bbox').split(',').map(Number);
+    assert(rows.length>=2);
+    assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
+    for(const [name,x,z,key,status] of rows){
+      assert.match(key,/^[A-Z_]{8}[0-9]{16}$/);
+      assert(!keys.has(key));keys.add(key);
+      const [east,north,spelling,kind]=ref.anchors[key];
+      assert(kind&&name.trim()&&name!==routes[code].name);
+      assert.equal(name.toLowerCase(),spelling);
+      assert(Object.hasOwn(counts,status));counts[status]++;
+      assert(west<=east&&east<=eastLimit&&south<=north&&north<=northLimit);
+      assert(contains(local,x,z),code+' '+name+' outside municipal boundary');
+      assert(Math.abs(east-region.west-x)<=.0051);
+      assert(Math.abs(region.north-north-z)<=.0051);
+      assert(distance(routes[code].points,x,z)<=200);
+    }
   }
-  let covered=0;
-  for(const [code,{objects,places}] of Object.entries(streets.towns)){
-    const eligible=[...places,...(towns[code]||[]).filter(r=>r[5]!=='jonction'),
-      ...(ign[code]||[]).filter(r=>r[4]==='Validé')];
-    if(objects.length||eligible.some(([,x,z])=>distance(routes[code].points,x,z)<=200))covered++;
-  }
-  assert.equal(covered,92);
+  assert.deepEqual([...keys].sort(),Object.keys(ref.anchors).sort());
+  assert.deepEqual(counts,{'Validé':18,'Collecté':19});
+});
+
+test('named places within 200 m cover all routes without counting furniture or junctions',()=>{
+  const coveredBy=(code,rows)=>rows.some(([,x,z])=>distance(routes[code].points,x,z)<=200);
+  const codes=Object.keys(routes);
+  const osm=code=>[...streets.towns[code].places,...(towns[code]||[]).filter(r=>r[5]!=='jonction')];
+  assert.equal(codes.filter(c=>coveredBy(c,streets.towns[c].places)).length,64);
+  const gaps=codes.filter(c=>!coveredBy(c,osm(c)));
+  assert.equal(gaps.length,14);
+  assert.deepEqual(Object.keys(ign),gaps);
+  const before=codes.filter(c=>coveredBy(c,osm(c))||c==='13037'&&coveredBy(c,ign[c]));
+  assert.equal(before.length,79);
+  // No town relies solely on a closed venue for nearby coverage.
+  assert(gaps.every(code=>coveredBy(code,ign[code].filter(r=>!historical[r[3]]))));
+  const collectedOnly=gaps.filter(c=>!coveredBy(c,ign[c].filter(r=>r[4]==='Validé')));
+  assert.deepEqual(collectedOnly,['13086','13113']);
+  for(const code of collectedOnly)assert(streets.towns[code].objects.length>0);
+  assert.equal(codes.filter(c=>coveredBy(c,[...osm(c),...(ign[c]||[])])).length,92);
 });

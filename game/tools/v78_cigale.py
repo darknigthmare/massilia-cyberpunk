@@ -11,7 +11,7 @@ from build_v68 import replace_once
 
 ESCALE = ('escale-world', 'escale-physics', 'escale-delivery', 'escale-walkers',
           'escale-lights', 'escale-traffic', 'escale-mobility', 'escale-patrol', 'escale-people', 'escale-scenery', 'escale-chart',
-          'escale-beacons', 'escale-survey', 'escale-relay', 'escale-render', 'escale-audio', 'escale-runtime')
+          'escale-beacons', 'escale-proximity', 'escale-voices', 'escale-survey', 'escale-relay', 'escale-render', 'escale-audio', 'escale-runtime')
 MODULES = ESCALE + ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
     'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
 BACKGROUND = Path(__file__).resolve().parents[1] / 'data/v78/cigale-dusk.webp'
@@ -39,13 +39,15 @@ def runtime(scripts):
     nearby = json.loads((region.DATA / 'escale-nearby.json').read_bytes())
     names = json.loads((region.DATA / 'escale-toponymy.json').read_bytes())
     if (names['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest() or
-            set(names['towns']) != {'13037'} or len(names['towns']['13037']) != 5):
+            not names['towns'] or set(names['towns']) - set(routes) or
+            set(names['source']['urls']) != set(names['towns'])):
         raise ValueError('Toponymie IGN et tracés incompatibles.')
     for collection in (survey, nearby):
         if (collection['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest() or
                 collection['source']['streetsSha256'] != hashlib.sha256(street_data).hexdigest()):
             raise ValueError('Les balises et les rues ne correspondent pas.')
-    if set(survey['towns']) != set(routes) or set(nearby['towns']) - set(routes):
+    extra = survey['source'].get('extraPlaces', {})
+    if set(survey['towns']) != set(routes) or (set(nearby['towns']) | set(extra)) - set(routes):
         raise ValueError('Communes des balises invalides.')
     if (set(street['towns']) != set(routes) or
             street['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest()):
@@ -61,12 +63,19 @@ def runtime(scripts):
             raise ValueError('Repères ou feux invalides ' + code)
         for key in ('half', 'oneway', 'objects', 'places', 'signals'):
             routes[code][key] = row[key]
+        for name, x, z, node, lon, lat in extra.get(code, []):
+            if (not name or type(node) is not int or node <= 0 or
+                    not all(map(math.isfinite, (x, z, lon, lat))) or
+                    any(p[3] == node for p in row['places'])):
+                raise ValueError('Nœud de reconnaissance invalide ' + code)
+            row['places'].append([name, x, z, node])
         spec = survey['towns'][code]
         target = next((p for p in row['places'] if p[3] == spec['node']), None)
         path = spec['points']
         if (target is None or len(path) < 2 or path[0] != routes[code]['points'][-1] or
                 any(len(p) != 2 or not all(map(math.isfinite, p)) for p in path) or
                 any(math.dist(a, b) < .01 for a, b in zip(path, path[1:])) or
+                math.dist(target[1:3], path[-1]) > 10 or
                 abs(math.dist(target[1:3], path[-1]) - spec['gap']) > .011):
             raise ValueError('Balise invalide ' + code)
         routes[code]['survey'] = spec
@@ -85,7 +94,10 @@ def runtime(scripts):
                     status not in ('Validé', 'Collecté') or not all(map(math.isfinite, (x, z)))):
                 raise ValueError('Toponyme invalide ' + code)
             ids.add(key)
-            routes[code]['places'].append([name, x, z, key, status])
+            # Report a former operator without altering the source spelling
+            # or implying that its building has been demolished.
+            label = name + ' (repère historique)' if key in names.get('historical', {}) else name
+            routes[code]['places'].append([label, x, z, key, status])
     meta = region.metadata()
     if set(routes) != {a['code'] for a in json.loads(meta)['anchors']}:
         raise ValueError('Parcours métropolitains incomplets.')

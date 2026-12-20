@@ -26,6 +26,7 @@ extern "C" {
 struct GEOSContextHandle_HS;
 struct GEOSGeom_t;
 struct GEOSCoordSeq_t;
+constexpr int GEOS_POLYGON=3;
 struct GEOSWKTReader_t;
 using GEOSContextHandle_t=GEOSContextHandle_HS*;
 using GEOSGeometry=GEOSGeom_t;
@@ -42,6 +43,8 @@ GEOSGeometry* GEOSGeom_createPolygon_r(GEOSContextHandle_t,GEOSGeometry*,GEOSGeo
 int GEOSGeom_getExtent_r(GEOSContextHandle_t,const GEOSGeometry*,double*,double*,double*,double*);
 int GEOSArea_r(GEOSContextHandle_t,const GEOSGeometry*,double*);
 char GEOSisValid_r(GEOSContextHandle_t,const GEOSGeometry*);
+GEOSGeometry* GEOSUnion_r(GEOSContextHandle_t,const GEOSGeometry*,const GEOSGeometry*);
+int GEOSGeomTypeId_r(GEOSContextHandle_t,const GEOSGeometry*);
 GEOSGeometry* GEOSIntersection_r(GEOSContextHandle_t,const GEOSGeometry*,const GEOSGeometry*);
 void GEOSGeom_destroy_r(GEOSContextHandle_t,GEOSGeometry*);
 const char* GEOSversion();
@@ -51,7 +54,7 @@ const char* GEOSversion();
 namespace {
 constexpr int columns=1376, rows=1080;
 constexpr double west=840000, north=6300000;
-constexpr double threshold=.80;
+constexpr double threshold=.80, partitionThreshold=.90;
 struct Bounds {
     double left,bottom,right,top;
     static int col(double x){return std::clamp(int((x-west)/64),0,columns-1);}
@@ -69,6 +72,10 @@ struct Construction {
     std::vector<unsigned> candidates;
     unsigned method;
     bool conflict=false;
+    // A single BDTOPO building may be split along shared walls in OSM.
+    // Count all alternative owners before assigning any fragments.
+    std::vector<unsigned> parts;
+    bool complete=false;
 };
 struct Index {
     std::vector<std::vector<unsigned>> cells{size_t(rows*columns)};
@@ -124,6 +131,30 @@ struct Index {
         return GEOSGeom_createPolygon_r(g,GEOSGeom_createLinearRing_r(g,seq),nullptr,0);
     }
 };
+// Only accept one connected polygon with the very same area as its
+// constituent parts. A point contact, a gap or an overlap rejects the set.
+bool joined(GEOSContextHandle_t g,const Index& index,const std::vector<unsigned>& parts){
+    GEOSGeometry* whole=nullptr;
+    double sum=0;
+    for(unsigned j:parts){
+        const auto& a=index.items[j];
+        sum+=a.area;
+        auto piece=index.polygon(g,a);
+        if(!piece){if(whole)GEOSGeom_destroy_r(g,whole);return false;}
+        if(!whole){whole=piece;continue;}
+        auto next=GEOSUnion_r(g,whole,piece);
+        GEOSGeom_destroy_r(g,piece);
+        GEOSGeom_destroy_r(g,whole);
+        if(!next)return false;
+        whole=next;
+    }
+    double area=0;
+    const bool valid=whole&&GEOSGeomTypeId_r(g,whole)==GEOS_POLYGON&&GEOSisValid_r(g,whole)==1&&
+        GEOSArea_r(g,whole,&area)&&std::abs(area-sum)<1e-6;
+    if(whole)GEOSGeom_destroy_r(g,whole);
+    return valid;
+}
+
 using Field=std::string_view;
 Field field(Field& s){
     auto n=s.find(';');
@@ -201,15 +232,15 @@ int run(int argc,char** argv){
                 first.conflict=conflict=true;
                 conflicts++;
             }
-            sources.push_back({std::string(wkt),dm,{},method,conflict});
+            sources.push_back({std::string(wkt),dm,{},method,conflict,{},false});
         }
         std::cerr<<argv[f]<<" retained "<<sources.size()<<" cumulative\n";
     }
     ids.clear();
-    long invalid=0,errors=0,overlays=0;
+    long invalid=0,errors=0,overlays=0,partOverlays=0;
     // Workers never modify the OSM grid. A second, serial pass will reject
     // competing candidates on BOTH sides, independent of scheduling.
-    #pragma omp parallel reduction(+:invalid,errors,overlays)
+    #pragma omp parallel reduction(+:invalid,errors,overlays,partOverlays)
     {
         auto g=GEOS_init_r();
         auto reader=GEOSWKTReader_create_r(g);
@@ -235,7 +266,9 @@ int run(int argc,char** argv){
                     // Test only the first shared cell. Area of overlapping
                     // bounds is a conservative upper bound on the intersection.
                     if(c!=std::max(left,x.col(x.left))||r!=std::max(top,x.row(x.top)))continue;
-                    const double required=threshold*std::max(area,a.area);
+                    // The IGN pass also searches for fragments of a larger
+                    // source. The direct match still tests both areas below.
+                    const double required=threshold*(ign?a.area:std::max(area,a.area));
                     if(std::min(area,a.area)+1e-7<required)continue;
                     double w=std::min(x.right,y.right)-std::max(x.left,y.left);
                     double h=std::min(x.top,y.top)-std::max(x.bottom,y.bottom);
@@ -244,6 +277,8 @@ int run(int argc,char** argv){
                     if(!resolved(j))active=true;
                 }
             }
+            bool strong=true;
+            double covered=0;
             if(active)for(unsigned j:plausible){
                 const auto& a=index.items[j];
                 const double required=threshold*std::max(area,a.area);
@@ -251,12 +286,25 @@ int run(int argc,char** argv){
                 if(!p||GEOSisValid_r(g,p)!=1){errors++;if(p)GEOSGeom_destroy_r(g,p);continue;}
                 auto overlap=GEOSIntersection_r(g,p,b);
                 double shared=0;
-                overlays++;
+                const bool direct=std::min(area,a.area)+1e-7>=required;
+                if(direct)overlays++;else partOverlays++;
                 if(!overlap||!GEOSArea_r(g,overlap,&shared)||!std::isfinite(shared))errors++;
-                else if(shared>=required)src.candidates.push_back(j);
+                else {
+                    if(shared>=required)src.candidates.push_back(j);
+                    if(ign&&shared>=threshold*a.area){
+                        src.parts.push_back(j);
+                        covered+=shared;
+                        if(shared<partitionThreshold*a.area||a.tag!=0||resolved(j))strong=false;
+                    }
+                }
                 if(overlap)GEOSGeom_destroy_r(g,overlap);
                 GEOSGeom_destroy_r(g,p);
             }
+            // Every included fragment and the IGN parent must be at
+            // least 90% covered. Sum is exact only for disjoint interiors.
+            if(strong&&src.parts.size()>=2&&src.parts.size()<=16&&
+               src.candidates.empty()&&!src.conflict&&covered>=partitionThreshold*area)
+                src.complete=joined(g,index,src.parts);
             GEOSGeom_destroy_r(g,b);
         }
         GEOSWKTReader_destroy_r(g,reader);
@@ -277,6 +325,23 @@ int run(int argc,char** argv){
         values[j]=src.dm;
         if(index.items[j].tag<0)levels++;else estimated++;
     }
+    size_t groups=0,fragments=0;
+    if(ign){
+        std::vector<unsigned> owners(values.size());
+        for(const auto& src:sources)for(unsigned j:src.parts)owners[j]++;
+        for(const auto& src:sources)if(src.complete){
+            bool unique=true;
+            for(unsigned j:src.parts)if(owners[j]!=1||degree[j]||values[j])unique=false;
+            if(!unique)continue;
+            groups++;
+            for(unsigned j:src.parts){
+                values[j]=src.dm;
+                methods[src.method]++;
+                fragments++;
+                estimated++;
+            }
+        }
+    }
     std::ofstream out(argv[3],std::ios::binary);
     for(size_t j=0;j<values.size();j++){
         explicitOSM+=index.items[j].tag>0;
@@ -290,6 +355,8 @@ int run(int argc,char** argv){
         std::cout<<R"({"ignDuplicateRows":)"<<duplicates<<R"(,"ignConflictRows":)"<<conflicts
                  <<R"(,"ignOther":)"<<methods[0]<<R"(,"ignCorrelation":)"<<methods[1]
                  <<R"(,"ignPhotogrammetry":)"<<methods[2]<<R"(,"ignInterpolation":)"<<methods[3]
+                 <<R"(,"ignPartitions":)"<<groups<<R"(,"ignFragments":)"<<fragments
+                 <<R"(,"ignPartOverlays":)"<<partOverlays
                  <<R"(,"ignBDTopo":)"<<methods[4]<<",";
     }else std::cout<<"{";
     std::cout<<"\"buildings\":"<<values.size()<<",\"matched\":"<<levels+estimated

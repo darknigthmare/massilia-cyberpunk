@@ -34,11 +34,12 @@ function start(code,kind){
 // Test-only pursuit controller. Compute a steering demand from a point a
 // few metres down the road and slow down before tight corners. The sole
 // movement input is step(dt, controls), as in the actual game.
-function drive({code,name},kind) {
+function drive({code,name},kind,voicesFactory=null) {
   const {points}=routes[code],last=points.length-1;
   const sim=start(code,kind),p=sim.state;
   const mission=delivery(name,points),job=mission.state;
   const label=code+' '+kind;
+  const voices=voicesFactory?.(world,sim,routes[code].way),patrol={phase:'idle'};
   assert(p.valid&&p.kind===kind,label);
   assert(sim.canTransfer(job),label+' sender out of reach');
   mission.interact(p);
@@ -110,21 +111,25 @@ function drive({code,name},kind) {
       speed=Math.min(speed,Math.sqrt(10*Math.max(0,light.distance-1.6)));
       if(p.speed===0&&light.phase==='red'&&light.distance<12)waited.add(light.id);
     }else stopping=null;
-    const brake=total-at<2||p.speed>speed+.3;
+    const v=voices?.state;
+    const listen=v&&(v.phase==='recording'||v.range!==null&&v.range<7.7);
+    if(listen&&p.speed===0&&v.phase==='idle')voices.begin(job,patrol);
+    const brake=listen||total-at<2||p.speed>speed+.3;
     const gas=p.speed<speed?1:0;
     sim.step(dt,{gas,steer:Math.max(-1,Math.min(1,steer)),boost:true,brake},job);
     mission.step(dt,p);
+    voices?.step(dt,job,patrol);
     if(sim.lights.violations)assert.fail(label+' crossed red at '+at.toFixed(2)+' m');
     if(p.blocked||!p.onRoad||job.missed)
       assert.fail(label+' at '+at.toFixed(2)+' m, target '+job.index+' '+(p.reason||job.hint));
-    if(job.index===last&&job.range<=4&&p.speed===0){
+    if(job.index===last&&job.range<=4&&p.speed===0&&!listen){
       assert(sim.canTransfer(job),label+' receiver out of reach at '+job.range.toFixed(2)+' m');
       mission.interact(p);
       assert.equal(job.phase,'done',label);
       assert(!sim.canTransfer(job),label+' second transfer');
       assert.equal(job.progress,1,label);
       assert(p.travel>=total*.9,label+' distance');
-      return {metres:p.travel,waits:waited.size,mission,sim};
+      return {metres:p.travel,waits:waited.size,mission,sim,voices};
     }
   }
   assert.fail(label+' timed out at '+p.travel.toFixed(2)+' m, target '+job.index);

@@ -4,7 +4,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {moduleSource,info,routes,towns,world,mobility,drive}=require('./escale-drive-fixture.cjs');
-const {towns:surveys}=require('../../data/v78/escale-survey.json');
+const {source,towns:surveys}=require('../../data/v78/escale-survey.json');
 const survey=Function('"use strict";'+moduleSource('survey')+';return createEscaleSurvey;')();
 
 function run(commune,mode){
@@ -89,7 +89,8 @@ test('walk from B to the exterior marker and back, directly and after delivery',
   for(const commune of sample){
     const {code,name}=commune,spec=surveys[code],row={code,name};
     assert.deepEqual(spec.points[0],routes[code].points.at(-1),code);
-    const place=towns[code].places.find(p=>p[3]===spec.node);
+    const places=towns[code].places.concat(source.extraPlaces?.[code]||[]);
+    const place=places.find(p=>p[3]===spec.node);
     assert(place,code+' missing OSM node '+spec.node);
     const [x,z]=spec.points.at(-1);
     assert(Math.abs(Math.hypot(x-place[1],z-place[2])-spec.gap)<.01,code+' OSM gap');

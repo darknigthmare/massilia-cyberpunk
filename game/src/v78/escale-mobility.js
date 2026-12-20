@@ -52,5 +52,5 @@ function createEscaleMobility(world,route,kind,spawn=route.points){
   }
   const signal=()=>walkers.signal(state)+traffic.signal(state);
   const canTransfer=mission=>state.valid&&walkers.canTransfer(state,mission);
-  return {state,step,setKind:drive.setKind,people:walkers.people,cars:traffic.cars,lights,signal,canTransfer};
+  return {state,step,setKind:drive.setKind,people:walkers.people,cars:traffic.cars,carBetween:traffic.swept,lights,signal,canTransfer};
 }
