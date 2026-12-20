@@ -1,0 +1,874 @@
+{
+  "schema": 1,
+  "west": 840000,
+  "north": 6300000,
+  "step": 100,
+  "width": 881,
+  "height": 691,
+  "anchors": [
+    {
+      "code": "13001",
+      "name": "Aix-en-Provence",
+      "fallback": false,
+      "x": 57890,
+      "z": 26848,
+      "samples": 18765,
+      "footprintsNearGridPoints": 57762
+    },
+    {
+      "code": "13002",
+      "name": "Allauch",
+      "fallback": false,
+      "x": 61373,
+      "z": 48306,
+      "samples": 5034,
+      "footprintsNearGridPoints": 18426
+    },
+    {
+      "code": "13003",
+      "name": "Alleins",
+      "fallback": false,
+      "x": 34302,
+      "z": 8129,
+      "samples": 1690,
+      "footprintsNearGridPoints": 2335
+    },
+    {
+      "code": "13005",
+      "name": "Aubagne",
+      "fallback": false,
+      "x": 68677,
+      "z": 52907,
+      "samples": 5476,
+      "footprintsNearGridPoints": 21954
+    },
+    {
+      "code": "13007",
+      "name": "Auriol",
+      "fallback": false,
+      "x": 73228,
+      "z": 44259,
+      "samples": 4471,
+      "footprintsNearGridPoints": 11763
+    },
+    {
+      "code": "13008",
+      "name": "Aurons",
+      "fallback": false,
+      "x": 33992,
+      "z": 12525,
+      "samples": 1253,
+      "footprintsNearGridPoints": 666
+    },
+    {
+      "code": "13009",
+      "name": "La Barben",
+      "fallback": false,
+      "x": 35489,
+      "z": 16536,
+      "samples": 2288,
+      "footprintsNearGridPoints": 998
+    },
+    {
+      "code": "13012",
+      "name": "Beaurecueil",
+      "fallback": false,
+      "x": 65880,
+      "z": 28623,
+      "samples": 1008,
+      "footprintsNearGridPoints": 616
+    },
+    {
+      "code": "13013",
+      "name": "Belcodène",
+      "fallback": false,
+      "x": 69736,
+      "z": 38018,
+      "samples": 1317,
+      "footprintsNearGridPoints": 1780
+    },
+    {
+      "code": "13014",
+      "name": "Berre-l'Étang",
+      "fallback": false,
+      "x": 35432,
+      "z": 33523,
+      "samples": 4382,
+      "footprintsNearGridPoints": 9773
+    },
+    {
+      "code": "13015",
+      "name": "Bouc-Bel-Air",
+      "fallback": false,
+      "x": 55354,
+      "z": 35673,
+      "samples": 2190,
+      "footprintsNearGridPoints": 13991
+    },
+    {
+      "code": "13016",
+      "name": "La Bouilladisse",
+      "fallback": false,
+      "x": 70356,
+      "z": 41620,
+      "samples": 1270,
+      "footprintsNearGridPoints": 6210
+    },
+    {
+      "code": "13019",
+      "name": "Cabriès",
+      "fallback": false,
+      "x": 52724,
+      "z": 36863,
+      "samples": 3670,
+      "footprintsNearGridPoints": 11101
+    },
+    {
+      "code": "13020",
+      "name": "Cadolive",
+      "fallback": false,
+      "x": 66316,
+      "z": 41528,
+      "samples": 417,
+      "footprintsNearGridPoints": 2079
+    },
+    {
+      "code": "13021",
+      "name": "Carry-le-Rouet",
+      "fallback": false,
+      "x": 34631,
+      "z": 49565,
+      "samples": 994,
+      "footprintsNearGridPoints": 5930
+    },
+    {
+      "code": "13022",
+      "name": "Cassis",
+      "fallback": false,
+      "x": 66468,
+      "z": 61699,
+      "samples": 2604,
+      "footprintsNearGridPoints": 7013
+    },
+    {
+      "code": "13023",
+      "name": "Ceyreste",
+      "fallback": false,
+      "x": 74544,
+      "z": 60951,
+      "samples": 2318,
+      "footprintsNearGridPoints": 4759
+    },
+    {
+      "code": "13024",
+      "name": "Charleval",
+      "fallback": false,
+      "x": 40925,
+      "z": 6217,
+      "samples": 1438,
+      "footprintsNearGridPoints": 2404
+    },
+    {
+      "code": "13025",
+      "name": "Châteauneuf-le-Rouge",
+      "fallback": false,
+      "x": 67792,
+      "z": 31104,
+      "samples": 1320,
+      "footprintsNearGridPoints": 2212
+    },
+    {
+      "code": "13026",
+      "name": "Châteauneuf-les-Martigues",
+      "fallback": false,
+      "x": 35483,
+      "z": 44117,
+      "samples": 3211,
+      "footprintsNearGridPoints": 11677
+    },
+    {
+      "code": "13028",
+      "name": "La Ciotat",
+      "fallback": false,
+      "x": 72022,
+      "z": 65764,
+      "samples": 3207,
+      "footprintsNearGridPoints": 20589
+    },
+    {
+      "code": "13029",
+      "name": "Cornillon-Confoux",
+      "fallback": false,
+      "x": 27470,
+      "z": 24153,
+      "samples": 1486,
+      "footprintsNearGridPoints": 1594
+    },
+    {
+      "code": "13030",
+      "name": "Cuges-les-Pins",
+      "fallback": false,
+      "x": 79389,
+      "z": 54509,
+      "samples": 3964,
+      "footprintsNearGridPoints": 4650
+    },
+    {
+      "code": "13031",
+      "name": "La Destrousse",
+      "fallback": false,
+      "x": 71252,
+      "z": 43464,
+      "samples": 299,
+      "footprintsNearGridPoints": 2702
+    },
+    {
+      "code": "13032",
+      "name": "Éguilles",
+      "fallback": false,
+      "x": 50238,
+      "z": 22757,
+      "samples": 3411,
+      "footprintsNearGridPoints": 8051
+    },
+    {
+      "code": "13033",
+      "name": "Ensuès-la-Redonne",
+      "fallback": false,
+      "x": 38720,
+      "z": 46775,
+      "samples": 2604,
+      "footprintsNearGridPoints": 5710
+    },
+    {
+      "code": "13035",
+      "name": "Eyguières",
+      "fallback": false,
+      "x": 23649,
+      "z": 9441,
+      "samples": 6885,
+      "footprintsNearGridPoints": 6545
+    },
+    {
+      "code": "13037",
+      "name": "La Fare-les-Oliviers",
+      "fallback": false,
+      "x": 36763,
+      "z": 25098,
+      "samples": 1427,
+      "footprintsNearGridPoints": 6571
+    },
+    {
+      "code": "13039",
+      "name": "Fos-sur-Mer",
+      "fallback": false,
+      "x": 17572,
+      "z": 38174,
+      "samples": 8761,
+      "footprintsNearGridPoints": 13447
+    },
+    {
+      "code": "13040",
+      "name": "Fuveau",
+      "fallback": false,
+      "x": 67325,
+      "z": 34992,
+      "samples": 3006,
+      "footprintsNearGridPoints": 10137
+    },
+    {
+      "code": "13041",
+      "name": "Gardanne",
+      "fallback": false,
+      "x": 60055,
+      "z": 35035,
+      "samples": 2714,
+      "footprintsNearGridPoints": 13567
+    },
+    {
+      "code": "13042",
+      "name": "Gémenos",
+      "fallback": false,
+      "x": 73469,
+      "z": 52334,
+      "samples": 3300,
+      "footprintsNearGridPoints": 6948
+    },
+    {
+      "code": "13043",
+      "name": "Gignac-la-Nerthe",
+      "fallback": false,
+      "x": 40990,
+      "z": 43036,
+      "samples": 862,
+      "footprintsNearGridPoints": 8448
+    },
+    {
+      "code": "13044",
+      "name": "Grans",
+      "fallback": false,
+      "x": 26619,
+      "z": 19189,
+      "samples": 2768,
+      "footprintsNearGridPoints": 5101
+    },
+    {
+      "code": "13046",
+      "name": "Gréasque",
+      "fallback": false,
+      "x": 65997,
+      "z": 37454,
+      "samples": 622,
+      "footprintsNearGridPoints": 3903
+    },
+    {
+      "code": "13047",
+      "name": "Istres",
+      "fallback": false,
+      "x": 20828,
+      "z": 29661,
+      "samples": 11426,
+      "footprintsNearGridPoints": 25733
+    },
+    {
+      "code": "13048",
+      "name": "Jouques",
+      "fallback": false,
+      "x": 72792,
+      "z": 14465,
+      "samples": 8027,
+      "footprintsNearGridPoints": 4698
+    },
+    {
+      "code": "13049",
+      "name": "Lamanon",
+      "fallback": false,
+      "x": 28205,
+      "z": 8605,
+      "samples": 1946,
+      "footprintsNearGridPoints": 1611
+    },
+    {
+      "code": "13050",
+      "name": "Lambesc",
+      "fallback": false,
+      "x": 42510,
+      "z": 13479,
+      "samples": 6526,
+      "footprintsNearGridPoints": 7926
+    },
+    {
+      "code": "13051",
+      "name": "Lançon-Provence",
+      "fallback": false,
+      "x": 31709,
+      "z": 20772,
+      "samples": 6913,
+      "footprintsNearGridPoints": 7902
+    },
+    {
+      "code": "13053",
+      "name": "Mallemort",
+      "fallback": false,
+      "x": 35674,
+      "z": 5081,
+      "samples": 2859,
+      "footprintsNearGridPoints": 6611
+    },
+    {
+      "code": "13054",
+      "name": "Marignane",
+      "fallback": false,
+      "x": 39415,
+      "z": 40028,
+      "samples": 2358,
+      "footprintsNearGridPoints": 16788
+    },
+    {
+      "code": "13055",
+      "name": "Marseille",
+      "fallback": false,
+      "x": 53039,
+      "z": 52957,
+      "samples": 23833,
+      "footprintsNearGridPoints": 265608
+    },
+    {
+      "code": "13056",
+      "name": "Martigues",
+      "fallback": false,
+      "x": 26509,
+      "z": 41544,
+      "samples": 7281,
+      "footprintsNearGridPoints": 28824
+    },
+    {
+      "code": "13059",
+      "name": "Meyrargues",
+      "fallback": false,
+      "x": 64061,
+      "z": 14928,
+      "samples": 4177,
+      "footprintsNearGridPoints": 3265
+    },
+    {
+      "code": "13060",
+      "name": "Meyreuil",
+      "fallback": false,
+      "x": 61901,
+      "z": 31516,
+      "samples": 2012,
+      "footprintsNearGridPoints": 4858
+    },
+    {
+      "code": "13062",
+      "name": "Mimet",
+      "fallback": false,
+      "x": 62898,
+      "z": 39573,
+      "samples": 1890,
+      "footprintsNearGridPoints": 4775
+    },
+    {
+      "code": "13063",
+      "name": "Miramas",
+      "fallback": false,
+      "x": 21778,
+      "z": 21985,
+      "samples": 2576,
+      "footprintsNearGridPoints": 12882
+    },
+    {
+      "code": "13069",
+      "name": "Pélissanne",
+      "fallback": false,
+      "x": 33513,
+      "z": 16347,
+      "samples": 1912,
+      "footprintsNearGridPoints": 9773
+    },
+    {
+      "code": "13070",
+      "name": "La Penne-sur-Huveaune",
+      "fallback": false,
+      "x": 64258,
+      "z": 54315,
+      "samples": 362,
+      "footprintsNearGridPoints": 4265
+    },
+    {
+      "code": "13071",
+      "name": "Les Pennes-Mirabeau",
+      "fallback": false,
+      "x": 47090,
+      "z": 40513,
+      "samples": 3371,
+      "footprintsNearGridPoints": 16913
+    },
+    {
+      "code": "13072",
+      "name": "Peynier",
+      "fallback": false,
+      "x": 73785,
+      "z": 35531,
+      "samples": 2483,
+      "footprintsNearGridPoints": 4038
+    },
+    {
+      "code": "13073",
+      "name": "Peypin",
+      "fallback": false,
+      "x": 68958,
+      "z": 42735,
+      "samples": 1331,
+      "footprintsNearGridPoints": 5091
+    },
+    {
+      "code": "13074",
+      "name": "Peyrolles-en-Provence",
+      "fallback": false,
+      "x": 68470,
+      "z": 13531,
+      "samples": 3508,
+      "footprintsNearGridPoints": 3737
+    },
+    {
+      "code": "13075",
+      "name": "Plan-de-Cuques",
+      "fallback": false,
+      "x": 59686,
+      "z": 47236,
+      "samples": 853,
+      "footprintsNearGridPoints": 8407
+    },
+    {
+      "code": "13077",
+      "name": "Port-de-Bouc",
+      "fallback": false,
+      "x": 20512,
+      "z": 41989,
+      "samples": 1166,
+      "footprintsNearGridPoints": 9074
+    },
+    {
+      "code": "13078",
+      "name": "Port-Saint-Louis-du-Rhône",
+      "fallback": false,
+      "x": 6182,
+      "z": 44001,
+      "samples": 8124,
+      "footprintsNearGridPoints": 4311
+    },
+    {
+      "code": "13079",
+      "name": "Puyloubier",
+      "fallback": false,
+      "x": 76264,
+      "z": 26684,
+      "samples": 4093,
+      "footprintsNearGridPoints": 1994
+    },
+    {
+      "code": "13080",
+      "name": "Le Puy-Sainte-Réparade",
+      "fallback": false,
+      "x": 56467,
+      "z": 12096,
+      "samples": 4496,
+      "footprintsNearGridPoints": 5102
+    },
+    {
+      "code": "13081",
+      "name": "Rognac",
+      "fallback": false,
+      "x": 40792,
+      "z": 32093,
+      "samples": 1757,
+      "footprintsNearGridPoints": 10106
+    },
+    {
+      "code": "13082",
+      "name": "Rognes",
+      "fallback": false,
+      "x": 49318,
+      "z": 12210,
+      "samples": 5831,
+      "footprintsNearGridPoints": 5830
+    },
+    {
+      "code": "13084",
+      "name": "La Roque-d'Anthéron",
+      "fallback": false,
+      "x": 46355,
+      "z": 6597,
+      "samples": 2538,
+      "footprintsNearGridPoints": 3688
+    },
+    {
+      "code": "13085",
+      "name": "Roquefort-la-Bédoule",
+      "fallback": false,
+      "x": 70573,
+      "z": 57842,
+      "samples": 3098,
+      "footprintsNearGridPoints": 4496
+    },
+    {
+      "code": "13086",
+      "name": "Roquevaire",
+      "fallback": false,
+      "x": 71253,
+      "z": 46501,
+      "samples": 2395,
+      "footprintsNearGridPoints": 8745
+    },
+    {
+      "code": "13087",
+      "name": "Rousset",
+      "fallback": false,
+      "x": 72208,
+      "z": 31858,
+      "samples": 1958,
+      "footprintsNearGridPoints": 4441
+    },
+    {
+      "code": "13088",
+      "name": "Le Rove",
+      "fallback": false,
+      "x": 42408,
+      "z": 45184,
+      "samples": 2313,
+      "footprintsNearGridPoints": 4731
+    },
+    {
+      "code": "13090",
+      "name": "Saint-Antonin-sur-Bayon",
+      "fallback": false,
+      "x": 68856,
+      "z": 27748,
+      "samples": 1758,
+      "footprintsNearGridPoints": 296
+    },
+    {
+      "code": "13091",
+      "name": "Saint-Cannat",
+      "fallback": false,
+      "x": 45415,
+      "z": 17117,
+      "samples": 3674,
+      "footprintsNearGridPoints": 5761
+    },
+    {
+      "code": "13092",
+      "name": "Saint-Chamas",
+      "fallback": false,
+      "x": 24423,
+      "z": 25580,
+      "samples": 2670,
+      "footprintsNearGridPoints": 6390
+    },
+    {
+      "code": "13093",
+      "name": "Saint-Estève-Janson",
+      "fallback": false,
+      "x": 53119,
+      "z": 9625,
+      "samples": 680,
+      "footprintsNearGridPoints": 409
+    },
+    {
+      "code": "13095",
+      "name": "Saint-Marc-Jaumegarde",
+      "fallback": false,
+      "x": 63903,
+      "z": 24718,
+      "samples": 2319,
+      "footprintsNearGridPoints": 1673
+    },
+    {
+      "code": "13098",
+      "name": "Saint-Mitre-les-Remparts",
+      "fallback": false,
+      "x": 23077,
+      "z": 36388,
+      "samples": 2113,
+      "footprintsNearGridPoints": 5326
+    },
+    {
+      "code": "13099",
+      "name": "Saint-Paul-lès-Durance",
+      "fallback": true,
+      "x": 81598,
+      "z": 8643,
+      "samples": 4591,
+      "footprintsNearGridPoints": 1321
+    },
+    {
+      "code": "13101",
+      "name": "Saint-Savournin",
+      "fallback": false,
+      "x": 64775,
+      "z": 40359,
+      "samples": 594,
+      "footprintsNearGridPoints": 2931
+    },
+    {
+      "code": "13102",
+      "name": "Saint-Victoret",
+      "fallback": false,
+      "x": 41215,
+      "z": 39625,
+      "samples": 473,
+      "footprintsNearGridPoints": 5255
+    },
+    {
+      "code": "13103",
+      "name": "Salon-de-Provence",
+      "fallback": false,
+      "x": 29316,
+      "z": 15364,
+      "samples": 7055,
+      "footprintsNearGridPoints": 23338
+    },
+    {
+      "code": "13104",
+      "name": "Sausset-les-Pins",
+      "fallback": false,
+      "x": 31153,
+      "z": 49614,
+      "samples": 1219,
+      "footprintsNearGridPoints": 7015
+    },
+    {
+      "code": "13105",
+      "name": "Sénas",
+      "fallback": false,
+      "x": 27446,
+      "z": 3835,
+      "samples": 3065,
+      "footprintsNearGridPoints": 5361
+    },
+    {
+      "code": "13106",
+      "name": "Septèmes-les-Vallons",
+      "fallback": false,
+      "x": 51773,
+      "z": 41589,
+      "samples": 1768,
+      "footprintsNearGridPoints": 6537
+    },
+    {
+      "code": "13107",
+      "name": "Simiane-Collongue",
+      "fallback": false,
+      "x": 57410,
+      "z": 38145,
+      "samples": 3023,
+      "footprintsNearGridPoints": 6032
+    },
+    {
+      "code": "13109",
+      "name": "Le Tholonet",
+      "fallback": false,
+      "x": 63138,
+      "z": 27586,
+      "samples": 1087,
+      "footprintsNearGridPoints": 2318
+    },
+    {
+      "code": "13110",
+      "name": "Trets",
+      "fallback": false,
+      "x": 77413,
+      "z": 35436,
+      "samples": 7025,
+      "footprintsNearGridPoints": 10943
+    },
+    {
+      "code": "13111",
+      "name": "Vauvenargues",
+      "fallback": false,
+      "x": 70473,
+      "z": 23658,
+      "samples": 5443,
+      "footprintsNearGridPoints": 1158
+    },
+    {
+      "code": "13112",
+      "name": "Velaux",
+      "fallback": false,
+      "x": 42282,
+      "z": 28210,
+      "samples": 2519,
+      "footprintsNearGridPoints": 8770
+    },
+    {
+      "code": "13113",
+      "name": "Venelles",
+      "fallback": false,
+      "x": 60313,
+      "z": 18936,
+      "samples": 2056,
+      "footprintsNearGridPoints": 7711
+    },
+    {
+      "code": "13114",
+      "name": "Ventabren",
+      "fallback": false,
+      "x": 45346,
+      "z": 26258,
+      "samples": 2638,
+      "footprintsNearGridPoints": 5542
+    },
+    {
+      "code": "13115",
+      "name": "Vernègues",
+      "fallback": false,
+      "x": 35174,
+      "z": 10165,
+      "samples": 1591,
+      "footprintsNearGridPoints": 1634
+    },
+    {
+      "code": "13117",
+      "name": "Vitrolles",
+      "fallback": false,
+      "x": 42011,
+      "z": 35156,
+      "samples": 3667,
+      "footprintsNearGridPoints": 19216
+    },
+    {
+      "code": "13118",
+      "name": "Coudoux",
+      "fallback": false,
+      "x": 41847,
+      "z": 24143,
+      "samples": 1263,
+      "footprintsNearGridPoints": 2865
+    },
+    {
+      "code": "13119",
+      "name": "Carnoux-en-Provence",
+      "fallback": false,
+      "x": 68415,
+      "z": 56712,
+      "samples": 369,
+      "footprintsNearGridPoints": 3774
+    },
+    {
+      "code": "83120",
+      "name": "Saint-Zacharie",
+      "fallback": false,
+      "x": 79501,
+      "z": 42368,
+      "samples": 2715,
+      "footprintsNearGridPoints": 5079
+    },
+    {
+      "code": "84089",
+      "name": "Pertuis",
+      "fallback": false,
+      "x": 61818,
+      "z": 8344,
+      "samples": 5935,
+      "footprintsNearGridPoints": 16897
+    }
+  ],
+  "datum": "EGM2008",
+  "crs": "EPSG:2154",
+  "stats": {
+    "roadSections": 73432,
+    "roadNodes": 302182,
+    "buildings": 982543,
+    "height": 1239,
+    "levels": 14789,
+    "estimated": 966515,
+    "omittedRingsInBounds": 1,
+    "omittedFootprints": 56985
+  },
+  "blocks": 860,
+  "sources": {
+    "Copernicus_DSM_COG_10_N43_00_E004_00_DEM.tif": "3fdd8d56c7d236389c7dffdd2bdd613d7dbff631410a9f5cdd7ddc9a19096b43",
+    "Copernicus_DSM_COG_10_N43_00_E005_00_DEM.tif": "66e133cc87539928d41d495b6a06645d522923c39131a25cd721afb12b8052fc",
+    "provence-alpes-cote-d-azur-261219.osm.pbf": "fabbd4661bd0728f18d6321810bac59ebe60b97b0c30aa6ccf1e656dcf6f278a"
+  },
+  "grid": {
+    "file": "rade-grid.bin",
+    "bytes": 610537,
+    "rawBytes": 2435084,
+    "sha256": "bbccd90601c64891666e3f3648051c7c92f8d84ebe56153e772d97ba643549ef"
+  },
+  "roads": {
+    "file": "rade-roads.bin",
+    "bytes": 1369145,
+    "rawBytes": 1722752,
+    "sha256": "9ed39a46a983a0b64f5ae609dd4fc8a881728a85c7b4d8182269706f3fc235b5"
+  },
+  "buildings": {
+    "file": "rade-buildings.bin",
+    "bytes": 31642231,
+    "rawBytes": 47887740,
+    "sha256": "7bd703ba4fa77858a27e70782292344f692068e16b388652dde4929fa0147769"
+  }
+}

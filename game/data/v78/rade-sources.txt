@@ -1,0 +1,30 @@
+SOMA//MASSILIA — Survol régional, Aix-Marseille-Provence
+
+Voies, contours des bâtiments et densité
+© contributeurs OpenStreetMap. Données extraites par Geofabrik le 19 décembre 2026.
+https://download.geofabrik.de/europe/france/provence-alpes-cote-d-azur-261219.osm.pbf
+https://www.openstreetmap.org/copyright
+
+La base dérivée OpenStreetMap est mise à disposition sous ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+Les identifiants de voies et les indications de hauteur sont conservés dans
+rade-roads.bin et rade-buildings.bin. Le dernier plan de la grille de
+rade-grid.bin correspond au nombre d’emprises par point, plafonné à 255.
+La documentation du format et le traitement de référence figurent dans
+game/tools/rade_region.py. Chaque fichier .bin est compressé avec gzip.
+
+Grille d’altitude
+Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus
+Defence and Space GmbH 2014–2018 provided under COPERNICUS by the
+European Union and ESA. All rights reserved.
+https://registry.opendata.aws/copernicus-dem/
+Tuiles N43 E004 et E005 du Copernicus DEM GLO-30, modèle de surface
+rééchantillonné sur une grille de 100 mètres et arrondi au mètre.
+
+Limites communales et ancrages
+Les contours proviennent des données administratives françaises et les
+positions des localités proviennent des références du projet. Les sources
+et reçus sont dans data/v69/acquisition et data/v69/settlement-anchors.json.
+Le repère de la commune 13099 est calculé dans son contour.
+Les noms et codes INSEE, les empreintes des fichiers bruts et les métriques
+de couverture figurent dans rade-region.json.
