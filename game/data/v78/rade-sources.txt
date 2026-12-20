@@ -28,3 +28,19 @@ et reçus sont dans data/v69/acquisition et data/v69/settlement-anchors.json.
 Le repère de la commune 13099 est calculé dans son contour.
 Les noms et codes INSEE, les empreintes des fichiers bruts et les métriques
 de couverture figurent dans rade-region.json.
+
+Escale et survol régional, complément de hauteurs
+© CSTB, BDNB Open 2026-02.b, batiment_construction.hauteur. Les données
+d’origine viennent de la BD TOPO IGN v3.5 du 15 décembre 2025, retraitée
+par le CSTB. Les géométries et hauteurs signalées fictives sont écartées.
+© IGN, BD TOPO v3.5, 15 septembre 2026, BATIMENT.HAUTEUR, départements
+13, 83 et 84. Bâtiments en service à hauteur positive avec donnée altimétrique.
+Les sources peuvent contenir des interpolations. Ces deux éditions ne
+constituent pas des mesures indépendantes.
+Licence Ouverte 2.0
+https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+Les URL des archives, sommes de contrôle et filtres figurent dans
+escale-heights.json. Les parcours, les noms de voie et les hauteurs
+appariées aux emprises OSM sont mis à disposition sous ODbL 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/

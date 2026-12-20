@@ -131,7 +131,7 @@
         <div aria-live="polite"><div id="rade-code78" class="r-eyebrow"></div><strong id="rade-name78"></strong>
           <div id="rade-size78"></div><small id="rade-anchor78"></small></div>
         <div class="r-facts"><div id="rade-count78"></div><small id="rade-detail78"></small></div>
-        <div class="r-row"><button id="rade-relief78" hidden>Relief en 3D</button><button id="rade-go78" hidden>Survoler</button></div>
+        <div class="r-row"><button id="rade-ride78" hidden>Escale au sol</button><button id="rade-relief78" hidden>Relief en 3D</button><button id="rade-go78" hidden>Survoler</button></div>
         <label for="rade-search78" class="r-eyebrow" id="rade-total78"></label>
         <input id="rade-search78" type="search" placeholder="Nom ou code INSEE" autocomplete="off">
         <div id="rade-list78"></div>
@@ -177,6 +177,7 @@
       else text+='. Limites sans garantie de passage.';
       $('rade-detail78').textContent=text;
       fly.hidden=!viewer;fly.disabled=!destination?.available;
+      $('rade-ride78').hidden=!root.MassiliaEscale78;
       relief.hidden=typeof root.MassiliaTerrain78?.open!=='function';
       for(const btn of list.children)btn.setAttribute('aria-current',String(btn.dataset.code===code));
       redraw();
@@ -265,6 +266,7 @@
     $('rade-focus78').onclick=()=>fit(active.bounds);$('rade-all78').onclick=()=>fit(bounds);
     $('rade-close78').onclick=()=>dialog.close();
     fly.onclick=()=>{if(root.__SOMA_METRO_VIEWER__.teleportCommune(active.code))dialog.close();};
+    $('rade-ride78').onclick=()=>root.MassiliaEscale78?.open(active.code);
     relief.onclick=()=>root.MassiliaTerrain78?.open(active.code);
     search.oninput=results;
     canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.25:.8,e.offsetX,e.offsetY);};

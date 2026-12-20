@@ -1,14 +1,23 @@
 """Install the same articulated roadster in the campaign and title screen."""
 from base64 import b64encode
 from pathlib import Path
+import json
+
+from tools import v78_rade_region as region
 
 from build_v68 import replace_once
 
-MODULES = ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
+ESCALE = ('escale-world', 'escale-physics', 'escale-delivery', 'escale-render', 'escale-audio', 'escale-runtime')
+MODULES = ESCALE + ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
     'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
 BACKGROUND = Path(__file__).resolve().parents[1] / 'data/v78/cigale-dusk.webp'
 SCRIPT = 'soma-v78-cigale'
 API = 'window.__SOMA_CIGALE78__'
+INPUT_GATE = """<script id="escale-input78">
+for(const type of ['keydown','keyup'])window.addEventListener(type,event=>{
+  window.MassiliaEscale78?.capture(event);
+},true);
+</script>"""
 
 
 def runtime(scripts):
@@ -18,6 +27,14 @@ def runtime(scripts):
         if not isinstance(source, str) or not source.strip() or '</script' in source.lower():
             raise ValueError('Module Cigale invalide ' + key)
         parts.append(source)
+    routes = json.loads((region.DATA / 'escale-routes.json').read_bytes())
+    meta = region.metadata()
+    if set(routes) != {a['code'] for a in json.loads(meta)['anchors']}:
+        raise ValueError('Parcours métropolitains incomplets.')
+    data = json.dumps(routes, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
+    parts[ESCALE.index('escale-runtime')] = replace_once(
+        replace_once(parts[ESCALE.index('escale-runtime')], '@ESCALE_ROUTES@', data, 'parcours'),
+        '@ESCALE_META@', meta, 'géographie')
     raw = BACKGROUND.read_bytes()
     if raw[:4] != b'RIFF' or raw[8:12] != b'WEBP' or len(raw) > 1024 * 1024:
         raise ValueError('Panorama du port invalide.')
@@ -34,6 +51,8 @@ def patch_html(html, scripts):
         nonlocal html
         html = replace_once(html, target, replacement, 'Cigale · ' + label)
 
+    # Capture before the inherited campaign hotkeys, even inside the pause atlas.
+    patch('<head>', '<head>' + INPUT_GATE, 'isolation des commandes')
     anchor = '<script>const V20_DATA='
     patch(anchor, f'<script id="{SCRIPT}">\n{runtime(scripts)}\n</script>\n' + anchor, 'module')
     start = 'function vehicleGeo(g,v,lodOverride=null){'

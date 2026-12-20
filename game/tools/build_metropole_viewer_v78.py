@@ -103,7 +103,8 @@ def build_release(source_html=None, expected_sha=None):
                                    'centre-ign-eaves', 'centre-lidar-roofs', 'camas-six-volumes',
                                    'rome-local-registration', 'centre-lidar-annexes',
                                    'centre-lidar-planes', 'castellane-kiosk', 'centre-lidar-gables',
-                                   'rome-partial-hints', 'metric-surface-finishes', 'rade-region'],
+                                   'rome-partial-hints', 'metric-surface-finishes', 'rade-region',
+                                   'escale-heights'],
               'newPersistenceDomain': False, 'campaignPersistenceLoaded': False,
               'navigationLoadedOnDemand': True, 'completeMetropole': False,
               'certifiedOneToOne': False, 'inputs': before}

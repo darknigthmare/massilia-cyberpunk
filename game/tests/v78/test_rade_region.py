@@ -108,6 +108,15 @@ class RegionalSurveyTests(unittest.TestCase):
 
     def test_building_blocks_and_height_tags(self):
         raw = self.unpack('buildings')
+        layer = json.loads((DATA / 'escale-heights.json').read_bytes())
+        self.assertEqual(layer['sourceBuildingsSha256'], self.info['buildings']['sha256'])
+        packed = (DATA / 'escale-heights.bin').read_bytes()
+        self.assertEqual(hashlib.sha256(packed).hexdigest(), layer['sha256'])
+        heights = gzip.decompress(packed)
+        self.assertEqual(len(heights), layer['rawBytes'])
+        self.assertEqual(len(heights), self.info['stats']['buildings'] * 2)
+        supplemental = struct.iter_unpack('<H', heights)
+        matched = Counter()
         tile, header, pair = struct.Struct('<BBI'), struct.Struct('<IhBB'), struct.Struct('<hh')
         offset = 0
         tiles = set()
@@ -134,11 +143,21 @@ class RegionalSurveyTests(unittest.TestCase):
                 xs, zs = zip(*pair.iter_unpack(raw[offset:indices]))
                 if not (0 <= min(xs) + max(xs) <= 40000 and 0 <= min(zs) + max(zs) <= 40000):
                     self.fail(f'Misplaced footprint {way} in block {(bx, bz)}')
-                tags['height' if code > 0 else 'levels' if code < 0 else 'estimated'] += 1
+                category = 'height' if code > 0 else 'levels' if code < 0 else 'estimated'
+                tags[category] += 1
+                value, = next(supplemental)
+                if value:
+                    if value > 32767 or code > 0:
+                        self.fail(f'Invalid height override for way {way}')
+                    matched[category] += 1
                 offset = end
             self.assertEqual(offset, stop)
         self.assertEqual(offset, len(raw))
         self.assertEqual(len(tiles), self.info['blocks'])
+        self.assertEqual(sum(matched.values()), layer['matched'])
+        self.assertEqual(matched['levels'], layer['matchedLevels'])
+        self.assertEqual(matched['estimated'], layer['matchedEstimated'])
+        self.assertGreaterEqual(layer['matched'], 465653)
         self.assertEqual(sum(tags.values()), self.info['stats']['buildings'])
         for key in ('height', 'levels', 'estimated'):
             self.assertEqual(tags[key], self.info['stats'].get(key, 0), key)

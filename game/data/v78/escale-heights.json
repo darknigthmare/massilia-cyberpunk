@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "file": "escale-heights.bin",
+  "bytes": 742156,
+  "rawBytes": 1965086,
+  "sha256": "929879deb7ba46820ad225cf965f211a5b29c1a8c0ae67878d226a12c88a3087",
+  "sourceBuildingsSha256": "7bd703ba4fa77858a27e70782292344f692068e16b388652dde4929fa0147769",
+  "buildings": 982543,
+  "matched": 504150,
+  "matchedLevels": 11006,
+  "matchedEstimated": 493144,
+  "explicitOSM": 1239,
+  "sourceRows": 2347223,
+  "excludedRows": 54123,
+  "invalidGeometry": 0,
+  "overlays": 969224,
+  "eligiblePairs": 505318,
+  "ambiguousOSM": 0,
+  "ambiguousBDNB": 17,
+  "geos": "3.13.1-CAPI-1.19.2",
+  "matchedBDNB": 465653,
+  "matchedIGN": 38497,
+  "matchedLevelsBDNB": 10777,
+  "matchedLevelsIGN": 229,
+  "matchedEstimatedBDNB": 454876,
+  "matchedEstimatedIGN": 38268,
+  "overlaysBDNB": 682333,
+  "overlaysIGN": 286891,
+  "eligiblePairsBDNB": 465966,
+  "eligiblePairsIGN": 39352,
+  "ambiguousOSMBDNB": 0,
+  "ambiguousOSMIGN": 0,
+  "excludedRowsBDNB": 9876,
+  "excludedRowsIGN": 44247,
+  "sourceRowsBDNB": 863964,
+  "sourceRowsIGN": 1483259,
+  "invalidGeometryBDNB": 0,
+  "invalidGeometryIGN": 0,
+  "ignDuplicateRows": 207956,
+  "ignConflictRows": 0,
+  "ignOther": 2,
+  "ignCorrelation": 26495,
+  "ignPhotogrammetry": 812,
+  "ignInterpolation": 11129,
+  "ignBDTopo": 59,
+  "ambiguousIGN": 21,
+  "ignSources": [
+    {
+      "department": "013",
+      "url": "https://data.geopf.fr/telechargement/download/BDTOPO/BDTOPO_3-5_TOUSTHEMES_SHP_LAMB93_D013_2026-09-15/BDTOPO_3-5_TOUSTHEMES_SHP_LAMB93_D013_2026-09-15.7z",
+      "layer": "BATI/BATIMENT",
+      "fileSha256": {
+        "cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+        "dbf": "0aaf90090ba97609c317c3840564923dc2bed98e0d2cd033363e15eb6f2e04ec",
+        "prj": "88fd73ff8b13e826726f33a6da48f15dd720da8dcbb4c135b60918a21325e505",
+        "shp": "530663e705a372c871cbca3073a6c8e8186675e42281387d056235ef33dc3853",
+        "shx": "cf0ab15e371d54bc4eeac320affc1ba41a0d8ed6d32a098ae2599a8369d1ca39"
+      }
+    },
+    {
+      "department": "083",
+      "url": "https://data.geopf.fr/telechargement/download/BDTOPO/BDTOPO_3-5_TOUSTHEMES_SHP_LAMB93_D083_2026-09-15/BDTOPO_3-5_TOUSTHEMES_SHP_LAMB93_D083_2026-09-15.7z",
+      "layer": "BATI/BATIMENT",
+      "fileSha256": {
+        "cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+        "dbf": "24a113d118297da56324b23951e5504246e6601bef3d7e542538c924950d43d2",
+        "prj": "88fd73ff8b13e826726f33a6da48f15dd720da8dcbb4c135b60918a21325e505",
+        "shp": "bcd4741a7c2fa541defdf169d12051ac128d3df04cb542a0b8cb21478a4651b4",
+        "shx": "2c68150b37c3d9774b6ca93390fd47471668876921c863d09e6766477683124a"
+      }
+    },
+    {
+      "department": "084",
+      "url": "https://data.geopf.fr/telechargement/download/BDTOPO/BDTOPO_3-5_TOUSTHEMES_SHP_LAMB93_D084_2026-09-15/BDTOPO_3-5_TOUSTHEMES_SHP_LAMB93_D084_2026-09-15.7z",
+      "layer": "BATI/BATIMENT",
+      "fileSha256": {
+        "cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+        "dbf": "c1001a69eea06a67cfc10d500995d85268ca34bd9ac958980c434710a79778cd",
+        "prj": "88fd73ff8b13e826726f33a6da48f15dd720da8dcbb4c135b60918a21325e505",
+        "shp": "496c300c5ba7e9513ef5778f8fc16ca0341357a3c263c4a6bf3e93c9d098206b",
+        "shx": "91e9190945cc732e43de1e2ee69fa2b5bb844b5e1327611423211f1427c07861"
+      }
+    }
+  ],
+  "ignEdition": "IGN BD TOPO 3.5, 2026-09-15, BATIMENT.HAUTEUR",
+  "ignSelection": "ETAT = En service, HAUTEUR > 0, ACQU_ALTI ≠ Pas de Z",
+  "priority": [
+    "OSM height",
+    "BDNB",
+    "IGN",
+    "OSM building:levels",
+    "default"
+  ],
+  "encoding": "gzip uint16le",
+  "unit": "dm",
+  "missing": 0,
+  "crs": "EPSG:2154",
+  "minimumCoverageEach": 0.8,
+  "product": "CSTB, BDNB Open 2026-02.b, batiment_construction.hauteur + IGN BD TOPO 3.5 BATIMENT.HAUTEUR",
+  "origin": "IGN BD TOPO v3.5, 2025-12-15, géométries retraitées par le CSTB",
+  "dictionary": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_doc/documentation.xlsx",
+  "dictionarySha256": "965decd64d4ddbf737e7b708ca003dedcf0126435615e3bd4a086078d07e13ae",
+  "sources": [
+    {
+      "department": "13",
+      "url": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_dep13/open_data_millesime_2026-02-b_dep13_csv.zip",
+      "publishedZipSha256": "31bbe46ef5a288bb6f6db6ecf680dfba88128689b4dafcb6b6f0b1a2dc0dbe38",
+      "member": "csv/batiment_construction.csv",
+      "csvSha256": "f15f0b56642bdf028570b85311d3045ebf4d8984c60f0d14a017cc2d9c782e4f"
+    },
+    {
+      "department": "83",
+      "url": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_dep83/open_data_millesime_2026-02-b_dep83_csv.zip",
+      "publishedZipSha256": "944aa97cbb52b3834cd7298cdaca3ebd11864d3464de47431fce64980e129d17",
+      "member": "csv/batiment_construction.csv",
+      "csvSha256": "ed416c156886e54e9d180fe61503def70e10070c1df68374f8867cc3a99d58bd"
+    },
+    {
+      "department": "84",
+      "url": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_dep84/open_data_millesime_2026-02-b_dep84_csv.zip",
+      "publishedZipSha256": "e65edc4c2e548ce0910ce231bc0662c24e5da73636f06b583e043b0efdba322e",
+      "member": "csv/batiment_construction.csv",
+      "csvSha256": "c05289ea40020a800f34f77e5c05de51b90f6321b794977db9d1fa3b0befbd3a"
+    }
+  ],
+  "licence": "Licence Ouverte 2.0",
+  "licenceUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+  "footprints": "© contributeurs OpenStreetMap, Geofabrik 2026-12-19",
+  "derivedDatabaseLicence": "https://opendatacommons.org/licenses/odbl/1-0/"
+}

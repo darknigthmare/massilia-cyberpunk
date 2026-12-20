@@ -1,4 +1,4 @@
-"""Install regional survey metadata. Load the three local streams only on demand."""
+"""Install regional survey metadata. Load the local streams only on demand."""
 import hashlib
 import json
 from pathlib import Path
@@ -16,9 +16,14 @@ def metadata():
             len({p['code'] for p in region['anchors']}) != 92 or
             region['width'] * region['height'] * 4 != region['grid']['rawBytes']):
         raise ValueError('Métadonnées régionales invalides.')
-    for layer in ('grid', 'roads', 'buildings'):
+    heights = json.loads((DATA / 'escale-heights.json').read_bytes())
+    if (heights['sourceBuildingsSha256'] != region['buildings']['sha256'] or
+            heights['rawBytes'] != 2 * region['stats']['buildings']):
+        raise ValueError('Index des hauteurs incompatible avec les emprises.')
+    region['heights'] = heights
+    for layer in ('grid', 'roads', 'buildings', 'heights'):
         rec = region[layer]
-        name = f'rade-{layer}.bin'
+        name = 'escale-heights.bin' if layer == 'heights' else f'rade-{layer}.bin'
         path = DATA / name
         if (rec['file'] != name or path.stat().st_size != rec['bytes'] or
                 hashlib.sha256(path.read_bytes()).hexdigest() != rec['sha256']):

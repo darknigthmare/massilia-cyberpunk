@@ -4,7 +4,9 @@
 
 La v0.78 poursuit **les toitures, les parcours et la continuité du jeu**. Elle restitue six profils pyramidaux renseignés dans OSM, corrige le guidage des escortes et du run Port, et sécurise les actions d’arme et les échecs de transfert entre cellules. Les références *Syndicate*, *Cyberpunk 2077* et *E.Y.E: Divine Cybermancy* orientent les systèmes propres à Massilia.
 
-La campagne physique couvre **168 cellules de 250 m, soit 10,5 km² du centre de Marseille**. Depuis la pause, **Atlas • 92 communes → Relief en 3D** ouvre une vue de toute la métropole Aix-Marseille-Provence, livrée dans le dépôt. On peut parcourir 73 432 sections de route et examiner les volumes de 982 543 emprises OSM sur une grille de surface à 100 m. La grande majorité des hauteurs est estimée. [Sources, commandes et limites du survol](game/README_v78.md#survol-régional-embarqué).
+Depuis l’accueil, **[Escale](game/README_v78.md#escale)** propose un contrat de livraison dans chacune des 92 communes. Prenez le colis avec **E** à l’arrêt puis suivez les balises. **V** change de véhicule à l’arrêt et **Échap** permet de choisir une autre commune. Les 46,24 km de parcours se jouent à pied, à moto ou en coupé, indépendamment de la sauvegarde de campagne.
+
+La campagne physique couvre **168 cellules de 250 m, soit 10,5 km² du centre de Marseille**. Depuis la pause, **Atlas • 92 communes → Relief en 3D** ouvre une vue de toute la métropole Aix-Marseille-Provence, livrée dans le dépôt. On peut parcourir 73 432 sections de route et examiner les volumes de 982 543 emprises OSM sur une grille de surface à 100 m. 505 389 hauteurs sont renseignées par OSM, le CSTB ou l’IGN, soit 51,44 % du bâti embarqué. [Sources, commandes et limites du survol](game/README_v78.md#survol-régional-embarqué).
 
 Le cache métropolitain haute résolution reste une option externe. Il apporte 52 020 secteurs de relief IGN à 5 m et 299 391 appariements à des hauteurs IGN de bâtiment lorsqu’il est installé. Sa présence ne change pas le périmètre de déplacement de la campagne.
 

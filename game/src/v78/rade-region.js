@@ -120,7 +120,7 @@
           </button>
         </div>
         <div class="rg-more"><div id="region-reference78"></div>
-          <span class="rg-small">Aperçu régional · hauteurs du bâti en partie estimées</span></div>
+          <span class="rg-small">Hauteurs partielles · CSTB BDNB 2026-02.b, IGN BD TOPO 09/2026, © OpenStreetMap</span></div>
         <div class="rg-readout">
           <div class="rg-id" id="region-distance78"></div><div class="rg-small" id="region-coordinate78"></div>
           <div class="rg-small rg-help">Glisser ou ZQSD pour explorer · molette pour zoomer · clic droit glissé pour orienter</div>

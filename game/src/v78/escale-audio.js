@@ -1,0 +1,67 @@
+// Optional Web Audio mix. Created by an explicit gesture, never by opening
+// a locality. In-game velocity drives the motor pitch and the rolling noise.
+function createEscaleAudio(){
+  const ctx=new AudioContext(),output=ctx.createGain();
+  output.gain.value=.42;
+  output.connect(ctx.destination);
+  const channel=()=>{
+    const gain=ctx.createGain();
+    gain.gain.value=0;
+    gain.connect(output);
+    return gain;
+  };
+  const hum=channel(),wind=channel(),filter=ctx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.value=280;filter.Q.value=.7;
+  filter.connect(hum);
+  const motor=ctx.createOscillator(),inverter=ctx.createOscillator();
+  motor.type='triangle';inverter.type='sine';
+  const trim=ctx.createGain();trim.gain.value=.18;
+  motor.connect(filter);inverter.connect(trim).connect(hum);
+  motor.start();inverter.start();
+  const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  const data=noise.getChannelData(0);
+  let seed=2197;
+  for(let i=0;i<data.length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    data[i]=seed/2147483648-1;
+  }
+  const hiss=ctx.createBufferSource(),road=ctx.createBiquadFilter();
+  hiss.buffer=noise;hiss.loop=true;
+  road.type='bandpass';road.Q.value=.52;
+  hiss.connect(road).connect(wind);hiss.start();
+  function note(hz,end,volume,length,delay=0){
+    const t=ctx.currentTime+delay,voice=ctx.createOscillator(),env=channel();
+    voice.type='sine';voice.frequency.value=hz;
+    voice.frequency.exponentialRampToValueAtTime(end,t+length);
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(volume,t+.008);
+    env.gain.exponentialRampToValueAtTime(.0001,t+length);
+    voice.connect(env);
+    voice.start(t);voice.stop(t+length+.01);
+    voice.onended=()=>{voice.disconnect();env.disconnect();};
+  }
+  const chime=phase=>{
+    const notes=phase==='done'?[493.88,739.99,987.77,1174.66]:[493.88,739.99];
+    notes.forEach((f,i)=>note(f,f,.19,.54,i*.094));
+  };
+  let stride=0,impact=-1,previous=0;
+  function tick(s,gas){
+    const t=ctx.currentTime,v=Math.abs(s.speed),foot=s.kind==='foot',bike=s.kind==='streetBike';
+    const load=Math.max(0,gas*Math.sign(s.speed)),rpm=bike?48+6*v:36+5*v;
+    motor.frequency.setTargetAtTime(rpm+load*9,t,.096);
+    inverter.frequency.setTargetAtTime(rpm*(bike?3.005:2.012),t,.092);
+    filter.frequency.setTargetAtTime(136+v*22+load*196,t,.08);
+    hum.gain.setTargetAtTime(foot?0:.093+load*.065+.003*v,t,.06);
+    road.frequency.setTargetAtTime((s.onRoad?260:460)+v*56,t,.12);
+    wind.gain.setTargetAtTime(foot ? .009 : v*(s.onRoad ? .012 : .02),t,.07);
+    if(foot&&s.travel>=stride&&v>.25){
+      note(s.onRoad?160:120,50,.12,.17);
+      stride=s.travel+.68+.095*v;
+    }
+    if(s.blocked&&previous>1.3&&t-impact>.5){
+      note(102,34,Math.min(.5,previous*.07),.27);impact=t;
+    }
+    previous=v;
+  }
+  return {tick,chime,pause:value=>value?ctx.suspend():ctx.resume(),dispose:()=>ctx.close()};
+}

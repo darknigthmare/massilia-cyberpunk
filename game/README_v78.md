@@ -14,6 +14,42 @@ python3 lancer.py --no-browser
 
 Sous Windows, utiliser `LANCER_JEU.cmd`. La préparation du jeu livré ne télécharge pas de données géographiques. Les outils GIS et Node.js restent facultatifs pour jouer. Après préparation, `python3 game/tools/serve_v78.py --no-browser --port 8790` sert la campagne et le survol courants.
 
+## Escale
+
+Dans l’accueil, **Escale** ouvre la rue Saint-Jacques à Marseille, au guidon de la Cigale RR. Depuis la campagne en pause, **Atlas • 92 communes → Escale au sol** permet de partir de la commune sélectionnée. L’exploration libre est possible avant et après le contrat. Les trois modes de déplacement utilisent le même terrain et les mêmes emprises de collision.
+
+- Appuyer sur **E** à l’arrêt pour prendre un colis. Suivre la ligne cyan et franchir les balises dans l’ordre, dans un rayon de 4 m. À la balise orange, freiner et appuyer sur **E** pour livrer. Le délai est indicatif.
+- Conduire avec **ZQSD**, **WASD** ou les **flèches**. **Maj** donne la pleine accélération ou permet de courir. **Espace** freine. Faire glisser la vue pour regarder autour de soi. **Son** active le moteur, le roulage, les pas et les confirmations sonores.
+- À l’arrêt, **V** alterne entre la Cigale, le coupé et la marche si le gabarit passe. Un changement pendant une livraison classe le temps en mode mixte. **R** relance le trajet. **Échap** ouvre la pause et la sélection de commune.
+- Les meilleurs temps utilisent uniquement la clé locale `massilia.escale78.scores.v1` si le navigateur autorise le stockage. La position et le colis disparaissent en quittant Escale. La sauvegarde de campagne reste indépendante.
+
+Chaque [contrat](src/v78/escale-delivery.js) a son propre récit, contact et colis fictifs. Chaque [trajet](data/v78/escale-routes.json) suit un tronçon d’une voie OpenStreetMap nommée. Les 92 départs totalisent **46,236 km** en plan, de 289 à 799 m. Les 2 522 segments gardent une bande libre de 2,20 m de chaque côté dans le modèle de collision. Les trajets évitent notamment les autoroutes, ponts et tunnels signalés, et respectent le sens unique du tronçon retenu. Il ne s’agit pas d’un service de navigation.
+
+Le terrain régional a une maille de 100 m. En dehors des parcours vérifiés, le modèle simplifie les talus, les niveaux superposés et le littoral. La voirie est un sous-ensemble simplifié à 2 m. Les vitrines, ouvertures, balcons et lampadaires sont interprétés. La circulation, les PNJ, les combats et les sauvegardes de la campagne restent dans son périmètre de 168 cellules. Les 92 contrats n’ajoutent aucune cellule haute résolution.
+
+### Reproduire et vérifier Escale
+
+L’export HTML autonome embarque les quatre flux, l’atelier et les crédits. Une page ouverte directement depuis un fichier peut être bloquée par les paramètres de l’appareil. Le jeu principal utilise le serveur local. Les commandes suivantes partent de la racine du dépôt.
+
+```sh
+python3 -B game/tools/export_escale.py ../Massilia-Escale.html
+node --test game/tests/v78/escale-*.test.cjs
+ESCALE_DRIVE=1 node --test game/tests/v78/escale-drive.test.cjs
+```
+
+Le test complet pilote les trois modes dans chaque commune en actionnant accélérateur, frein et direction. Il exige une remise à l’arrêt après le dernier passage. Pour l’essai sur le jeu assemblé, lancer le serveur puis, dans un second terminal avec Playwright, utiliser `node game/tests/v78/browser_escale.cjs --url http://127.0.0.1:8765/SOMA_MASSILIA_URBAIN_v0_78.html --timeout 450000` en adaptant le port à celui annoncé par le serveur.
+
+Pour recalculer les données, consulter les [sources de la région](data/v78/rade-sources.txt) et le [manifeste des hauteurs](data/v78/escale-heights.json). Le traitement de la voirie utilise osmium 4.3.2 et le même extrait PACA que les voies embarquées. Les calculs de recouvrement utilisent Python 3.11+, g++, GEOS C et ogr2ogr. Extraire les fichiers du CSTB sous les noms `13.csv`, `83.csv` et `84.csv` et conserver les cinq fichiers BATIMENT par département dans les sous-dossiers IGN `013`, `083`, `084`.
+
+```sh
+python3 scripts/escale_ways.py extrait.osm.pbf > /tmp/voies.json
+node game/tools/escale_routes.cjs /tmp/voies.json /tmp/escale-routes.json
+python3 scripts/escale_heights.py dossier-cstb --ign-dir dossier-ign --output /tmp/hauteurs --jobs 3
+```
+
+Le rapprochement en Lambert-93 requiert au moins 80 % de recouvrement de chaque polygone et écarte les ambiguïtés. Les valeurs explicites d’OSM sont prioritaires, suivies de la BDNB puis de la BD TOPO de septembre 2026. La [couche complémentaire](data/v78/escale-heights.bin) contient un entier non signé de 16 bits en petit-boutiste par emprise, en décimètres. Zéro indique une absence de correspondance. Les fichiers sources de la campagne et du survol régional restent inchangés.
+
+
 ## La Cigale RR et sa pilote
 
 Dans l’accueil, **Atelier 3D** ouvre l’atelier. Faites glisser la vue pour tourner et changer la hauteur de la caméra. La molette et les touches **+** et **−** règlent le zoom. Les flèches **←** et **→** permettent de tourner au clavier. Sélectionnez **En selle**, **Portrait** ou **Moto seule** pour retrouver un cadrage initial. **Échap** revient à l’accueil.
@@ -64,7 +100,7 @@ Ouvrir **Échap → Atlas • 92 communes**, chercher une commune par nom ou cod
 | Limites AMP | 92 contours. Les repères utilisent 91 localités OSM et un point intérieur calculé pour la commune 13099. |
 | Surface | 881 × 691 points à 100 m, dont 315 155 dans les contours. Modèle de surface Copernicus GLO-30, altitude EGM2008. Exagération verticale progressive en vue générale jusqu’à ×3,2. |
 | Voirie | 73 432 sections, 302 182 sommets. Sélection de routes principales et résidentielles découpées sur le périmètre puis simplifiées à 2 m. |
-| Bâti | 982 543 emprises fermées simples. 1 239 hauteurs OSM déclarées, 14 789 interprétées à 3 m par niveau, 966 515 volumes par défaut de 8 m. |
+| Bâti | 982 543 emprises fermées simples. 1 239 hauteurs OSM déclarées, 465 653 issues de la BDNB et 38 497 de la BD TOPO IGN. Parmi ces dernières, 11 129 sont interpolées par l’IGN. Restent 3 783 hauteurs déduites à 3 m par niveau et 473 371 volumes par défaut de 8 m. |
 | Campagne | 168 cellules physiques inchangées. Ce survol ne crée aucun déplacement de personnage, aucune collision et aucun nouveau point de sauvegarde. |
 
 Les objets proches sont construits en mémoire par secteurs. Les façades, ouvertures et couleurs du survol sont des conventions visuelles. Les routes suivent la surface échantillonnée, y compris aux ponts et tunnels. Les zones basses et planes peuvent prendre une teinte d’eau. Les volumes ne reconstituent ni relations multipolygones ni cours intérieures et peuvent inclure des dépendances. Les lignes ne forment pas un graphe navigable. Aucune certification architecturale 1:1 ne découle de ces décomptes.

@@ -1,0 +1,454 @@
+// Regional courier. Keep controls, timing, WebGL resources and records
+// independent from the campaign, including while its atlas is open.
+(function(root){
+  if(!root.document)return;
+  const meta=@ESCALE_META@,routes=@ESCALE_ROUTES@;
+  const names=new Map(meta.anchors.map(a=>[a.code,a.name]));
+  const kinds=['streetBike','coupe','foot'],labels=['Cigale RR','Coupé','À pied'];
+  const elements=new Map();
+  const $=key=>elements.get(key);
+  const held=new Set(),touch=new Map();
+  const motion=root.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const still=()=>!!motion?.matches;
+  const limit=(v,min,max)=>Math.max(min,Math.min(v,max));
+  let dialog,world,canvas,render,drive,delivery,code,controller,frame,last,stats,paused;
+  let drag,offset=0,tilt=0,holdUntil=0,flashUntil=0,lastRadar=0,toast='',rideKind;
+  let audio;
+  const records={};
+  const store='massilia.escale78.scores.v1';
+  function remember(){
+    const t=delivery.state.elapsed,key=code+'-'+rideKind;
+    records[key]=Math.min(records[key]||Infinity,t);
+    try{localStorage.setItem(store,JSON.stringify(records));}catch{}
+    options();
+  }
+  function options(){
+    const choice=$('town');
+    let complete=0;
+    for(const option of choice.options){
+      const done=records[option.value+'-mixed']||kinds.some(k=>records[option.value+'-'+k]);
+      option.textContent=(done?'✓　':'')+names.get(option.value);
+      if(done)complete++;
+    }
+    $('count').textContent=complete+' / '+names.size+' communes livrées';
+  }
+
+  function install(){
+    const style=document.createElement('style');
+    style.textContent=`
+body #boot #escale-open78{position:absolute;z-index:5;right:calc(var(--edge,6%) + 180px);top:clamp(10px,2.4vh,36px);
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:0 18px;min-height:46px;color:#0a1a1e!important;
+ background:#74f6d5!important;clip-path:none;box-shadow:none;border:0;border-radius:0;font:700 15px Arial;
+ letter-spacing:.055em;text-shadow:none;text-transform:uppercase;cursor:pointer;transform:none}
+body #boot #escale-open78:is(:hover,:focus-visible){background:#ffc173!important}
+@media(max-width:780px),(max-aspect-ratio:1/1){
+ body #boot #escale-open78{min-height:40px;padding:0 12px;top:12px;right:calc(var(--edge,6%) + 148px);font-size:12px}}
+@media(max-width:680px){
+ body #boot[data-harbour] .v34-edition{display:none!important}
+ body #boot #escale-open78{left:var(--edge,6%);right:auto}}
+#escale78::backdrop{background:#030d16}
+body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padding:0;margin:0;
+ width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:#081822;
+ color:#f7f8f2;text-align:left;font:500 15px/1.35 system-ui,sans-serif;letter-spacing:normal;
+ text-transform:none;--ice:#73f9d6;--fire:#ffc46d;--pad:clamp(16px,3vw,52px);user-select:none}
+#escale78 *{box-sizing:border-box}
+#escale78 [hidden]{display:none!important}
+#escale78 [data-es=scene],#escale78 .es-screen,#escale78 [data-es=menu]{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#escale78 .es-screen{pointer-events:none;background:linear-gradient(180deg,#031322a6,transparent 23%,transparent 66%,#020d18be)}
+#escale78 button,#escale78 select{pointer-events:auto;background:#061924ea;cursor:pointer;border:1px solid #a1e5e661;
+ color:#e8fafa;margin:0;min-height:40px;font:650 14px/1.15 system-ui;letter-spacing:normal;padding:10px 14px;
+ text-transform:none;text-shadow:none;box-shadow:none;border-radius:3px;clip-path:none;width:auto;touch-action:none}
+#escale78 .es-hot{color:#031720;background:var(--ice);border-color:transparent}
+#escale78 button:is(:hover,:focus-visible),#escale78 button[aria-pressed=true]{color:#09192a;background:var(--fire)}
+#escale78 :focus-visible{outline:2px solid white;outline-offset:3px}
+#escale78 .es-job{position:absolute;top:var(--pad);left:var(--pad);width:min(390px,48vw);border-left:3px solid var(--ice);
+ padding:12px 20px 14px;background:linear-gradient(100deg,#021624ef,#021624cc 78%,#02162444);text-shadow:1px 2px 6px #000}
+#escale78 .es-lbl{font:700 12px/1.45 ui-monospace,monospace;text-transform:uppercase;color:var(--ice);letter-spacing:.115em}
+#escale78 [data-es=title]{display:block;font:760 clamp(18px,2vw,29px)/1.07 system-ui;letter-spacing:-.03em;margin:4px 0}
+#escale78 [data-es=story]{margin:10px 0 0;color:#d4e4e6;max-width:38ch;line-height:1.42}
+#escale78 .es-bar{background:#54758175;height:3px;margin:9px 0 6px}
+#escale78 [data-es=progress]{height:100%;background:var(--ice);transform-origin:left}
+#escale78 [data-es=timer],#escale78 [data-es=client]{color:var(--fire);font-size:14px;font-variant-numeric:tabular-nums}
+#escale78 .es-top{position:absolute;display:flex;gap:8px;top:var(--pad);right:var(--pad)}
+#escale78 .es-nav{position:absolute;left:var(--pad);bottom:var(--pad);max-width:36vw;text-shadow:1px 1px 4px #071319}
+#escale78 [data-es=radar]{width:clamp(132px,16vw,230px);display:block;border:1px solid #88ceb994;
+ background:#031727e6;clip-path:polygon(0 0,92% 0,100% 11%,100% 100%,0 100%);margin-bottom:6px}
+#escale78 .es-drive{position:absolute;right:var(--pad);bottom:var(--pad);text-align:right;text-shadow:1px 2px 8px #000}
+#escale78 [data-es=speed]{font:italic 780 clamp(42px,5vw,82px)/1 system-ui;letter-spacing:-.06em}
+#escale78 [data-es=speed] small{font:700 14px ui-monospace;color:var(--ice);letter-spacing:0}
+#escale78 .es-center{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);text-align:center;
+ display:grid;justify-items:center;gap:10px;width:42%;text-shadow:0 1px 5px #000}
+#escale78 [data-es=hint]{background:#071927db;color:#fff4db;font-weight:650;padding:7px 14px}
+#escale78 [data-es=menu]{background:#03111cc4;display:grid;place-items:center;overflow:auto;touch-action:auto;padding:16px}
+#escale78 .es-sheet{max-width:520px;display:grid;gap:14px;background:#071826f7;border-top:3px solid var(--ice);padding:clamp(20px,4vw,36px)}
+#escale78 .es-sheet strong{font:780 34px/1 system-ui;letter-spacing:-.04em}
+#escale78 .es-sheet p{margin:0;color:#c9dcdf}
+#escale78 .es-sheet small{color:#98b3be;font-size:12px}
+#escale78 .es-sheet label{display:grid;gap:5px}
+#escale78 .es-sheet select{width:100%;min-width:0}
+#escale78 .es-row{display:flex;gap:8px;flex-wrap:wrap}
+#escale78 [data-es=status]{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:20px;
+ padding:30px;text-align:center;background:#061423;color:var(--ice);font-size:20px}
+#escale78 .es-touch{display:none}
+@media(max-width:830px),(max-height:560px){
+ #escale78 .es-job{padding:8px 12px;font-size:13px;width:min(56vw,340px)}
+ #escale78 .es-lbl{font-size:10px}#escale78 .es-top{flex-direction:column}
+ #escale78 .es-nav{font-size:12px}#escale78 [data-es=radar]{width:116px}
+ #escale78 .es-center{font-size:13px}
+ #escale78 .es-help{display:none}}
+@media(max-height:520px){
+ #escale78 [data-es=story],#escale78 [data-es=client]{display:none}
+ #escale78 [data-es=radar]{width:100px}}
+@media(max-width:520px){
+ #escale78 .es-job{width:calc(100vw - 150px)}
+ #escale78 .es-center{width:90%;bottom:176px}}
+@media(pointer:coarse){
+ #escale78 .es-touch{display:flex;position:absolute;left:12px;right:12px;bottom:6px;gap:6px}
+ #escale78 .es-touch button{min-width:46px;height:50px;font-size:18px}
+ #escale78 .es-touch button:nth-child(3){margin-left:auto}
+ #escale78 .es-drive,#escale78 .es-nav{bottom:62px}#escale78 .es-center{bottom:70px}
+ #escale78 .es-help{display:none}}
+@media(pointer:coarse) and (max-width:520px){#escale78 .es-center{bottom:218px}}
+`;
+    document.head.append(style);
+    const launch=document.createElement('button');
+    launch.id='escale-open78';launch.type='button';launch.setAttribute('aria-haspopup','dialog');
+    launch.innerHTML=`<svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M10 2 2 19l8-5 8 5Z"/></svg>Escale`;
+    launch.onclick=()=>open();
+    document.getElementById('boot')?.append(launch);
+    dialog=document.createElement('dialog');dialog.id='escale78';
+    dialog.setAttribute('aria-label','Escale · Livraisons métropolitaines');
+    dialog.innerHTML=`
+    <canvas data-es="scene" tabindex="-1" aria-label="Vue depuis la chaussée"></canvas>
+    <div class="es-screen" data-es="hud">
+      <div class="es-job">
+        <div class="es-lbl" data-es="city"></div>
+        <strong data-es="title"></strong>
+        <div data-es="client"></div><p data-es="story"></p>
+        <div class="es-bar"><div data-es="progress"></div></div>
+        <div data-es="timer"></div>
+      </div>
+      <div class="es-top"><button data-es="pause">Pause</button><button data-es="sound" aria-pressed="false">Son</button><button data-es="swap"></button></div>
+      <div class="es-nav"><canvas width="460" height="306" data-es="radar" aria-label="Navigation dans le sens de la marche"></canvas>
+        <div data-es="street"></div><div class="es-lbl">© OpenStreetMap</div></div>
+      <div class="es-drive"><div class="es-lbl" data-es="kind"></div>
+        <div data-es="speed"><span data-es="km"></span> <small>km/h</small></div>
+        <div data-es="surface"></div></div>
+      <div class="es-center"><div data-es="hint" role="status"></div>
+        <button data-es="transfer" class="es-hot"></button>
+        <div class="es-help">ZQSD / flèches　·　Espace freiner　·　Maj accélérer</div></div>
+      <div class="es-touch"><button data-move="ArrowLeft" aria-label="Gauche">◀</button><button data-move="ArrowRight" aria-label="Droite">▶</button>
+        <button data-move="ArrowDown" aria-label="Reculer">↓</button><button data-move="Space" aria-label="Freiner">■</button>
+        <button data-move="ArrowUp" aria-label="Avancer">↑</button></div>
+    </div>
+    <div data-es="menu" hidden><div class="es-sheet">
+      <div class="es-lbl" data-es="count"></div><strong>Escale</strong>
+      <p data-es="mission"></p>
+      <label>Commune de départ<select data-es="town"></select></label>
+      <button data-es="depart">Partir de cette commune</button>
+      <p>ZQSD, WASD ou flèches pour avancer et tourner. Maj pour accélérer, Espace pour freiner.
+      Faites glisser la vue pour regarder autour de vous.</p>
+      <p>E pour prendre ou livrer le colis à l’arrêt. V pour changer de véhicule. R pour recommencer. Échap pour la pause.</p>
+      <div class="es-row"><button data-es="resume" class="es-hot">Reprendre</button>
+        <button data-es="reset">Rejouer</button><button data-es="exit">Quitter</button></div>
+      <small>Mode indépendant de la campagne. Seuls vos meilleurs temps sont conservés sur cet appareil si le stockage est disponible.</small>
+      <small>© contributeurs OpenStreetMap · ODbL 1.0 · BDNB CSTB 2026-02.b, IGN BD TOPO 09/2026 · Copernicus WorldDEM-30.
+      Relief à 100 m, hauteurs partielles et décors interprétés.</small>
+    </div></div>
+    <div data-es="status"><span data-es="message"></span><button data-es="cancel">Retour</button></div>`;
+    document.body.append(dialog);
+    for(const element of dialog.querySelectorAll('[data-es]'))elements.set(element.dataset.es,element);
+    for(const [id,name] of [...names].sort((a,b)=>a[1].localeCompare(b[1],'fr')))
+      $('town').add(new Option(name,id));
+    try{
+      const data=JSON.parse(localStorage.getItem(store));
+      if(data)for(const [k,v] of Object.entries(data))if(Number.isFinite(v)&&v>0)records[k]=v;
+    }catch{}
+    options();
+    canvas=$('scene');
+    $('cancel').onclick=$('exit').onclick=close;
+    $('resume').onclick=()=>pause(false);
+    $('pause').onclick=()=>pause(true);
+    $('depart').onclick=()=>start($('town').value,drive.state.kind);
+    $('reset').onclick=()=>start(code,drive.state.kind);
+    $('swap').onclick=swap;
+    $('sound').hidden=!root.AudioContext;
+    $('sound').onclick=()=>{
+      if(audio){audio.dispose();audio=null;}
+      else try{audio=createEscaleAudio();audio.chime('active');}
+      catch{flash('Son indisponible sur cet appareil.');}
+      $('sound').setAttribute('aria-pressed',String(!!audio));
+      canvas.focus({preventScroll:true});
+    };
+    $('transfer').onclick=transfer;
+    dialog.oncancel=e=>{e.preventDefault();if(!drive)close();else pause(!paused);};
+    dialog.onclose=()=>{if(!dialog.open&&controller)close();};
+    root.addEventListener('blur',()=>pause(true));
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);});
+    canvas.addEventListener('webglcontextlost',()=>fail(Error('Contexte graphique interrompu. Rouvrez Escale.')));
+    controls();
+  }
+
+  async function unpack(rec,signal){
+    const block=document.getElementById(rec.file);
+    let response;
+    if(block){
+      const text=block.textContent;
+      const bytes=typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(text):
+        Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+      response=new Response(bytes);
+    }else response=await fetch('data/v78/'+rec.file,{signal});
+    if(!response.ok)throw Error('Fichier absent · '+rec.file);
+    const raw=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    if(raw.byteLength!==rec.rawBytes)throw Error('Flux incomplet · '+rec.file);
+    return raw;
+  }
+  async function open(id='13055'){
+    if(!dialog||dialog.open||!names.has(id))return false;
+    controller=new AbortController();
+    const {signal}=controller;
+    $('hud').hidden=$('menu').hidden=true;
+    $('status').hidden=false;
+    $('message').textContent='Synchronisation de la carte · '+names.get(id);
+    dialog.showModal();
+    try{
+      const [grid,roads,blocks,h]=await Promise.all([meta.grid,meta.roads,meta.buildings,meta.heights]
+        .map(layer=>unpack(layer,signal)));
+      if(signal.aborted)return false;
+      const heights=new DataView(h);
+      world=createEscaleWorld(meta,grid,roads,blocks,(_,i)=>heights.getUint16(2*i,true)*.1);
+      render=createEscaleRender(canvas,world,makeCigaleRender());
+      start(id,'streetBike');
+      return !!drive;
+    }catch(error){if(!signal.aborted)fail(error);return false;}
+  }
+  function release(){
+    controller?.abort();controller=null;
+    cancelAnimationFrame(frame);clear();
+    if(audio){audio.dispose();audio=null;$('sound').setAttribute('aria-pressed','false');}
+    render?.dispose();
+    render=drive=delivery=world=stats=null;
+  }
+  function fail(error){
+    release();
+    $('menu').hidden=$('hud').hidden=true;$('status').hidden=false;
+    $('message').textContent='Escale indisponible · '+error.message;
+    console.error(error);
+  }
+  function close(){
+    release();
+    if(dialog?.open)dialog.close();
+  }
+  function clear(){
+    held.clear();touch.clear();drag=null;
+    for(const b of dialog.querySelectorAll('[data-move]'))b.removeAttribute('aria-pressed');
+  }
+  function start(id,kind){
+    code=id;
+    const {points,name}=routes[id],[[x,z],[a,b]]=points;
+    drive=createEscalePhysics(world,{x,z,heading:Math.atan2(a-x,b-z)},kind);
+    if(!drive.state.valid){fail(Error('Départ impraticable.'));return;}
+    delivery=createEscaleDelivery(names.get(id),points);
+    const {state:m}=delivery;
+    $('title').textContent=m.title;
+    $('story').textContent=m.brief;
+    $('mission').textContent=m.brief;
+    $('client').textContent=m.client+'　/　'+m.cargo;
+    $('city').textContent='Escale　/　'+names.get(id);
+    $('street').textContent=name;
+    $('town').value=id;
+    $('hud').hidden=false;$('status').hidden=true;
+    tilt=offset=holdUntil=flashUntil=lastRadar=0;
+    stats=drawn=null;
+    pause(false);
+  }
+  function pause(value){
+    if(!drive||!dialog.open)return;
+    cancelAnimationFrame(frame);clear();
+    paused=value;audio?.pause(value);
+    $('menu').hidden=!value;
+    $('hud').hidden=value;
+    if(value){
+      $('town').value=code;
+      $('resume').focus({preventScroll:true});
+    }else{
+      canvas.focus({preventScroll:true});
+      last=performance.now();frame=requestAnimationFrame(loop);
+    }
+  }
+  function flash(text){
+    toast=text;flashUntil=drive.state.time+2.2;
+  }
+  function swap(){
+    const s=drive.state;
+    const kind=kinds[(kinds.indexOf(s.kind)+1)%kinds.length];
+    if(Math.abs(s.speed)>.45)flash('Arrêtez-vous pour changer de véhicule.');
+    else if(!drive.setKind(kind))flash('Pas assez de place. Rejoignez la chaussée.');
+    else{
+      if(delivery.state.phase==='active')rideKind='mixed';
+      tilt=offset=holdUntil=0;
+      flash(labels[kinds.indexOf(s.kind)]);
+    }
+    canvas.focus({preventScroll:true});
+  }
+  function transfer(){
+    const {state:m}=delivery;
+    if(m.phase==='done'){pause(true);return;}
+    const before=m.phase;
+    flash(delivery.interact(drive.state));
+    if(before==='ready'&&m.phase==='active')rideKind=drive.state.kind;
+    if(m.phase!==before)audio?.chime(m.phase);
+    if(m.phase==='done')remember();
+    canvas.focus({preventScroll:true});
+  }
+  function controls(){
+    for(const b of dialog.querySelectorAll('[data-move]')){
+      b.onpointerdown=e=>{
+        e.preventDefault();b.setPointerCapture(e.pointerId);
+        touch.set(e.pointerId,b.dataset.move);
+        b.setAttribute('aria-pressed','true');
+      };
+      b.onlostpointercapture=e=>{touch.delete(e.pointerId);b.removeAttribute('aria-pressed');};
+    }
+    canvas.onpointerdown=e=>{
+      if(!drive||paused||drag)return;
+      canvas.setPointerCapture(e.pointerId);
+      drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+    };
+    canvas.onpointermove=e=>{
+      if(drag?.id!==e.pointerId)return;
+      const dx=(e.clientX-drag.x)*.006;
+      if(drive.state.kind==='foot')drive.state.heading-=dx;
+      else offset-=dx;
+      tilt=limit(tilt-(e.clientY-drag.y)*.005,-.7,.7);
+      drag.x=e.clientX;drag.y=e.clientY;
+      holdUntil=drive.state.time+.65;
+    };
+    canvas.onlostpointercapture=()=>{drag=null;};
+  }
+  const keys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
+              'Space','ShiftLeft','ShiftRight','KeyE','KeyV','KeyR','KeyP','Escape'];
+  function capture(event){
+    if(!dialog?.open)return;
+    event.stopImmediatePropagation();
+    const key=event.code;
+    if(event.type==='keyup'){held.delete(key);return;}
+    if(event.ctrlKey||event.metaKey||event.altKey||!keys.includes(key))return;
+    if(key==='Escape'||key==='KeyP'&&drive&&event.target!==$('town')){
+      event.preventDefault();
+      if(!event.repeat){if(drive)pause(!paused);else close();}
+      return;
+    }
+    if(!drive||paused||key==='Space'&&event.target?.tagName==='BUTTON')return;
+    event.preventDefault();
+    if(event.repeat)return;
+    if(key==='KeyE')transfer();
+    else if(key==='KeyV')swap();
+    else if(key==='KeyR')start(code,drive.state.kind);
+    else held.add(key);
+  }
+
+  // Heading-up map. Right in camera space is -X when facing south (+Z).
+  function radar(s,m){
+    const ctx=$('radar').getContext('2d');
+    const scale=s.kind==='foot'?3.3:1.75;
+    const x=s.x,z=s.z;
+    ctx.resetTransform();ctx.clearRect(0,0,460,306);
+    ctx.save();ctx.translate(230,194);ctx.rotate(s.heading+Math.PI);ctx.scale(scale,scale);ctx.translate(-x,-z);
+    const layers=world.tiles(x,z,190);
+    ctx.fillStyle='#153746';
+    for(const tile of layers)for(const {ring} of tile.buildings){
+      ctx.beginPath();
+      for(const p of ring)ctx.lineTo(...p);
+      ctx.fill();
+    }
+    ctx.lineCap=ctx.lineJoin='round';
+    ctx.strokeStyle='#456775';
+    for(const tile of layers)for(const {a,b,half} of tile.roads){
+      ctx.lineWidth=half*1.6;
+      ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
+    }
+    if(m.target){
+      ctx.beginPath();ctx.lineWidth=6/scale;ctx.strokeStyle='#69fadb';
+      for(const p of routes[code].points.slice(Math.max(0,m.index-1)))ctx.lineTo(...p);
+      ctx.stroke();
+      ctx.fillStyle='#ffbb5c';ctx.beginPath();ctx.arc(...m.target,9/scale,0,2*Math.PI);ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle='#fff';ctx.strokeStyle='#08202d';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(230,171);ctx.lineTo(247,214);ctx.lineTo(230,205);ctx.lineTo(213,214);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    if(m.target&&m.range*scale>104){
+      ctx.translate(230,194);
+      ctx.rotate(s.heading-Math.atan2(m.target[0]-x,m.target[1]-z));
+      ctx.beginPath();ctx.moveTo(0,-104);ctx.lineTo(9,-88);ctx.lineTo(-9,-88);
+      ctx.fillStyle='#ffbf57';ctx.fill();
+    }
+  }
+  function display(s,m){
+    const ready=m.phase==='ready',done=m.phase==='done',i=kinds.indexOf(s.kind);
+    const atEnd=m.index===routes[code].points.length-1;
+    const range=Math.round(m.range)+' m';
+    $('story').hidden=!ready||m.range>8;
+    $('client').hidden=!ready;
+    $('km').textContent=String(Math.round(Math.abs(s.speed)*3.6)).padStart(2,'0');
+    $('kind').textContent=labels[i];
+    $('swap').textContent='V　'+labels[(i+1)%kinds.length];
+    $('surface').textContent=(s.speed<-.1?'Marche arrière':s.onRoad?'Sur route':'Hors route')+' · '+Math.round(s.y)+' m';
+    $('progress').style.transform='scaleX('+m.progress+')';
+    $('timer').textContent=done?'Livré en '+m.elapsed.toFixed(1)+' s　/　Record '+records[code+'-'+rideKind].toFixed(1)+' s':
+      ready?Math.round(m.total)+' m　·　Contrat disponible':
+      Math.round(m.remaining)+' m restants　/　'+Math.floor(m.elapsed)+' s　·　Objectif '+m.par+' s';
+    $('transfer').hidden=!done&&(!(ready||atEnd)||m.range>4);
+    $('transfer').textContent=done?'E　Autre commune':ready?'E　Prendre le colis':'E　Remettre le colis';
+    $('hint').hidden=ready&&m.range<=4&&s.time>=flashUntil&&!s.blocked;
+    const reason={boundary:'Limite du territoire',terrain:'Relief indisponible',slope:'Pente trop forte',building:'Façade · reculez'};
+    const hint=s.blocked?reason[s.reason]:s.time<flashUntil?toast:
+      done?m.hint:ready&&m.range<=4?'Prenez le colis ou explorez librement':
+      (ready?'Rejoignez le départ':m.hint)+'　·　'+range;
+    if($('hint').textContent!==hint)$('hint').textContent=hint;
+    if(!lastRadar||s.time-lastRadar>.09){radar(s,m);lastRadar=s.time;}
+  }
+  const down=(...keys)=>Number(keys.some(k=>held.has(k)||[...touch.values()].includes(k)));
+  // Drop only the 3D canvas resolution under sustained pressure. DOM and
+  // instruments retain their native resolution. Hysteresis avoids resizing
+  // buffers every time a new block enters the view.
+  let scale=1,slow=0,fast=0,drawn;
+  function loop(now){
+    if(paused||!drive)return;
+    try{
+      const elapsed=now-last,dt=limit(elapsed/1000,0,.1);last=now;
+      const gas=down('KeyW','ArrowUp')-down('KeyS','ArrowDown');
+      const s=drive.step(dt,{
+        gas,
+        steer:down('KeyA','ArrowLeft')-down('KeyD','ArrowRight'),
+        brake:down('Space'),boost:down('ShiftLeft','ShiftRight')
+      });
+      if(!drag&&s.time>holdUntil&&Math.abs(s.speed)>.5)offset*=Math.exp(-dt*5);
+      audio?.tick(s,gas);
+      delivery.step(dt,s);
+      const m=delivery.state;
+      const pos=[s.x,s.z,s.heading,s.kind,offset,tilt,code,m.phase,m.index,canvas.clientWidth,canvas.clientHeight];
+      const changed=!drawn||pos.some((v,i)=>v!==drawn[i]);
+      if(changed||!stats||!still()&&scale>.6){
+        slow=elapsed>45?slow+1:0;
+        fast=elapsed<21?fast+1:0;
+        if(slow>=8){scale=Math.max(.56,scale-.15);slow=0;}
+        if(fast>=140){scale=Math.min(1,scale+.1);fast=0;}
+        stats=render.draw(s,{yaw:s.heading+offset,pitch:(s.kind==='foot'?0:-.126)+tilt,
+          route:routes[code].points,index:m.index,target:m.target,still:still(),scale});
+        drawn=pos;
+      }
+      display(s,m);
+      frame=requestAnimationFrame(loop);
+    }catch(error){fail(error);}
+  }
+  function snapshot(){
+    if(!drive)return null;
+    return {code,paused,player:{...drive.state},task:{...delivery.state,target:delivery.state.target?.slice()||null},
+      scene:stats&&{...stats},osmWay:routes[code].way,street:routes[code].name};
+  }
+  root.MassiliaEscale78=Object.freeze({open,close,capture,snapshot});
+  root.addEventListener('DOMContentLoaded',install,{once:true});
+})(globalThis);

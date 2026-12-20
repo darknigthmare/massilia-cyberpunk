@@ -50,7 +50,8 @@ SOURCE_DATA = ('data/v78/harbour.webp', 'data/v78/terminal.css', 'data/v78/cigal
                'data/v69/territory.json', 'data/v69/settlement-anchors.json',
                'data/v69/acquisition/amp-communes-2026-10-25.geojson',
                'data/v78/rade-region.json', 'data/v78/rade-grid.bin',
-               'data/v78/rade-roads.bin', 'data/v78/rade-buildings.bin')
+               'data/v78/rade-roads.bin', 'data/v78/rade-buildings.bin',
+               'data/v78/escale-heights.json', 'data/v78/escale-heights.bin', 'data/v78/escale-routes.json')
 ORIGINAL_ROOT_FILES = frozenset({
     'LANCER_JEU.cmd', 'MANIFEST_v67.json', 'README.md', 'README_v67.md',
     'RECONSTRUIRE_JEU.cmd', 'SOMA_MASSILIA_AUDIT_COMPLET_v0_67.md',
@@ -196,14 +197,17 @@ def build_release():
                                    'harbour-title-and-pause', 'visor-and-inventory', 'road-instruments',
                                    'civilian-vehicles', 'pedestrians', 'civic-markers', 'outdoor-sky',
                                    'cigale-rider', 'cigale-roadster', 'cigale-studio',
-                                   'rade-fleet', 'rade-arsenal', 'rade-scenery', 'rade-region'],
+                                   'rade-fleet', 'rade-arsenal', 'rade-scenery', 'rade-region',
+                                   'escale-courier', 'escale-heights'],
               'campaignGeographicRenderingModified': True,
               'newGeographicCells': 0,
               'geographicWorld': parent_report['geographicWorld'],
               'worldManifestSHA256': parent_report['worldManifestSHA256'],
               'preparedCells': parent_report['preparedCells'], 'completeMetropole': False,
               'certifiedOneToOne': False, 'newPersistenceDomain': False,
-              'campaignPersistenceDomain': 'core.v70', 'inputs': before}
+              'campaignPersistenceDomain': 'core.v70',
+              'escale': {'routes': 92, 'campaignSave': False, 'localRecords': 'massilia.escale78.scores.v1'},
+              'inputs': before}
     return data, report
 
 

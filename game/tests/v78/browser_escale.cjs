@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+'use strict';
+const assert=require('node:assert/strict');
+const {run}=require('./browser_harness.cjs');
+
+// Play the assembled game with its real input listeners and WebGL shaders.
+// Reduced motion also avoids presenting the same stationary scene in a loop.
+async function scenario(t){
+  const {page,opts}=t;
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const read=()=>page.evaluate(()=>window.MassiliaEscale78.snapshot());
+  const press=key=>page.keyboard.press(key);
+  const control=name=>page.locator('#escale78 [data-es="'+name+'"]');
+  const before=await t.step('title-with-escale',async()=>{
+    await page.goto(opts.url,{waitUntil:'domcontentloaded'});
+    await page.locator('#escale-open78').waitFor();
+    await t.shot('title');
+    const storage=await t.storage();
+    await page.locator('#escale-open78').click();
+    return storage;
+  });
+  await t.step('marseille-3d',async()=>{
+    await page.waitForFunction(()=>window.MassiliaEscale78?.snapshot()?.scene);
+    const s=await read();
+    assert.equal(s.code,'13055');
+    assert.equal(s.osmWay,6311875);
+    assert.equal(s.player.kind,'streetBike');
+    assert(s.scene.ridden&&s.scene.triangles>30000&&s.scene.tiles>0);
+    assert.equal(await control('town').locator('option').count(),92);
+    assert.equal(await control('scene').evaluate(c=>c.getContext('webgl2').getError()),0);
+    await t.shot('saint-jacques');
+    return s;
+  });
+  await t.step('vehicle-and-input-isolation',async()=>{
+    await control('sound').click();
+    assert.equal(await control('sound').getAttribute('aria-pressed'),'true');
+    await press('v');
+    await page.waitForFunction(()=>MassiliaEscale78.snapshot()?.player.kind==='coupe');
+    await t.shot('coupe');
+    await press('v');
+    await page.waitForFunction(()=>MassiliaEscale78.snapshot()?.scene?.ridden===false);
+    assert.equal((await read()).player.kind,'foot');
+    await press('e');
+    assert.equal((await read()).task.phase,'active');
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction(()=>MassiliaEscale78.snapshot()?.player.travel>.12);
+    await page.keyboard.up('ArrowUp');
+    await press('Escape');
+    await control('menu').waitFor();
+    const state=await read();
+    assert.equal(state.paused,true);
+    await press('ArrowUp');
+    assert.deepEqual((await read()).player,state.player);
+    await t.shot('dispatch');
+    return state;
+  });
+  await t.step('change-commune-and-return',async()=>{
+    await control('town').selectOption('13001');
+    await control('depart').click();
+    await page.waitForFunction(()=>{
+      const s=MassiliaEscale78.snapshot();
+      return s?.code==='13001'&&s.player.time>0&&s.scene?.eye[0]>57000;
+    });
+    const s=await read();
+    assert.equal(s.task.phase,'ready');
+    assert.equal(s.player.travel,0);
+    await t.shot('aix');
+    await press('Escape');
+    await control('exit').click();
+    assert.equal(await read(),null);
+    assert.deepEqual(await t.storage(),before);
+    assert(await page.locator('#escale-open78').isVisible());
+    return s;
+  });
+}
+
+run({scope:'escale',script:__filename,scenario,
+  instrumentation:['Reduced motion preference. Playwright keyboard, DOM clicks and read-only snapshots.'],
+  limits:['The 276 delivery simulations are covered separately in escale-drive.test.cjs.']});

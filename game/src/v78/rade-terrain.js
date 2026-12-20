@@ -112,7 +112,8 @@ function createTerrain(canvas,meta){
     }
     for(let k=1;k<5;k++)overview.push(upload(sets[k]));
   }
-  function indexBuildings(raw){
+  function indexBuildings(raw,heights){
+    let building=0;
     buildings=new DataView(raw);
     const v=buildings;
     for(let i=0;i<raw.byteLength;){
@@ -120,6 +121,8 @@ function createTerrain(canvas,meta){
       i+=6;
       while(i<end){
         const n=v.getUint8(i+6),faces=v.getUint8(i+7);
+        const h=heights.getUint16(building++*2,true);
+        if(h>0&&v.getInt16(i+4,true)<=0)v.setInt16(i+4,h,true);
         tile(buildingTiles,x+v.getInt16(i+8,true)*.1,z+v.getInt16(i+10,true)*.1).push(i,x,z);
         i+=8+n*4+faces*3;
       }
@@ -219,10 +222,10 @@ function createTerrain(canvas,meta){
       if(retained>64000000){gl.deleteBuffer(buf.b);buffers.delete(key);}
     }
   }
-  const ready=Promise.all([load(meta.grid),load(meta.roads),load(meta.buildings)]).then(([g,r,b])=>{
+  const ready=Promise.all([load(meta.grid),load(meta.roads),load(meta.buildings),load(meta.heights)]).then(([g,r,b,h])=>{
     if(disposed)return;
     elevation=new Int16Array(g,0,N);member=new Uint8Array(g,2*N,N);density=new Uint8Array(g,3*N,N);
-    indexRoads(r);indexBuildings(b);
+    indexRoads(r);indexBuildings(b,new DataView(h));
   });
   function dispose(){
     disposed=true;controller.abort();
