@@ -37,6 +37,10 @@ def runtime(scripts):
     street = json.loads(street_data)
     survey = json.loads((region.DATA / 'escale-survey.json').read_bytes())
     nearby = json.loads((region.DATA / 'escale-nearby.json').read_bytes())
+    names = json.loads((region.DATA / 'escale-toponymy.json').read_bytes())
+    if (names['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest() or
+            set(names['towns']) != {'13037'} or len(names['towns']['13037']) != 5):
+        raise ValueError('Toponymie IGN et tracés incompatibles.')
     for collection in (survey, nearby):
         if (collection['source']['routesSha256'] != hashlib.sha256(route_data).hexdigest() or
                 collection['source']['streetsSha256'] != hashlib.sha256(street_data).hexdigest()):
@@ -75,6 +79,13 @@ def runtime(scripts):
                 raise ValueError('Repère invalide ' + code)
             ids.add(key)
             routes[code]['places'].append([name, x, z, key])
+        # Keep IGN's alphanumeric CLEABS identifiers separate from OSM IDs.
+        for name, x, z, key, status in names['towns'].get(code, []):
+            if (not name or not isinstance(key, str) or not key or key in ids or
+                    status not in ('Validé', 'Collecté') or not all(map(math.isfinite, (x, z)))):
+                raise ValueError('Toponyme invalide ' + code)
+            ids.add(key)
+            routes[code]['places'].append([name, x, z, key, status])
     meta = region.metadata()
     if set(routes) != {a['code'] for a in json.loads(meta)['anchors']}:
         raise ValueError('Parcours métropolitains incomplets.')

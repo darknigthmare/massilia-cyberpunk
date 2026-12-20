@@ -52,7 +52,8 @@ SOURCE_DATA = ('data/v78/harbour.webp', 'data/v78/terminal.css', 'data/v78/cigal
                'data/v78/rade-region.json', 'data/v78/rade-grid.bin',
                'data/v78/rade-roads.bin', 'data/v78/rade-buildings.bin',
                'data/v78/escale-heights.json', 'data/v78/escale-heights.bin', 'data/v78/escale-routes.json',
-               'data/v78/escale-streets.json', 'data/v78/escale-nearby.json', 'data/v78/escale-survey.json')
+               'data/v78/escale-streets.json', 'data/v78/escale-nearby.json', 'data/v78/escale-survey.json',
+               'data/v78/escale-toponymy.json')
 ORIGINAL_ROOT_FILES = frozenset({
     'LANCER_JEU.cmd', 'MANIFEST_v67.json', 'README.md', 'README_v67.md',
     'RECONSTRUIRE_JEU.cmd', 'SOMA_MASSILIA_AUDIT_COMPLET_v0_67.md',

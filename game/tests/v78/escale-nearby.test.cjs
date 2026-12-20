@@ -110,3 +110,33 @@ test('the only road junction is a shared vertex of two separate mapped roads',()
   }
   assert.equal(missing.size,0);
 });
+
+test('IGN fills the last gap even if the junction and all collected names are excluded',()=>{
+  const {towns:ign,source:ref}=require('../../data/v78/escale-toponymy.json');
+  assert.equal(ref.routesSha256,crypto.createHash('sha256').update(rawRoutes).digest('hex'));
+  assert.equal(ref.crs,'EPSG:2154');
+  assert.deepEqual(Object.keys(ign),['13037']);
+  const rows=ign['13037'];
+  assert.equal(rows.length,5);
+  assert.equal(new Set(rows.map(r=>r[3])).size,5);
+  assert.deepEqual(rows.filter(r=>r[4]==='Validé').map(r=>r[0]),['Suchier','Les Émeries']);
+  const area=areas.get('13037');
+  const projected=area.type==='Polygon'?[area.coordinates]:area.coordinates;
+  const local={type:'MultiPolygon',coordinates:projected.map(poly=>poly.map(ring=>ring.map(p=>project(...p))))};
+  for(const [name,x,z,key,status] of rows){
+    const [east,north,spelling,kind]=ref.anchors[key];
+    assert.equal(name.toLowerCase(),spelling);
+    assert.equal(status,kind==='Quartier'?'Validé':'Collecté');
+    assert(contains(local,x,z));
+    assert(Math.abs(east-region.west-x)<=.0051);
+    assert(Math.abs(region.north-north-z)<=.0051);
+    assert(distance(routes['13037'].points,x,z)<=200);
+  }
+  let covered=0;
+  for(const [code,{objects,places}] of Object.entries(streets.towns)){
+    const eligible=[...places,...(towns[code]||[]).filter(r=>r[5]!=='jonction'),
+      ...(ign[code]||[]).filter(r=>r[4]==='Validé')];
+    if(objects.length||eligible.some(([,x,z])=>distance(routes[code].points,x,z)<=200))covered++;
+  }
+  assert.equal(covered,92);
+});

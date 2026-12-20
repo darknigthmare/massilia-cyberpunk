@@ -83,3 +83,13 @@ Le générateur game/tools/escale_survey.cjs utilise aussi des sommets issus
 des voies 25489319, 25489333 et 27791169. Le relief et les obstacles restent
 ceux du modèle régional. La valeur gap est la distance en plan entre la
 station simulée et le nœud nommé, en mètres. Même base dérivée ODbL 1.0.
+
+Escale, toponymie officielle
+IGN BD TOPO, service Géoplateforme WFS BDTOPO_V3:toponymie, consultation
+du 20 décembre 2026. Licence Ouverte 2.0, https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+escale-toponymy.json conserve l’URL complète, la graphie, le type,
+le statut du nom, la clé CLEABS et les coordonnées originales en Lambert-93.
+Les cinq points sont des positions de libellé de l’IGN, pas des entrées.
+Le générateur scripts/escale_toponymy.py lit ce service ou une réponse
+GeoJSON archivée via --response. Une mise à jour du service peut modifier
+le résultat. La version utilisée en jeu est conservée dans le dépôt.

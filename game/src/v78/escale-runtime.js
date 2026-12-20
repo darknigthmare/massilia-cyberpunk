@@ -52,9 +52,12 @@
     const picker=$('place');
     picker.replaceChildren(new Option('Aucun repère personnel',''));
     const [x,z]=here?[drive.state.x,drive.state.z]:previewRoute.points[0];
-    const byRange=r.places.map(([name,u,v,node])=>({name,node,d:Math.round(Math.hypot(u-x,v-z))}));
-    byRange.sort((a,b)=>a.d-b.d||a.node-b.node);
-    for(const {name,node,d} of byRange)picker.add(new Option(name+' · '+d+' m',String(node)));
+    const byRange=r.places.map(([name,u,v,node,status])=>({name,node,status,d:Math.round(Math.hypot(u-x,v-z))}));
+    byRange.sort((a,b)=>a.d-b.d||String(a.node).localeCompare(String(b.node),'fr',{numeric:true}));
+    for(const {name,node,d,status} of byRange){
+      const origin=status?' · IGN, nom '+status.toLowerCase():'';
+      picker.add(new Option(name+' · '+d+' m'+origin,String(node)));
+    }
     $('landmarkTitle').textContent=here?'Repère · distance à vol d’oiseau':'Repère · distance à vol d’oiseau depuis '+(previewWalk?'B':'A');
     picker.value=here&&marker?String(marker[3]):'';
     $('landmarks').hidden=!r.places.length;
@@ -245,7 +248,7 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
       <canvas data-es="map" width="860" height="660"></canvas>
       <small data-es="legend"></small>
       <label data-es="landmarks"><span data-es="landmarkTitle"></span><select data-es="place"></select></label>
-      <small>© contributeurs OpenStreetMap · ODbL 1.0 · BDNB CSTB 2026-02.b, IGN BD TOPO 09/2026 · Copernicus WorldDEM-30.
+      <small>© contributeurs OpenStreetMap · ODbL 1.0 · BDNB CSTB 2026-02.b, IGN BD TOPO 09/2026 et toponymie sous Licence Ouverte · Copernicus WorldDEM-30.
       Relief à 100 m, hauteurs partielles, décors et cycles des feux simulés.</small></section>
     </div></div>
     <div data-es="status"><span data-es="message"></span><button data-es="cancel">Retour</button></div>`;
@@ -600,8 +603,9 @@ body #escale78{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padd
   }
   function surveyDisplay(s,m){
     const done=m.phase==='done',back=returning(m),use=survey.canInteract(s);
+    const metres=Math.round(m.remaining);
     $('timer').textContent=done?'Relevé en '+m.elapsed.toFixed(1)+' s　/　Record '+records[code+'-survey'].toFixed(1)+' s':
-      (back?'Retour B':'Station S')+'　·　'+Math.round(m.remaining)+' m restants　/　'+Math.floor(m.elapsed)+' s';
+      (back?'Retour B':'Station S')+'　·　'+metres+(metres>1?' m restants':' m restant')+'　/　'+Math.floor(m.elapsed)+' s';
     $('transfer').hidden=!done&&!use;
     $('transfer').textContent=done?'E　Carte':back?'E　Transmettre':'E　Faire le relevé';
     const bearing=done?0:Math.atan2(m.target[0]-s.x,m.target[1]-s.z)-s.heading;

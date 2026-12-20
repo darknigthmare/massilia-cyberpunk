@@ -54,7 +54,11 @@ Pour observer un feu dès le départ, ouvrir **M**, choisir **Mallemort**, puis 
 
 La première couche des 92 communes comprend **445 lieux nommés**, dont 367 à 200 m ou moins de la ligne du contrat. Pour les 34 communes absentes de la première sélection, le générateur conserve jusqu’à trois repères publics nommés de la commune dans un rayon de 1 200 m. Les 87 ajouts comprennent 9 lieux à 200 m ou moins et 78 au-delà. La carte classe les repères par distance à vol d’oiseau depuis le joueur ou depuis le départ prévisualisé. La présence d’un repère ne garantit aucun accès au bâtiment.
 
-La [couche complémentaire](data/v78/escale-nearby.json) ajoute 14 entités nommées et une jonction à La Fare-les-Oliviers. Les **460 repères** sont sélectionnables sur la carte. Pour le comptage de proximité, on cherche dans les 200 m autour du tracé de livraison un repère ou un objet de rue retenu par le jeu. La couverture passe de **77 à 91 communes sur 92** hors jonction et à **92 sur 92** avec la jonction. Les coordonnées d’une voie désignent un sommet OSM vérifié. Elles ne décrivent ni sa surface ni son apparence en 3D. Le canal enterré à Grans illustre cette distinction.
+La [couche complémentaire](data/v78/escale-nearby.json) ajoute 14 entités nommées et une jonction à La Fare-les-Oliviers. Ces **460 repères OSM** sont sélectionnables sur la carte. Pour le comptage de proximité, on cherche dans les 200 m autour du tracé de livraison un repère ou un objet de rue retenu par le jeu. La couverture passe de **77 à 91 communes sur 92** hors jonction et à **92 sur 92** avec la jonction. Les coordonnées d’une voie désignent un sommet OSM vérifié. Elles ne décrivent ni sa surface ni son apparence en 3D. Le canal enterré à Grans illustre cette distinction.
+
+À La Fare-les-Oliviers, la [toponymie IGN](data/v78/escale-toponymy.json) ajoute **cinq noms** à la liste. Suchier et Les Émeries, à 50,07 et 124,98 m du parcours, ont le statut « Validé » dans la source. Les places Jean Henri Fabre, de la Picholine et du 15 août 1979 ont le statut « Collecté ». Il s’agit du statut du nom, sans validation d’une entrée ou d’une adresse. Les identifiants CLEABS restent distincts des numéros OSM.
+
+Au total, **465 repères** sont sélectionnables. En excluant la jonction, **79/92 parcours** ont un nom proche et **92/92** disposent d’un nom ou d’un objet de rue proche. Le second résultat tient même sans les trois noms collectés. Ces indicateurs décrivent le voisinage des livraisons. Les stations des reconnaissances restent liées aux nœuds OSM d’origine.
 
 Le jeu utilise **683 des 929 points OSM** de mobilier, végétation et signalisation à 80 m au plus du parcours. Outre les 64 signaux, il conserve 399 arbres, 151 arrêts, 51 bancs et 18 lampadaires. Les 246 autres points sont écartés pour éviter les chevauchements. Ces éléments restent décoratifs pour les collisions. Deux plaques fictives par parcours portent le nom réel de la voie. Les ombres de contact, enduits, dalles, caniveaux, traces de roues et reflets de vitrines sont des effets graphiques.
 
@@ -80,6 +84,7 @@ python3 scripts/escale_ways.py extrait.osm.pbf > /tmp/voies.json
 node game/tools/escale_routes.cjs /tmp/voies.json /tmp/escale-routes.json
 python3 scripts/escale_streets.py extrait.osm.pbf /tmp/voies.json --output /tmp/escale-streets.json
 python3 scripts/escale_nearby.py extrait.osm.pbf --output /tmp/escale-nearby.json
+python3 scripts/escale_toponymy.py --output /tmp/escale-toponymy.json
 node game/tools/escale_survey.cjs /tmp/escale-survey.json
 python3 scripts/escale_heights.py dossier-cstb --ign-dir dossier-ign --output /tmp/hauteurs --jobs 3
 ```
