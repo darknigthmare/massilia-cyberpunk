@@ -4,7 +4,7 @@ from pathlib import Path
 
 from build_v68 import replace_once
 
-MODULES = tuple('cigale-' + name for name in (
+MODULES = ('rade-road', 'rade-marine', 'rade-arsenal', 'rade-moto', 'rade-models') + tuple('cigale-' + name for name in (
     'mesh', 'bike', 'wheels', 'rider', 'jacket', 'head', 'pose', 'render', 'studio', 'runtime'))
 BACKGROUND = Path(__file__).resolve().parents[1] / 'data/v78/cigale-dusk.webp'
 SCRIPT = 'soma-v78-cigale'
@@ -41,13 +41,14 @@ def patch_html(html, scripts):
     sky = 'if(zone&&!zone.indoor)this.sky78(view,proj,weather,state.time);'
     patch(sky, sky + API + '.draw(this,dynamicGeo,vp,eye,weather);', 'rendu du véhicule')
     move = 'beforeX=v.x,beforeZ=v.z,ok=base(v,adjusted,dt,playerControlled);'
-    patch(move, move + "if(playerControlled&&v.kind==='streetBike')" + API +
+    patch(move, move + "if(playerControlled||v.ai)" + API +
           '.advance(v,dt,v.x-beforeX,v.z-beforeZ);', 'articulations')
     # The legacy v44 headlight is an opaque box. Feed the light to the
     # actual surface shader instead, including when the cockpit hides the rig.
-    patch('if(v&&v.v44Headlights&&V44.settings.headlights){',
-          "if(v?.kind==='streetBike'&&v.v44Headlights&&V44.settings.headlights)"
-          "g.cigaleLamp78=v;else if(v&&v.v44Headlights&&V44.settings.headlights){", 'phare')
+    lamp = ('if(v&&v.v44Headlights&&V44.settings.headlights){const f=headingVec(v.heading),r=rightVec(v.heading),spec=vehicleSpec(v),col=[.75,.9,1];for(const side of[-1,1]){const x=v.x+r.x*spec.width*.27+f.x*spec.length*.52,z=v.z+r.z*spec.width*.27+f.z*spec.length*.52;window.__SOMA_TERRAIN56__?.vehicleObject(g,v,()=>g.obox([x,.5,z],[r.x,0,r.z],[0,1,0],[f.x,0,f.z],.18,.12,1.7,col))??g.obox([x,.5,z],[r.x,0,r.z],[0,1,0],[f.x,0,f.z],.18,.12,1.7,col)}}')
+    patch(lamp, 'if(v&&v.v44Headlights&&V44.settings.headlights)g.cigaleLamp78=v;', 'phare')
+    weapon = 'weaponGeo=function(g){const w=WEAPONS[state.weapon],cp=Math.cos(camera.pitch),'
+    patch(weapon, weapon.replace('{const', '{if(' + API + '.weapon(g))return;const'), 'arme équipée')
     material = '${window.__SOMA_CAMPAIGN_MATERIALS78__.fragment}'
     patch(material, material + '${' + API + '.beam}', 'éclairage de la chaussée')
     finish = 'if(vFinish78!=0.0)col=finish78(col,wet,nearby);'
@@ -56,7 +57,7 @@ def patch_html(html, scripts):
     patch(uniforms, uniforms + API + '.light(this,dynamicGeo.cigaleLamp78);', 'orientation du phare')
     # Both external cameras still use the campaign height and seam clearance.
     patch('desired=chase?Math.max(6.2,spec.length*1.45):Math.max(1.4,spec.length*.28),dist=chase?',
-          "bike78=v.kind==='streetBike',desired=bike78?(chase?3.7:2.5):"
+          "bike78=!!spec.motorcycle||v.kind==='trike',desired=bike78?(chase?3.7:2.5):"
           'chase?Math.max(6.2,spec.length*1.45):Math.max(1.4,spec.length*.28),dist=chase||bike78?',
           'distance de la caméra')
     patch('side=chase?0:0,height=chase?3.15:spec.cameraHeight+.38;',

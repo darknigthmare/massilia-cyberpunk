@@ -4,13 +4,19 @@
 
 La v0.78 poursuit **les toitures, les parcours et la continuité du jeu**. Elle restitue six profils pyramidaux renseignés dans OSM, corrige le guidage des escortes et du run Port, et sécurise les actions d’arme et les échecs de transfert entre cellules. Les références *Syndicate*, *Cyberpunk 2077* et *E.Y.E: Divine Cybermancy* orientent les systèmes propres à Massilia.
 
-La campagne embarquée couvre **168 cellules de 250 m, soit 10,5 km² du centre de Marseille**. Le nouveau survol couvre les **92 communes de la métropole Aix-Marseille-Provence**, avec **52 020 secteurs de relief IGN à 5 m**, les objets OSM et **299 391 appariements à des hauteurs IGN de bâtiment**. Le cache métropolitain complet reste hors Git. Sa disponibilité dépend de la machine. Une copie source seule utilise explicitement le centre partiel jusqu’à préparation des données. Les façades, toitures et dimensions encore inconnues restent interprétées : la restitution architecturale complète à 1:1 n’est pas atteinte.
+La campagne physique couvre **168 cellules de 250 m, soit 10,5 km² du centre de Marseille**. Depuis la pause, **Atlas • 92 communes → Relief en 3D** ouvre une vue de toute la métropole Aix-Marseille-Provence, livrée dans le dépôt. On peut parcourir 73 432 sections de route et examiner les volumes de 982 543 emprises OSM sur une grille de surface à 100 m. La grande majorité des hauteurs est estimée. [Sources, commandes et limites du survol](game/README_v78.md#survol-régional-embarqué).
+
+Le cache métropolitain haute résolution reste une option externe. Il apporte 52 020 secteurs de relief IGN à 5 m et 299 391 appariements à des hauteurs IGN de bâtiment lorsqu’il est installé. Sa présence ne change pas le périmètre de déplacement de la campagne.
 
 Dans la campagne, le GPS affiche une flèche et la distance directe au passage suivant. Une fois dans le secteur, il peut guider jusqu’à l’interaction suivie. Si une étape exige une arrivée en véhicule, le GPS conserve le point manqué à pied et aide à trouver un véhicule puis une sortie pour revenir. À proximité du passage, il indique la manœuvre et, pour le retour immédiat, le temps à attendre avant de repartir. La caméra de poursuite se rapproche au franchissement pour garder le véhicule visible. Les façades de campagne associent enduit ocré et soubassements en calcaire. La campagne et le survol utilisent des textures procédurales intégrées pour les façades et les sols. Le survol ajoute des couvertures en tuiles, des volets et des encadrements. Ces finitions sont des interprétations visuelles.
 
+### Atelier, armurerie et dossiers
+
+**Atelier 3D** réunit les 34 types de véhicules et les 14 armes de la campagne. Choisissez un modèle dans la liste ou utilisez les deux boutons qui l’entourent. **F6 → Histoires et mandats** donne accès aux 6 histoires et aux 16 mandats, à leurs conditions de départ, à la preuve à rapporter et au suivi de la remise.
+
 ### La moto de l’illustration
 
-**Moto en 3D** permet de faire le tour de la [Cigale RR et de sa pilote](game/README_v78.md#la-cigale-rr-et-sa-pilote). Pour conduire, choisissez **Explorer Marseille réelle**, puis **Échap → Moto du port → Rejoindre la moto**. Le jeu sauvegarde votre arrivée au dépôt du port fictif. **V** change la caméra. Les deux vues extérieures montrent la pilote en blouson orange sur la moto.
+**Atelier 3D** permet de faire le tour de la [Cigale RR et de sa pilote](game/README_v78.md#la-cigale-rr-et-sa-pilote). Pour conduire, choisissez **Explorer Marseille réelle**, puis **Échap → Moto du port → Rejoindre la moto**. Le jeu sauvegarde votre arrivée au dépôt du port fictif. **V** change la caméra. Les deux vues extérieures montrent la pilote en blouson orange sur la moto.
 
 ### Au fil des rues
 

@@ -269,7 +269,8 @@ assert.equal(core.v70.trace,4);assert.equal(root.__SOMA_V78__.snapshot().version
         self.assertEqual(report['renderingChanges'], ['native45-vehicle-guidance', 'native45-live-bearing', 'campaign-surface-finishes',
                                                        'harbour-title-and-pause', 'visor-and-inventory', 'road-instruments',
                                                        'civilian-vehicles', 'pedestrians', 'civic-markers', 'outdoor-sky',
-                                                       'cigale-rider', 'cigale-roadster', 'cigale-studio'])
+                                                       'cigale-rider', 'cigale-roadster', 'cigale-studio',
+                                   'rade-fleet', 'rade-arsenal', 'rade-scenery', 'rade-region'])
         self.assertTrue(report['renderingModified'])
 
     def test_atomic_publication_refuses_escape_symlink_and_cleans_failures(self):

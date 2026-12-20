@@ -30,8 +30,9 @@ function light78(renderer,v){
   const terrain=window.__SOMA_TERRAIN56__;
   const ground=terrain?.activeFor(zone)?terrain.poseVehicle(v):null;
   const yaw=v.heading||0,dir=yaw+(v.steering||0);
-  gl.uniform4f(loc.lamp,v.x+.72*Math.sin(yaw),(ground?.height??(v.y||0))+.81,
-    v.z+.72*Math.cos(yaw),1.);
+  const spec=vehicleSpec(v),front=spec.motorcycle?.72:spec.length*.48;
+  gl.uniform4f(loc.lamp,v.x+front*Math.sin(yaw),(spec.flying?v.y:(ground?.height??(v.y||0)))+.81,
+    v.z+front*Math.cos(yaw),1.);
   gl.uniform3fv(loc.ray,normalize78(Math.sin(dir),ground?.forward[1]||0,Math.cos(dir)));
 }
 function normalize78(x,y,z){
@@ -39,39 +40,63 @@ function normalize78(x,y,z){
   return [x/d,y/d,z/d];
 }
 function queue78(g,v,lod) {
-  if(v.kind!=='streetBike'||v.ai||!v.pilotable||v.hidden||lod>0||!zone?.vehicles?.includes(v))return false;
-  const ridden=state.driving===v.id;
-  if(!ridden&&(Math.hypot(v.x-camera.x,v.z-camera.z)>15||g.cigale78?.some(item=>!item.ridden)))return false;
+  if(v.hidden||!Object.hasOwn(VEHICLE_SPECS,v.kind)||!zone?.vehicles?.includes(v))return false;
+  const ridden=state.driving===v.id,spec=vehicleSpec(v);
+  if(!ridden&&(lod>0||Math.hypot(v.x-camera.x,(v.y||0)-camera.y,v.z-camera.z)>Math.max(16,spec.length*3)
+    ||g.cigale78?.filter(item=>!item.ridden).length>=3))return false;
   const terrain=window.__SOMA_TERRAIN56__;
-  const ground=terrain?.activeFor(zone)?terrain.poseVehicle(v):null;
+  const ground=spec.wheelRadius&&terrain?.activeFor(zone)?terrain.poseVehicle(v):null;
   (g.cigale78??=[]).push({v,ground,ridden});
   return true;
 }
+function weapon78(g) {
+  const w=WEAPONS[state.weapon];
+  if(!w||state.driving||v27IsCyber())return false;
+  const still=state.settings?.reduceMotion,vm=v28VM;
+  const blade=w.id==='blade',ads=blade?0:vm.ads;
+  const step=still?0:Math.sin(vm.bob)*.008*(1-ads);
+  const slash=blade&&!still?Math.sin(vm.blade*Math.PI):0;
+  const kick=still?0:vm.shot,drop=vm.draw*.18+(still?0:vm.sprint*.04);
+  const reload=reloadLeft>0?Math.sin(Math.PI*Math.min(1,reloadLeft/Math.max(.01,w.reload*v27Stats().reloadMult))):0;
+  const held={
+    position:[-.168*(1-ads)+step+slash*.27,-.157+ads*.058+step-drop-reload*.046+kick*.016,.46-kick*.029],
+    angle:[-.054-kick*.095+drop*1.25-.35*slash,.13*(1-ads)+slash*.7,.056*(1-ads)-reload*.62],
+    reload,left:v28State().view.weaponSide==='left',flash:!still&&!blade&&muzzle>0
+  };
+  g.radeWeapon={arm:true,v:{kind:w.id,x:0,z:0},held};
+  return true;
+}
 function draw78(renderer,geo,vp,eye,weather) {
-  const items=geo.cigale78;
-  if(geo.cigaleLamp78&&items){
-    for(const item of items)item.headlight=item.v===geo.cigaleLamp78;
-  }
-  if(!!items?.some(item=>item.ridden)!==last78.ridden)
-    document.body.toggleAttribute('data-cigale-mounted',!last78.ridden);
-  if(!items?.length){
-    if(last78.count)last78={draws:last78.draws,count:0,ridden:false,id:null};
+  const items=geo.cigale78||[],arm=geo.radeWeapon;
+  for(const item of items)item.headlight=item.v===geo.cigaleLamp78;
+  const current=items.find(item=>item.ridden)||items.find(item=>item.v.kind==='streetBike')||items[0];
+  const mounted=!!current?.ridden&&!!(vehicleSpec(current.v).motorcycle||current.v.kind==='trike');
+  document.body.toggleAttribute('data-cigale-mounted',mounted);
+  if(!items.length&&!arm){
+    last78={draws:last78.draws,count:0,ridden:false,id:null,weapon:null};
     return;
   }
-  const gl=renderer.gl;
+  const gl=renderer.gl,still=!!state.settings?.reduceMotion;
   try {
-    rig78.draw(gl,vp,eye,items,weather,state.time,!!state.settings?.reduceMotion);
-    const {v,ridden}=items.find(item=>item.ridden)||items[0];
-    last78={...rig78.pose.snapshot(v),draws:last78.draws+1,count:items.length,id:v.id,ridden,
-      headlight:v===geo.cigaleLamp78,
-      lean:v.lean||0,steering:v.steering||0,mesh:rig78.stats(gl)};
+    rig78.draw(gl,vp,eye,items,weather,state.time,still);
+    if(arm){
+      const view=M4.lookAt(M4.create(),[0,0,0],[0,0,1],[0,1,0]);
+      const proj=M4.perspective(M4.create(),1.06,gl.drawingBufferWidth/gl.drawingBufferHeight,.045,2.4);
+      gl.depthRange(0,.035);
+      rig78.draw(gl,M4.mul(M4.create(),proj,view),[0,0,0],[arm],weather,state.time,still);
+    }
+    const v=current?.v;
+    last78={...(v?rig78.pose.snapshot(v):{}),draws:last78.draws+1,count:items.length,id:v?.id??null,
+      ridden:!!current?.ridden,headlight:!!current?.headlight,lean:v?.lean||0,steering:v?.steering||0,
+      mesh:v?rig78.stats(gl,v.kind):null,vehicles:items.map(item=>item.v.kind),weapon:arm?.v.kind??null};
   } finally {
+    if(arm)gl.depthRange(0,1);
     gl.useProgram(renderer.p);gl.bindVertexArray(renderer.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,renderer.db);
-    delete geo.cigale78;
+    delete geo.cigale78;delete geo.radeWeapon;
   }
 }
 window.__SOMA_CIGALE78__=Object.freeze({
-  beam:beam78,light:light78,queue:queue78,draw:draw78,advance:rig78.pose.advance,studio:studio78,
+  beam:beam78,light:light78,queue:queue78,draw:draw78,weapon:weapon78,advance:rig78.pose.advance,studio:studio78,
   snapshot:()=>structuredClone(last78)
 });

@@ -33,7 +33,8 @@ function makeCigaleRender() {
     flat in float kind;
     uniform vec3 uEye, uLight, uFog;
     uniform vec4 uClimate;
-    uniform float uLamp;
+    uniform float uLamp,uBike,uArm;
+    uniform vec3 uPaint;
     #ifdef HARBOUR
     uniform sampler2D uHarbour;
     #endif
@@ -62,8 +63,9 @@ function makeCigaleRender() {
       float fade=1.-smoothstep(.0008,.006,length(fwidth(local)));
       float grain=(hash(floor(local*710.))-.5)*fade;
       float alt=hash(floor(local*130.))-.5;
-      vec3 base=pow(max(tint.rgb,vec3(.001)),vec3(2.2));
-      if(local.z>.68&&local.y>.77&&kind==8.&&emit>2.){
+      vec3 albedo=finish.w>.5&&uPaint.r>=0.?uPaint:tint.rgb;
+      vec3 base=pow(max(albedo,vec3(.001)),vec3(2.2));
+      if(uBike>.5&&local.z>.68&&local.y>.77&&kind==8.&&emit>2.){
         emit*=uLamp;
         base*=.18+.82*uLamp;
       }
@@ -101,16 +103,18 @@ function makeCigaleRender() {
       ao-=.51*exp(-length((pt-vec3(.01,.58,.41))*vec3(6.,4.,5.)));
       float seat=length((pt-vec3(.122,.835,-.19))*vec3(9.,11.,4.));
       ao-=uClimate.w*.66*exp(-seat);
-      lit*=tint.w*ao*(.42+.58*ground);
+      float opacity=kind==8.?tint.a:1.;
+      lit*=mix(1.,ao,uBike)*mix(.42+.58*ground,1.,uArm);
+      if(kind!=8.)lit*=tint.w;
       lit+=emit*base*2.;
       // Tail and running lights colour adjacent bodywork in the model's rest frame.
       float rear=length((local-vec3(0,.923,-1.006))*vec3(.44,1.,1.));
-      lit+=vec3(.93,.018,.002)*.47*exp(-rear*24.);
-      lit+=vec3(.004,.32,.49)*.072*exp(-abs(local.y-.49)*25.)*smoothstep(.155,.22,abs(local.x));
+      lit+=uBike*vec3(.93,.018,.002)*.47*exp(-rear*24.);
+      lit+=uBike*vec3(.004,.32,.49)*.072*exp(-abs(local.y-.49)*25.)*smoothstep(.155,.22,abs(local.x));
       vec3 c=pow(lit/(lit+.76),vec3(.45455));
       c=mix(c,min(vec3(1.),tint.rgb*1.7+.05),min(1.,emit*.6));
       float distanceFog=uClimate.y*length(uEye-world);
-      pixel=vec4(mix(c,uFog,1.-exp(-distanceFog*distanceFog)),1.);
+      pixel=vec4(mix(c,uFog,1.-exp(-distanceFog*distanceFog)),opacity);
     }`;
   function program(gl,vs,fs) {
     const p=gl.createProgram();
@@ -145,62 +149,117 @@ function makeCigaleRender() {
     return {p,matrix:gl.getUniformLocation(p,'uMatrix')};
   }
   function create(gl,harbour) {
-    const start=performance.now(),p=program(gl,vertex,
+    const p=program(gl,vertex,
       harbour?fragment.replace('#version 300 es','#version 300 es\n#define HARBOUR'):fragment);
     const loc=name=>gl.getUniformLocation(p,name);
-    const m=makeCigaleMesh();
-    buildCigaleBike(m);buildCigaleWheels(m);
-    const bikeCount=m.vertices;
-    buildCigaleRider(m);buildCigaleJacket(m);buildCigaleHead(m);
-    const mesh=m.finish(),vao=gl.createVertexArray(),buffer=gl.createBuffer();
-    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-    gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
-    for(let i=0;i<4;i++){
-      gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,64,i*16);
+    return {p,models:new Map(),bytes:0,shadow:harbour?null:shadow(gl),vp:loc('uVP'),joint:loc('uJoint[0]'),
+      paint:loc('uPaint'),bike:loc('uBike'),arm:loc('uArm'),eye:loc('uEye'),lamp:loc('uLamp'),
+      climate:loc('uClimate'),fog:loc('uFog'),light:loc('uLight')};
+  }
+  // An inspection needs bounds before the first frame. Hand off that exact
+  // mesh to the next upload rather than rebuilding the same vertex stream.
+  let pending=null;
+  const keyOf=(kind,arm)=>(arm?'arm:':'car:')+kind;
+  function describe(kind,arm=false){
+    const key=keyOf(kind,arm);
+    if(pending?.key!==key)pending={key,model:makeRadeModel(kind,arm)};
+    const {min,max,triangles}=pending.model.stats;
+    return {min,max,triangles,bike:pending.model.bike};
+  }
+  function release(gl,ctx,key){
+    const model=ctx.models.get(key);
+    gl.deleteBuffer(model.buffer);gl.deleteVertexArray(model.vao);
+    ctx.bytes-=model.stats.bytes;ctx.models.delete(key);
+  }
+  function getModel(gl,ctx,item){
+    const kind=item.v.kind||'streetBike',key=keyOf(kind,item.arm);
+    let model=ctx.models.get(key);
+    if(model)ctx.models.delete(key);
+    else {
+      const start=performance.now();
+      model=pending?.key===key?pending.model:makeRadeModel(kind,item.arm);
+      if(pending?.key===key)pending=null;
+      model.vao=gl.createVertexArray();model.buffer=gl.createBuffer();
+      gl.bindVertexArray(model.vao);gl.bindBuffer(gl.ARRAY_BUFFER,model.buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,model.data,gl.STATIC_DRAW);
+      for(let i=0;i<4;i++){
+        gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,64,i*16);
+      }
+      gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
+      ctx.bytes+=model.data.byteLength;model.data=null;
+      model.stats.uploadMs=performance.now()-start;
     }
-    gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
-    const stats={triangles:m.vertices/3,bike:bikeCount/3,bytes:mesh.byteLength,nodes:m.counts,
-      uploadMs:performance.now()-start};
-    return {p,vao,buffer,shadow:harbour?null:shadow(gl),count:m.vertices,bikeCount,stats,vp:loc('uVP'),joint:loc('uJoint[0]'),
-      eye:loc('uEye'),lamp:loc('uLamp'),climate:loc('uClimate'),fog:loc('uFog'),light:loc('uLight')};
+    ctx.models.set(key,model);ctx.stats=model.stats;
+    return model;
   }
   function draw(gl,vp,eye,instances,weather,hour,still=false,harbour=null) {
     if(!instances.length||gl.isContextLost())return;
     let ctx=contexts.get(gl);
     if(!ctx){ctx=create(gl,harbour);contexts.set(gl,ctx);}
-    const poses=instances.map(item=>pose.solve(item.v,item.ground,still,item.preview));
+    const frames=instances.map(item=>{
+      const model=getModel(gl,ctx,item);
+      return {model,item,...radeJoints(pose,model,item,still)};
+    });
     gl.disable(gl.CULL_FACE);
     if(ctx.shadow) {
       gl.useProgram(ctx.shadow.p);
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-      for(const {base} of poses){
-        gl.uniformMatrix4fv(ctx.shadow.matrix,false,M4.mul(M4.create(),vp,base));
+      for(const {base,model} of frames){
+        if(model.arm||model.spec.flying)continue;
+        const scale=M4.create();
+        scale[0]=model.bike?1:model.spec.width;scale[10]=model.spec.length/2.18;
+        gl.uniformMatrix4fv(ctx.shadow.matrix,false,M4.mul(M4.create(),vp,pose.times(base,scale)));
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
       }
       gl.depthMask(true);gl.disable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO);
     } else {
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,harbour);
     }
-    gl.useProgram(ctx.p);gl.bindVertexArray(ctx.vao);
+    gl.useProgram(ctx.p);
     gl.uniformMatrix4fv(ctx.vp,false,vp);
     gl.uniform3fv(ctx.eye,eye);
     gl.uniform3f(ctx.light,.59,.65,.474);
     gl.uniform3fv(ctx.fog,weather.fogColor);
     const day=Math.max(0,Math.cos((hour-13)*Math.PI/12));
-    for(let i=0;i<instances.length;i++){
-      const item=instances[i],joints=poses[i];
+    function bind({model,item,matrices}){
+      gl.bindVertexArray(model.vao);
       gl.uniform1f(ctx.lamp,harbour||item.headlight?1:0);
+      gl.uniform1f(ctx.bike,model.bike?1:0);gl.uniform1f(ctx.arm,model.arm?1:0);
+      const paint=item.v.paint;
+      if(paint?.length===3&&typeof paint[0]==='number')gl.uniform3fv(ctx.paint,paint);
+      else gl.uniform3f(ctx.paint,-1,-1,-1);
       gl.uniform4f(ctx.climate,day,weather.fog,weather.rain||0,item.ridden?1:0);
-      gl.uniformMatrix4fv(ctx.joint,false,joints.matrices);
-      gl.drawArrays(gl.TRIANGLES,0,item.ridden?ctx.count:ctx.bikeCount);
+      gl.uniformMatrix4fv(ctx.joint,false,matrices);
+    }
+    for(const frame of frames){
+      bind(frame);
+      const {model:m,item}=frame;
+      const bodyOnly=m.bike&&!item.ridden||m.arm&&!item.held;
+      gl.drawArrays(gl.TRIANGLES,0,bodyOnly?m.body:m.opaque);
+    }
+    const glass=frames.filter(f=>f.model.count!==f.model.opaque);
+    if(glass.length){
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+      for(const frame of glass){
+        bind(frame);
+        const {count,opaque}=frame.model;
+        gl.drawArrays(gl.TRIANGLES,opaque,count-opaque);
+      }
+      gl.depthMask(true);gl.disable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO);
     }
     gl.bindVertexArray(null);gl.enable(gl.CULL_FACE);
+    while(ctx.bytes>64*1024*1024&&ctx.models.size>instances.length)release(gl,ctx,ctx.models.keys().next().value);
   }
   function dispose(gl){
     const c=contexts.get(gl);
     if(!c)return;
     if(c.shadow)gl.deleteProgram(c.shadow.p);
-    gl.deleteBuffer(c.buffer);gl.deleteVertexArray(c.vao);gl.deleteProgram(c.p);contexts.delete(gl);
+    for(const key of c.models.keys())release(gl,c,key);
+    gl.deleteProgram(c.p);contexts.delete(gl);pending=null;
   }
-  return {draw,program,pose,dispose,stats:gl=>contexts.get(gl)?.stats};
+  function stats(gl,kind,arm=false){
+    const ctx=contexts.get(gl);
+    return kind?ctx?.models.get(keyOf(kind,arm))?.stats:ctx?.stats;
+  }
+  return {draw,program,pose,dispose,stats,describe};
 }

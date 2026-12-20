@@ -16,7 +16,7 @@ Sous Windows, utiliser `LANCER_JEU.cmd`. La préparation du jeu livré ne télé
 
 ## La Cigale RR et sa pilote
 
-Dans l’accueil, **Moto en 3D** ouvre l’atelier. Faites glisser la vue pour tourner et changer la hauteur de la caméra. La molette et les touches **+** et **−** règlent le zoom. Les flèches **←** et **→** permettent de tourner au clavier. Sélectionnez **En selle**, **Portrait** ou **Moto seule** pour retrouver un cadrage initial. **Échap** revient à l’accueil.
+Dans l’accueil, **Atelier 3D** ouvre l’atelier. Faites glisser la vue pour tourner et changer la hauteur de la caméra. La molette et les touches **+** et **−** règlent le zoom. Les flèches **←** et **→** permettent de tourner au clavier. Sélectionnez **En selle**, **Portrait** ou **Moto seule** pour retrouver un cadrage initial. **Échap** revient à l’accueil.
 
 Pour rouler depuis une partie neuve, choisissez **Explorer Marseille réelle**. À pied, ouvrez **Échap → Moto du port**. Vous pouvez encore annuler. **Rejoindre la moto** déplace le personnage au dépôt des Remorqueurs, dans le port fictif de la campagne, et y sauvegarde sa position. Le trajet exige une moto disponible et un endroit sûr. Terminez une activité en cours avant de partir.
 
@@ -30,13 +30,60 @@ Pour rouler depuis une partie neuve, choisissez **Explorer Marseille réelle**. 
 | **V** | Passer de la poursuite au cockpit, puis à la vue de trois quarts nommée « capot » dans les réglages |
 | **E** | Descendre à l’arrêt si le passage est libre |
 
-Le [modèle de la moto](src/v78/cigale-bike.js) compte 32 448 triangles avec ses [roues](src/v78/cigale-wheels.js). La [pilote](src/v78/cigale-rider.js), son [blouson](src/v78/cigale-jacket.js), son [visage et sa coiffure](src/v78/cigale-head.js) en ajoutent 52 684. L’atelier et les deux vues extérieures de la moto urbaine pilotée partagent les mêmes 85 132 triangles et les mêmes [matériaux](src/v78/cigale-render.js). Le cockpit conserve la vue subjective. À pied, la moto pilotable proche reste visible sans pilote. Le modèle détaillé est limité à la moto pilotée et à une moto urbaine disponible à moins de 15 m. Les autres catégories et le trafic conservent leurs modèles.
+Le [modèle de la moto](src/v78/cigale-bike.js) compte 32 448 triangles avec ses [roues](src/v78/cigale-wheels.js). La [pilote](src/v78/cigale-rider.js), son [blouson](src/v78/cigale-jacket.js), son [visage et sa coiffure](src/v78/cigale-head.js) en ajoutent 52 684. L’atelier et les deux vues extérieures de la moto urbaine pilotée partagent les mêmes 85 132 triangles et les mêmes [matériaux](src/v78/cigale-render.js). Le cockpit conserve la vue subjective. À pied, la moto pilotable proche reste visible sans pilote. Le rendu détaillé s’applique au véhicule piloté en vue extérieure et à trois véhicules proches au maximum. La distance minimale de bascule est de 16 m et augmente pour les grands gabarits. Les modèles lointains conservent le rendu simplifié.
 
 Le phare suit le guidon et éclaire les surfaces de la scène, y compris en vue subjective. Le jeu calcule son faisceau à partir de la position de chaque point visible et de son orientation. Il ne simule pas les ombres portées de chaque obstacle éclairé.
 
 Les [articulations](src/v78/cigale-pose.js) suivent la distance parcourue, le braquage, l’inclinaison et les accélérations physiques. Le diamètre des pneus est de 66 cm, l’empattement de 1,46 m. La vitesse infléchit le buste et la queue de cheval. Ce mouvement est procédural. Les poses restent en mémoire le temps de la simulation. Les paramètres du véhicule et les collisions gardent les dimensions du jeu.
 
 Le [panorama du soir](data/v78/cigale-dusk.webp) a été généré pour ce jeu avec le générateur d’images d’OpenAI. Cette image fixe du port fictif fournit le fond et une partie des reflets dans l’atelier. Le [rendu WebGL 2](src/v78/cigale-studio.js) calcule la perspective du quai et les ombres de contact. En conduite, le modèle est éclairé dans le monde de la campagne. Les deux vues sont des interprétations stylisées de l’illustration d’accueil.
+
+## Atelier et équipement
+
+Le catalogue reprend les identifiants, les noms et les caractéristiques de la campagne. Les flèches du sélecteur changent de modèle. Les vues changent selon la famille. Consulter une fiche conserve votre inventaire et votre position.
+
+| Famille | Modèles | Détail en jeu |
+| --- | ---: | --- |
+| [Motos et trike](src/v78/rade-moto.js) | 6 | Pilote articulée, fourches et pneus adaptés à chaque empattement, deux roues arrière pour le trike |
+| [Routiers](src/v78/rade-road.js) | 20 | Habitacles, vitrages translucides, jantes, carrosseries et équipements de métier |
+| [Aéronefs et bateaux](src/v78/rade-marine.js) | 5 + 3 | Turbines, hélices, radars et aménagements sur 29 axes mobiles |
+| [Armes](src/v78/rade-arsenal.js) | 14 | Gant et manche en vue subjective, visée, mouvement de chargeur, recul ou balayage de la lame |
+
+Ces modèles procéduraux partagent un passage d’éclairage et un cache WebGL par contexte. L’atelier indique les triangles du modèle exposé. La campagne ajoute le bras en première personne. La caméra, le catalogue des véhicules pilotables, les munitions, les déblocages et les dégâts restent sous le contrôle du jeu. Les pneus de la moto tout-terrain mesurent 2,36 m d’une extrémité à l’autre (1,56 m + deux rayons de 40 cm). La fiche et les collisions gardent les 2,34 m d’origine.
+
+Les [décors de campagne](src/v78/rade-scenery.js) donnent aux baies existantes du centre des persiennes, impostes, appuis et éclairages. Les façades hautes restent limitées aux six rangées de baies du parent. Les lieux fictifs reçoivent aussi des devantures, des balcons et des garde-corps. Ces détails artistiques ne modifient ni le cadastre ni les collisions.
+
+**F6 → Histoires et mandats** ouvre les [fiches de terrain](src/v78/rade-briefing.js). Les six histoires et seize mandats préexistants y reprennent leurs conditions d’accès, contacts, étapes, preuves, risques et récompenses. La jauge réserve le dernier point à la remise payée. Une simple consultation ne signe aucun contrat et ne crée aucune rencontre.
+
+## Survol régional embarqué
+
+Ouvrir **Échap → Atlas • 92 communes**, chercher une commune par nom ou code INSEE puis choisir **Relief en 3D**. Le même atlas est accessible depuis le survol indépendant. Les flèches ou **ZQSD** déplacent la vue. La molette ou **+ / −** règle l’échelle. **A / E** change l’orientation et **R / F** l’inclinaison. Le glisser gauche déplace la carte et le glisser droit l’oriente. Le retour conserve la position de campagne.
+
+| Donnée | Couverture et interprétation |
+| --- | --- |
+| Limites AMP | 92 contours. Les repères utilisent 91 localités OSM et un point intérieur calculé pour la commune 13099. |
+| Surface | 881 × 691 points à 100 m, dont 315 155 dans les contours. Modèle de surface Copernicus GLO-30, altitude EGM2008. Exagération verticale progressive en vue générale jusqu’à ×3,2. |
+| Voirie | 73 432 sections, 302 182 sommets. Sélection de routes principales et résidentielles découpées sur le périmètre puis simplifiées à 2 m. |
+| Bâti | 982 543 emprises fermées simples. 1 239 hauteurs OSM déclarées, 14 789 interprétées à 3 m par niveau, 966 515 volumes par défaut de 8 m. |
+| Campagne | 168 cellules physiques inchangées. Ce survol ne crée aucun déplacement de personnage, aucune collision et aucun nouveau point de sauvegarde. |
+
+Les objets proches sont construits en mémoire par secteurs. Les façades, ouvertures et couleurs du survol sont des conventions visuelles. Les routes suivent la surface échantillonnée, y compris aux ponts et tunnels. Les zones basses et planes peuvent prendre une teinte d’eau. Les volumes ne reconstituent ni relations multipolygones ni cours intérieures et peuvent inclure des dépendances. Les lignes ne forment pas un graphe navigable. Aucune certification architecturale 1:1 ne découle de ces décomptes.
+
+### Sources et reproduction
+
+- Les [limites administratives](data/v69/acquisition/amp-communes-2026-10-25.geojson) et [repères](data/v69/settlement-anchors.json) sont les références locales du projet. Les positions horizontales utilisent le Lambert-93, EPSG:2154.
+- Voirie, emprises et densité dérivées de [© contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright). Base dérivée mise à disposition sous [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Extrait Geofabrik PACA du 19 décembre 2026](https://download.geofabrik.de/europe/france/provence-alpes-cote-d-azur-261219.osm.pbf).
+- Surface adaptée des tuiles N43 E004 et E005 du [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
+
+Le [descriptif des flux](data/v78/rade-region.json) indique les coordonnées, le nombre de points et les empreintes des trois sources et des trois fichiers compressés. Les fichiers `.bin` sont des flux gzip indépendants et se chargent à l’ouverture du relief. Le [générateur de référence](tools/rade_region.py) est facultatif. Pour le lancer depuis la racine, réunir les trois sources brutes sous les noms de ce descriptif dans un dossier et utiliser un environnement Python séparé.
+
+```sh
+python3 -m pip install numpy osmium==4.3.2 pyproj==3.7.2 shapely==2.1.2 rasterio==1.4.3 mapbox-earcut==2.0.0
+python3 game/tools/rade_region.py dossier-des-sources --output dossier-de-controle
+python3 -B game/tests/v78/test_rade_region.py -v
+```
+
+Le test lit les fichiers livrés dans le jeu, sans dépendance géographique. Il vérifie les enregistrements, les indices des toits, les hauteurs, le masque communal et les sommes de contrôle. Les temps de traitement et les octets compressés peuvent varier avec les bibliothèques.
 
 ## Vie de quartier et commandes
 

@@ -8,6 +8,11 @@ function html(extended){
 }
 function environment(extended, h=html(extended)){
   const c=vm.createContext({module:{exports:{}},Float32Array,Set,Map,TextEncoder,TextDecoder,URL,AbortController,atob:s=>Buffer.from(s,'base64').toString('binary')});
+  // The regional survey registers keyboard listeners before the core modules.
+  // This VM compiles them, but has no browser event loop or active camera.
+  c.addEventListener=(type,listener)=>{
+    if(typeof type!=='string'||typeof listener!=='function')throw TypeError('Invalid event registration');
+  };
   for(const id of[...h.matchAll(/<script[^>]*id="([^"]+)"/g)].map(m=>m[1])){
     if(id==='soma-viewer-data'||id==='soma-viewer-parts')continue;
     vm.runInContext(extract(h,id),c,{filename:id});
