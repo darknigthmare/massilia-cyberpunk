@@ -137,10 +137,10 @@ test('records are bounded, validated and firstClear happens once per game, save 
   assert.equal(r3.firstClear,false);assert.equal(r3.newRecord,true);
   assert.deepEqual(r3.records.games['gabian-catch'].prizes,['gabian','robot']);
   assert.equal(r3.records.games['gabian-catch'].plays,3);
-  // Size bound: even after many plays of every game the record stays small.
-  let big=null;for(let i=0;i<200;i++)for(const id of A.PLAYABLE)for(const d of A.DIFFICULTIES)big=A.commitResult(big,id,d,{score:i+1,rank:'C',completed:true,chartKey:R.SONGS[i%4].id}).records;
+  // Size bound: 7 rounds of every song × difficulty × cabinet fill every slot (112 plays each); further plays add nothing.
+  let big=null;for(let i=0;i<28;i++)for(const id of A.PLAYABLE)for(const d of A.DIFFICULTIES)big=A.commitResult(big,id,d,{score:i+1,rank:'C',completed:true,chartKey:R.SONGS[i%4].id}).records;
   const size=JSON.stringify(big).length;assert(size<4000*A.PLAYABLE.length,String(size)); // ≈ 4 ko par borne au maximum
-  for(let i=0;i<50;i++)for(const id of A.PLAYABLE)big=A.commitResult(big,id,'normal',{score:1,rank:'D',completed:false,chartKey:R.SONGS[i%4].id}).records;
+  for(let i=0;i<20;i++)for(const id of A.PLAYABLE)big=A.commitResult(big,id,'normal',{score:1,rank:'D',completed:false,chartKey:R.SONGS[i%4].id}).records;
   assert.equal(JSON.stringify(big).length,size,'more plays do not grow the record beyond its bounds');
 });
 

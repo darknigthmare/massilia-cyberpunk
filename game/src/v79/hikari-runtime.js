@@ -805,6 +805,8 @@
   }
 
   // ---- bornes (__SOMA_ARCADE79__) ----
+  const BORNE_PAGE=12;
+  const BORNE_AISLES=[['Rythme et danse',/^RH/],['Tir, course et combat',/^A(R|\d)/],['Pinces, lots et capsules',/^PR/],['Jeux de cartes',/^CA/],['Jeux de Marseille',/^MA/],['Loisirs et salons',/^LO/]];
   function venueOf(entry){return SIGN_BY_ID[entry.venue]||CAFE[entry.venue]?entry.venue:'circuit-16';}
   function bornesAt(placeId){
     const rooms=roomsOf(placeId);
@@ -832,15 +834,22 @@
       else if(ctx?.commit)say('Partie non terminée : l’étape attend une partie complète, ou l’autre approche.',4);
     }catch(e){err(e);}
   }
-  function borneDialogue(placeId){
-    const p=SIGN_BY_ID[placeId],list=bornesAt(placeId),r=rec();
+  /* Salles de plus de BORNE_PAGE bornes : un rayon par famille du catalogue, pour que chaque borne soit au choix sur place. */
+  function borneAisles(list){
+    if(list.length<=BORNE_PAGE)return null;
+    return BORNE_AISLES.map(([label,re])=>({label,list:list.filter(e=>re.test(e.code))})).filter(a=>a.list.length);
+  }
+  function borneDialogue(placeId,aisle){
+    const p=SIGN_BY_ID[placeId],all=bornesAt(placeId),aisles=borneAisles(all),cur=aisles?.find(a=>a.label===aisle),list=cur?cur.list:aisles?[]:all,r=rec();
     const lines=[];
-    if(placeId==='circuit-16')lines.push(p.floors);
+    if(cur)lines.push(cur.label);else if(placeId==='circuit-16')lines.push(p.floors);
     if(!arcade())lines.push('Les bornes de ce lieu sont décrites dans le Codex ; le module de bornes jouables n’est pas chargé dans cette édition.');
-    else if(!list.length)lines.push('Aucune borne du catalogue n’est installée ici.');
-    const choices=[...list].sort((x,y)=>(y.playable===true)-(x.playable===true)).slice(0,10).map(e=>({label:`${e.title}${e.jp?' · '+e.jp:''} — ${e.genre}${e.playable?'':' (en restauration : fiche)'}${r.arcade.rewarded.includes(e.id)?' ✓':''}`,
+    else if(!all.length)lines.push('Aucune borne du catalogue n’est installée ici.');
+    const choices=[...list].sort((x,y)=>(y.playable===true)-(x.playable===true)).map(e=>({label:`${e.title}${e.jp?' · '+e.jp:''} — ${e.genre}${e.playable?'':' (en restauration : fiche)'}${r.arcade.rewarded.includes(e.id)?' ✓':''}`,
       tone:e.playable?'borne':'fiche',action:()=>setTimeout(()=>{if(e.playable)openBorne(e.id);else borneSheet(e);},0)}));
-    if(placeId==='circuit-16'){choices.push({label:'Capsule Hikari — capsule gratuite du jour (étage capture)',tone:'collection',action:()=>setTimeout(capsuleDialogue,0)});
+    if(cur)choices.push({label:'Retour aux rayons',tone:'borne',action:()=>setTimeout(()=>borneDialogue(placeId),0)});
+    else if(aisles)for(const a of aisles)choices.push({label:`${a.label} · ${a.list.length} bornes`,tone:'borne',action:()=>setTimeout(()=>borneDialogue(placeId,a.label),0)});
+    if(placeId==='circuit-16'&&!cur){choices.push({label:'Capsule Hikari — capsule gratuite du jour (étage capture)',tone:'collection',action:()=>setTimeout(capsuleDialogue,0)});
       choices.push({label:'Comptoir d’échange des doublons',tone:'collection',action:()=>setTimeout(swapDialogue,0)});}
     choices.push({label:'Fermer'});
     lines.push('Mode libre gratuit : aucun jeton payant, aucun pari, aucune récompense aléatoire payante. Une première réussite par borne rapporte une fois KŌSA +1.');
@@ -914,9 +923,12 @@
   function tableDialogue(id,first){
     const c=CAFE[id],v=R.visit,s=S(),staff=staffOnDuty(c,s.time);if(!v)return;
     const choices=[];
-    if(!v.activity)choices.push({label:'Activité facultative',tone:'café',action:()=>{v.activity=true;
-      const games=catalog().filter(e=>e.playable&&(c.arcade?c.arcade.includes(e.code):e.venue===id));
-      if(games.length)openBorne(games[0].id,{resume:()=>tableDialogue(id,'Partie terminée : vous revenez à votre table.')});else setTimeout(()=>tableDialogue(id,c.activity),0);}});
+    const games=catalog().filter(e=>e.playable&&(c.arcade?c.arcade.includes(e.code):e.venue===id));
+    const play=e=>openBorne(e.id,{resume:()=>tableDialogue(id,'Partie terminée : vous revenez à votre table.')});
+    if(games.length||!v.activity)choices.push({label:'Activité facultative',tone:'café',action:()=>{v.activity=true;
+      if(games.length===1)play(games[0]);else if(!games.length)setTimeout(()=>tableDialogue(id,c.activity),0);
+      else setTimeout(()=>show(c.name,[c.activity],[...games.map(e=>({label:`${e.title}${e.jp?' · '+e.jp:''} — ${e.genre}`,tone:'borne',action:()=>setTimeout(()=>play(e),0)})),
+        {label:'Revenir à la table',tone:'café',action:()=>setTimeout(()=>tableDialogue(id),0)}],c.name,'CAFÉ'),0);}});
     if(!v.photo)choices.push({label:'Demander une photo souvenir (avec accord)',tone:'café',action:()=>{v.photo=true;
       const ok=photoConsent(id,v.n);if(ok){const r=rec();r.cafes.photos++;write(r);persist();}
       setTimeout(()=>tableDialogue(id,ok?`${staff[0]} accepte la photo et choisit la pose. Elle reste dans votre album local.`:`${staff[0]} décline poliment : « Pas de photo aujourd’hui. » C’est son droit ; personne n’insiste.`),0);}});

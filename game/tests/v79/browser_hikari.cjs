@@ -199,12 +199,21 @@ const SIGN_SHOTS=['circuit-16','pixel-de-sel','studio-avatar','maison-dentelle',
       return {...o,dialogue:d.text};
     });
     await step('bornes',async()=>{
-      await page.evaluate(()=>window.__SOMA_HIKARI79__.bornes('circuit-16'));await page.waitForTimeout(400);
-      const d=await dialogue();await shot('bornes-circuit-16');
+      // Real path: stand at the cabinet point of the sign, press E, choose an aisle, then a cabinet.
+      await enter('V52-MC-E02-S03');
+      const near=await page.evaluate(()=>{const o=window.__SOMA_HIKARI79__.points().find(p=>p.id==='hikari79-bornes-circuit-16'),c=window.__SOMA__.camera;
+        for(const d of [.8,1.2,1.7])for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=o.x+Math.sin(a)*d,z=o.z+Math.cos(a)*d;if(blocked(zone,x,z,.36))continue;
+          c.x=x;c.z=z;c.yaw=Math.atan2(o.x-x,o.z-z);c.pitch=0;const n=window.__SOMA__.nearest?.();if(n?.id===o.id)return n.label;}return null;});
+      assert.match(String(near),/^Bornes — Circuit 16/);
+      await page.keyboard.press('e');
+      await page.waitForFunction(()=>/^Bornes — /.test(document.getElementById('dialogueTitle')?.textContent||''));await page.waitForTimeout(400);
+      const hall=await dialogue();await shot('bornes-circuit-16-rayons');
+      assert.equal(hall.choices.filter(c=>/ · \d+ bornes$/.test(c)).length,6,'six aisles');
+      await click('Rythme et danse');const d=await dialogue();await shot('bornes-circuit-16');
       const arc=await page.evaluate(()=>!!window.__SOMA_ARCADE79__);
-      const out={arcade:arc,choices:d.choices,text:d.text};
+      const out={arcade:arc,near,aisles:hall.choices,choices:d.choices,text:d.text};
       if(!arc){assert.match(d.text,/n’est pas chargé/);await page.evaluate(()=>closeModals());return out;}
-      const entry=await page.evaluate(()=>window.__SOMA_ARCADE79__.catalog().find(e=>e.playable&&e.venue==='circuit-16'));
+      const entry=await page.evaluate(()=>window.__SOMA_ARCADE79__.catalog().filter(e=>e.playable&&e.venue==='circuit-16'&&/^RH/.test(e.code)).at(-1));
       const k0=await kosa();
       // Real UI path: the borne is opened from the Circuit 16 dialogue choice.
       await click(entry.title);
@@ -217,6 +226,34 @@ const SIGN_SHOTS=['circuit-16','pixel-de-sel','studio-avatar','maison-dentelle',
       await page.evaluate(r=>{window.__SOMA_HIKARI79__.onArcade(r);window.__SOMA_HIKARI79__.onArcade({...r});},res);
       const r=await rec();assert(r.arcade.rewarded.includes(entry.id));assert.equal(await kosa(),k0+1,'firstClear rewarded once');
       out.entry=entry.id;out.rewarded=r.arcade.rewarded;return out;
+    });
+    await step('borne-from-another-aisle-has-sound',async()=>{
+      await page.evaluate(()=>{closeModals();window.__SOMA_HIKARI79__.bornes('circuit-16');});await page.waitForTimeout(400);
+      await click('Pinces, lots et capsules');
+      await page.locator('#dialogueChoices button',{hasText:'Stack Light'}).first().click();
+      await page.waitForFunction(()=>window.__SOMA_ARCADE79__.isOpen(),null,{timeout:20000});
+      await page.click('#arcade79 button[data-act="setup"]').catch(()=>{});
+      await page.click('#arcade79 button[data-act="start"]');
+      await page.waitForFunction(()=>window.__SOMA_ARCADE79__.inspect().screen==='play',null,{timeout:60000});
+      await page.keyboard.press('Space');await page.waitForTimeout(1500);
+      const i=await page.evaluate(()=>window.__SOMA_ARCADE79__.inspect());await shot('borne-stacker-son');
+      assert.equal(i.id,await page.evaluate(()=>window.__SOMA_ARCADE79__.catalog().find(e=>e.title==='Stack Light').id));
+      assert.equal(i.sound?.ctx,'running');assert(i.sound.music,'background music');assert(i.sound.count.decompte>=1&&i.sound.count.touche>=1,JSON.stringify(i.sound));
+      await page.keyboard.press('p');await page.waitForTimeout(500);
+      const paused=await page.evaluate(()=>window.__SOMA_ARCADE79__.inspect().sound);assert.equal(paused.music,null,'music stops in pause');
+      await page.evaluate(()=>{window.__SOMA_ARCADE79__.close();closeModals();});return {id:i.id,playing:i.sound,paused};
+    });
+    await step('cafe-table-offers-every-cabinet-of-the-room',async()=>{
+      await page.evaluate(()=>{window.__SOMA__.state.time=10;window.__SOMA_HIKARI79__.cafe('cafe-des-deux-rives');});await page.waitForTimeout(400);
+      await page.evaluate(()=>{closeModals();window.__SOMA_HIKARI79__.order('cafe-des-deux-rives',0);});await page.waitForTimeout(400);
+      await click('Activité facultative');const d=await dialogue();await shot('cafe-bornes');
+      const want=await page.evaluate(()=>window.__SOMA_ARCADE79__.catalog().filter(e=>e.venue==='cafe-des-deux-rives').map(e=>e.title));
+      assert.deepEqual(want.filter(t=>!d.choices.some(c=>c.includes(t))),[]);
+      await click(want.at(-1));await page.waitForFunction(()=>window.__SOMA_ARCADE79__.isOpen(),null,{timeout:20000});
+      await page.evaluate(()=>window.__SOMA_ARCADE79__.close());await page.waitForTimeout(500);
+      const back=await dialogue();assert.match(back.text,/revenez à votre table/);
+      await page.evaluate(()=>{closeModals();window.__SOMA_HIKARI79__.leaveCafe('cafe-des-deux-rives');});await page.waitForTimeout(400);await page.evaluate(()=>closeModals());
+      return {choices:d.choices,opened:want.at(-1)};
     });
     await step('codex-kosa-and-pages',async()=>{
       await page.evaluate(()=>{openModal('pause');window.__SOMA_CODEX79__.open('kosa');});await page.waitForTimeout(800);

@@ -192,3 +192,22 @@ test('overlay declaration: one entry per sign, source data untouched',()=>{
   const src=fs.readFileSync(path.join(GAME,'src/v79/hikari-runtime.js'),'utf8');
   assert.doesNotMatch(src,/localStorage|sessionStorage|colliders\.push|featureCollection\.features\.push/);
 });
+
+test('every cabinet of the catalog can be chosen in the dialogue of a sign of the quarter, aisles included',async()=>{
+  const A=require('../../src/v79/arcade-runtime.js'),shown=[];
+  const saved={d:globalThis.showDialogue,a:globalThis.__SOMA_ARCADE79__,doc:globalThis.document};
+  globalThis.document??={getElementById:()=>null};
+  globalThis.showDialogue=(title,lines,choices)=>shown.push(choices);
+  globalThis.__SOMA_ARCADE79__={catalog:()=>A.CATALOG.slice(),open:()=>true,PLAYABLE:A.PLAYABLE,get:A.get};
+  const tick=()=>new Promise(r=>setTimeout(r,10)),reached=new Set();
+  try{
+    for(const p of H.SIGNS){
+      shown.length=0;H.bornes(p.id);await tick();
+      const first=shown[0].slice(),queue=first.filter(c=>/ · \d+ bornes$/.test(c.label));let pages=[first];
+      for(const c of queue){shown.length=0;c.action();await tick();pages.push(shown[0].slice());assert(shown[0].some(x=>x.label==='Retour aux rayons'));}
+      for(const page of pages){assert(page.length<=16,p.id+' '+page.length);
+        for(const c of page){const e=A.CATALOG.find(e=>c.tone==='borne'&&c.label.startsWith(`${e.title}${e.jp?' · '+e.jp:''} — `));if(e)reached.add(e.code);}}
+    }
+  }finally{globalThis.showDialogue=saved.d;globalThis.__SOMA_ARCADE79__=saved.a;if(!saved.doc)delete globalThis.document;}
+  assert.deepEqual(A.CATALOG.map(e=>e.code).filter(c=>!reached.has(c)),[]);
+});

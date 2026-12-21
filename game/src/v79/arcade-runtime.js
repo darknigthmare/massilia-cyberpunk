@@ -174,6 +174,26 @@
   }
 
   // --------------------------------------------------------------------------
+  // Retour sonore commun : les moteurs restent muets et déterministes, la borne écoute leur état public.
+  const VITALS=['lives','hp','php','hull'];
+  const vitalOf=game=>{for(const k of VITALS)if(typeof game?.[k]==='number')return game[k];return null;};
+  /* 'gain' au front montant du score (un score continu ne sonne qu'une fois), 'perte' quand une vie ou la coque baisse. */
+  function createFeedback(game){
+    let score=game.result().score,vital=vitalOf(game),rising=false;
+    return ()=>{
+      const out=[],s=game.result().score,v=vitalOf(game);
+      if(s>score&&!rising)out.push('gain');
+      if(v!==null&&vital!==null&&v<vital)out.push('perte');
+      rising=s>score;score=s;vital=v;return out;
+    };
+  }
+  const JINGLES={
+    touche:[['rim',60,0,.3]],decompte:[['lead',72,0,.6]],depart:[['lead',84,0,.8]],
+    gain:[['perc',62,0,.7],['lead',79,.05,.6]],perte:[['snare',50,0,.7],['kick',40,0,.8]],
+    reussite:[['lead',72,0,.9],['lead',76,.12,.9],['lead',79,.24,.9],['lead',84,.36,1]],
+    echec:[['lead',67,0,.7],['lead',63,.16,.7],['lead',60,.32,.7]]
+  };
+  // --------------------------------------------------------------------------
   // Shell navigateur.
   const CSS=`
 #arcade79.modal{position:fixed!important;inset:0!important;z-index:9000!important;display:none!important;background:#03080c!important;padding:0!important;margin:0!important;
@@ -243,6 +263,31 @@
     return RH()?.MODULES?.[entry.engine]||GM()?.MODULES?.[entry.engine]||FAM().map(a=>a.MODULES?.[entry.engine]).find(Boolean)||null;
   }
 
+  // ---------------- son de borne : effets et musique de fond pour les moteurs sans bande-son propre
+  let sound=null;
+  const OWN_AUDIO=new Set(['capsule-rest']);
+  const ownSound=()=>!!RH()?.MODULES?.[session.entry.engine]||OWN_AUDIO.has(session.entry.engine);
+  function volume(){const v=settings().volume;return Number.isFinite(v)?Math.max(0,Math.min(1,v)):.55;}
+  function sfx(kind){
+    if(!audioCtx||audioCtx.state!=='running'||!RH()?.createSynth)return;
+    if(!sound){const gain=audioCtx.createGain();gain.connect(audioCtx.destination);sound={gain,play:RH().createSynth(audioCtx,gain),count:{},music:null};}
+    sound.gain.gain.value=volume()*.8;const t=audioCtx.currentTime+.005;
+    for(const [inst,pitch,at,vel] of JINGLES[kind])sound.play({inst,pitch,vel,durSec:.14},t+at);
+    sound.count[kind]=(sound.count[kind]||0)+1;
+  }
+  function stopMusic(){if(sound?.music){sound.music.player.stop();sound.music=null;}}
+  function startMusic(){
+    stopMusic();if(!sound||audioCtx.state!=='running'||ownSound())return;
+    const songs=RH().SONGS,song=songs[RH().hash(session.entry.id)%songs.length].id,player=RH().createPlayer(audioCtx,song,volume()*.3);
+    player.start(audioCtx.currentTime+.05);sound.music={player,song,until:audioCtx.currentTime+RH().composeSong(song).duration+1};
+  }
+  function listen(dt){
+    if(ownSound())return;
+    session.hear??=createFeedback(session.game);session.hearT=(session.hearT||0)+dt;
+    if(session.hearT>=.1){session.hearT=0;for(const e of session.hear())sfx(e);}
+    if(sound?.music&&audioCtx.currentTime>sound.music.until)startMusic();
+  }
+
   // ---------------- DOM
   function build(){
     if(modal)return;
@@ -253,7 +298,7 @@
     document.body.appendChild(modal);
     marquee=modal.querySelector('.a79-marquee');canvas=modal.querySelector('canvas');g=canvas.getContext('2d');panel=modal.querySelector('.a79-panel');card=modal.querySelector('.a79-card');foot=modal.querySelector('.a79-foot');
     const toVirtual=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
-    canvas.addEventListener('pointerdown',e=>{if(session?.screen==='calibrate'){calibrateTap(e);return;}if(session?.screen!=='play'||session.paused)return;e.preventDefault();canvas.setPointerCapture?.(e.pointerId);session.game?.pointer?.('down',...toVirtual(e));});
+    canvas.addEventListener('pointerdown',e=>{if(session?.screen==='calibrate'){calibrateTap(e);return;}if(session?.screen!=='play'||session.paused)return;e.preventDefault();canvas.setPointerCapture?.(e.pointerId);session.game?.pointer?.('down',...toVirtual(e));if(!ownSound())sfx('touche');});
     canvas.addEventListener('pointermove',e=>{if(session?.screen==='play'&&!session.paused&&e.buttons)session.game?.pointer?.('move',...toVirtual(e));});
     canvas.addEventListener('pointerup',e=>{if(session?.screen==='play'&&!session.paused)session.game?.pointer?.('up',...toVirtual(e));});
     card.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&session){e.preventDefault();audio();act(b.dataset.act,b.dataset.arg);}});
@@ -343,18 +388,18 @@
     const seed=`C16-${session.entry.code}-${(rec.games[session.entry.id]?.plays||0)+1}-${sessionCount}`;
     session.env={difficulty:session.difficulty,seed,training:session.training,options:{...session.options},audio:audio(),
       settings:{reduceMotion:!!s.reduceMotion,highContrast:!!s.highContrast,volume:Number.isFinite(s.volume)?s.volume:.55,speed:rec.settings.speed,offsetMs:rec.settings.offsetMs}};
-    session.game=session.module.create(session.env);session.paused=false;session.started=false;
+    session.game=session.module.create(session.env);session.hear=null;session.paused=false;session.started=false;
     beginCountdown();
   }
-  function stopGame(){if(session?.game){try{session.game.stop?.();}catch{}session.game=null;}}
+  function stopGame(){stopMusic();if(session?.game){try{session.game.stop?.();}catch{}session.game=null;}}
   function beginCountdown(){session.screen='countdown';session.countdown={t:3};render();}
   function pauseGame(){
     if(!session||session.screen!=='play'&&session.screen!=='countdown')return;
-    if(session.screen==='play')session.game?.pause?.();
+    stopMusic();if(session.screen==='play')session.game?.pause?.();
     session.screen='pause';session.paused=true;session.countdown=null;render();
   }
   function finishGame(){
-    const game=session.game,res=game.result();game.stop?.();
+    const game=session.game,res=game.result();game.stop?.();stopMusic();sfx(res.completed===true?'reussite':'echec');
     let newRecord=false,firstClear=false;
     if(!session.training){const c=commitResult(soma().state.flags?.[RECORD_KEY],session.entry.id,session.difficulty,res);writeRecords(c.records);newRecord=c.newRecord;firstClear=c.firstClear;}
     const out={id:session.entry.id,code:session.entry.code,difficulty:session.difficulty,score:res.score,rank:res.rank,completed:!session.training&&res.completed===true,
@@ -389,12 +434,13 @@
     const dt=Math.min(.05,Math.max(0,(t-last)/1000||0));last=t;
     if(!guard())return;
     pollGamepad();
-    if(session.screen==='countdown'&&session.countdown){session.countdown.t-=dt;if(session.countdown.t<=0){session.countdown=null;session.screen='play';session.paused=false;render();
-      if(!session.started){session.started=true;session.game?.start?.();}else session.game?.resume?.();}}
+    if(session.screen==='countdown'&&session.countdown){const n=Math.ceil(session.countdown.t);if(session.countdown.beep!==n&&n>0){session.countdown.beep=n;sfx('decompte');}
+      session.countdown.t-=dt;if(session.countdown.t<=0){session.countdown=null;session.screen='play';session.paused=false;render();
+      if(!session.started){session.started=true;session.game?.start?.();}else session.game?.resume?.();sfx('depart');startMusic();}}
     else if(session.screen==='play'&&session.game){
       // Mode démo (attract) : le pilote automatique du module n'utilise que key()/pointer(), comme un joueur.
       if(session.demo&&session.module.bot){try{session.module.bot(session.game,dt);}catch(err){session.demo=false;console.warn('Démo arcade interrompue',err);}}
-      session.game.update(dt);if(session.game.finished)finishGame();}
+      session.game.update(dt);if(session.game.finished)finishGame();else listen(dt);}
     else if(session.screen==='calibrate'&&performance.now()/1000>session.calib.beats.at(-1)+.6)finishCalibration();
     draw(t/1000);
     raf=requestAnimationFrame(frame);
@@ -434,7 +480,7 @@
     if(!session)return;
     const scr=session.screen;
     if(down&&(code==='Escape'||code==='KeyP'||(code==='Backspace'&&scr==='play'))){if(ev?.repeat)return;escapeAction();return;}
-    if(scr==='play'){session.game?.key?.(code,down,ev);return;}
+    if(scr==='play'){session.game?.key?.(code,down,ev);if(down&&!ev?.repeat&&!ownSound())sfx('touche');return;}
     if(scr==='countdown')return;
     if(scr==='calibrate'){if(down&&!ev?.repeat&&['Space','Enter','KeyF','KeyK','KeyD','KeyL'].includes(code))calibrateTap(ev);return;}
     if(!down)return;
@@ -499,7 +545,7 @@
   let opening=false;
   function finalize(reason){
     if(!session)return null;
-    const sess=session;session=null;stopGameOf(sess);
+    const sess=session;session=null;stopMusic();stopGameOf(sess);
     if(raf){cancelAnimationFrame(raf);raf=0;}
     try{audioCtx?.state==='running'&&audioCtx.suspend?.();}catch{}
     modal?.classList.remove('open');
@@ -552,6 +598,7 @@
     if(!session)return {open:false,last:lastClosed};
     return {open:true,id:session.entry.id,screen:session.screen,difficulty:session.difficulty,options:{...session.options},training:session.training,
       paused:!!session.paused,countdown:session.countdown?.t??null,game:session.game?.inspect?.()||null,lastResult:session.lastResult,
+      sound:sound?{ctx:audioCtx.state,music:sound.music?.song||null,count:{...sound.count}}:null,
       focus:document.activeElement?.dataset?.act||null,buttons:buttons().map(b=>b.dataset.act+(b.dataset.arg?':'+b.dataset.arg:''))};
   }
   function chartNotes(){return session?.game?.notesForBot?.()||null;}
@@ -560,7 +607,7 @@
   const API={version:'0.79.0',ready:false,RECORD_KEY,DIFFICULTIES,CATALOG,DEDUP,PLAYABLE,
     catalog:()=>CATALOG.slice(),get:id=>BY_ID[id]||null,open,close,isOpen:()=>!!session,
     records:()=>deepFreeze(records()),inspect,chartNotes,
-    normalizeRecords,commitResult,refusal,emptyRecords,
+    normalizeRecords,commitResult,refusal,emptyRecords,createFeedback,
     snapshot:()=>({owner:'soma-v79-arcade',persistence:"state.flags['arcade79.records']",newPersistenceDomain:false,localStorage:false,
       catalog:CATALOG.length,playable:PLAYABLE.slice(),open:!!session,pauseOwner:'openModal/closeModals natifs (paused)'})};
 

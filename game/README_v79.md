@@ -136,6 +136,8 @@ ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
     - Sport (`arcade-sport`) : football 5 contre 5, baby-foot, batting, bowling 10 frames, fléchettes 301, flipper, skiffs, mini-circuit.
     - Simulation (`arcade-sim`) : tram, ferry, Savon Factory, Santons Synthétiques, Marché du Soleil.
     - Loisirs (`arcade-leisure`) : Purikura sans caméra, Dôme VR, Studio Mecha, Retro Repair, Manga Lounge (récit original), Capsule Rest.
+  - Accès sur place (lot 14) : point « Bornes » devant chaque lieu du Passage Hikari. Une salle de plus de 12 bornes les classe en rayons (Circuit 16 : 41 bornes en 6 rayons). À une table de café, l'activité propose toutes les bornes de la salle. Avant ce lot, 31 bornes du Circuit 16 n'étaient pas proposées à sa borne d'accès.
+  - Son (lot 14) : les moteurs hors rythme ont des effets (touche, gain, vie perdue, décompte, fin) et une musique de fond, une des 4 musiques originales du jeu de rythme. La borne écoute l'état public du jeu, sans le modifier. Le volume suit le réglage général ; la pause coupe la musique.
   - Mode « Démo : la borne joue seule » : le pilote du module n'agit que par les commandes du joueur ; ni record ni lot.
   - Les tests Node font finir chaque borne par son pilote ; l'équilibrage n'a pas été mesuré avec des joueurs humains.
   - Jetons fictifs gratuits, aucun pari ni paiement. Records : `state.flags['arcade79.records']`.
