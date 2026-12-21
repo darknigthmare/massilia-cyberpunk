@@ -88,7 +88,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
       if(mid.screen==='play')assert(row.changed,e.engine+' state evolves while played');
       if(full.has(e.engine)){
         await waitScreen('results',420000);const res=(await inspect()).lastResult;row.result=res;await shot(e.code+'-'+e.engine+'-results');
-        assert(res.score>=0&&typeof res.rank==='string',JSON.stringify(res));assert.equal(res.training,true);
+        assert(res.score>=0&&typeof res.rank==='string',JSON.stringify(res));assert.equal(res.training,demo,'demo runs are unranked, keyboard runs are ranked');
         await click('quit');
       }else if(mid.screen==='results'){row.result=(await inspect()).lastResult;await click('quit');}
       else{
