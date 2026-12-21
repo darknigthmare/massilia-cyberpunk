@@ -138,6 +138,10 @@
   const NOBODY=Object.freeze(People.normalize({v:1,chars:{P01:{}}}).chars.P01);
   const person=p=>p&&typeof p==='object'?p:NOBODY;
   function tier(b){return b.f>=CONFIG.scenes?'scellee':b.f>=4?'loyaute':b.f>=1?'amitie':'contact';}
+  /* Friendship picture (art wave, lien-<slug>): shown from the loyalty tier on (four friendship scenes), the tier that
+   * means a real bond. It depends on the friendship scenes only, never on the romance route or the adult option. */
+  const BOND_ART_TIERS=Object.freeze(['loyaute','scellee']);
+  function bondArt(ch,b){return ch?.slug&&BOND_ART_TIERS.includes(tier(b))?'lien-'+ch.slug:null;}
   function loyal(b){return b.f>=CONFIG.scenes;}
   // Common gate: the character must be there, met and not afraid.
   function gate(b,p,day){
@@ -299,8 +303,8 @@
   function decorate(id){
     document.getElementById('v79-bonds-card')?.remove();document.getElementById('v79-people-card')?.remove();
     const card=id&&People.card?.(id),host=document.getElementById('dialogueChoices');if(!card||!host)return;
-    const b=charOf(rec(),id),el=document.createElement('div');el.id='v79-bonds-card';
-    el.innerHTML=`<img alt="" src="${ART}${esc(card.img)}.webp"><div><b>${esc(card.name)}</b><br><small>${esc(card.sub||'')}</small><br><small class="rel">${esc(T.tiers[tier(b)])} · ${esc(T.codexScenes(b.f))} · ${esc(card.rel||'')}</small></div>`;
+    const b=charOf(rec(),id),el=document.createElement('div');el.id='v79-bonds-card';const lien=bondArt(CHAR[id],b);
+    el.innerHTML=`<img alt="" src="${ART}${esc(card.img)}.webp">${lien?`<img class="lien" alt="" src="${ART}${esc(lien)}.webp">`:''}<div><b>${esc(card.name)}</b><br><small>${esc(card.sub||'')}</small><br><small class="rel">${esc(T.tiers[tier(b)])} · ${esc(T.codexScenes(b.f))} · ${esc(card.rel||'')}</small></div>`;
     for(const img of el.querySelectorAll('img'))img.onerror=()=>img.remove();
     host.before(el);
   }
@@ -538,7 +542,8 @@
       const next=b.gone?'':b.f>=CONFIG.scenes?T.need.done:f.ok?`« ${SCENES[ch.id].f[f.index].t} »`:f.reason;
       const rom=romanceVisible(b,ad)&&(b.rom||x.step)?`<br><small>${esc(T.codexRomance)} : ${esc(b.rom?T.romStatus[b.rom]:x.ok?T.romAvailable:x.reason||'—')}${b.rom==='open'?` (${b.r}/4)`:''}</small>`:'';
       const gone=b.gone?`<br><small class="gone"><b>${esc(T.codexGone(b.goneDay,T.goneReason[b.gone]))}</b> ${esc(SCENES[ch.id].adieu)}</small>`:'';
-      return `<li${b.gone?' class="gone"':''}><img alt="" src="${ART}${esc(ch.portrait)}.webp"><div><b>${esc(ch.id)} · ${esc(ch.name)}</b> — ${esc(T.tiers[tier(b)])} · ${esc(T.codexScenes(b.f))}${b.threats&&!b.gone?' · '+esc(T.codexThreats(b.threats)):''}
+      const lien=bondArt(ch,b);
+      return `<li${b.gone?' class="gone"':''}><img alt="" src="${ART}${esc(ch.portrait)}.webp" onerror="this.remove()">${lien?`<img class="lien" alt="" src="${ART}${esc(lien)}.webp" onerror="this.remove()">`:''}<div><b>${esc(ch.id)} · ${esc(ch.name)}</b> — ${esc(T.tiers[tier(b)])} · ${esc(T.codexScenes(b.f))}${b.threats&&!b.gone?' · '+esc(T.codexThreats(b.threats)):''}
 ${b.gone?'':`<br><small>${esc(T.codexNext)} : ${esc(next)}</small>`}${rom}${gone}</div></li>`;};
     const id=r.companion,bonus=id&&bonusFor(id,loyal(charOf(r,id)));
     const roles=People.COMPANION_IDS.map(c=>{const b=bonusFor(c,false);return `<li><b>${esc(CHAR[c].name)}</b> (${esc(b.role)}) : ${esc(b.text)}</li>`;}).join('');
@@ -555,13 +560,13 @@ ${b.gone?'':`<br><small>${esc(T.codexNext)} : ${esc(next)}</small>`}${rom}${gone
     if(document.getElementById('dialogueTitle')?.offsetParent===null)document.getElementById('v79-bonds-card')?.remove();
   }
   const CSS=`#v79-bonds-card{display:flex;gap:12px;align-items:center;margin:6px 0 10px;padding:8px;border-left:3px solid #ff5fa2;background:#160a12cc}
-#v79-bonds-card img{width:84px;height:84px;object-fit:cover;border:1px solid #ff5fa2}#v79-bonds-card .rel{color:#ffb3d1}
+#v79-bonds-card img{width:84px;height:84px;object-fit:cover;border:1px solid #ff5fa2}#v79-bonds-card img.lien{width:126px}#v79-bonds-card .rel{color:#ffb3d1}
 #options .v79-bonds-adult{grid-column:1/-1;border:1px solid #6a2f4f;padding:10px 14px;margin:10px 0 0}
 #options .v79-bonds-adult legend{color:#ff5fa2;letter-spacing:.08em}
 #options .v79-bonds-adult label{display:inline-flex;gap:8px;align-items:center}
 #options .v79-bonds-adult p{margin:6px 0 0;color:#a9bfc3;font-size:12px}
 #v79-codex .bd-list{list-style:none;padding-left:0}#v79-codex .bd-list li{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
-#v79-codex .bd-list img{width:56px;height:56px;object-fit:cover;flex:none}#v79-codex .bd-list li.gone img{filter:grayscale(1);opacity:.55}
+#v79-codex .bd-list img{width:56px;height:56px;object-fit:cover;flex:none}#v79-codex .bd-list img.lien{width:84px}#v79-codex .bd-list li.gone img{filter:grayscale(1);opacity:.55}
 #v79-codex .bd-list .gone{color:#e7ba74}`;
   function setup(){
     if(!soma()?.state||!document.body){setTimeout(setup,150);return;}
@@ -571,7 +576,7 @@ ${b.gone?'':`<br><small>${esc(T.codexNext)} : ${esc(next)}</small>`}${rom}${gone
     const frame=()=>{const now=performance.now(),dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;try{move(dt);}catch(e){err(e);}root.requestAnimationFrame(frame);};
     root.requestAnimationFrame(frame);
   }
-  const API={version:VERSION,FLAG,CONFIG,T,ROMANCE_STEPS,SCENES,
+  const API={version:VERSION,FLAG,CONFIG,T,ROMANCE_STEPS,SCENES,BOND_ART_TIERS,bondArt,
     fresh,normalize,tier,loyal,friendNext,playFriend,romanceVisible,romanceNext,answerRomance,advanceRomance,withdraw,nightParagraphs,
     canFollow,setCompanion,dismiss,bonusFor,applyStats,isThreat,observe,sceneStats,wordCount,canonSection,
     record:()=>rec(),adult,setAdult,friendScene,romanceScene,endRomance,recall,dismissCompanion:()=>dismissNow(false),setStay,talk:companionTalk,choices:id=>homeChoices(id).map(c=>c.label),

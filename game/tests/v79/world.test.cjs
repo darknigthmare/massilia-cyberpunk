@@ -187,3 +187,10 @@ test('strings table and canon section',()=>{
   const c=W.canonSection();assert.equal(c.id,'monde-vivant');assert(c.entries.every(e=>['jeu','proposition'].includes(e.status)&&e.title&&e.text));
   assert(c.entries.some(e=>e.status==='proposition'&&/168 cellules/.test(e.text)));
 });
+
+test('squad illustrations: escouade-<id> and the leader portrait',()=>{
+  assert.deepEqual(W.SQUADS.map(q=>q.art),W.SQUADS.map(q=>'escouade-'+q.id));
+  assert.deepEqual(W.SQUADS.map(q=>q.portrait),['portrait-ines-barral','portrait-octave-lemaire','portrait-noor-ait-salem','portrait-basile-ferrero','portrait-maia-gontard','portrait-lucien-varese']);
+  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'-');
+  for(const q of W.SQUADS)assert(norm(q.chief).endsWith(q.portrait.slice('portrait-'.length)),q.chief+' / '+q.portrait);
+});

@@ -187,7 +187,8 @@
     'secours':'hold','assistance':'hold','réparation':'hold','diagnostic':'hold','observation':'hold','négociation':'hold','désescalade':'hold',
     'contrôle':'hold','appel sécurité':'hold','alerte':'hold','intervention':'hold','combat':'hold'});
   const GROUP_LABEL=Object.freeze({flee:'s’éloigne en courant (panique native)',shelter:'rejoint l’entrée de bâtiment la plus proche et s’y abrite',hold:'reste sur place, sans hostilité'});
-  const R_=(id,role,sector,service,reaction,link,line)=>({id,role,sector,service,reaction,group:REACTION_GROUP[reaction],link,line});
+  // portrait: interpreted picture of the role (art wave), keyed by the role number.
+  const R_=(id,role,sector,service,reaction,link,line)=>({id,role,sector,service,reaction,group:REACTION_GROUP[reaction],link,line,portrait:'pnj-'+id});
   const ROLES=Object.freeze([
     R_('01','Docker','Vieux-Port','fret','abri','P01','Les caisses déclarées passent. Les autres attendent la nuit.'),
     R_('02','Pêcheur','Vieux-Port','ressources','fuite','P08','La passe est souillée, on pêche plus loin.'),
@@ -597,6 +598,7 @@
     const role=ROLE[n.people79Role];if(!role)return false;const r=rec();
     if(!r.roles.includes(role.id)){r.roles.push(role.id);write(r);}
     const link=role.link&&CHAR[role.link],sec=SECTORS[role.sector];
+    R.card={name:role.role,img:role.portrait,sub:`PNJ ${role.id} · ${role.sector}`,rel:''};
     show(role.role,[`« ${role.line} »`,`${role.role} · ${role.sector}${sec.exact?'':' (approché)'} · ${role.service}.`,`Réaction dominante : ${role.reaction} — ${GROUP_LABEL[role.group]}.`,
       link?`Pour ce service, voyez ${link.name} (${link.where}).`:'Aucun service branché pour ce rôle : fiche du Codex (PNJ).'],
       [...(link&&link.cell!==cell()?[choice(`Demander le chemin vers ${link.name}`,()=>{say(route(link.cell,link.name)?`Itinéraire : ${link.name} (${link.where})`:'Itinéraire impossible.',4);},'itinéraire')]:[]),{label:'Fermer'}],
@@ -718,7 +720,7 @@
     const r=rec();
     return `<h3>PNJ · 36 rôles (catalogues)</h3><p>Les rôles sont portés par des passants anonymes de la foule native, dans la cellule réelle de leur lieu principal (même approximation que les personnages). Leur réaction dominante est traduite en comportement natif quand un coup de feu ou une menace survient : <b>fuite</b> (panique native), <b>abri</b> (entrée de bâtiment réelle la plus proche) ou <b>sur place</b>. Aucun rôle civil ne devient hostile. Identité individuelle, voix, emploi du temps et inventaire ne sont pas construits.</p>
 <table class="pp-table"><tr><th>ID</th><th>Rôle</th><th>Lieu → cellule</th><th>Service</th><th>Réaction → comportement</th><th>Service branché</th></tr>${ROLES.map(x=>{const s=SECTORS[x.sector],l=x.link&&CHAR[x.link];
-      return `<tr><td>${x.id}</td><td>${esc(x.role)}${r.roles.includes(x.id)?' ✓':''}</td><td>${esc(x.sector)} → ${esc(s.cell)}${s.exact?'':' (approché)'}</td><td>${esc(x.service)}</td><td>${esc(x.reaction)} → ${esc(GROUP_LABEL[x.group])}</td><td>${l?esc(l.name+' · '+l.service.label):'fiche seulement'}</td></tr>`;}).join('')}</table>`;
+      return `<tr><td>${x.id}</td><td><img alt="" src="${ART}${x.portrait}.webp" onerror="this.remove()">${esc(x.role)}${r.roles.includes(x.id)?' ✓':''}</td><td>${esc(x.sector)} → ${esc(s.cell)}${s.exact?'':' (approché)'}</td><td>${esc(x.service)}</td><td>${esc(x.reaction)} → ${esc(GROUP_LABEL[x.group])}</td><td>${l?esc(l.name+' · '+l.service.label):'fiche seulement'}</td></tr>`;}).join('')}</table>`;
   }
   function registerAll(){
     const Cx=root.__SOMA_CODEX79__,BI=root.__SOMA_BIBLE79__,I=R.installed;
@@ -761,7 +763,7 @@
 #v79-people-card img{width:84px;height:84px;object-fit:cover;border:1px solid #ffc17b}#v79-people-card .rel{color:#ffc17b}
 #v79-codex .pp-list{list-style:none;padding-left:0}#v79-codex .pp-list li{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
 #v79-codex .pp-list img{width:64px;height:64px;object-fit:cover;flex:none}
-#v79-codex .pp-table{border-collapse:collapse;font-size:12px}#v79-codex .pp-table td,#v79-codex .pp-table th{border:1px solid #2a4a52;padding:2px 6px}`;
+#v79-codex .pp-table{border-collapse:collapse;font-size:12px}#v79-codex .pp-table img{width:36px;height:36px;object-fit:cover;vertical-align:middle;margin-right:6px}#v79-codex .pp-table td,#v79-codex .pp-table th{border:1px solid #2a4a52;padding:2px 6px}`;
   function setup(){
     if(!soma()?.state||!document.body){setTimeout(setup,150);return;}
     const style=document.createElement('style');style.id='soma-v79-people-style';style.textContent=CSS;document.head.appendChild(style);

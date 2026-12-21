@@ -183,3 +183,13 @@ test('canon section and string table',()=>{
   for(const c of P.CHARS)assert(!src.includes(S[c.id].f[0].p[0].slice(0,40)));
   assert.equal(typeof B.T.friendChoice(1,'x'),'string');
 });
+
+test('friendship picture: from the loyalty tier on, never tied to romance or the adult option',()=>{
+  const ch=P.CHARS[0],base={f:0,fDay:null,rom:null,r:0,rDay:null,threats:0,warned:false,gone:null,goneDay:null,gift:false};
+  assert.deepEqual([...B.BOND_ART_TIERS],['loyaute','scellee']);
+  assert.deepEqual([0,1,3,4,5].map(f=>B.bondArt(ch,{...base,f})),[null,null,null,'lien-'+ch.slug,'lien-'+ch.slug]);
+  assert.equal(B.bondArt(ch,{...base,f:1,rom:'together',r:4}),null,'a romance does not unlock it');
+  assert.equal(B.bondArt(ch,{...base,f:4,rom:'closed'}),'lien-'+ch.slug,'a closed romance does not hide it');
+  const src=fs.readFileSync(path.join(__dirname,'../../src/v79/bonds-runtime.js'),'utf8');
+  assert.doesNotMatch(src.match(/function bondArt[^\n]*/)[0],/adult|rom/);
+});

@@ -12,6 +12,10 @@
   const VERSION='0.79.0';
   const SETTING='showRealPlaces';
   const MAX_TEXTURES=6,TEX_W=1024,TEX_H=512,DISCOVERY_RADIUS=45,HUD_RADIUS=140,WINDOW_CAP=14000;
+  // Facade textures (art/illustrations/texture-facade-<style>.webp, repeatable): one GL texture per style, at most
+  // MAX_TEXTURES, scaled to FACADE_SIDE, tiled every FACADE_TILE metres on the wall bodies.
+  const FACADE_SIDE=512,FACADE_TILE=12;
+  const facadeId=style=>'texture-facade-'+style;
   // Faction accents, contacts and art follow the v79 Codex (district -> faction).
   const FACTIONS=({
     station:{faction:'Cellule NULL',accent:'#59d9d2',contact:'Mireille Cassar',role:'coordination tactique NULL',portrait:'portrait-mireille-cassar',poster:'affiche-cellule-null'},
@@ -33,34 +37,34 @@
   /* Canon places (conceptual zones keep their own titles and stories in the cyberspace).
    * target: OSM id of the real building recovered; cell: real cell carrying sign and E point. */
   const LANDMARKS=([
-    {id:'station-zero',art:'pub-cles-null',name:'Station Zéro',district:'station',zone:'station-exterior',style:'hall',
+    {id:'station-zero',art:'lieu-station-zero',name:'Station Zéro',district:'station',zone:'station-exterior',style:'hall',
      target:'osm/way/67708158',realName:'Gare de Marseille-Saint-Charles',cell:'V52-MC-14',
      lore:'Les quais réquisitionnés de Saint-Charles sont devenus le refuge de ceux qui ont effacé leur bail. Ici, la Cellule NULL accueille, répare, et rend aux corps un nom qui n’appartient à aucun contrat. Les trains ne partent plus ; les gens, si.'},
-    {id:'siege-soma',art:'pub-bail-somatique',name:'Siège de SÔMA Concessions',district:'couronne',zone:'couronne-exterior',style:'tower',
+    {id:'siege-soma',art:'lieu-siege-soma',name:'Siège de SÔMA Concessions',district:'couronne',zone:'couronne-exterior',style:'tower',
      target:'osm/way/613859001',realName:'Tour La Marseillaise',cell:'V52-MC-W03-N06',
      lore:'La plus haute tour de la Couronne Phocéenne. Trente-deux étages de baux somatiques : chaque fenêtre éclairée gère un corps loué, chaque étage vide attend une reprise. La direction n’y reçoit personne ; elle y signe.'},
-    {id:'cadastre-corps',art:'pub-cadastre-des-corps',name:'Cadastre des corps',district:'couronne',zone:'couronne-low',style:'vault',
+    {id:'cadastre-corps',art:'lieu-cadastre-corps',name:'Cadastre des corps',district:'couronne',zone:'couronne-low',style:'vault',
      target:'osm/way/68941860',realName:'Archives et bibliothèque départementales Gaston Defferre',cell:'V52-MC-W03-N06',
      lore:'Le registre où chaque corps sous bail est inscrit comme une parcelle : surface, durée, rendement. C’est ici qu’Éva Giraud a retrouvé les relevés des rues réelles dont SÔMA se sert pour faire tourner Néo-Massilia.'},
-    {id:'chambre-recours',art:'pub-bail-eveil',name:'Chambre Civique des Recours',district:'couronne',zone:'couronne-annex',style:'civic',
+    {id:'chambre-recours',art:'lieu-chambre-recours',name:'Chambre Civique des Recours',district:'couronne',zone:'couronne-annex',style:'civic',
      target:'osm/way/69136185',realName:'Palais de justice',cell:'V52-MC-W01-S03',
      lore:'Audiences publiques, médiation et contestation des licences. Le dernier endroit où un bail peut être lu à voix haute devant témoins — et le seul que SÔMA ne peut pas acheter sans que cela se voie.'},
-    {id:'noyau-venus',art:'pub-noyau-venus',name:'Noyau VÉNUS',district:'couronne',zone:'couronne-social',style:'vault',
+    {id:'noyau-venus',art:'lieu-noyau-venus',name:'Noyau VÉNUS',district:'couronne',zone:'couronne-social',style:'vault',
      target:'osm/way/68940404',realName:'Digital Realty MRS1',cell:'V52-MC-W01-N06',
      lore:'Des salles froides sans fenêtres où tourne VÉNUS, l’administration qui tient la simulation. Personne n’y travaille ; tout le monde en dépend. Le bourdonnement des serveurs couvre celui de la ville qu’ils rêvent.'},
-    {id:'docks-velours',art:'pub-club-entrepot',name:'Docks de Velours',district:'velours',zone:'velours-exterior',style:'warehouse',
+    {id:'docks-velours',art:'lieu-docks-velours',name:'Docks de Velours',district:'velours',zone:'velours-exterior',style:'warehouse',
      target:'osm/relation/1069945',realName:'Les Docks Village',cell:'V52-MC-W03-N04',
      lore:'Les entrepôts de la Joliette reconvertis en théâtres et ateliers. Le Réseau Velours y défend les droits somatiques des artistes adultes : ici, un consentement se vérifie, se retire, et ne se loue pas.'},
-    {id:'refuge-noms',art:'pub-cantine-zero',name:'Refuge des Noms',district:'station',zone:'station-interiorB',style:'warehouse',
+    {id:'refuge-noms',art:'lieu-refuge-noms',name:'Refuge des Noms',district:'station',zone:'station-interiorB',style:'warehouse',
      target:'osm/way/68949586',realName:'Friche de la Belle de Mai',cell:'V52-MC-E04-N05',
      lore:'Le repaire de la Cellule NULL derrière les voies. Des familles sans bail y dorment sous des noms d’emprunt ; les archives des personnes effacées y sont recopiées à la main, loin de tout réseau.'},
-    {id:'clinique-craies',art:'pub-protheses-reemploi',name:'Clinique des Craies',district:'forge',zone:'forge-interiorB',style:'warehouse',
+    {id:'clinique-craies',art:'lieu-clinique-craies',name:'Clinique des Craies',district:'forge',zone:'forge-interiorB',style:'warehouse',
      target:'osm/relation/1083608',realName:'Rotonde Pautrier',cell:'V52-MC-E06-N05',
      lore:'Dans l’ancienne rotonde ferroviaire, les Chirurgiens de Craie reconstruisent les prothèses que SÔMA a reprises. Chirurgie hors licence, pièces de réemploi, et une règle : personne ne repart avec une dette.'},
-    {id:'criee-lacydon',art:'pub-marche-lacydon',name:'Halle de la Criée Haute',district:'port',zone:'port-annex',style:'civic',
+    {id:'criee-lacydon',art:'lieu-criee-lacydon',name:'Halle de la Criée Haute',district:'port',zone:'port-annex',style:'civic',
      target:'osm/way/70058140',realName:'La Criée',cell:'V52-MC-W03-S03',
      lore:'Le marché du Lacydon sous l’ancienne halle aux poissons : enchères, chambres froides et coopérative des petits bateaux. Phocée Libre y fixe le prix de ce que la mer donne encore, avant que les concessions ne le fassent.'},
-    {id:'clinique-belvedere',art:'pub-clinique-corniche',name:'Clinique Belvédère',district:'corniche',zone:'corniche-interiorA',style:'clinic',
+    {id:'clinique-belvedere',art:'lieu-clinique-belvedere',name:'Clinique Belvédère',district:'corniche',zone:'corniche-interiorA',style:'clinic',
      target:'osm/relation/2725425',realName:'Hôpital Européen',cell:'V52-MC-W02-N05',
      lore:'La clinique du Directoire Euromed. Les soins y sont excellents et certifiés, pour ceux dont le dossier mérite d’être soigné. À l’accueil, on vérifie la solvabilité avant le pouls.'}
   ]);
@@ -140,14 +144,16 @@
   /* The fictional volume of one fragment: same footprint walls (4 cm outside, ends overlapped
    * to close corners), from the lowest ground under the walls to the source height, roof on
    * the same triangles. Facade details are coplanar strips a few cm further out. */
+  /* The wall bodies come first in the returned array (`bodyFloats` floats): they are the faces that receive the
+   * facade texture of the style; details and roof follow and keep their vertex colours. */
   function overlayGeometry(frag,lm){
-    const st=STYLES[lm.style]||STYLES.civic,acc=hex(FACTIONS[lm.district]?.accent||'#59d9d2'),w=writer();
-    const yb=frag.bottom,yt=frag.top;if(!(yt>yb+1))return new Float32Array(0);
+    const st=STYLES[lm.style]||STYLES.civic,acc=hex(FACTIONS[lm.district]?.accent||'#59d9d2'),w=writer(),body=writer();
+    const yb=frag.bottom,yt=frag.top;if(!(yt>yb+1))return Object.assign(new Float32Array(0),{bodyFloats:0});
     const glow=mul(acc,1.65),dim=mul(acc,.55),warm=[1.3,.84,.4],dark=[.06,.09,.11];
     const wallCol=st.wall.map((c,i)=>c*.82+acc[i]*.1);let windows=0;
     for(const wall of wallsOf(frag.mesh)){
       const L=wall.len,e=.06;
-      strip(w,wall,-e,L+e,yb,yt,.04,wallCol);
+      strip(body,wall,-e,L+e,yb,yt,.04,wallCol);
       if(L<1.2)continue;
       const plinthTop=Math.min(yt-.6,frag.base+st.plinth);
       if(plinthTop>yb+.3)strip(w,wall,0,L,yb,plinthTop,.07,st.trim);
@@ -169,7 +175,14 @@
     }
     const up=[0,1,0];
     for(const t of frag.mesh.triangles||[]){if(t.length<3)continue;w.tri([t[0][0],yt+.03,t[0][1]],[t[1][0],yt+.03,t[1][1]],[t[2][0],yt+.03,t[2][1]],up,st.roof);}
-    return new Float32Array(w.v);
+    const out=new Float32Array(body.v.length+w.v.length);out.set(body.v,0);out.set(w.v,body.v.length);
+    return Object.assign(out,{bodyFloats:body.v.length});
+  }
+  /* Draw ranges (in vertices) of one overlayGeometry part placed at `first`: the wall bodies carry the style (textured),
+   * the rest is drawn with its vertex colours only. Empty ranges are dropped. */
+  function drawRanges(first,count,body,style){
+    const b=Math.max(0,Math.min(count,body|0));
+    return [{first,count:b,style},{first:first+b,count:count-b,style:null}].filter(r=>r.count>0);
   }
   /* Sign wall: the longest wall whose outside is free (probe() true = walkable, outside other
    * buildings). Returns {wall, stand:[x,z]} with the E point 1.6–4 m in front of the wall. */
@@ -226,7 +239,7 @@
   }
 
   // ---------------------------------------------------------------- browser side
-  const S={installed:false,errors:[],zones:new Map(),gl:{},textures:new Map(),images:new Map(),failed:new Set(),
+  const S={installed:false,errors:[],zones:new Map(),gl:{},textures:new Map(),facades:new Map(),images:new Map(),failed:new Set(),drawnTextured:0,
     discovered:new Set(),real:false,drawnVolumes:0,drawnHolograms:0,maskedRanges:0,lastMode:null,refreshes:0,busy:false};
   const GLOBALS={renderer:()=>typeof renderer!=='undefined'?renderer:undefined,M4:()=>typeof M4!=='undefined'?M4:undefined,
     currentFovRadians:()=>typeof currentFovRadians!=='undefined'?currentFovRadians:undefined,
@@ -320,16 +333,17 @@
     let d=S.zones.get(z);const info=z.__lm79;
     if(d&&d.info===info&&d.static===z.static)return d;
     if(d)freeZone(z);
-    d={info,static:z.static,buffer:null,count:0,signs:[],landmarks:new Set()};S.zones.set(z,d);
+    d={info,static:z.static,buffer:null,count:0,signs:[],landmarks:new Set(),ranges:[]};S.zones.set(z,d);
     if(!info?.frags.length)return d;
     const parts=[];
     for(const lm of LANDMARKS){
       const all=info.frags.filter(f=>f.landmark===lm.id);if(!all.length)continue;d.landmarks.add(lm.id);if(lm.signOnly)continue;
       // Parts inside the outline raise its volume (their colliders lie inside the outline's).
       const targets=all.filter(f=>f.role==='target'),top=Math.max(...all.map(f=>f.top));
-      for(const f of targets.length?targets:all)parts.push(overlayGeometry({...f,top},lm));
+      for(const f of targets.length?targets:all)parts.push({v:overlayGeometry({...f,top},lm),style:lm.style});
     }
-    const n=parts.reduce((s,p)=>s+p.length,0),all=new Float32Array(n);let at=0;for(const p of parts){all.set(p,at);at+=p.length;}
+    const n=parts.reduce((s,p)=>s+p.v.length,0),all=new Float32Array(n);let at=0;
+    for(const p of parts){all.set(p.v,at);d.ranges.push(...drawRanges(at/9,p.v.length/9,(p.v.bodyFloats||0)/9,p.style));at+=p.v.length;}
     const g=G('renderer')?.gl;
     if(g&&n){ensurePrograms(g);d.buffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,d.buffer);g.bufferData(g.ARRAY_BUFFER,all,g.STATIC_DRAW);d.count=n/9;}
     // Signs, crowns and the E point live in the landmark's designated cell only.
@@ -403,6 +417,30 @@
     t.stale=false;t.logo=p.logo;t.used=performance.now();return t.tex;
   }
 
+  /* Facade texture of a style: the image is decoded once, uploaded once (scaled to FACADE_SIDE, repeat wrap) and kept
+   * while a visible place uses the style. null while loading or after an error (vertex-colour look). */
+  function facadeTexture(g,style){
+    const id=facadeId(style);if(S.failed.has(id))return null;
+    let e=S.facades.get(style);
+    if(!e){
+      if(S.facades.size>=MAX_TEXTURES){const old=[...S.facades.entries()].sort((a,b)=>a[1].used-b[1].used)[0];if(old[1].tex)g.deleteTexture(old[1].tex);S.facades.delete(old[0]);}
+      e={img:new Image(),tex:null,ready:false,used:0};S.facades.set(style,e);e.img.decoding='async';e.img.src=ART+id+'.webp';
+      e.img.decode().then(()=>{e.ready=true;root.__SOMA_PERF65__?.gate?.invalidate?.();})
+        .catch(()=>{S.failed.add(id);if(S.facades.get(style)===e)S.facades.delete(style);});
+    }
+    e.used=performance.now();
+    if(!e.tex&&e.ready){
+      const k=Math.min(1,FACADE_SIDE/Math.max(e.img.naturalWidth,e.img.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(e.img.naturalWidth*k));c.height=Math.max(1,Math.round(e.img.naturalHeight*k));c.getContext('2d').drawImage(e.img,0,0,c.width,c.height);
+      const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);
+      g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);g.generateMipmap(g.TEXTURE_2D);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.REPEAT);
+      e.tex=t;e.img=null;
+    }
+    return e.tex;
+  }
+
   // ---- GL programs
   function ensurePrograms(g){
     if(S.gl.vol)return;
@@ -411,12 +449,13 @@
       attrs.forEach((a,i)=>g.bindAttribLocation(p,i,a));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error('Landmark shader: '+g.getProgramInfoLog(p));return p;};
     // Same lighting, emission and fog rules as the native static shader.
     S.gl.vol=prog(`#version 300 es
-precision highp float;in vec3 aPos;in vec3 aNormal;in vec3 aColor;uniform mat4 vp;uniform vec3 shift;uniform vec3 cam;uniform vec3 light;uniform float fog;out vec3 col;out float vf;out vec3 wp;
+precision highp float;in vec3 aPos;in vec3 aNormal;in vec3 aColor;uniform mat4 vp;uniform vec3 shift;uniform vec3 cam;uniform vec3 light;uniform float fog;out vec3 col;out float vf;out vec3 wp;out vec3 vn;out float vli;
 void main(){vec3 p=aPos+shift;gl_Position=vp*vec4(p,1.);float li=max(0.,dot(normalize(aNormal),normalize(light)))*.56+.46;float e=step(1.25,max(aColor.r,max(aColor.g,aColor.b)));
-col=mix(aColor*li,clamp(aColor,0.,1.),e);float d=distance(cam,p);vf=1.-exp(-fog*fog*d*d);wp=p;}`,`#version 300 es
-precision highp float;in vec3 col;in float vf;in vec3 wp;uniform vec3 fogColor;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec3 c=col*(.94+h(floor(wp.xz*5.)+floor(wp.y*3.))*.09);o=vec4(mix(c,fogColor,clamp(vf,0.,.94)),1.);}`,['aPos','aNormal','aColor']);
-    S.gl.volLoc=Object.fromEntries(['vp','shift','cam','light','fog','fogColor'].map(n=>[n,g.getUniformLocation(S.gl.vol,n)]));
+col=mix(aColor*li,clamp(aColor,0.,1.),e);float d=distance(cam,p);vf=1.-exp(-fog*fog*d*d);wp=p;vn=aNormal;vli=li;}`,`#version 300 es
+precision highp float;in vec3 col;in float vf;in vec3 wp;in vec3 vn;in float vli;uniform vec3 fogColor;uniform sampler2D tex;uniform float texMix;uniform float tile;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 uv=vec2(abs(vn.x)>abs(vn.z)?wp.z:wp.x,-wp.y)/tile;vec3 b=mix(col,texture(tex,uv).rgb*vli*.82+col*.28,texMix);
+vec3 c=b*(.94+h(floor(wp.xz*5.)+floor(wp.y*3.))*.09);o=vec4(mix(c,fogColor,clamp(vf,0.,.94)),1.);}`,['aPos','aNormal','aColor']);
+    S.gl.volLoc=Object.fromEntries(['vp','shift','cam','light','fog','fogColor','tex','texMix','tile'].map(n=>[n,g.getUniformLocation(S.gl.vol,n)]));
     S.gl.holo=prog(`#version 300 es
 precision highp float;in vec3 p;in vec2 uv;uniform mat4 vp;uniform vec3 cam;out vec2 t;out float d;void main(){gl_Position=vp*vec4(p,1.);t=uv;d=distance(cam,p);}`,`#version 300 es
 precision highp float;in vec2 t;in float d;uniform sampler2D tex;uniform float fog;uniform vec3 fogColor;uniform float flicker;out vec4 o;
@@ -431,7 +470,7 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
     return [...A,...B,...C,...A,...C,...D];
   }
   function draw(cam,weather){
-    S.drawnVolumes=0;S.drawnHolograms=0;if(S.real||!weather||S.disabled)return;
+    S.drawnVolumes=0;S.drawnHolograms=0;S.drawnTextured=0;if(S.real||!weather||S.disabled)return;
     const list=visibleZones();if(!list.length)return;
     const r=G('renderer'),g=r?.gl,M4=G('M4'),fov=G('currentFovRadians');if(!g||!M4||!fov)return;ensurePrograms(g);
     const proj=M4.create(),view=M4.create(),vp=M4.create(),eye=[cam.x,cam.y,cam.z],
@@ -439,12 +478,17 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
     M4.perspective(proj,fov(),r.c.width/r.c.height,.05,420);M4.lookAt(view,eye,[cam.x+dx,cam.y+dy,cam.z+dz],[0,1,0]);M4.mul(vp,proj,view);
     let light=[.45,.8,.35];try{const l=g.getUniform(r.p,r.loc.light);if(l&&l.length===3)light=[...l];}catch{}
     g.useProgram(S.gl.vol);const L=S.gl.volLoc;g.uniformMatrix4fv(L.vp,false,vp);g.uniform3fv(L.cam,eye);g.uniform3fv(L.light,light);
-    g.uniform1f(L.fog,weather.fog);g.uniform3fv(L.fogColor,weather.fogColor);g.bindVertexArray(S.gl.vao);
+    g.uniform1f(L.fog,weather.fog);g.uniform3fv(L.fogColor,weather.fogColor);g.uniform1i(L.tex,0);g.uniform1f(L.tile,FACADE_TILE);
+    g.activeTexture(g.TEXTURE0);g.bindVertexArray(S.gl.vao);
     const holo=[];
     for(const {z,shift} of list){
       const d=zoneData(z);if(d.buffer&&d.count){
         g.bindBuffer(g.ARRAY_BUFFER,d.buffer);for(const [i,o] of [[0,0],[1,12],[2,24]]){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,36,o);}
-        g.uniform3f(L.shift,shift[0],0,shift[1]);g.drawArrays(g.TRIANGLES,0,d.count);S.drawnVolumes++;}
+        g.uniform3f(L.shift,shift[0],0,shift[1]);
+        // Wall bodies take the facade texture of their style once it is uploaded; until then (or on error) the vertex colours.
+        for(const r of d.ranges){const t=r.style?facadeTexture(g,r.style):null;g.uniform1f(L.texMix,t?1:0);if(t){g.bindTexture(g.TEXTURE_2D,t);S.drawnTextured++;}
+          g.drawArrays(g.TRIANGLES,r.first,r.count);}
+        S.drawnVolumes++;}
       for(const s of d.signs){
         const lm=BY_ID[s.landmark];
         if(s.sign){const p=s.sign,c=[p.x+shift[0],p.y,p.z+shift[1]];
@@ -479,6 +523,8 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
     const keep=new Set(visibleZones().map(v=>v.z));for(const z of [...S.zones.keys()])if(!keep.has(z))freeZone(z);
     const g=G('renderer')?.gl,ids=new Set();for(const z of keep)for(const s of S.zones.get(z)?.signs||[])ids.add(s.landmark);
     for(const [id,t] of S.textures)if(!ids.has(id)){if(g)g.deleteTexture(t.tex);S.textures.delete(id);}
+    const styles=new Set();for(const z of keep)for(const r of S.zones.get(z)?.ranges||[])if(r.style)styles.add(r.style);
+    for(const [style,e] of S.facades)if(!styles.has(style)){if(g&&e.tex)g.deleteTexture(e.tex);S.facades.delete(style);}
   }
 
   // ---- gameplay: E point, fiche, dive, HUD line, discovery
@@ -530,7 +576,7 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
     const host=document.getElementById('dialogueChoices');if(!host)return;
     card?.remove();card=document.createElement('div');card.id='v79-landmark-card';card.dataset.title=lm.name;
     card.style.cssText=`display:flex;gap:12px;align-items:center;margin:6px 0 10px;padding:8px;border-left:3px solid ${c.f.accent};background:#06121acc`;
-    card.innerHTML=`${lm.art?`<img alt="Publicité in-lore liée au lieu" src="${ART}${lm.art}.webp" style="width:120px;height:80px;object-fit:cover;border:1px solid ${c.f.accent}">`:''}<img alt="${esc(c.f.contact)}" src="${ART}${c.f.portrait}.webp" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid ${c.f.accent}">
+    card.innerHTML=`${lm.art?`<img alt="${/^lieu-/.test(lm.art)?esc(lm.name):'Publicité in-lore liée au lieu'}" src="${ART}${lm.art}.webp" style="width:120px;height:80px;object-fit:cover;border:1px solid ${c.f.accent}">`:''}<img alt="${esc(c.f.contact)}" src="${ART}${c.f.portrait}.webp" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid ${c.f.accent}">
 <div><b>${esc(c.f.contact)}</b><br><small>${esc(c.f.role)} · ${esc(c.f.faction)}</small><br><small style="opacity:.75">Lieu de fiction · illustration interprétée</small></div>`;
     for(const img of card.querySelectorAll('img'))img.onerror=()=>{img.remove();};
     host.before(card);
@@ -619,7 +665,8 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
   function snapshot(){
     return {owner:'soma-v79-landmarks',version:VERSION,newPersistenceDomain:false,settingsKey:'state.settings.'+SETTING,
       installed:S.installed,objectHook:!!S.object,real:S.real,maskedRanges:S.maskedRanges,refreshes:S.refreshes,
-      zones:S.zones.size,textures:[...S.textures.keys()],maxTextures:MAX_TEXTURES,drawnVolumesLastFrame:S.drawnVolumes,
+      zones:S.zones.size,textures:[...S.textures.keys()],maxTextures:MAX_TEXTURES,
+      facadeTextures:[...S.facades].filter(([,e])=>e.tex).map(([style])=>facadeId(style)),facadeLoading:[...S.facades].filter(([,e])=>!e.tex).map(([style])=>facadeId(style)),drawnTexturedLastFrame:S.drawnTextured,drawnVolumesLastFrame:S.drawnVolumes,
       drawnHologramsLastFrame:S.drawnHolograms,discovered:[...S.discovered],failed:[...S.failed],errors:S.errors.slice(),
       colliders:0,note:'Surcouches de fiction : le bâtiment réel garde identité OSM, emprise, altitudes et collision ; seul son rendu est masqué.'};
   }
@@ -630,6 +677,7 @@ o=vec4(mix(c.rgb*1.08,fogColor,f),c.a*scan*flicker*(1.-f*.6));}`,['p','uv']);
   }
 
   const API={version:VERSION,SETTING,LANDMARKS,FACTIONS,STYLES,MAX_TEXTURES,BY_TARGET,
+    FACADE_SIDE,FACADE_TILE,facadeId,drawRanges,
     hash,hex,landmarkFor,showReal,collapseRange,restoreRange,fingerprint,sameFingerprint,inRings,wallsOf,overlayGeometry,
     chooseSignWall,signPanel,crownPanel,operationsFor,operationLine,codexHTML,diveRefusal,
     list,snapshot,setRealPlaces,showFiche,dive,nearest:nearestLandmark,register,

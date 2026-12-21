@@ -361,3 +361,19 @@ test('French stays the source: nothing changes in French',()=>{
   assert.equal(I.translate(G.T.recharge('Mistral R',34),'fr'),'Recharger Mistral R · 34 CR');
   assert.equal(I.translate('SECTEUR · Vieux-Port Vertical','fr'),'SECTEUR · Vieux-Port Vertical');
 });
+
+test('art wave billboards: titles of the new ads and notices of the new counter-ads',()=>{
+  const BB=require(path.join(SRC,'billboards-runtime.js'));
+  const ads=['pub-garage-azur','pub-tram-phoceen','pub-taxi-azur','pub-zinc-lacydon','pub-salle-des-bornes','pub-euromed-recrutement',
+    'pub-neutralisation','pub-sodium-recharge','pub-permanence-recours'];
+  for(const id of ads)assert(BB.PUBS.some(p=>p.image===id),id);
+  // Brand names stay French; « Salle des Bornes du Quai » is translated by i18n-en-places.js (not loaded here).
+  const brands=['Tram Phocéen','Taxi Azur','Le Zinc du Lacydon','Salle des Bornes du Quai'],titles=ads.map(id=>['titre',BB.titleOf(id)]);
+  covered(titles.filter(([,t])=>!brands.some(b=>t.endsWith(b))),'titres');
+  for(const b of brands)assert.equal(en('Publicité — '+b),'Ad — '+b);
+  const notices=Object.keys(BB.COUNTER).map(id=>['contre-pub','CONTRE-PUB · '+BB.titleOf(id)+' détournée · déjà comptée aujourd’hui']);
+  // Ad names kept as brands (i18n-en-core.js) may hold French words.
+  covered(notices.filter(([,t])=>!/Clinique de la Corniche|Cadastre des corps/.test(t)),'contre-pubs');
+  for(const [,s] of notices)assert.match(en(s),/^COUNTER-AD · (Ad|Poster) — .+ hijacked · already counted today$/);
+  assert.equal(en('CONTRE-PUB · Publicité — Euromed recrute détournée · déjà comptée aujourd’hui'),'COUNTER-AD · Ad — Euromed Is Hiring hijacked · already counted today');
+});

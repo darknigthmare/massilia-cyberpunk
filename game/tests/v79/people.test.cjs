@@ -158,3 +158,7 @@ test('additive hooks (bonds79): presence and extra choices are registries, not s
   assert.equal(P.addChoices('x'),false);assert.equal(P.addChoices(()=>[]),true);
   assert.equal(P.card('P99'),null);
 });
+
+test('role portraits pnj-01…pnj-36 are keyed by the role number',()=>{
+  assert.deepEqual(P.ROLES.map(r=>r.portrait),Array.from({length:36},(_,i)=>'pnj-'+String(i+1).padStart(2,'0')));
+});

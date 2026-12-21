@@ -121,3 +121,8 @@ test('paging and string table',()=>{
     else if(typeof v==='object')walk(v);else assert.equal(typeof v,'function');}};
   walk(G.T);assert.match(G.T.fiction,/Fiction/);
 });
+
+test('place illustrations of the dealership and the tram stops',()=>{
+  const G=require('../../src/v79/garage-runtime.js');
+  assert.deepEqual({...G.PLACE_ART},{garage:'lieu-garage-azur',tram:'lieu-arret-tram-phoceen'});
+});

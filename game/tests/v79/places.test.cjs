@@ -194,3 +194,12 @@ test('guide hack step: names the nearest hackable panel, or says the cell has no
   assert.match(P.guideText(r,{ad:null}),/aucun panneau piratable dans cette cellule : il y en a au Passage Hikari \(cellule V52-MC-55\)/);
   assert(require('../../src/v79/hikari-runtime.js').CELLS.includes(P.CONFIG.adHint.cell),'the hint names a cell whose ads have counter-ads');
 });
+
+test('illustrations: interior of each door, staff portraits, act entry points on lieu-<landmark>',()=>{
+  assert.deepEqual(P.INTERIORS.map(P.interiorArt),['interieur-clinique','interieur-bar','interieur-atelier','interieur-appartement','interieur-arcade','interieur-bureau']);
+  assert.deepEqual(Object.keys(P.STAFF_ART).sort(),Object.keys(P.T.staff).sort(),'one portrait per staff member');
+  assert.deepEqual(Object.values(P.STAFF_ART),['portrait-salome-craie','portrait-tonin','portrait-mado-ferrand','portrait-yuki-morel','portrait-greffiere-lenoir']);
+  for(const a of P.ACTS){assert.equal(P.actArt(a),'lieu-'+a.landmark);assert.equal(L.LANDMARKS.find(l=>l.id===a.landmark).art,P.actArt(a));}
+  // A missing picture removes its <img> instead of breaking the dialogue or the Codex.
+  assert.match(SRC,/img\.onerror=\(\)=>img\.remove\(\)/);assert.match(SRC,/interiorArt\(d\)\}\.webp" onerror="this\.remove\(\)"/);
+});

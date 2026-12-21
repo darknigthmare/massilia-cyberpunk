@@ -2601,6 +2601,1099 @@
       "size": "1536x1024",
       "prompt": "Le pacte du Mistral : table de négociation énergétique en plein vent sur le Garlaban.",
       "style": "Illustration de briefing d'opération pour un jeu vidéo, plein cadre, cinématographique, personnes adultes, aucun texte lisible, aucune violence graphique, ton grave et humain. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "pub-garage-azur",
+      "kind": "pub",
+      "faction": "Azur Transit",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de concession automobile « GARAGE-CONCESSION AZUR » d'Azur Transit : berline électrique et scooter rutilants sous des bornes de recharge bleu azur (#5faec0), vendeur souriant, quai du port en arrière-plan. Texte : « GARAGE-CONCESSION AZUR » et « Votre véhicule. Notre batterie. » petit : « recharge 1,2 CR la minute · batterie reprise en cas d'impayé »"
+    },
+    {
+      "id": "pub-tram-phoceen",
+      "kind": "pub",
+      "faction": "Azur Transit",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de transport public « TRAM PHOCÉEN » d'Azur Transit : tramway moderne bleu azur (#5faec0) glissant sur un quai de pierre calcaire, voyageurs détendus, façades marseillaises. Texte : « TRAM PHOCÉEN » et « Toute la ville pour 12 CR. » petit : « arrêts suspendus en cas d'alerte »"
+    },
+    {
+      "id": "pub-taxi-azur",
+      "kind": "pub",
+      "faction": "Azur Transit",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité de taxi « TAXI AZUR » d'Azur Transit : taxi électrique bleu azur (#5faec0) arrêté devant un quai nocturne, chauffeur aimable, client qui monte. Texte : « TAXI AZUR » et « On vous emmène là où vous êtes déjà allé. » petit : « 25 CR + 8 CR par quartier »"
+    },
+    {
+      "id": "pub-zinc-lacydon",
+      "kind": "pub",
+      "faction": "indépendant",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Réclame peinte à la main d'un bar de quartier « LE ZINC DU LACYDON » : comptoir en zinc, carafes de sirop et citronnades, tableau noir couvert de petites annonces, lampes ambrées, ambiance populaire et chaleureuse. Texte : « LE ZINC DU LACYDON » et « Sans alcool. Avec des rumeurs. » petit : « ouvert de 11 h à 2 h »"
+    },
+    {
+      "id": "pub-salle-des-bornes",
+      "kind": "pub",
+      "faction": "indépendant",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Affiche joyeuse de la salle d'arcade « SALLE DES BORNES DU QUAI » : rangée de bornes d'arcade originales aux écrans colorés, joueurs adultes de dos, néons magenta et cyan, style rétro années 80 marseillais, vêtements sans aucune inscription ni marque. Texte : « SALLE DES BORNES DU QUAI » et « Jouez sans miser. » petit : « de 10 h à minuit · aucune mise, aucun gain »"
+    },
+    {
+      "id": "pub-euromed-recrutement",
+      "kind": "pub",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Affiche de recrutement d'« EUROMED DÉFENSE », division de sécurité du Directoire Euromed : agente en armure légère beige et ambre (#e7ba74) au garde-à-vous sur une terrasse de la Corniche, villas blanches et mer au crépuscule, regard héroïque, aucune arme pointée. Texte : « EUROMED DÉFENSE RECRUTE » et « Protégez ceux qui comptent. » petit : « logement Corniche après 10 ans de service »"
+    },
+    {
+      "id": "pub-neutralisation",
+      "kind": "pub",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité produit élégante d'« EUROMED DÉFENSE » pour sa gamme non létale « PACIFICATEUR » : bâton à impulsion et boîtier de neutralisation futuristes posés sur un socle blanc comme des bijoux, lumière ambrée (#e7ba74), mer calme derrière une baie vitrée, aucune personne visée, aucune violence. Texte : « NEUTRALISER, C'EST PROTÉGER » et « Gamme Pacificateur · Euromed Défense »"
+    },
+    {
+      "id": "pub-sodium-recharge",
+      "kind": "pub",
+      "faction": "Sodium Énergie",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Publicité énergétique de « SODIUM ÉNERGIE » : cellule d'énergie jaune lumineuse (#ffd36b) brandie comme un soleil au-dessus des toits de la Couronne, câbles qui irriguent la ville, famille souriante dans un appartement éclairé. Texte : « SODIUM ÉNERGIE » et « Rechargez-vous. Nous facturons le reste. » petit : « forfait quartier · coupure sans préavis »"
+    },
+    {
+      "id": "pub-permanence-recours",
+      "kind": "pub",
+      "faction": "Chambre Civique",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Visuel publicitaire in-lore plein cadre, vue de face : l'image EST l'affiche elle-même, bord à bord, sans cadre, sans panneau, sans mur ni rue autour (Marseille augmentée, 2197). Affiche civique sobre et digne de la « CHAMBRE CIVIQUE DES RECOURS » : colonnade de pierre calcaire d'un palais de justice, personnes ordinaires qui lisent un contrat à voix haute devant témoins, lumière ambrée du matin, style affiche de service public. Texte : « PERMANENCE DES RECOURS » et « Un bail se lit à voix haute. » petit : « sans rendez-vous · 8 h – 19 h »"
+    },
+    {
+      "id": "contrepub-recouvrement-amiable",
+      "kind": "contre-pub",
+      "base": "pub-recouvrement-amiable",
+      "faction": "Cellule NULL",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : bandes de glitch cyan, le sourire de l'agent est pixelisé, la flèche lumineuse est recouverte d'un symbole Ø. « AMIABLE » est barré et remplacé par « FORCÉ » ; le slogan est barré et remplacé par « Ils saisissent des bras, pas des dettes. » Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-noyau-venus",
+      "kind": "contre-pub",
+      "base": "pub-noyau-venus",
+      "faction": "Cellule NULL",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : le cercle magenta se fissure en lignes de code, les citoyens sont devenus des silhouettes en fil de fer, symbole Ø cyan. Le slogan est barré et remplacé par « Elle écoute tout. Elle décide de tout. » Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-cadastre-des-corps",
+      "kind": "contre-pub",
+      "base": "pub-cadastre-des-corps",
+      "faction": "Phocée Libre",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été recouvert par Phocée Libre : sérigraphie turquoise et noire, tampons « REFUSÉ » sur le formulaire, poing au crochet de docker en pochoir. Le slogan est barré et remplacé par « Vous n'êtes pas une parcelle. » L'emblème tricolore officiel en haut à gauche est entièrement recouvert d'un autocollant turquoise de Phocée Libre. Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-cellule-neurale",
+      "kind": "contre-pub",
+      "base": "pub-cellule-neurale",
+      "faction": "Chirurgiens de Craie",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été détourné par les Chirurgiens de Craie : traits de craie blanche dessinés à la main, la canette est entourée d'un électrocardiogramme qui s'emballe. Le slogan est barré et remplacé par « +100 % de travail. Zéro repos. » ; ajout en craie : « Vos nuits valent mieux. » Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-emploi-corps",
+      "kind": "contre-pub",
+      "base": "pub-emploi-corps",
+      "faction": "Phocée Libre",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été recouvert par Phocée Libre : pochoirs turquoise, les codes-barres des poignets deviennent des menottes dessinées. Le slogan est barré et remplacé par « Ils louent vos heures. Puis vos bras. » Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-assurance-continuite",
+      "kind": "contre-pub",
+      "base": "pub-assurance-continuite",
+      "faction": "Cellule NULL",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : glitch cyan, la silhouette dorée se dédouble en copies grises, le coffre lumineux est barré d'un cadenas Ø. Le slogan est barré et remplacé par « Votre copie leur appartient. » Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-securite-trame",
+      "kind": "contre-pub",
+      "base": "pub-securite-trame",
+      "faction": "Phocée Libre",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été recouvert par Phocée Libre : pochoirs turquoise et noirs, le portail de villa est encadré d'un trait rouge. Le slogan est barré et remplacé par « Et vous, vous valez combien ? » Seul l'ancien slogan est barré ; le nouveau slogan est écrit en grand, net et NON barré. Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-voisins-vigilants",
+      "kind": "contre-pub",
+      "base": "pub-voisins-vigilants",
+      "faction": "Cellule NULL",
+      "district": "Prison d’If",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : glitch cyan, l'œil est barré d'un Ø, les crédits qui tombent deviennent des barreaux. Le slogan est barré et remplacé par « Vos voisins finissent à If. » Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-location-emotions",
+      "kind": "contre-pub",
+      "base": "pub-location-emotions",
+      "faction": "Cellule NULL",
+      "district": "Docks de Velours",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : glitch cyan, les étiquettes des flacons sont recouvertes de prénoms griffonnés, une lueur s'échappe d'un flacon brisé. Le slogan est barré et remplacé par « Ces émotions avaient une propriétaire. » Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-directoire-euromed",
+      "kind": "contre-pub",
+      "base": "affiche-directoire-euromed",
+      "faction": "Chirurgiens de Craie",
+      "district": "Corniche Haute",
+      "size": "1024x1536",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. L'affiche a été détournée par les Chirurgiens de Craie : collages et traits de craie blanche, croix médicale dessinée à la main sur les villas. Le slogan est barré et remplacé par « La santé ne se mérite pas. » ; ajout : « Soins sans dossier · Clinique des Craies ». Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-maison-dif",
+      "kind": "contre-pub",
+      "base": "affiche-maison-dif",
+      "faction": "Cellule NULL",
+      "district": "Prison d’If",
+      "size": "1024x1536",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. L'affiche a été détournée par la Cellule NULL : glitch cyan, l'horloge est fendue, la visière du détenu est barrée d'un Ø. Le slogan est barré et remplacé par « Dix ans vécus. Une nuit facturée. » Seul l'ancien slogan est barré ; le nouveau slogan est écrit en grand, net et NON barré. Aucun ministère ni emblème officiel réel. Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-euromed-recrutement",
+      "kind": "contre-pub",
+      "base": "pub-euromed-recrutement",
+      "faction": "Phocée Libre",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été recouvert par Phocée Libre : sérigraphie turquoise et noire, le casque de l'agente est recouvert d'un bandeau « QUI PROTÉGEZ-VOUS ? ». Le slogan est barré et remplacé par « Protégez leurs villas. Oubliez vos quais. » Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "contrepub-neutralisation",
+      "kind": "contre-pub",
+      "base": "pub-neutralisation",
+      "faction": "Cellule NULL",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Conserver la même composition et le même cadrage que l'image source. Le panneau a été piraté par la Cellule NULL : glitch cyan, le socle blanc se fissure, symbole Ø en pochoir. Le slogan est barré et remplacé par « Neutraliser, c'est faire taire. » Seul l'ancien slogan est barré ; le nouveau slogan est écrit en grand, net et NON barré. Effet piratage crédible et lisible, texte français correctement orthographié."
+    },
+    {
+      "id": "lieu-station-zero",
+      "kind": "lieu",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1536x1024",
+      "prompt": "Station Zéro : grande gare ferroviaire marseillaise du XIXe siècle en haut d'un monumental escalier de pierre, grande halle de verre et de métal réquisitionnée, quais transformés en refuge, tentes et lanternes cyan (#59d9d2), trains à l'arrêt, habitants qui réparent et partagent un repas.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-siege-soma",
+      "kind": "lieu",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Siège de SÔMA Concessions : tour de bureaux élancée et sombre de trente-deux étages au quartier d'affaires du port, brise-soleil verticaux saillants, fenêtres éclairées corail (#f06f60), hall vitré gardé par un robot quadrupède, drones, pluie, la tour domine les docks.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-cadastre-corps",
+      "kind": "lieu",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Cadastre des corps : long bâtiment d'archives monolithique en béton sombre presque sans fenêtres, nervures verticales, entrée étroite sous néons froids, file d'attente silencieuse de citoyens avec dossiers, écrans de registre aux lueurs corail (#f06f60).",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-chambre-recours",
+      "kind": "lieu",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Chambre Civique des Recours : palais de justice néoclassique en pierre calcaire avec colonnade et grand perron, lanternes ambrées, citoyens qui attendent avec des dossiers, une audience publique visible par les portes ouvertes, garde robotique discret.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-noyau-venus",
+      "kind": "lieu",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Noyau VÉNUS : centre de données portuaire en béton sans fenêtres, salles froides, vapeur des refroidisseurs, grand cercle lumineux magenta au sommet, câbles épais qui plongent vers le port, personne autour, bourdonnement.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-docks-velours",
+      "kind": "lieu",
+      "faction": "Réseau Velours",
+      "district": "Docks de Velours",
+      "size": "1536x1024",
+      "prompt": "Docks de Velours : longs entrepôts portuaires en pierre du XIXe siècle reconvertis en théâtres et ateliers, cours intérieures couvertes de verrières, rideaux de velours magenta (#df5ca4), artistes adultes qui répètent, public qui entre, guirlandes.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-refuge-noms",
+      "kind": "lieu",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1536x1024",
+      "prompt": "Refuge des Noms : ancienne manufacture de brique derrière les voies ferrées, toits-terrasses avec potagers, fenêtres industrielles éclairées cyan (#59d9d2), familles qui dînent, archivistes qui recopient des registres à la main, linge aux fenêtres.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-clinique-craies",
+      "kind": "lieu",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1536x1024",
+      "prompt": "Clinique des Craies : ancienne rotonde ferroviaire circulaire en brique et métal transformée en clinique indépendante, plaque tournante centrale, salles de soins sous la charpente, prothèses de réemploi suspendues, lumière orange (#ff8b43), médecins en blouse tachée de craie.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-criee-lacydon",
+      "kind": "lieu",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Halle de la Criée Haute : ancienne halle aux poissons au bord du Vieux-Port, façade de pierre et grandes verrières, marché nocturne des petits bateaux, étals de poisson et de pièces détachées, chambres froides, enchères à la criée, lanternes turquoise (#42d4c6), reflets dans le bassin.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-clinique-belvedere",
+      "kind": "lieu",
+      "faction": "Directoire Euromed",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Clinique Belvédère : clinique privée moderne d'un blanc immaculé surplombant la mer, larges baies vitrées, jardins suspendus, accueil où un écran vérifie la solvabilité, drones médicaux, lumière ambrée (#e7ba74) au crépuscule, file de patients refoulés en contrebas.",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "lieu-garage-azur",
+      "kind": "lieu",
+      "faction": "Azur Transit",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels.",
+      "prompt": "Garage-concession Azur : garage automobile de quartier au rez-de-chaussée d'un immeuble marseillais, rideau de fer relevé, véhicules électriques en vitrine, bornes de recharge bleu azur (#5faec0), mécanicien au travail, pluie sur le trottoir."
+    },
+    {
+      "id": "lieu-arret-tram-phoceen",
+      "kind": "lieu",
+      "faction": "Azur Transit",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "style": "Illustration de lieu pour un jeu vidéo, plein cadre, vue de rue cinématographique de nuit ou au crépuscule, quelques personnes adultes au loin, aucun texte lisible, aucune enseigne écrite. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Architecture reconnaissable mais aucun logo, marque ou personne réels.",
+      "prompt": "Arrêt du Tram Phocéen : quai de tramway moderne sur un cours marseillais bordé de platanes et d'immeubles de pierre, tramway bleu azur (#5faec0) à l'arrêt, abri vitré, voyageurs adultes, rails mouillés qui reflètent les néons."
+    },
+    {
+      "id": "interieur-clinique",
+      "kind": "interieur",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1536x1024",
+      "prompt": "Salle de soins des Chirurgiens de Craie : table de diagnostic reliée à un atelier de prothèses, bras articulés, plans dessinés à la craie sur un tableau, lampes chirurgicales orange (#ff8b43), propre mais bricolé.",
+      "style": "Illustration d'intérieur pour un jeu vidéo, plein cadre, vue large à hauteur d'œil, lieu fictif, éclairage chaleureux et néons d'accent, pièce vide ou une silhouette adulte au loin, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "interieur-bar",
+      "kind": "interieur",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Le Zinc du Lacydon, bar de quartier sans alcool : long comptoir en zinc, carafes de sirop et citronnades, tableau de liège couvert de petites annonces, banquettes usées, lumière turquoise (#42d4c6) et ambre.",
+      "style": "Illustration d'intérieur pour un jeu vidéo, plein cadre, vue large à hauteur d'œil, lieu fictif, éclairage chaleureux et néons d'accent, pièce vide ou une silhouette adulte au loin, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "interieur-atelier",
+      "kind": "interieur",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1536x1024",
+      "prompt": "Atelier libre des carrosseries : grand garage aux établis encombrés d'outils, moteur démonté, scooter sur un pont élévateur, étincelles de soudure, lumière orange (#ff8b43), rideau de fer entrouvert.",
+      "style": "Illustration d'intérieur pour un jeu vidéo, plein cadre, vue large à hauteur d'œil, lieu fictif, éclairage chaleureux et néons d'accent, pièce vide ou une silhouette adulte au loin, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "interieur-appartement",
+      "kind": "interieur",
+      "faction": "Cellule NULL",
+      "district": "Station Zéro",
+      "size": "1536x1024",
+      "prompt": "Chambre refuge à Station Zéro : petite pièce aménagée dans un ancien bureau de gare, lit de camp soigné, coffre métallique, penderie, terminal sur une table, étagère de souvenirs, fenêtre sur les quais, lumière cyan (#59d9d2) douce.",
+      "style": "Illustration d'intérieur pour un jeu vidéo, plein cadre, vue large à hauteur d'œil, lieu fictif, éclairage chaleureux et néons d'accent, pièce vide ou une silhouette adulte au loin, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "interieur-arcade",
+      "kind": "interieur",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port Vertical",
+      "size": "1536x1024",
+      "prompt": "Salle des Bornes du Quai : salle d'arcade de quartier, rangées de bornes originales aux écrans colorés, moquette usée, néons magenta et cyan, aucune machine à sous, aucune mise d'argent.",
+      "style": "Illustration d'intérieur pour un jeu vidéo, plein cadre, vue large à hauteur d'œil, lieu fictif, éclairage chaleureux et néons d'accent, pièce vide ou une silhouette adulte au loin, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "interieur-bureau",
+      "kind": "interieur",
+      "faction": "SÔMA Concessions",
+      "district": "Couronne Phocéenne",
+      "size": "1536x1024",
+      "prompt": "Permanence de la Chambre Civique : bureau de permanence administratif sobre, guichet en bois, dossiers en piles, terminal ancien, bancs d'attente, haute fenêtre d'un palais de justice, lumière ambrée (#e7ba74).",
+      "style": "Illustration d'intérieur pour un jeu vidéo, plein cadre, vue large à hauteur d'œil, lieu fictif, éclairage chaleureux et néons d'accent, pièce vide ou une silhouette adulte au loin, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "escouade-patrouille",
+      "kind": "escouade",
+      "faction": "Euromed Défense",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Patrouille d'Euromed Défense : unités au blindage beige et ambre, visière lumineuse, une unité scanne la licence d'un passant avec un faisceau doux, rue commerçante de la Corniche.",
+      "style": "Une seule illustration plein cadre, une seule scène continue : pas de planche de personnage, pas de vignettes, pas de cadres ni d'encarts, pas de vues de face et de dos. Fiche d'escouade d'un jeu vidéo : deux ou trois unités de sécurité autonomes humanoïdes, opérées à distance, entières, en situation dans une rue de Néo-Massilia, vue de trois-quarts, posture calme, aucune arme pointée, aucune violence, aucun texte. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "escouade-intervention",
+      "kind": "escouade",
+      "faction": "Euromed Défense",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Intervention d'Euromed Défense : unités plus lourdes au blindage beige et ambre, casques au design original, boucliers levés, en position défensive devant l'entrée d'un bâtiment officiel, la nuit.",
+      "style": "Une seule illustration plein cadre, une seule scène continue : pas de planche de personnage, pas de vignettes, pas de cadres ni d'encarts, pas de vues de face et de dos. Fiche d'escouade d'un jeu vidéo : deux ou trois unités de sécurité autonomes humanoïdes, opérées à distance, entières, en situation dans une rue de Néo-Massilia, vue de trois-quarts, posture calme, aucune arme pointée, aucune violence, aucun texte. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "escouade-reseau",
+      "kind": "escouade",
+      "faction": "Sodium Énergie",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Escouade Réseau de Sodium Énergie : unités techniques jaunes (#ffd36b) et grises, bras-outils, une unité ouvre une armoire électrique de rue et analyse des câbles, drone de diagnostic.",
+      "style": "Fiche d'escouade d'un jeu vidéo : deux ou trois unités de sécurité autonomes humanoïdes, opérées à distance, entières, en situation dans une rue de Néo-Massilia, vue de trois-quarts, posture calme, aucune arme pointée, aucune violence, aucun texte. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "escouade-medicale",
+      "kind": "escouade",
+      "faction": "Craie Atelier",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Escouade Médicale de Craie Atelier : unités blanc craie et vert d'eau (#d8f1ee), croix médicale, une unité porte une civière vide, l'autre une mallette de soins, ruelle de pierre.",
+      "style": "Fiche d'escouade d'un jeu vidéo : deux ou trois unités de sécurité autonomes humanoïdes, opérées à distance, entières, en situation dans une rue de Néo-Massilia, vue de trois-quarts, posture calme, aucune arme pointée, aucune violence, aucun texte. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "escouade-amphibie",
+      "kind": "escouade",
+      "faction": "Nautile Systems",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Escouade Amphibie de Nautile Systems : unités étanches bleu glacier (#7fd6ff), propulseurs dorsaux, sur un quai à moitié immergé, bouée de sauvetage, mer agitée.",
+      "style": "Une seule illustration plein cadre, une seule scène continue : pas de planche de personnage, pas de vignettes, pas de cadres ni d'encarts, pas de vues de face et de dos. Fiche d'escouade d'un jeu vidéo : deux ou trois unités de sécurité autonomes humanoïdes, opérées à distance, entières, en situation dans une rue de Néo-Massilia, vue de trois-quarts, posture calme, aucune arme pointée, aucune violence, aucun texte. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "escouade-escorte",
+      "kind": "escouade",
+      "faction": "Azur Transit",
+      "district": "Monde de la bible",
+      "size": "1536x1024",
+      "prompt": "Escouade Escorte d'Azur Transit : unités bleu azur (#5faec0) encadrant un convoi de navette sur un quai, gestes de circulation, gyrophares doux.",
+      "style": "Une seule illustration plein cadre, une seule scène continue : pas de planche de personnage, pas de vignettes, pas de cadres ni d'encarts, pas de vues de face et de dos. Fiche d'escouade d'un jeu vidéo : deux ou trois unités de sécurité autonomes humanoïdes, opérées à distance, entières, en situation dans une rue de Néo-Massilia, vue de trois-quarts, posture calme, aucune arme pointée, aucune violence, aucun texte. Design original. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels."
+    },
+    {
+      "id": "portrait-salome-craie",
+      "kind": "portrait",
+      "npc": "Dr Salomé Craie",
+      "faction": "Chirurgiens de Craie",
+      "district": "Aubagne Forge",
+      "size": "1024x1024",
+      "prompt": "Dr Salomé Craie, 44 ans, médecin de garde des Chirurgiens de Craie, blouse marquée de craie, lunettes loupes relevées, salle de soins d'une rotonde ferroviaire.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-tonin",
+      "kind": "portrait",
+      "npc": "Tonin",
+      "faction": "indépendant",
+      "district": "Vieux-Port Vertical",
+      "size": "1024x1024",
+      "prompt": "Tonin, 56 ans, patron d'un bar de quartier sans alcool sur le Vieux-Port, tablier, torchon sur l'épaule, moustache grisonnante, sourire malicieux, comptoir en zinc.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-mado-ferrand",
+      "kind": "portrait",
+      "npc": "Mado Ferrand",
+      "faction": "indépendant",
+      "district": "Aubagne Forge",
+      "size": "1024x1024",
+      "prompt": "Mado Ferrand, 49 ans, cheffe d'un atelier libre de carrosserie, bleu de travail, lunettes de soudure sur le front, bras mécanique de réemploi, établis et étincelles derrière.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-yuki-morel",
+      "kind": "portrait",
+      "npc": "Yuki Morel",
+      "faction": "indépendant",
+      "district": "Vieux-Port Vertical",
+      "size": "1024x1024",
+      "prompt": "Yuki Morel, 31 ans, gérante d'une salle d'arcade de quartier sur le port, veste de satin, casque audio au cou, jetons dans la main, écrans de bornes colorés derrière.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-greffiere-lenoir",
+      "kind": "portrait",
+      "npc": "Greffière Lenoir",
+      "faction": "Chambre Civique",
+      "district": "Couronne Phocéenne",
+      "size": "1024x1024",
+      "prompt": "Greffière Lenoir, 58 ans, tient la permanence des recours de la Chambre Civique, robe noire de greffe, lunettes, dossier contre la poitrine, bureau de palais de justice.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-ines-barral",
+      "kind": "portrait",
+      "npc": "Cheffe Inès Barral",
+      "faction": "Euromed Défense",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Inès Barral, 41 ans, cheffe de patrouille d'Euromed Défense, uniforme beige et ambre, casque sous le bras, oreillette de commande à distance.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-octave-lemaire",
+      "kind": "portrait",
+      "npc": "Chef Octave Lemaire",
+      "faction": "Euromed Défense",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Octave Lemaire, 52 ans, chef d'intervention d'Euromed Défense, uniforme beige et ambre plus lourd, visage sévère et posé, console de commande derrière.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-noor-ait-salem",
+      "kind": "portrait",
+      "npc": "Cheffe Noor Aït-Salem",
+      "faction": "Sodium Énergie",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Noor Aït-Salem, 38 ans, cheffe de l'escouade Réseau de Sodium Énergie, combinaison technique jaune et grise, lunettes de diagnostic, armoire électrique.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-basile-ferrero",
+      "kind": "portrait",
+      "npc": "Dr Basile Ferrero",
+      "faction": "Craie Atelier",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Dr Basile Ferrero, 47 ans, chef de l'escouade Médicale de Craie Atelier, blouse blanc craie et vert d'eau, stéthoscope, regard bienveillant.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-maia-gontard",
+      "kind": "portrait",
+      "npc": "Cheffe Maïa Gontard",
+      "faction": "Nautile Systems",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Maïa Gontard, 35 ans, cheffe de l'escouade Amphibie de Nautile Systems, combinaison étanche bleu glacier fermée, cheveux mouillés, quai immergé.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "portrait-lucien-varese",
+      "kind": "portrait",
+      "npc": "Chef Lucien Varese",
+      "faction": "Azur Transit",
+      "district": "Monde de la bible",
+      "size": "1024x1024",
+      "prompt": "Lucien Varese, 50 ans, chef de l'escouade Escorte d'Azur Transit, uniforme bleu azur, casquette, gilet de signalisation, quai de navettes.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-01",
+      "kind": "portrait",
+      "npc": "Docker (rôle de PNJ)",
+      "district": "Vieux-Port",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Docker » (Vieux-Port), adulte : docker en veste épaisse et casque, grues et conteneurs.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-02",
+      "kind": "portrait",
+      "npc": "Pêcheur (rôle de PNJ)",
+      "district": "Vieux-Port",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Pêcheur » (Vieux-Port), adulte : pêcheur en ciré, filets et barques.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-03",
+      "kind": "portrait",
+      "npc": "Vendeur (rôle de PNJ)",
+      "district": "Vieux-Port",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Vendeur » (Vieux-Port), adulte : vendeur de rue derrière son étal de pièces et de fruits.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-04",
+      "kind": "portrait",
+      "npc": "Réparateur (rôle de PNJ)",
+      "district": "Aubagne",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Réparateur » (Aubagne), adulte : réparateur avec loupe et tournevis, atelier encombré.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-05",
+      "kind": "portrait",
+      "npc": "Chauffeur (rôle de PNJ)",
+      "district": "Couronne",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Chauffeur » (Couronne), adulte : chauffeur privé en costume sombre, berline et tours.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-06",
+      "kind": "portrait",
+      "npc": "Livreur (rôle de PNJ)",
+      "district": "Joliette",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Livreur » (Joliette), adulte : livreur avec sac isotherme et casque de scooter, rue la nuit.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-07",
+      "kind": "portrait",
+      "npc": "Artiste (rôle de PNJ)",
+      "district": "Velours",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Artiste » (Velours), adulte : artiste de scène en costume de théâtre, coulisses de velours.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-08",
+      "kind": "portrait",
+      "npc": "Infirmier (rôle de PNJ)",
+      "district": "Corniche",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Infirmier » (Corniche), adulte : infirmier en tenue de clinique blanche, couloir lumineux.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-09",
+      "kind": "portrait",
+      "npc": "Chirurgien (rôle de PNJ)",
+      "district": "Calanques",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Chirurgien » (Calanques), adulte : chirurgien implanteur en blouse, lunettes loupes, laboratoire côtier.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-10",
+      "kind": "portrait",
+      "npc": "Courtier (rôle de PNJ)",
+      "district": "Corniche",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Courtier » (Corniche), adulte : courtier en licences élégant avec tablette holographique, terrasse sur la mer.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-11",
+      "kind": "portrait",
+      "npc": "Huissier (rôle de PNJ)",
+      "district": "Couronne",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Huissier » (Couronne), adulte : huissier en costume gris strict avec un scanner de dettes, hall de bureaux.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-12",
+      "kind": "portrait",
+      "npc": "Avocat (rôle de PNJ)",
+      "district": "If",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Avocat » (If), adulte : avocat en robe noire avec dossier, quai des navettes vers l'île.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-13",
+      "kind": "portrait",
+      "npc": "Journaliste (rôle de PNJ)",
+      "district": "Vieux-Port",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Journaliste » (Vieux-Port), adulte : journaliste avec carnet et micro-caméra à l'épaule, quai.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-14",
+      "kind": "portrait",
+      "npc": "Pèlerin (rôle de PNJ)",
+      "district": "Notre-Dame",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Pèlerin » (Notre-Dame), adulte : pèlerin en manteau de laine, bâton, colline et basilique au loin.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-15",
+      "kind": "portrait",
+      "npc": "Cybermancien (rôle de PNJ)",
+      "district": "Notre-Dame",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Cybermancien » (Notre-Dame), adulte : cybermancien aux implants lumineux discrets sur les tempes, antennes relais.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-16",
+      "kind": "portrait",
+      "npc": "Ouvrier (rôle de PNJ)",
+      "district": "Aubagne",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Ouvrier » (Aubagne), adulte : ouvrier d'usine en bleu de travail, gants, chaîne de fabrication.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-17",
+      "kind": "portrait",
+      "npc": "Technicien (rôle de PNJ)",
+      "district": "Joliette",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Technicien » (Joliette), adulte : technicien réseau avec rouleaux de câbles, armoire de rue ouverte.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-18",
+      "kind": "portrait",
+      "npc": "Plongeur (rôle de PNJ)",
+      "district": "Calanques",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Plongeur » (Calanques), adulte : plongeur en combinaison fermée, masque relevé, calanque.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-19",
+      "kind": "portrait",
+      "npc": "Détenu (rôle de PNJ)",
+      "district": "If",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Détenu » (If), adulte : détenu libéré, regard fatigué, combinaison grise de détention, brume de l'île.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-20",
+      "kind": "portrait",
+      "npc": "Gardien (rôle de PNJ)",
+      "district": "If",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Gardien » (If), adulte : gardien de prison en uniforme bleu-gris, trousseau, couloir de forteresse.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-21",
+      "kind": "portrait",
+      "npc": "Agent (rôle de PNJ)",
+      "district": "Couronne",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Agent » (Couronne), adulte : agent de sécurité corporatiste en uniforme, oreillette, hall de tour.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-22",
+      "kind": "portrait",
+      "npc": "Mercenaire (rôle de PNJ)",
+      "district": "Estaque",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Mercenaire » (Estaque), adulte : mercenaire en blindage dépareillé, sans arme visible, port industriel.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-23",
+      "kind": "portrait",
+      "npc": "Contrebandier (rôle de PNJ)",
+      "district": "Vieux-Port",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Contrebandier » (Vieux-Port), adulte : contrebandier en manteau à capuche, sous un quai, lanternes.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-24",
+      "kind": "portrait",
+      "npc": "Réfugié (rôle de PNJ)",
+      "district": "Station Zéro",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Réfugié » (Station Zéro), adulte : réfugié en vêtements superposés, couverture sur l'épaule, quais de gare.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-25",
+      "kind": "portrait",
+      "npc": "Médiateur (rôle de PNJ)",
+      "district": "Velours",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Médiateur » (Velours), adulte : médiateur au regard calme, veste sobre, mains ouvertes, entrepôt-théâtre.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-26",
+      "kind": "portrait",
+      "npc": "Recruteur (rôle de PNJ)",
+      "district": "Station Zéro",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Recruteur » (Station Zéro), adulte : recruteur de la résistance, veste militaire récupérée, quais de gare.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-27",
+      "kind": "portrait",
+      "npc": "Pilote (rôle de PNJ)",
+      "district": "La Ciotat",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Pilote » (La Ciotat), adulte : pilote de navette avec casque à la main, gare maritime.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-28",
+      "kind": "portrait",
+      "npc": "Mécanicien (rôle de PNJ)",
+      "district": "Aubagne",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Mécanicien » (Aubagne), adulte : mécanicien en salopette tachée de cambouis, garage.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-29",
+      "kind": "portrait",
+      "npc": "Archiviste (rôle de PNJ)",
+      "district": "If",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Archiviste » (If), adulte : archiviste avec gants blancs et boîtes d'archives, salle de registres.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-30",
+      "kind": "portrait",
+      "npc": "Inspecteur (rôle de PNJ)",
+      "district": "Couronne",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Inspecteur » (Couronne), adulte : inspecteur interne en imperméable, badge, quartier d'affaires.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-31",
+      "kind": "portrait",
+      "npc": "Hydrologue (rôle de PNJ)",
+      "district": "Cassis",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Hydrologue » (Cassis), adulte : hydrologue en ciré avec sonde météo, falaises et houle.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-32",
+      "kind": "portrait",
+      "npc": "Électricien (rôle de PNJ)",
+      "district": "Garlaban",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Électricien » (Garlaban), adulte : électricien avec casque à lampe et câbles, transformateur sur la colline.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-33",
+      "kind": "portrait",
+      "npc": "Cuisinier (rôle de PNJ)",
+      "district": "Vieux-Port",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Cuisinier » (Vieux-Port), adulte : cuisinier de cantine en tablier, marmite fumante, petit restaurant.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-34",
+      "kind": "portrait",
+      "npc": "Guide (rôle de PNJ)",
+      "district": "Cassis",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Guide » (Cassis), adulte : guide de randonnée avec sac à dos et chapeau, sentier de calanque.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-35",
+      "kind": "portrait",
+      "npc": "Contrôleur tram (rôle de PNJ)",
+      "district": "Joliette",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Contrôleur tram » (Joliette), adulte : contrôleur de tram en uniforme bleu azur avec lecteur de tickets, quai.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "pnj-36",
+      "kind": "portrait",
+      "npc": "Sauveteur (rôle de PNJ)",
+      "district": "La Ciotat",
+      "size": "1024x1024",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Sauveteur » (La Ciotat), adulte : sauveteur en mer en tenue rouge et bouée, poste de secours.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "lien-maelle-darse",
+      "kind": "lien",
+      "base": "portrait-maelle-darse",
+      "npc": "Maëlle Darse",
+      "faction": "Phocée Libre",
+      "district": "Vieux-Port",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Maëlle Darse) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Maëlle Darse assise sur une bitte d'amarrage du quai du port à l'aube, elle tend une tasse de café de son thermos, grues et mer calme derrière. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-rachid-sorel",
+      "kind": "lien",
+      "base": "portrait-rachid-sorel",
+      "npc": "Rachid Sorel",
+      "district": "Aubagne",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Rachid Sorel) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Rachid Sorel dans son garage de la rue des carrosseries, pause à l'établi, il montre fièrement une pièce réparée en servant un thé à la menthe. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-lina-azur",
+      "kind": "lien",
+      "base": "portrait-lina-azur",
+      "npc": "Lina Azur",
+      "district": "La Ciotat",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Lina Azur) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Lina Azur dans le poste de pilotage de sa navette amarrée à la gare maritime au coucher du soleil, elle déplie une carte des traversées et sourit. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-bastien-roux",
+      "kind": "lien",
+      "base": "portrait-bastien-roux",
+      "npc": "Bastien Roux",
+      "district": "If",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Bastien Roux) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Bastien Roux le soir dans son bureau de la chambre des recours, piles de dossiers, il partage un café et un sourire fatigué sous une lampe ambrée. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-ines-calade",
+      "kind": "lien",
+      "base": "portrait-ines-calade",
+      "npc": "Inès Calade",
+      "faction": "Phocée Libre",
+      "district": "Joliette",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Inès Calade) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Inès Calade à une terrasse de café de la place de la Joliette la nuit, carnet ouvert, elle rit en racontant une anecdote, deux tasses sur la table. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-samir-esteve",
+      "kind": "lien",
+      "base": "portrait-samir-esteve",
+      "npc": "Samir Estève",
+      "district": "Garlaban",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Samir Estève) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Samir Estève sur un toit près d'une antenne relais des hauteurs à l'est de la ville au crépuscule, il partage un sandwich en regardant les lumières de Marseille. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-mina-sable",
+      "kind": "lien",
+      "base": "portrait-mina-sable",
+      "npc": "Mina Sable",
+      "faction": "Chirurgiens de Craie",
+      "district": "Calanques",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Mina Sable) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Mina Sable assise sur les rochers de l'anse des Catalans à l'aube après une plongée, combinaison de plongée intégrale fermée, une serviette sur les épaules, elle montre une carte sonar sur une tablette. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-joel-mistral",
+      "kind": "lien",
+      "base": "portrait-joel-mistral",
+      "npc": "Joël Mistral",
+      "district": "Cassis",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Joël Mistral) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Joël Mistral sur le quai des pêcheurs au petit matin, il apprend à raccommoder un filet, ses mains guidant le geste, barques colorées. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-eva-sormiou",
+      "kind": "lien",
+      "base": "portrait-eva-sormiou",
+      "npc": "Éva Sormiou",
+      "faction": "Réseau Velours",
+      "district": "Velours",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Éva Sormiou) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Éva Sormiou dans les coulisses d'un théâtre des docks, elle peint un décor de scène, pinceau à la main et rire franc, rideaux de velours. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-karim-veyre",
+      "kind": "lien",
+      "base": "portrait-karim-veyre",
+      "npc": "Karim Veyre",
+      "faction": "Chirurgiens de Craie",
+      "district": "Station Zéro",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Karim Veyre) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Karim Veyre dans sa clinique de fortune sous la halle de la gare, après sa garde, il partage un thé assis sur une caisse, blouse déboutonnée au col, lanternes cyan. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-agnes-fanal",
+      "kind": "lien",
+      "base": "portrait-agnes-fanal",
+      "npc": "Agnès Fanal",
+      "faction": "Chœur du Mistral",
+      "district": "Notre-Dame",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Agnès Fanal) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Agnès Fanal sur le parvis de la basilique au sommet de la colline au couchant, cheveux dans le vent, elle écoute le mistral les yeux mi-clos, la ville en contrebas. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-noe-arenc",
+      "kind": "lien",
+      "base": "portrait-noe-arenc",
+      "npc": "Noé Arenc",
+      "district": "Joliette",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Noé Arenc) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Noé Arenc assis sur son scooter de livraison dans une rue de la Joliette la nuit, il partage un cornet de panisses encore chaudes, sourire en coin. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-clara-prado",
+      "kind": "lien",
+      "base": "portrait-clara-prado",
+      "npc": "Clara Prado",
+      "faction": "Directoire Euromed",
+      "district": "Couronne",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Clara Prado) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Clara Prado sur le toit d'un immeuble du quartier d'affaires, pause café, dossier sous le bras, elle baisse enfin la garde et sourit, tours éclairées. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-yanis-goudes",
+      "kind": "lien",
+      "base": "portrait-yanis-goudes",
+      "npc": "Yanis Goudes",
+      "district": "Calanques",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Yanis Goudes) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Yanis Goudes au poste de secours de l'anse du Pharo à l'aube, il règle une vieille radio sur la table et tend un écouteur en souriant. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-lou-ferrage",
+      "kind": "lien",
+      "base": "portrait-lou-ferrage",
+      "npc": "Lou Ferrage",
+      "faction": "Phocée Libre",
+      "district": "Estaque",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Lou Ferrage) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Lou Ferrage dans un atelier de la gare maritime à la fin du poste, casque posé sur l'établi, elle partage une boisson chaude et rit, grues du port derrière. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-sofia-rive",
+      "kind": "lien",
+      "base": "portrait-sofia-rive",
+      "npc": "Sofia Rive",
+      "faction": "SÔMA Concessions",
+      "district": "Corniche",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Sofia Rive) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Sofia Rive sur une terrasse face à la mer au coucher du soleil, elle relit un contrat sur une tablette en souriant, deux verres de citronnade sur la table. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-emile-sagne",
+      "kind": "lien",
+      "base": "portrait-emile-sagne",
+      "npc": "Émile Sagne",
+      "faction": "Maison d’If",
+      "district": "If",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Émile Sagne) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Émile Sagne dans un petit bureau d'archives près du quai des navettes, il ouvre avec précaution un vieux carnet de souvenirs, lampe verte, boîtes rangées. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-nadia-belvedere",
+      "kind": "lien",
+      "base": "portrait-nadia-belvedere",
+      "npc": "Nadia Belvédère",
+      "faction": "Réseau Velours",
+      "district": "Velours",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Nadia Belvédère) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Nadia Belvédère sur un banc du quai devant une cathédrale à rayures la nuit, conversation calme, elle écoute avec attention, lumières du port. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-victor-cap",
+      "kind": "lien",
+      "base": "portrait-victor-cap",
+      "npc": "Victor Cap",
+      "faction": "Directoire Euromed",
+      "district": "Couronne",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Victor Cap) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Victor Cap dans le hall désert d'une tour de bureaux à la fin de son service, il tend un café de distributeur, casquette à la main, sourire fatigué. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "lien-anais-crau",
+      "kind": "lien",
+      "base": "portrait-anais-crau",
+      "npc": "Anaïs Crau",
+      "district": "Garlaban",
+      "size": "1536x1024",
+      "style": "Scène de lien d'un jeu vidéo, peinture numérique réaliste et soignée, même style que le portrait source. Moment calme, amical et chaleureux entre deux adultes, intime mais chaste, tous deux entièrement habillés. Le personnage du joueur n'apparaît pas ou seulement de dos. Aucun contenu sexuel, aucune nudité, aucune violence, aucun texte. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels.",
+      "prompt": "Garder exactement la même personne que sur l'image source (Anaïs Crau) : même visage, même âge, même coiffure et mêmes vêtements. Nouvelle scène en plan large : Anaïs Crau sur le toit d'un garage des hauteurs la nuit, casque à lampe allumé, elle montre un relais électrique réparé qui rallume les fenêtres du quartier. Le personnage du joueur, s'il apparaît, est vu de dos ou hors champ."
+    },
+    {
+      "id": "texture-facade-hall",
+      "kind": "texture",
+      "size": "1024x1024",
+      "prompt": "Façade de grande halle ferroviaire : pierre calcaire grise bleutée foncée et grandes baies vitrées cintrées à structure métallique, montants réguliers, environ la moitié des baies éclairées de l'intérieur en ambre et cyan.",
+      "style": "Texture de matériau de façade pour moteur de jeu vidéo : vue orthographique strictement de face, aucune perspective, aucun point de fuite, aucun ciel, aucun sol, aucune rue, aucun texte, aucun logo, aucune personne. Le motif remplit tout le cadre bord à bord et se répète régulièrement pour être carrelé. Éclairage uniforme et plat, sans ombre portée ni vignettage. Style réaliste légèrement peint, univers cyberpunk méditerranéen, Marseille augmentée en 2197."
+    },
+    {
+      "id": "texture-facade-tower",
+      "kind": "texture",
+      "size": "1024x1024",
+      "prompt": "Façade de tour de bureaux : mur-rideau sombre teinté prune, brise-soleil verticaux saillants et rapprochés, fenêtres étroites et hautes en grille régulière, quelques-unes éclairées corail.",
+      "style": "Texture de matériau de façade pour moteur de jeu vidéo : vue orthographique strictement de face, aucune perspective, aucun point de fuite, aucun ciel, aucun sol, aucune rue, aucun texte, aucun logo, aucune personne. Le motif remplit tout le cadre bord à bord et se répète régulièrement pour être carrelé. Éclairage uniforme et plat, sans ombre portée ni vignettage. Style réaliste légèrement peint, univers cyberpunk méditerranéen, Marseille augmentée en 2197."
+    },
+    {
+      "id": "texture-facade-civic",
+      "kind": "texture",
+      "size": "1024x1024",
+      "prompt": "Façade d'édifice public : pierre calcaire de taille chaude et blonde, joints fins, fenêtres hautes à encadrement mouluré alignées en grille, pilastres réguliers, quelques fenêtres éclairées ambre.",
+      "style": "Texture de matériau de façade pour moteur de jeu vidéo : vue orthographique strictement de face, aucune perspective, aucun point de fuite, aucun ciel, aucun sol, aucune rue, aucun texte, aucun logo, aucune personne. Le motif remplit tout le cadre bord à bord et se répète régulièrement pour être carrelé. Éclairage uniforme et plat, sans ombre portée ni vignettage. Style réaliste légèrement peint, univers cyberpunk méditerranéen, Marseille augmentée en 2197."
+    },
+    {
+      "id": "texture-facade-vault",
+      "kind": "texture",
+      "size": "1024x1024",
+      "prompt": "Façade de bâtiment-coffre : béton anthracite sans fenêtres, panneaux préfabriqués réguliers, nervures verticales saillantes, fines bandes lumineuses magenta discrètes.",
+      "style": "Texture de matériau de façade pour moteur de jeu vidéo : vue orthographique strictement de face, aucune perspective, aucun point de fuite, aucun ciel, aucun sol, aucune rue, aucun texte, aucun logo, aucune personne. Le motif remplit tout le cadre bord à bord et se répète régulièrement pour être carrelé. Éclairage uniforme et plat, sans ombre portée ni vignettage. Style réaliste légèrement peint, univers cyberpunk méditerranéen, Marseille augmentée en 2197."
+    },
+    {
+      "id": "texture-facade-warehouse",
+      "kind": "texture",
+      "size": "1024x1024",
+      "prompt": "Façade d'entrepôt portuaire : brique rouge sombre patinée, fenêtres industrielles à petits carreaux en grille régulière, linteaux métalliques, plus de la moitié des fenêtres éclairées ambre.",
+      "style": "Texture de matériau de façade pour moteur de jeu vidéo : vue orthographique strictement de face, aucune perspective, aucun point de fuite, aucun ciel, aucun sol, aucune rue, aucun texte, aucun logo, aucune personne. Le motif remplit tout le cadre bord à bord et se répète régulièrement pour être carrelé. Éclairage uniforme et plat, sans ombre portée ni vignettage. Style réaliste légèrement peint, univers cyberpunk méditerranéen, Marseille augmentée en 2197."
+    },
+    {
+      "id": "texture-facade-clinic",
+      "kind": "texture",
+      "size": "1024x1024",
+      "prompt": "Façade de clinique : panneaux composites blanc cassé lisses, bandeaux de fenêtres régulières, fins liserés lumineux cyan, aspect propre et aseptisé.",
+      "style": "Texture de matériau de façade pour moteur de jeu vidéo : vue orthographique strictement de face, aucune perspective, aucun point de fuite, aucun ciel, aucun sol, aucune rue, aucun texte, aucun logo, aucune personne. Le motif remplit tout le cadre bord à bord et se répète régulièrement pour être carrelé. Éclairage uniforme et plat, sans ombre portée ni vignettage. Style réaliste légèrement peint, univers cyberpunk méditerranéen, Marseille augmentée en 2197."
     }
   ]
 }

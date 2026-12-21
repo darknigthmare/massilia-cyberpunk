@@ -569,5 +569,12 @@
     put(fr,en);put('— '+fr,'— '+en);put('— '+fr+' ✓','— '+en+' ✓');
     put(`Rencontre en jeu : ${fr} · scanner`,`In-game encounter: ${en} · scan`);
   }
+  /* ---- billboards (art wave, December 2026): titles of the new standalone ads and « … détournée » notices of the
+   * new counter-ads. Brand names (Tram Phocéen, Taxi Azur, Le Zinc du Lacydon…) keep their French form. ---- */
+  const AD_NAMES={'Euromed recrute':'Euromed Is Hiring','Neutralisation Euromed Défense':'Euromed Défense Neutralization',
+    'Sodium recharge':'Sodium Recharge','Permanence des recours':'Appeals Duty Desk'};
+  for(const [fr,en] of Object.entries(AD_NAMES)){put(fr,en);put(fr+' détournée',en+' hijacked');}
+  for(const fr of ['Sôma recouvrement','Cellule neurale','Corps disponibles','Assurance continuité','Citoyenneté premium','Trame sécurité',
+    'Voisins vigilants 2.0',"Location d'émotions"])put(fr+' détournée',T(fr)+' hijacked');
   I.register('en',dict,rules);
 })(typeof window!=='undefined'?window:globalThis);

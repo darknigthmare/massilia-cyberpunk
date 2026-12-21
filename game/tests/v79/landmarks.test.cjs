@@ -19,7 +19,8 @@ test('catalogue: at least 6 canon places on distinct real buildings, all marked 
     assert.match(l.cell,/^V52-MC-/,l.id);
     assert(l.realName&&l.name&&l.lore.length>80,l.id);
     assert(L.STYLES[l.style],l.id);
-    assert(manifest[l.art]&&manifest[l.art].kind==='pub'&&fs.existsSync(path.join(GAME,'art/illustrations',manifest[l.art].file)),l.art);
+    // Place illustration of the art wave (its presence in manifest.json is checked by art_wave.test.cjs).
+    assert.equal(l.art,'lieu-'+l.id,l.id);
     const [district,type]=l.zone.split('-');assert.equal(district,l.district,l.id);assert(ZONE_TYPES.includes(type),l.zone);
     assert.equal(L.landmarkFor(l.target,null),l);
   }
@@ -78,6 +79,23 @@ test('fictional volume stays on the footprint, from the ground to the source hei
     }
   }
   assert.equal(L.overlayGeometry({mesh:square,bottom:10,top:10.5,base:10},L.LANDMARKS[0]).length,0);
+});
+
+test('facade texture: wall bodies come first and are the only textured range',()=>{
+  for(const lm of L.LANDMARKS){
+    const v=L.overlayGeometry({mesh:square,bottom:41.7,top:60,base:42},lm);
+    assert.equal(v.bodyFloats,4*6*9,'one body quad (6 vertices) per wall');
+    for(let i=0;i<v.bodyFloats;i+=9)assert.equal(Math.abs(v[i+4]),0,'bodies are vertical walls');
+    const r=L.drawRanges(10,v.length/9,v.bodyFloats/9,lm.style);
+    assert.deepEqual(r,[{first:10,count:24,style:lm.style},{first:34,count:v.length/9-24,style:null}]);
+    assert.equal(L.facadeId(lm.style),'texture-facade-'+lm.style);
+  }
+  assert.deepEqual(L.drawRanges(0,12,0,'hall'),[{first:0,count:12,style:null}]);
+  assert.deepEqual(L.drawRanges(0,12,99,'hall'),[{first:0,count:12,style:'hall'}]);
+  assert.deepEqual(Object.keys(L.STYLES).sort(),['civic','clinic','hall','tower','vault','warehouse']);
+  assert(Object.keys(L.STYLES).length<=L.MAX_TEXTURES,'one facade texture per style fits the budget');
+  const src=fs.readFileSync(path.join(GAME,'src/v79/landmarks-runtime.js'),'utf8');
+  assert.match(src,/S\.facades\)if\(!styles\.has\(style\)\)\{if\(g&&e\.tex\)g\.deleteTexture/,'facade textures freed with the far zones');
 });
 
 test('sign wall, E point and sign height',()=>{

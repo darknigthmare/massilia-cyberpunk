@@ -568,12 +568,14 @@
   }
 
   // ---- dialogues ----
+  // Interpreted pictures of the fictional dealership and of a Tram Phocéen stop (art wave), shown before the vehicle.
+  const PLACE_ART=Object.freeze({garage:'lieu-garage-azur',tram:'lieu-arret-tram-phoceen'});
   function img(name,alt=''){return `<img alt="${esc(alt)}" src="${ART}${esc(name)}.webp" onerror="this.remove()">`;}
   function decorate(card){
     document.getElementById('v79-garage-card')?.remove();if(!card)return;
     const host=document.getElementById('dialogueChoices');if(!host)return;
     const el=document.createElement('div');el.id='v79-garage-card';
-    el.innerHTML=`${img(card.img)}<div><b>${esc(card.name)}</b><br><small>${esc(card.sub||'')}</small></div>`;host.before(el);
+    el.innerHTML=`${card.place?img(card.place,card.name):''}${card.img?img(card.img):''}<div><b>${esc(card.name)}</b><br><small>${esc(card.sub||'')}</small></div>`;host.before(el);
   }
   function show(title,lines,choices,card,meta=''){const f=root.showDialogue||g('showDialogue');if(typeof f!=='function')return false;
     setTimeout(()=>{try{f(title,lines,choices,meta,'garage');decorate(card);}catch(e){err(e);}},0);return true;}
@@ -593,13 +595,13 @@
         action:()=>{const x=recharge(slug);if(!x.ok)say(x.reason,3);}});}
     if(where.native&&typeof nativeBase==='function')choices.push({label:T.nativeTerminal,tone:T.tone.fleet,action:()=>setTimeout(nativeBase,0)});
     choices.push({label:T.close});
-    return show(T.garageName,lines,choices,null,T.garageMeta);
+    return show(T.garageName,lines,choices,{place:PLACE_ART.garage,name:T.garageName,sub:T.garageMeta},T.garageMeta);
   }
   function concessionDialogue(page=0){
     const r=rec(),k=shift();
     const choices=paged(saleList(catalog()),page,v=>({label:T.saleLine(v,priceFor(v.price,k))+(r.owned[v.slug]?' · '+T.owned:''),tone:v.brand,action:()=>modelDialogue(v.slug,page)}),concessionDialogue);
     choices.push({label:T.back,action:()=>garageDialogue()},{label:T.close});
-    return show(T.garageName,[T.garageIntro(saleList(catalog()).length),T.fiction],choices,null,T.garageMeta);
+    return show(T.garageName,[T.garageIntro(saleList(catalog()).length),T.fiction],choices,{place:PLACE_ART.garage,name:T.garageName,sub:T.garageMeta},T.garageMeta);
   }
   function modelDialogue(slug,page=0){
     const def=defOf(slug);if(!def)return false;
@@ -618,7 +620,7 @@
     const why=targets.length?travelRefusal({...travelContext(targets[0].cell,CONFIG.tramTicket)}):'';if(why)lines.push(why);
     const choices=paged(targets,page,s=>({label:T.tramGo(s.name,CONFIG.tramTicket),tone:T.tone.tram,action:()=>{tram(s.id);}}),p=>tramDialogue(stopId,p));
     choices.push({label:T.close});
-    return show(T.panelTram,lines,choices,{img:'vehicule-tram-phoceen',name:T.panelTram,sub:here.name},T.tramMeta);
+    return show(T.panelTram,lines,choices,{place:PLACE_ART.tram,img:'vehicule-tram-phoceen',name:T.panelTram,sub:here.name},T.tramMeta);
   }
 
   // ---- Pause panel ----
@@ -759,7 +761,7 @@ ${o.battery<100?`<button type="button" data-gx-rescue="${slug}">${esc(T.rescue(d
     setInterval(()=>{try{slow();}catch(e){err(e);}},400);
     R.lastTick=performance.now();root.requestAnimationFrame?.(frame);
   }
-  const API={version:VERSION,FLAG,CONFIG,T,GARAGE_SHOPS,
+  const API={version:VERSION,FLAG,CONFIG,T,GARAGE_SHOPS,PLACE_ART,
     domainOf,saleList,priceFor,fresh,normalize,drain,batteryMode,limpCap,rechargeCost,cellDistance,taxiFare,summonDelay,
     commonRefusal,travelRefusal,summonRefusal,centroid,tramStops,garagePoints,pageOf,
     record:()=>rec(),catalog:()=>saleList(catalog()),quote,buy,recharge,rescue:slug=>recharge(slug,true),summon,cancelSummon:()=>cancelSummon(false),

@@ -146,11 +146,17 @@ test('codex, cyberspace and factions tables are covered',()=>{
 test('netrun reasons and billboard titles are covered',()=>{
   const N=require(path.join(SRC,'netrun-runtime.js')),B=require(path.join(SRC,'billboards-runtime.js'));
   assertCovered([...Object.values(N.REASONS),N.PROGRAM.name,N.EFFECTS.heatReason],'netrun');
-  const images=[...B.PUBS.map(p=>p.image),...Object.values(B.AFFICHES)];
+  // Pictures of the December 2026 art wave (new ads and counter-ads) are translated by i18n-en-wave.js (tested there).
+  const WAVE_ADS=new Set(['pub-garage-azur','pub-tram-phoceen','pub-taxi-azur','pub-zinc-lacydon','pub-salle-des-bornes','pub-euromed-recrutement',
+    'pub-neutralisation','pub-sodium-recharge','pub-permanence-recours']);
+  const WAVE_COUNTERS=new Set(['pub-recouvrement-amiable','pub-noyau-venus','pub-cadastre-des-corps','pub-cellule-neurale','pub-emploi-corps',
+    'pub-assurance-continuite','pub-citoyennete-premium','pub-securite-trame','pub-voisins-vigilants','pub-location-emotions','affiche-directoire-euromed',
+    'affiche-maison-dif','pub-euromed-recrutement','pub-neutralisation']);
+  const images=[...B.PUBS.map(p=>p.image).filter(i=>!WAVE_ADS.has(i)),...Object.values(B.AFFICHES)];
   assert.equal(images.length,40);
   assertCovered(images.map(B.titleOf),'billboard titles');
   // every picture with a counter-ad has its « … détournée » notice in English
-  for(const image of Object.keys(B.COUNTER)){
+  for(const image of Object.keys(B.COUNTER).filter(i=>!WAVE_COUNTERS.has(i))){
     const t=tr('CONTRE-PUB · '+B.titleOf(image)+' détournée · déjà comptée aujourd’hui');
     assert.match(t,/ hijacked · already counted today$/,image);assert.ok(!/détournée|Publicité|Affiche/.test(t),t);
   }

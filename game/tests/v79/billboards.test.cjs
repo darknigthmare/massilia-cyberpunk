@@ -29,6 +29,17 @@ test('catalogue matches manifest.json and the Codex',()=>{
 test('kinds, aspect fit and district choice',()=>{
   assert.equal(bb.kindOf('pub-marche-lacydon'),'pub');assert.equal(bb.kindOf('contrepub-cyberdeck-cortex'),'pub');
   assert.equal(bb.kindOf('affiche-cellule-null'),'affiche');assert.equal(bb.kindOf('contrepub-soma-concessions'),'affiche');
+  // Vertical counter-ads painted over a faction affiche (explicit list), the others are landscape ads.
+  for(const c of ['contrepub-directoire-euromed','contrepub-maison-dif']){assert.equal(bb.kindOf(c),'affiche',c);
+    const f=bb.fit(c,3,3);assert(Math.abs(f.w/f.h-2/3)<1e-9,c);}
+  assert.deepEqual([...bb.POSTER_COUNTERS].sort(),Object.entries(bb.COUNTER).filter(([b])=>b.startsWith('affiche-')).map(([,c])=>c).sort());
+  for(const c of ['contrepub-noyau-venus','contrepub-euromed-recrutement','contrepub-neutralisation'])assert.equal(bb.kindOf(c),'pub',c);
+  // Art wave ads: district pools and counter-ads.
+  assert.deepEqual(['pub-garage-azur','pub-tram-phoceen','pub-taxi-azur','pub-zinc-lacydon','pub-salle-des-bornes'].map(i=>bb.PUBS.find(p=>p.image===i)?.district),Array(5).fill('port'));
+  assert.deepEqual(['pub-euromed-recrutement','pub-neutralisation'].map(i=>bb.PUBS.find(p=>p.image===i)?.district),['corniche','corniche']);
+  assert.deepEqual(['pub-sodium-recharge','pub-permanence-recours'].map(i=>bb.PUBS.find(p=>p.image===i)?.district),['couronne','couronne']);
+  assert.equal(Object.keys(bb.COUNTER).length,23);
+  for(const [base,c] of Object.entries(bb.COUNTER))assert(bb.FACTION[base]&&/^contrepub-/.test(c),base);
   const a=bb.fit('affiche-cellule-null',1.886,2.34);assert(Math.abs(a.w/a.h-2/3)<1e-9&&a.h<=2.34+1e-9&&a.w<=1.886);
   const p=bb.fit('pub-marche-lacydon',1.19,1.37);assert(Math.abs(p.w/p.h-1.5)<1e-9&&p.w<=1.19+1e-9);
   assert.equal(bb.afficheFor('station','x'),'affiche-cellule-null');

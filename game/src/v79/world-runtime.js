@@ -218,7 +218,11 @@
     ['medicale','Médicale','secours','Craie Atelier','Stabiliser et évacuer des blessés.','Dr Basile Ferrero','soins payants','soigner quiconque le demande ; ne jamais engager en premier.'],
     ['amphibie','Amphibie','sauvetage','Nautile Systems','Sauvetage en mer et sur les quais immergés.','Cheffe Maïa Gontard','mise à l’abri (tension)','porter secours ; les quais d’abord.'],
     ['escorte','Escorte','transport','Azur Transit','Escorter un convoi ou une navette.','Chef Lucien Varese','laissez-passer du jour','protéger le convoi ; s’écarter plutôt que tirer.']
-  ].map(([id,name,role,maker,goal,chief,service,roe])=>Object.freeze({id,name,role,maker,goal,chief,service,roe})));
+  ].map(([id,name,role,maker,goal,chief,service,roe])=>Object.freeze({id,name,role,maker,goal,chief,service,roe,art:'escouade-'+id,
+    portrait:{patrouille:'portrait-ines-barral',intervention:'portrait-octave-lemaire',reseau:'portrait-noor-ait-salem',medicale:'portrait-basile-ferrero',
+      amphibie:'portrait-maia-gontard',escorte:'portrait-lucien-varese'}[id]})));
+  // Illustrations (interpreted pictures of fictional units): squad and leader in the dialogue and the Codex.
+  const ART='art/illustrations/';
   const SQUAD_IDS=Object.freeze(SQUADS.map(q=>q.id));
   const SQUAD=Object.freeze(Object.fromEntries(SQUADS.map(q=>[q.id,q])));
   function squadStrength(control){const K=CONFIG.squads;return control>=K.high?3:control>=K.mid?2:1;}
@@ -375,8 +379,23 @@
   function idxOf(sector,key){try{const o=O();if(o?.idxValue)return o.idxValue(o.record(),sector,key);}catch(e){err(e);}return 50;}
   function ctxNow(){return {idx:idxOf,rep:repOf};}
   function opsFactor(sector){try{const k=O()?.priceFor?.(sector);return finite(k)?k:1;}catch{return 1;}}
-  function show(title,lines,choices,meta,mood){const f=root.showDialogue||g('showDialogue');if(typeof f!=='function')return false;
-    setTimeout(()=>{try{f(title,lines,choices,meta,mood);}catch(e){err(e);}},0);return true;}
+  function show(title,lines,choices,meta,mood,art){const f=root.showDialogue||g('showDialogue');if(typeof f!=='function')return false;
+    setTimeout(()=>{try{f(title,lines,choices,meta,mood);decorate(art);}catch(e){err(e);}},0);return true;}
+  /* Picture card above the choices (art: [{img,alt,round}]); a missing file removes its <img>. It goes away with the
+   * dialogue, or as soon as another dialogue rebuilds the choices. */
+  function decorate(art){
+    document.getElementById('v79-world-card')?.remove();R.cardChoice=null;
+    const host=document.getElementById('dialogueChoices');if(!host||!art?.length)return;
+    const el=document.createElement('div');el.id='v79-world-card';
+    el.innerHTML=art.map(a=>`<img alt="${esc(a.alt||'')}" src="${ART}${esc(a.img)}.webp"${a.round?' class="round"':''}>`).join('');
+    for(const img of el.querySelectorAll('img'))img.onerror=()=>img.remove();
+    host.before(el);R.cardChoice=host.firstElementChild;
+  }
+  function syncCard(){
+    const el=document.getElementById('v79-world-card');if(!el)return;
+    const host=document.getElementById('dialogueChoices');
+    if(!host||document.getElementById('dialogueTitle')?.offsetParent===null||host.firstElementChild!==R.cardChoice)el.remove();
+  }
   function groundAt(z,x,zz){try{const Tn=root.__SOMA_TERRAIN56__;if(Tn?.activeFor?.(z)){const h=Tn.ground(z,x,zz);return finite(h)?h:0;}}catch{}return 0;}
   function free(z,x,zz,r=.5){const f=g('blocked');return typeof f==='function'?!f(z,x,zz,r):true;}
   function spot(z,from,minR,maxR,seed){
@@ -614,7 +633,8 @@
     else if(hostile)lines.push(fmt(T.squadHostileWanted,{level}));
     else choices.push({label:serviceLabel(m.squad),tone:d.role,action:()=>{say(squadService(m.squad).reason,5);}});
     choices.push({label:T.leave});
-    return show(fmt(T.squadTitle,{name:d.name}),lines,choices,`${d.chief} · ${d.maker}`,hostile?T.squadMoodHostile:T.squadMood);
+    return show(fmt(T.squadTitle,{name:d.name}),lines,choices,`${d.chief} · ${d.maker}`,hostile?T.squadMoodHostile:T.squadMood,
+      [{img:d.art,alt:d.name},{img:d.portrait,alt:d.chief,round:true}]);
   }
   function scanBeast(id){const w=W();if(!w?.observeWorld)return {ok:false,reason:''};
     if(observed(id))return {ok:false,reason:T.scanDone}; // observed once: no second energy cost
@@ -785,7 +805,7 @@ void main(){float f=clamp(1.-exp(-fog*fog*d*d),0.,.9)*fogK;o=vec4(mix(min(col.rg
       return `<tr><th>${esc(S_.name)}<br><small>${esc(fmt(T.codexHome,{home:FACTIONS[S_.home].name}))}</small></th><td class="${dom===S_.home?'':'wd-contested'}">${esc(FACTIONS[dom].name)}</td>
 <td>${ranked.map(([f,v])=>`${esc(FACTIONS[f].name)} ${v}`).join(' · ')}</td><td>${cellsOfSector(s,cells).length}</td><td>${S_.vendors?esc(shiftText(k)):'—'}</td>
 <td>${p?esc(fmt(T.presence,{p,n:squadStrength(control)})):esc(T.presenceNone)}</td></tr>`;}).join('');
-    const squads=SQUADS.map(q=>`<tr><td>${esc(q.name)}</td><td>${esc(q.chief)}</td><td>${esc(q.role)} · ${esc(q.maker)}</td><td>${esc(q.service)}</td><td>${esc(q.roe)}</td></tr>`).join('');
+    const squads=SQUADS.map(q=>`<tr><td><img class="wd-squad" alt="" src="${ART}${q.art}.webp" onerror="this.remove()">${esc(q.name)}</td><td><img class="wd-chief" alt="" src="${ART}${q.portrait}.webp" onerror="this.remove()">${esc(q.chief)}</td><td>${esc(q.role)} · ${esc(q.maker)}</td><td>${esc(q.service)}</td><td>${esc(q.roe)}</td></tr>`).join('');
     const beasts=[...GUARDS,...AQUATICS].map(e=>`<li><b>${esc(e.beast)} · ${esc(beastName(e.beast))}</b> — ${esc(e.where)}${observed(e.beast)?' ✓':''}</li>`).join('');
     return `<h3>${esc(T.codexTitle)}</h3><p>${esc(fmt(T.codexLead,{step:K.influence.step}))}</p>
 <table class="wd-table"><tr>${T.codexCols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${rows}</table>
@@ -824,12 +844,15 @@ padding:8px 18px;background:#0a1418e6;border-top:2px solid #59d9d2;border-bottom
 #v79-world-hud{font:600 12px/1.35 system-ui,sans-serif;margin-bottom:3px;padding:2px 8px;border-left:3px solid #59d9d2;background:#06141acc;color:#c9f4f1}
 #v79-world-hud[hidden]{display:none}
 #v79-codex .wd-table{border-collapse:collapse;font-size:12px;margin:6px 0}#v79-codex .wd-table td,#v79-codex .wd-table th{border:1px solid #3a3a46;padding:3px 7px;text-align:left;vertical-align:top}
-#v79-codex .wd-table td.wd-contested{color:#ff8fc0}.v79-world-shop{display:block;color:#59d9d2}`;
+#v79-codex .wd-table td.wd-contested{color:#ff8fc0}
+#v79-codex .wd-table img.wd-squad{display:block;width:96px;height:64px;object-fit:cover;margin-bottom:3px}#v79-codex .wd-table img.wd-chief{display:block;width:48px;height:48px;border-radius:50%;object-fit:cover;margin-bottom:3px}
+#v79-world-card{display:flex;gap:10px;align-items:center;margin:6px 0 10px;padding:8px;border-left:3px solid #e7ba74;background:#0a1418cc}
+#v79-world-card img{width:132px;height:88px;object-fit:cover;border:1px solid #e7ba74}#v79-world-card img.round{width:76px;height:76px;border-radius:50%}.v79-world-shop{display:block;color:#59d9d2}`;
   function tick(){
     const s=S();if(!s)return;
     if(R.stateRef!==s){R.stateRef=s;resetEphemeral();} // load / new continuity: ephemeral state never crosses
     registerAll();wrapOwners();installDraw();
-    syncInfluence();syncBillboards();syncBanner();syncUnits();tickUnits();syncAqua();tickAqua();syncBeacons();hud();
+    syncCard();syncInfluence();syncBillboards();syncBanner();syncUnits();tickUnits();syncAqua();tickAqua();syncBeacons();hud();
   }
   function setup(){
     if(!soma()?.state||!document.body){setTimeout(setup,150);return;}
