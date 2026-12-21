@@ -26,80 +26,80 @@
   // [code, id, titre, japonais, genre, contrôleur, lieu, jouable, illustration, résumé, alias, moteur]
   const RAW=[
     ['RH01','doko-mistral','Doko Mistral','ドコ・ミストラル','rythme · tambour','deux grands tambours (centre et bord)','circuit-16',true,'borne-doko-mistral','Frappez le centre ou le bord, enchaînez doubles frappes et roulements sur quatre morceaux originaux.',['A06'],'doko'],
-    ['RH02','riff-forge','Riff Forge','リフ・フォージ','rythme · guitare','guitare à frettes et médiator','circuit-16',false,null,'Accords, notes tenues et grattage sur un manche lumineux ; thème rock de la Joliette (MA02).',['MA02']],
-    ['RH03','pulse-canvas','Pulse Canvas','パルス・キャンバス','rythme · commandes multiples','cinq disques rotatifs lumineux','circuit-16',false,null,'Frapper, tourner et maintenir cinq disques au rythme.',[]],
-    ['RH04','air-hikari','Air Hikari','エア・ヒカリ','rythme · gestes aériens','bande tactile et capteurs','circuit-16',false,null,'Glisser, maintenir et lever les mains au-dessus d’une bande tactile.',[]],
+    ['RH02','riff-forge','Riff Forge','リフ・フォージ','rythme · guitare','guitare à frettes et médiator','circuit-16',true,null,'Accords, notes tenues et grattage sur un manche lumineux ; thème rock de la Joliette (MA02).',['MA02'],'frets'],
+    ['RH03','pulse-canvas','Pulse Canvas','パルス・キャンバス','rythme · commandes multiples','cinq disques rotatifs lumineux','circuit-16',true,null,'Frapper, tourner et maintenir cinq disques au rythme.',[],'discs'],
+    ['RH04','air-hikari','Air Hikari','エア・ヒカリ','rythme · gestes aériens','bande tactile et capteurs','circuit-16',true,null,'Glisser, maintenir et lever les mains au-dessus d’une bande tactile.',[],'air'],
     ['RH05','step-phocee','Step Phocée','ステップ・フォセ','rythme · danse','tapis lumineux quatre flèches','circuit-16',true,'borne-step-phocee','Quatre flèches, doubles et tenues sur le tapis ; le thème Bal des Deux Rives (MA03) y est intégré.',['MA03'],'step'],
     ['RH06','orbit-beat','Orbit Beat','オービット・ビート','rythme · écran circulaire','anneau de boutons et dalle ronde','circuit-16',true,'borne-orbit-beat','Touchez les huit boutons de l’anneau et suivez les arcs ; thème Cercle du Soleil (MA04).',['MA04'],'orbit'],
-    ['RH07','twin-vinyl','Twin Vinyl','ツイン・ヴァイナル','rythme · DJ','deux platines et touches','scene-frequence',false,null,'Scratch, accords et mix ; thème Fréquence 13 (MA05).',['MA05']],
-    ['RH08','key-cascade','Key Cascade','キー・カスケード','rythme · clavier','sept touches lumineuses','circuit-16',false,null,'Notes, accords et tenues ; thème Accordéon Photon et soufflet simulé (MA06).',['MA06']],
-    ['RH09','drum-darse','Drum Darse','ドラム・ダルス','rythme · batterie','pads et pédale','circuit-16',false,null,'Rythmes, fills et coordination pieds-mains.',[]],
-    ['RH10','prism-touch','Prism Touch','プリズム・タッチ','rythme · dalle tactile','grille lumineuse','circuit-16',false,null,'Toucher les cases, suivre les motifs et les glissés.',[]],
-    ['RH11','rail-pulse','Rail Pulse','レール・パルス','rythme · curseurs','deux curseurs et boutons','circuit-16',false,null,'Trajectoires et frappes synchrones sur deux rails.',[]],
-    ['RH12','voice-circuit','Voice Circuit','ボイス・サーキット','rythme · chant','micro (option sans micro)','scene-frequence',false,null,'Hauteur et durée de la voix ; mode sans micro prévu.',[]],
-    ['RH13','duo-motion','Duo Motion','デュオ・モーション','rythme · danse gestuelle','capteurs de mouvement (mode assis)','circuit-16',false,null,'Poses et mouvements à deux, avec un mode assis.',[]],
-    ['RH14','pop-signal','Pop Signal','ポップ・シグナル','rythme · boutons','neuf gros boutons colorés','circuit-16',false,null,'Séquences et accords sur neuf boutons.',[]],
+    ['RH07','twin-vinyl','Twin Vinyl','ツイン・ヴァイナル','rythme · DJ','deux platines et touches','scene-frequence',true,null,'Scratch, accords et mix ; thème Fréquence 13 (MA05).',['MA05'],'decks'],
+    ['RH08','key-cascade','Key Cascade','キー・カスケード','rythme · clavier','sept touches lumineuses','circuit-16',true,null,'Notes, accords et tenues ; thème Accordéon Photon et soufflet simulé (MA06).',['MA06'],'keys7'],
+    ['RH09','drum-darse','Drum Darse','ドラム・ダルス','rythme · batterie','pads et pédale','circuit-16',true,null,'Rythmes, fills et coordination pieds-mains.',[],'drums'],
+    ['RH10','prism-touch','Prism Touch','プリズム・タッチ','rythme · dalle tactile','grille lumineuse','circuit-16',true,null,'Toucher les cases, suivre les motifs et les glissés.',[],'grid9'],
+    ['RH11','rail-pulse','Rail Pulse','レール・パルス','rythme · curseurs','deux curseurs et boutons','circuit-16',true,null,'Trajectoires et frappes synchrones sur deux rails.',[],'sliders'],
+    ['RH12','voice-circuit','Voice Circuit','ボイス・サーキット','rythme · chant','micro (option sans micro)','scene-frequence',true,null,'Hauteur et durée de la voix ; mode sans micro prévu.',[],'voice'],
+    ['RH13','duo-motion','Duo Motion','デュオ・モーション','rythme · danse gestuelle','capteurs de mouvement (mode assis)','circuit-16',true,null,'Poses et mouvements à deux, avec un mode assis.',[],'duo'],
+    ['RH14','pop-signal','Pop Signal','ポップ・シグナル','rythme · boutons','neuf gros boutons colorés','circuit-16',true,null,'Séquences et accords sur neuf boutons.',[],'pop9'],
     ['MA01','tambours-du-mistral','Tambours du Mistral','ミストラルの太鼓','rythme · tambour provençal','tambour (contrôleur RH01) en habillage tambourin','circuit-16',true,null,'Le contrôleur tambour de RH01 en thème provençal : tambourin, galoubet et percussions portuaires.',[],'doko-provence'],
-    ['AR01','euromed-zero','Euromed Zero','ユーロメッド・ゼロ','tir sur rails SF','pistolet optique fictif','circuit-16',false,null,'Cibles robotiques fictives, couverture et score ; aucun entraînement réel.',[]],
-    ['AR02','neree-rescue','Nérée Rescue','ネレ・レスキュー','tir sur rails sous-marin','contrôleur à deux mains','circuit-16',false,null,'Drones hostiles fictifs, secours et précision sous la mer.',[]],
-    ['AR03','mistral-pursuit','Mistral Pursuit','ミストラル・パースート','tir sur rails véhicule','viseur et pédale','circuit-16',false,null,'Escorte virtuelle, cibles identifiées.',[]],
-    ['AR04','mecha-horizon','Mecha Horizon','メカ・ホライズン','cockpit robot','doubles joysticks','hall-mecha',false,null,'Pilotage et combat simulé dans un cockpit.',[]],
+    ['AR01','euromed-zero','Euromed Zero','ユーロメッド・ゼロ','tir sur rails SF','pistolet optique fictif','circuit-16',true,null,'Cibles robotiques fictives, couverture et score ; aucun entraînement réel.',[],'rail-euromed'],
+    ['AR02','neree-rescue','Nérée Rescue','ネレ・レスキュー','tir sur rails sous-marin','contrôleur à deux mains','circuit-16',true,null,'Drones hostiles fictifs, secours et précision sous la mer.',[],'rail-neree'],
+    ['AR03','mistral-pursuit','Mistral Pursuit','ミストラル・パースート','tir sur rails véhicule','viseur et pédale','circuit-16',true,null,'Escorte virtuelle, cibles identifiées.',[],'rail-pursuit'],
+    ['AR04','mecha-horizon','Mecha Horizon','メカ・ホライズン','cockpit robot','doubles joysticks','hall-mecha',true,null,'Pilotage et combat simulé dans un cockpit.',[],'mecha'],
     ['AR05','mistral-drift','Mistral Drift','ミストラル・ドリフト','course chrono','volant et pédales','circuit-16',true,'borne-mistral-drift','Trois tours de la Corniche fictive contre trois pilotes IA ; glisse au frein à main. (Concept Calade Velocity fusionné.)',['A01','MA11','A09'],'drift'],
-    ['AR06','darse-skiff-gp','Darse Skiff GP','ダルス・スキフGP','course maritime','guidon','circuit-16',false,null,'Bouées, vagues et chrono dans la darse (fusion de MA12).',['MA12']],
+    ['AR06','darse-skiff-gp','Darse Skiff GP','ダルス・スキフGP','course maritime','guidon','circuit-16',true,null,'Bouées, vagues et chrono dans la darse (fusion de MA12).',['MA12'],'skiff'],
     ['AR07','circuit-null','Circuit NULL','サーキット・ヌル','combat 2D','stick et boutons','dome-versus',true,'borne-circuit-null','Duel au meilleur des trois manches contre une IA locale ; l’égalité est possible.',['A02'],'duel'],
-    ['AR08','gabian-squadron','Gabian Squadron','ガビアン・スクワドロン','shoot’em up','stick et boutons','pixel-de-sel',false,null,'Vagues et score dans le ciel du port.',['A03']],
+    ['AR08','gabian-squadron','Gabian Squadron','ガビアン・スクワドロン','shoot’em up','stick et boutons','pixel-de-sel',true,null,'Vagues et score dans le ciel du port.',['A03'],'shmup'],
     ['AR09','neon-blocks','Neon Blocks','ネオン・ブロックス','puzzle','boutons','pixel-de-sel',true,'borne-neon-blocks','Assemblez les blocs néon et complétez des lignes avant la fin du chrono.',['A05'],'blocks'],
-    ['AR10','pixel-darse','Pixel Darse','ピクセル・ダルス','plateforme','stick','pixel-de-sel',false,null,'Parcours, collecte et sortie dans les quais pixelisés.',['A04']],
-    ['AR12','memory-maze','Memory Maze','メモリー・メイズ','labyrinthe','stick','pixel-de-sel',false,null,'Mémoire et navigation.',['A10']],
-    ['A08','calanque-dive','Calanque Dive','カランク・ダイブ','exploration','stick et bouton','circuit-16',false,null,'Parcours sous-marin dans des calanques fictives.',[]],
-    ['A11','port-defender','Port Defender','ポート・ディフェンダー','défense','stick et boutons','pixel-de-sel',false,null,'Protéger des installations portuaires fictives.',[]],
+    ['AR10','pixel-darse','Pixel Darse','ピクセル・ダルス','plateforme','stick','pixel-de-sel',true,null,'Parcours, collecte et sortie dans les quais pixelisés.',['A04'],'platform-darse'],
+    ['AR12','memory-maze','Memory Maze','メモリー・メイズ','labyrinthe','stick','pixel-de-sel',true,null,'Mémoire et navigation.',['A10'],'maze'],
+    ['A08','calanque-dive','Calanque Dive','カランク・ダイブ','exploration','stick et bouton','circuit-16',true,null,'Parcours sous-marin dans des calanques fictives.',[],'dive'],
+    ['A11','port-defender','Port Defender','ポート・ディフェンダー','défense','stick et boutons','pixel-de-sel',true,null,'Protéger des installations portuaires fictives.',[],'defender'],
     ['PR01','gabian-catch','Gabian Catch','ガビアン・キャッチ','capture · UFO catcher','pince à deux branches','circuit-16',true,'borne-gabian-catch','Pince à physique transparente : force constante affichée, entraînement gratuit, un exemplaire de chaque lot au plus.',['AR11'],'claw'],
-    ['PR02','hikari-claw','Hikari Claw','ヒカリ・クロー','capture','pince trois branches','circuit-16',false,null,'Saisir une figurine légère.',[]],
-    ['PR03','bridge-drop','Bridge Drop','ブリッジ・ドロップ','capture','pont de barres','circuit-16',false,null,'Déplacer une boîte vers l’ouverture.',[]],
-    ['PR04','ring-lift','Ring Lift','リング・リフト','capture','anneau et crochet','circuit-16',false,null,'Aligner le crochet dans l’anneau.',[]],
-    ['PR05','push-parade','Push Parade','プッシュ・パレード','capture','poussoir','circuit-16',false,null,'Déplacer un objet sur le plateau.',[]],
-    ['PR06','capsule-hikari','Capsule Hikari','カプセル・ヒカリ','collection · capsules','distributeur gratuit','circuit-16',false,null,'Capsule cosmétique gratuite par cycle, catalogue visible, choix direct.',[]],
-    ['PR07','mini-mecha-capsule','Mini Mecha Capsule','ミニメカ・カプセル','collection','distributeur gratuit','hall-mecha',false,null,'Choisir une série, collectionner les pièces, échanger les doublons.',[]],
-    ['PR08','memory-capsule','Memory Capsule','メモリー・カプセル','collection','distributeur gratuit','pixel-de-sel',false,null,'Miniatures de souvenirs rétro.',[]],
-    ['PR09','ticket-lab','Ticket Lab','チケット・ラボ','adresse · tickets','boutons','circuit-16',false,null,'Défis d’adresse, échange déterministe, tickets non convertibles.',[]],
-    ['PR10','stack-light','Stack Light','スタック・ライト','adresse','bouton unique','circuit-16',false,null,'Synchroniser l’empilement des blocs.',[]],
-    ['PR11','lucky-route','Lucky Route','ラッキー・ルート','adresse','commandes de bille','circuit-16',false,null,'Guider une bille par commandes, sans hasard payant.',[]],
-    ['PR12','prize-workshop','Prize Workshop','プライズ・ワークショップ','assemblage','établi','atelier-hikari',false,null,'Compléter une figurine avec les pièces obtenues.',[]],
-    ['CA01','mecha-deck','Mecha Deck','メカ・デッキ','cartes · robots','lecteur de cartes virtuel','circuit-16',false,null,'Poser des cartes unités sur le lecteur.',[]],
-    ['CA02','phocee-tactics','Phocée Tactics','フォセ・タクティクス','cartes · stratégie','plateau de cartes','circuit-16',false,null,'Déplacer les cartes sur un plateau.',[]],
-    ['CA03','hikari-idols','Hikari Idols','ヒカリ・アイドルズ','cartes · performance','lecteur de cartes et boutons','circuit-16',false,null,'Composer équipe et tenue, puis jouer un chart.',[]],
+    ['PR02','hikari-claw','Hikari Claw','ヒカリ・クロー','capture','pince trois branches','circuit-16',true,null,'Saisir une figurine légère.',[],'claw3'],
+    ['PR03','bridge-drop','Bridge Drop','ブリッジ・ドロップ','capture','pont de barres','circuit-16',true,null,'Déplacer une boîte vers l’ouverture.',[],'bridge'],
+    ['PR04','ring-lift','Ring Lift','リング・リフト','capture','anneau et crochet','circuit-16',true,null,'Aligner le crochet dans l’anneau.',[],'ring'],
+    ['PR05','push-parade','Push Parade','プッシュ・パレード','capture','poussoir','circuit-16',true,null,'Déplacer un objet sur le plateau.',[],'pusher'],
+    ['PR06','capsule-hikari','Capsule Hikari','カプセル・ヒカリ','collection · capsules','distributeur gratuit','circuit-16',true,null,'Capsule cosmétique gratuite par cycle, catalogue visible, choix direct.',[],'capsule-hikari'],
+    ['PR07','mini-mecha-capsule','Mini Mecha Capsule','ミニメカ・カプセル','collection','distributeur gratuit','hall-mecha',true,null,'Choisir une série, collectionner les pièces, échanger les doublons.',[],'capsule-mecha'],
+    ['PR08','memory-capsule','Memory Capsule','メモリー・カプセル','collection','distributeur gratuit','pixel-de-sel',true,null,'Miniatures de souvenirs rétro.',[],'capsule-memory'],
+    ['PR09','ticket-lab','Ticket Lab','チケット・ラボ','adresse · tickets','boutons','circuit-16',true,null,'Défis d’adresse, échange déterministe, tickets non convertibles.',[],'ticketlab'],
+    ['PR10','stack-light','Stack Light','スタック・ライト','adresse','bouton unique','circuit-16',true,null,'Synchroniser l’empilement des blocs.',[],'stacker'],
+    ['PR11','lucky-route','Lucky Route','ラッキー・ルート','adresse','commandes de bille','circuit-16',true,null,'Guider une bille par commandes, sans hasard payant.',[],'marble'],
+    ['PR12','prize-workshop','Prize Workshop','プライズ・ワークショップ','assemblage','établi','atelier-hikari',true,null,'Compléter une figurine avec les pièces obtenues.',[],'assembly'],
+    ['CA01','mecha-deck','Mecha Deck','メカ・デッキ','cartes · robots','lecteur de cartes virtuel','circuit-16',true,null,'Poser des cartes unités sur le lecteur.',[],'mecha-deck'],
+    ['CA02','phocee-tactics','Phocée Tactics','フォセ・タクティクス','cartes · stratégie','plateau de cartes','circuit-16',true,null,'Déplacer les cartes sur un plateau.',[],'phocee-tactics'],
+    ['CA03','hikari-idols','Hikari Idols','ヒカリ・アイドルズ','cartes · performance','lecteur de cartes et boutons','circuit-16',true,null,'Composer équipe et tenue, puis jouer un chart.',[],'idol'],
     ['CA04','mythes-du-mistral','Mythes du Mistral','ミストラル神話','cartes · duel fantasy','lecteur de cartes virtuel','circuit-16',true,'borne-mythes-du-mistral','Duel de cartes : deck 20, main 4, énergie 1 à 5, intégrité 15, 20 tours maximum ; decks de départ gratuits.',[],'cards'],
-    ['CA05','circuit-racers','Circuit Racers','サーキット・レーサーズ','cartes · course','lecteur de cartes','circuit-16',false,null,'Cartes véhicules et modules.',[]],
-    ['CA06','abyss-archive','Abyss Archive','アビス・アーカイブ','cartes · exploration','lecteur de cartes','circuit-16',false,null,'Cartes outils et événements.',[]],
-    ['CA07','avatar-league','Avatar League','アバター・リーグ','cartes · tactique','lecteur de cartes','dome-versus',false,null,'Cartes avatars et capacités (fusion d’Avatar Arena A12).',['A12']],
-    ['CA08','atelier-chronicle','Atelier Chronicle','アトリエ・クロニクル','cartes · création','lecteur de cartes','atelier-hikari',false,null,'Cartes patrons et matériaux.',[]],
+    ['CA05','circuit-racers','Circuit Racers','サーキット・レーサーズ','cartes · course','lecteur de cartes','circuit-16',true,null,'Cartes véhicules et modules.',[],'circuit-racers'],
+    ['CA06','abyss-archive','Abyss Archive','アビス・アーカイブ','cartes · exploration','lecteur de cartes','circuit-16',true,null,'Cartes outils et événements.',[],'abyss-archive'],
+    ['CA07','avatar-league','Avatar League','アバター・リーグ','cartes · tactique','lecteur de cartes','dome-versus',true,null,'Cartes avatars et capacités (fusion d’Avatar Arena A12).',['A12'],'avatar-league'],
+    ['CA08','atelier-chronicle','Atelier Chronicle','アトリエ・クロニクル','cartes · création','lecteur de cartes','atelier-hikari',true,null,'Cartes patrons et matériaux.',[],'atelier-chronicle'],
     ['MA07','petanque-2197','Pétanque 2197','ペタンク2197','adresse · sport','boule capteur et piste','bar-des-boulistes',true,'borne-petanque-2197','Pointer ou tirer sous le mistral fictif : simulation sportive, sans pari.',['MA08'],'petanque'],
-    ['MA09','stade-phoceen','Stade Phocéen','スタッド・フォセアン','football arcade','stick et boutons','circuit-16',false,null,'Tirs, passes et défi IA avec des clubs fictifs.',[]],
-    ['MA10','baby-foot-holo','Baby-Foot Holo','ホロ・ベビーフット','sport de table','barres holographiques','cafe-des-deux-rives',false,null,'Contrôle des barres du baby-foot de café.',[]],
-    ['MA13','tram-express-2197','Tram Express 2197','トラム・エクスプレス2197','simulation','manipulateur de tram','gare-hikari',false,null,'Arrêts, ponctualité et confort.',[]],
-    ['MA14','ferry-des-iles','Ferry des Îles','フェリー・デ・ジル','simulation','barre et manettes','circuit-16',false,null,'Accostage fictif et secours.',[]],
-    ['MA15','garlaban-rescue','Garlaban Rescue','ガルラバン・レスキュー','tir sur rails SF','pistolet optique fictif','circuit-16',false,null,'Drones fictifs, protection de balises.',[]],
-    ['MA16','if-spectral','If Spectral','イフ・スペクトラル','tir sur rails','pistolet optique fictif','circuit-16',false,null,'Cibles virtuelles et archives d’un fort réinventé.',[]],
-    ['MA17','savon-factory','Savon Factory','サボン・ファクトリー','puzzle','boutons','pixel-de-sel',false,null,'Assembler lots et couleurs de savons.',[]],
-    ['MA18','santons-synthetiques','Santons Synthétiques','シンセ・サントン','collection','table tactile','marche-des-cartouches',false,null,'Composer un village miniature.',[]],
-    ['MA19','marche-du-soleil','Marché du Soleil','太陽の市場','gestion','boutons','pixel-de-sel',false,null,'Stock, commandes et service.',[]],
-    ['MA20','le-panier-vertical','Le Panier Vertical','パニエ・ヴェルティカル','plateforme','stick','pixel-de-sel',false,null,'Parcours et collecte dans escaliers et ruelles.',[]],
-    ['MA21','criee-des-donnees','Criée des Données','データの競り','cartes arcade','lecteur de cartes','circuit-16',false,null,'Deck logistique et échanges.',[]],
-    ['MA22','belote-holo','Belote Holo','ホロ・ブロット','cartes · belote','table holographique','cafe-des-deux-rives',false,null,'Règles classiques contre IA.',[]],
-    ['MA23','tarot-des-relais','Tarot des Relais','リレーのタロット','cartes · tarot','table holographique','cafe-des-deux-rives',false,null,'Plis et stratégie contre IA.',[]],
-    ['MA24','flipper-bonne-mere','Flipper Bonne Mère','ボンヌ・メール・ピンボール','flipper','flippers et lanceur','cafe-des-deux-rives',false,null,'Rampes, cibles et score.',[]],
-    ['LO01','purikura-prisma','Purikura Prisma','プリクラ・プリズマ','cabine photo','écran tactile','studio-avatar',false,null,'Cadres, stickers et poses ; photos locales, caméra facultative.',[]],
-    ['LO02','karaoke-hikari','Karaoke Hikari','カラオケ・ヒカリ','karaoké','micro facultatif','scene-frequence',false,null,'Box privé et chansons originales.',[]],
-    ['LO03','table-nova','Table Nova','テーブル・ノヴァ','jeux de société','table','cafe-des-inventeurs',false,null,'Jeux de société et de cartes.',[]],
-    ['LO04','mini-circuit','Mini Circuit','ミニ・サーキット','voitures miniatures','télécommande','hall-mecha',false,null,'Voitures miniatures sur piste.',[]],
-    ['LO05','dome-vr','Dôme VR','ドームVR','expériences virtuelles','dôme (sans casque réel)','dome-versus',false,null,'Expériences virtuelles courtes.',[]],
-    ['LO06','batting-mistral','Batting Mistral','バッティング・ミストラル','sport virtuel','batte capteur','circuit-16',false,null,'Frappe sportive virtuelle.',[]],
-    ['LO07','bowling-orbit','Bowling Orbit','ボウリング・オービット','bowling','boule capteur','circuit-16',false,null,'Bowling futuriste.',[]],
-    ['LO08','darts-pixel','Darts Pixel','ダーツ・ピクセル','fléchettes','fléchettes sportives virtuelles','cafe-des-deux-rives',false,null,'Fléchettes sportives virtuelles.',[]],
-    ['LO09','studio-mecha','Studio Mecha','スタジオ・メカ','modélisme','établi','hall-mecha',false,null,'Assemblage et peinture (fusion de Mecha Workshop A07).',['A07']],
-    ['LO10','retro-repair','Retro Repair','レトロ・リペア','restauration','établi','pixel-de-sel',false,null,'Restauration de consoles fictives.',[]],
-    ['LO11','manga-lounge','Manga Lounge','マンガ・ラウンジ','lecture','liseuse','cafe-bd-manga',false,null,'Lecture de récits originaux.',[]],
-    ['LO12','capsule-rest','Capsule Rest','カプセル・レスト','repos','cabines','gare-hikari',false,null,'Espace repos et cabines.',[]]
+    ['MA09','stade-phoceen','Stade Phocéen','スタッド・フォセアン','football arcade','stick et boutons','circuit-16',true,null,'Tirs, passes et défi IA avec des clubs fictifs.',[],'football'],
+    ['MA10','baby-foot-holo','Baby-Foot Holo','ホロ・ベビーフット','sport de table','barres holographiques','cafe-des-deux-rives',true,null,'Contrôle des barres du baby-foot de café.',[],'babyfoot'],
+    ['MA13','tram-express-2197','Tram Express 2197','トラム・エクスプレス2197','simulation','manipulateur de tram','gare-hikari',true,null,'Arrêts, ponctualité et confort.',[],'tram'],
+    ['MA14','ferry-des-iles','Ferry des Îles','フェリー・デ・ジル','simulation','barre et manettes','circuit-16',true,null,'Accostage fictif et secours.',[],'ferry'],
+    ['MA15','garlaban-rescue','Garlaban Rescue','ガルラバン・レスキュー','tir sur rails SF','pistolet optique fictif','circuit-16',true,null,'Drones fictifs, protection de balises.',[],'rail-garlaban'],
+    ['MA16','if-spectral','If Spectral','イフ・スペクトラル','tir sur rails','pistolet optique fictif','circuit-16',true,null,'Cibles virtuelles et archives d’un fort réinventé.',[],'rail-if'],
+    ['MA17','savon-factory','Savon Factory','サボン・ファクトリー','puzzle','boutons','pixel-de-sel',true,null,'Assembler lots et couleurs de savons.',[],'savon'],
+    ['MA18','santons-synthetiques','Santons Synthétiques','シンセ・サントン','collection','table tactile','marche-des-cartouches',true,null,'Composer un village miniature.',[],'santons'],
+    ['MA19','marche-du-soleil','Marché du Soleil','太陽の市場','gestion','boutons','pixel-de-sel',true,null,'Stock, commandes et service.',[],'marche'],
+    ['MA20','le-panier-vertical','Le Panier Vertical','パニエ・ヴェルティカル','plateforme','stick','pixel-de-sel',true,null,'Parcours et collecte dans escaliers et ruelles.',[],'platform-panier'],
+    ['MA21','criee-des-donnees','Criée des Données','データの競り','cartes arcade','lecteur de cartes','circuit-16',true,null,'Deck logistique et échanges.',[],'criee'],
+    ['MA22','belote-holo','Belote Holo','ホロ・ブロット','cartes · belote','table holographique','cafe-des-deux-rives',true,null,'Règles classiques contre IA.',[],'belote'],
+    ['MA23','tarot-des-relais','Tarot des Relais','リレーのタロット','cartes · tarot','table holographique','cafe-des-deux-rives',true,null,'Plis et stratégie contre IA.',[],'tarot'],
+    ['MA24','flipper-bonne-mere','Flipper Bonne Mère','ボンヌ・メール・ピンボール','flipper','flippers et lanceur','cafe-des-deux-rives',true,null,'Rampes, cibles et score.',[],'pinball'],
+    ['LO01','purikura-prisma','Purikura Prisma','プリクラ・プリズマ','cabine photo','écran tactile','studio-avatar',true,null,'Cadres, stickers et poses avec un avatar dessiné ; aucune caméra ni micro.',[],'purikura'],
+    ['LO02','karaoke-hikari','Karaoke Hikari','カラオケ・ヒカリ','karaoké','micro facultatif','scene-frequence',true,null,'Box privé et chansons originales.',[],'karaoke'],
+    ['LO03','table-nova','Table Nova','テーブル・ノヴァ','jeux de société','table','cafe-des-inventeurs',true,null,'Jeux de société et de cartes.',[],'table-nova'],
+    ['LO04','mini-circuit','Mini Circuit','ミニ・サーキット','voitures miniatures','télécommande','hall-mecha',true,null,'Voitures miniatures sur piste.',[],'rc-circuit'],
+    ['LO05','dome-vr','Dôme VR','ドームVR','expériences virtuelles','dôme (sans casque réel)','dome-versus',true,null,'Expériences virtuelles courtes.',[],'dome-vr'],
+    ['LO06','batting-mistral','Batting Mistral','バッティング・ミストラル','sport virtuel','batte capteur','circuit-16',true,null,'Frappe sportive virtuelle.',[],'batting'],
+    ['LO07','bowling-orbit','Bowling Orbit','ボウリング・オービット','bowling','boule capteur','circuit-16',true,null,'Bowling futuriste.',[],'bowling'],
+    ['LO08','darts-pixel','Darts Pixel','ダーツ・ピクセル','fléchettes','fléchettes sportives virtuelles','cafe-des-deux-rives',true,null,'Fléchettes sportives virtuelles.',[],'darts'],
+    ['LO09','studio-mecha','Studio Mecha','スタジオ・メカ','modélisme','établi','hall-mecha',true,null,'Assemblage et peinture (fusion de Mecha Workshop A07).',['A07'],'studio-mecha'],
+    ['LO10','retro-repair','Retro Repair','レトロ・リペア','restauration','établi','pixel-de-sel',true,null,'Restauration de consoles fictives.',[],'retro-repair'],
+    ['LO11','manga-lounge','Manga Lounge','マンガ・ラウンジ','lecture','liseuse','cafe-bd-manga',true,null,'Lecture de récits originaux.',[],'manga-lounge'],
+    ['LO12','capsule-rest','Capsule Rest','カプセル・レスト','repos','cabines','gare-hikari',true,null,'Espace repos et cabines.',[],'capsule-rest']
   ];
   const CATALOG=Object.freeze(RAW.map(([code,id,title,jp,genre,controller,venue,playable,art,summary,aliases,engine])=>Object.freeze({
     id,code,title,jp,genre,controller,venue,playable,art:art||'borne-'+id,summary,aliases:Object.freeze(aliases.slice()),engine:engine||null,
@@ -112,6 +112,12 @@
   // Records : normalisation bornée et validation.
   const RH=()=>root.__SOMA_ARCADE79_RHYTHM__||(typeof require==='function'?require('./arcade-rhythm.js'):null);
   const GM=()=>root.__SOMA_ARCADE79_GAMES__||(typeof require==='function'?require('./arcade-games.js'):null);
+  // Lot 13 : familles de bornes supplémentaires, un script autonome chacune (globale → fichier Node).
+  const FAMILIES=Object.freeze([['__SOMA_ARCADE79_RAIL__','arcade-rail'],['__SOMA_ARCADE79_RETRO__','arcade-retro'],['__SOMA_ARCADE79_PRIZE__','arcade-prize'],
+    ['__SOMA_ARCADE79_CARDS2__','arcade-cards2'],['__SOMA_ARCADE79_TABLE__','arcade-table'],['__SOMA_ARCADE79_SPORT__','arcade-sport'],
+    ['__SOMA_ARCADE79_SIM__','arcade-sim'],['__SOMA_ARCADE79_LEISURE__','arcade-leisure']]);
+  const FAM=()=>FAMILIES.map(([g,f])=>root[g]||(typeof require==='function'?require('./'+f+'.js'):null)).filter(Boolean);
+  const allPrizes=()=>new Set([...Object.keys(GM()?.claw.PRIZES||{}),...FAM().flatMap(a=>Object.keys(a.PRIZES||{}))]);
   const int=(v,min,max,def=0)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Math.round(Number(v)))):def;
   const iso=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v)&&v.length<=30?v:null;
   function cleanBest(b){
@@ -125,7 +131,7 @@
     const s=raw.settings&&typeof raw.settings==='object'?raw.settings:{};
     out.settings.offsetMs=int(s.offsetMs,-200,200,0);
     out.settings.speed=Math.max(1,Math.min(8,Math.round((Number(s.speed)||3)*2)/2));
-    const songs=new Set((RH()?.SONGS||[]).map(x=>x.id)),prizes=new Set(Object.keys(GM()?.claw.PRIZES||{}));
+    const songs=new Set((RH()?.SONGS||[]).map(x=>x.id)),prizes=allPrizes();
     const games=raw.games&&typeof raw.games==='object'?raw.games:{};
     for(const id of PLAYABLE){
       const g=games[id];if(!g||typeof g!=='object')continue;
@@ -234,7 +240,7 @@
   }
   function moduleFor(entry){
     if(!entry?.engine)return null;
-    return RH()?.MODULES?.[entry.engine]||GM()?.MODULES?.[entry.engine]||null;
+    return RH()?.MODULES?.[entry.engine]||GM()?.MODULES?.[entry.engine]||FAM().map(a=>a.MODULES?.[entry.engine]).find(Boolean)||null;
   }
 
   // ---------------- DOM
@@ -296,7 +302,7 @@
         ${opts.map(o=>`<h3>${esc(o.label)}</h3><div class="a79-row">${o.values.map(v=>`<button data-act="opt" data-arg="${esc(o.id)}:${esc(v.id)}" aria-pressed="${session.options[o.id]===v.id}" title="${esc(v.hint||'')}">${esc(v.label)}</button>`).join('')}</div>`).join('')}
         ${m.kind==='rhythm'?`<h3>Vitesse visuelle · calibration</h3><div class="a79-row"><button data-act="speed" data-arg="-0.5">Vitesse −</button><button disabled>×${rec.settings.speed}</button><button data-act="speed" data-arg="0.5">Vitesse +</button>
           <button data-act="offset" data-arg="-5">Décalage −5 ms</button><button disabled>${rec.settings.offsetMs} ms</button><button data-act="offset" data-arg="5">+5 ms</button><button data-act="calibrate">Calibrer</button></div>`:''}
-        <h3>Mode</h3><div class="a79-row"><button data-act="training" aria-pressed="${!session.training}" data-arg="0">Partie classée</button><button data-act="training" data-arg="1" aria-pressed="${session.training}">Entraînement (sans record ni lot)</button></div>
+        <h3>Mode</h3><div class="a79-row"><button data-act="training" aria-pressed="${!session.training}" data-arg="0">Partie classée</button><button data-act="training" data-arg="1" aria-pressed="${session.training&&!session.demo}">Entraînement (sans record ni lot)</button>${m.bot?`<button data-act="training" data-arg="2" aria-pressed="${!!session.demo}">Démo : la borne joue seule (sans record ni lot)</button>`:''}</div>
         <div class="a79-row"><button class="primary" data-act="start">Lancer</button><button data-act="title">Retour</button></div>`;
     }else if(scr==='pause'){
       card.innerHTML=`<h2>Pause</h2><p>La partie est figée. Reprise après un compte à rebours de 3 secondes.</p><ul>${(m.controls||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
@@ -304,7 +310,7 @@
     }else if(scr==='results'){
       const r=session.lastResult;
       card.innerHTML=`<h2>Résultat</h2><div class="a79-big">${r.score.toLocaleString('fr-FR')} · ${esc(r.rank)}</div><p>${esc(r.detail||'')}</p>
-        <p>${r.training?'<span class="a79-badge">ENTRAÎNEMENT · non enregistré</span>':''}${r.newRecord?'<span class="a79-badge">NOUVEAU RECORD</span>':''}${r.firstClear?'<span class="a79-badge">PREMIÈRE RÉUSSITE</span>':''}${r.completed?'<span class="a79-badge">RÉUSSI</span>':''}</p>
+        <p>${r.demo?'<span class="a79-badge">DÉMO AUTOMATIQUE · non enregistré</span>':r.training?'<span class="a79-badge">ENTRAÎNEMENT · non enregistré</span>':''}${r.newRecord?'<span class="a79-badge">NOUVEAU RECORD</span>':''}${r.firstClear?'<span class="a79-badge">PREMIÈRE RÉUSSITE</span>':''}${r.completed?'<span class="a79-badge">RÉUSSI</span>':''}</p>
         ${bestLine()}<div class="a79-row"><button class="primary" data-act="restart">Rejouer</button><button data-act="setup">Réglages</button><button data-act="quit">Quitter la borne</button></div>`;
     }
     focusFirst();
@@ -321,7 +327,7 @@
       case 'setup':stopGame();session.screen='setup';break;
       case 'diff':if(DIFFICULTIES.includes(arg))session.difficulty=arg;break;
       case 'opt':{const [k,v]=String(arg).split(':');session.options[k]=v;break;}
-      case 'training':session.training=arg==='1';break;
+      case 'training':session.training=arg!=='0';session.demo=arg==='2'&&!!session.module.bot;break;
       case 'speed':{const r=records();r.settings.speed=Math.max(1,Math.min(8,r.settings.speed+Number(arg)));writeRecords(r);break;}
       case 'offset':{const r=records();r.settings.offsetMs=Math.max(-200,Math.min(200,r.settings.offsetMs+Number(arg)));writeRecords(r);break;}
       case 'calibrate':startCalibration();return;
@@ -352,7 +358,7 @@
     let newRecord=false,firstClear=false;
     if(!session.training){const c=commitResult(soma().state.flags?.[RECORD_KEY],session.entry.id,session.difficulty,res);writeRecords(c.records);newRecord=c.newRecord;firstClear=c.firstClear;}
     const out={id:session.entry.id,code:session.entry.code,difficulty:session.difficulty,score:res.score,rank:res.rank,completed:!session.training&&res.completed===true,
-      newRecord,firstClear,training:session.training,detail:res.detail,chart:res.chart||null,outcome:res.outcome||null};
+      newRecord,firstClear,training:session.training,demo:!!session.demo,detail:res.detail,chart:res.chart||null,outcome:res.outcome||null};
     session.lastResult=out;session.played++;session.anyNewRecord||=newRecord;session.anyFirstClear||=firstClear;
     session.game=null;session.screen='results';render();
   }
@@ -385,7 +391,10 @@
     pollGamepad();
     if(session.screen==='countdown'&&session.countdown){session.countdown.t-=dt;if(session.countdown.t<=0){session.countdown=null;session.screen='play';session.paused=false;render();
       if(!session.started){session.started=true;session.game?.start?.();}else session.game?.resume?.();}}
-    else if(session.screen==='play'&&session.game){session.game.update(dt);if(session.game.finished)finishGame();}
+    else if(session.screen==='play'&&session.game){
+      // Mode démo (attract) : le pilote automatique du module n'utilise que key()/pointer(), comme un joueur.
+      if(session.demo&&session.module.bot){try{session.module.bot(session.game,dt);}catch(err){session.demo=false;console.warn('Démo arcade interrompue',err);}}
+      session.game.update(dt);if(session.game.finished)finishGame();}
     else if(session.screen==='calibrate'&&performance.now()/1000>session.calib.beats.at(-1)+.6)finishCalibration();
     draw(t/1000);
     raf=requestAnimationFrame(frame);
@@ -557,7 +566,7 @@
 
   function setup(){
     if(!root.__SOMA__?.state||typeof root.openModal!=='function'||typeof root.closeModals!=='function'||!document.body||
-       !root.__SOMA_ARCADE79_RHYTHM__||!root.__SOMA_ARCADE79_GAMES__){setTimeout(setup,120);return;}
+       !root.__SOMA_ARCADE79_RHYTHM__||!root.__SOMA_ARCADE79_GAMES__||FAMILIES.some(([g])=>!root[g])){setTimeout(setup,120);return;}
     install();API.ready=true;
   }
   root.__SOMA_ARCADE79__=API;

@@ -28,7 +28,7 @@ Vague du 21 décembre 2026 (corps et modes) : 84 images.
 - Pages ajoutées par `arsenal-runtime.js` : Codex › Styles futuristes, Corps augmentés et Profils de référence. Ce sont des catalogues illustrés de la bible : le jeu n'a toujours aucun rendu d'apparence, et aucun implant ni build jouable n'a été ajouté. Les augmentations en jeu restent les puces et l'équipement natifs.
 
 Vague du 21 décembre 2026 (catalogues restants) : 151 images.
-- 66 écrans de bornes et illustrations de loisirs : les 75 entrées du catalogue d'arcade ont maintenant une image (`borne-<id>`). Une borne non jouable reste « en restauration ».
+- 66 écrans de bornes et illustrations de loisirs : les 75 entrées du catalogue d'arcade ont maintenant une image (`borne-<id>`).
 - Atelier : 24 icônes de recettes et 4 icônes de composants, dans le Codex.
 - Passage Hikari : 7 vitrines de collection et 6 affiches d'événements, dans l'agenda du Codex et parmi les publicités du quartier.
 - Bible partagée : 20 programmes et 8 contre-IA du cyberespace, et 16 mégastructures. Ils sont présentés dans deux nouvelles pages de `bible-runtime.js` : Codex › Programmes et contre-IA, et Codex › Mégastructures. Ce sont des fiches : aucun programme jouable ni niveau n'est ajouté.
@@ -125,8 +125,19 @@ ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
   - 2 publicités satiriques (SÔMA, Directoire) piratables par Contre-pub.
   - État : `state.flags.hikari79`.
 - **Arcade (`v79_arcade`)** : bornes en plein écran, temps de jeu figé, retour à la même position.
-  - 10 bornes jouables : Doko Mistral, Step Phocée, Orbit Beat, Tambours du Mistral (moteur de rythme commun, musiques originales synthétisées), Neon Blocks, Mistral Drift, Circuit NULL, Gabian Catch, Mythes du Mistral, Pétanque 2197.
-  - Catalogue dédoublonné de 73 entrées ; les autres sont des fiches « en restauration » ou « prochainement ».
+  - Les 75 bornes du catalogue dédoublonné sont jouables du début à la fin (lot 13, 21 décembre 2026). Chaque borne a sa partie, son objectif, sa fin garantie (temps, tours, vies ou fin de récit), quatre difficultés et un écran de résultat.
+    - Lot d'origine : Doko Mistral, Step Phocée, Orbit Beat, Tambours du Mistral, Neon Blocks, Mistral Drift, Circuit NULL, Gabian Catch, Mythes du Mistral, Pétanque 2197.
+    - Rythme (`arcade-rhythm`, même moteur et mêmes musiques) : guitare 5 frettes, 5 disques, gestes aériens, platines, clavier 7 touches, batterie avec pédale, grille 3×3, rails, voix, duo de danse, 9 boutons, Hikari Idols, karaoké.
+    - Tir et action (`arcade-rail`) : Euromed Zero, Nérée Rescue, Mistral Pursuit, Garlaban Rescue, If Spectral, Mecha Horizon, Port Defender.
+    - Salle rétro (`arcade-retro`) : Gabian Squadron, Pixel Darse, Le Panier Vertical, Memory Maze, Calanque Dive.
+    - Lots et adresse (`arcade-prize`) : pince à 3 griffes, pont, anneau, poussoir, 3 distributeurs de capsules sans tirage, Ticket Lab, Stack Light, Lucky Route, Prize Workshop. Lots cosmétiques fictifs ; règles et forces affichées.
+    - Cartes (`arcade-cards2`) : Mecha Deck, Phocée Tactics, Circuit Racers, Abyss Archive, Avatar League, Atelier Chronicle, Criée des Données.
+    - Table (`arcade-table`) : belote et tarot contre IA (règles classiques ; ni poignée ni chelem au tarot), Table Nova (retournement 8×8 ou Quatre Phares).
+    - Sport (`arcade-sport`) : football 5 contre 5, baby-foot, batting, bowling 10 frames, fléchettes 301, flipper, skiffs, mini-circuit.
+    - Simulation (`arcade-sim`) : tram, ferry, Savon Factory, Santons Synthétiques, Marché du Soleil.
+    - Loisirs (`arcade-leisure`) : Purikura sans caméra, Dôme VR, Studio Mecha, Retro Repair, Manga Lounge (récit original), Capsule Rest.
+  - Mode « Démo : la borne joue seule » : le pilote du module n'agit que par les commandes du joueur ; ni record ni lot.
+  - Les tests Node font finir chaque borne par son pilote ; l'équilibrage n'a pas été mesuré avec des joueurs humains.
   - Jetons fictifs gratuits, aucun pari ni paiement. Records : `state.flags['arcade79.records']`.
 
 ## Arsenal de la bible (`v79_arsenal`)
@@ -243,6 +254,7 @@ node game/tests/v79/browser_soma.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_U
 node game/tests/v79/browser_act4.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_landmarks.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_arcade.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+node game/tests/v79/browser_arcade_all.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 node game/tests/v79/browser_hikari.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_arsenal.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_operations.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html

@@ -130,7 +130,8 @@ test('coverage: every exported label of the Hikari runtime is translated or a li
 });
 
 test('coverage: every exported label of the arcade runtimes is translated or a listed proper name',()=>{
-  const mods=[...Object.values(R.MODULES),...Object.values(G.MODULES)];
+  const fam=['arcade-rail','arcade-retro','arcade-prize','arcade-cards2','arcade-table','arcade-sport','arcade-sim','arcade-leisure'].map(f=>require('../../src/v79/'+f+'.js'));
+  const mods=[...Object.values(R.MODULES),...Object.values(G.MODULES),...fam.flatMap(F=>Object.values(F.MODULES))];
   assertCovered([
     ...A.CATALOG.flatMap(e=>[...e.genre.split(' · '),e.controller,e.summary,e.status]),
     ...mods.flatMap(m=>[...m.controls,...m.options().flatMap(o=>[o.label,...o.values.flatMap(v=>[...v.label.split(' · ').filter(x=>!/BPM$/.test(x)),v.hint])])]),

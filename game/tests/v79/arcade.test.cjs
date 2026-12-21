@@ -6,6 +6,8 @@ const path=require('node:path');
 const R=require('../../src/v79/arcade-rhythm.js');
 const G=require('../../src/v79/arcade-games.js');
 const A=require('../../src/v79/arcade-runtime.js');
+const FAMILIES=['arcade-rail','arcade-retro','arcade-prize','arcade-cards2','arcade-table','arcade-sport','arcade-sim','arcade-leisure'].map(f=>require('../../src/v79/'+f+'.js'));
+const moduleOf=engine=>R.MODULES[engine]||G.MODULES[engine]||FAMILIES.map(F=>F.MODULES[engine]).find(Boolean);
 const SRC=path.resolve(__dirname,'../../src/v79');
 
 test('judgement windows are Perfect ±35, Great ±75, Good ±120 ms, Miss beyond',()=>{
@@ -137,7 +139,9 @@ test('records are bounded, validated and firstClear happens once per game, save 
   assert.equal(r3.records.games['gabian-catch'].plays,3);
   // Size bound: even after many plays of every game the record stays small.
   let big=null;for(let i=0;i<200;i++)for(const id of A.PLAYABLE)for(const d of A.DIFFICULTIES)big=A.commitResult(big,id,d,{score:i+1,rank:'C',completed:true,chartKey:R.SONGS[i%4].id}).records;
-  assert(JSON.stringify(big).length<40000,JSON.stringify(big).length);
+  const size=JSON.stringify(big).length;assert(size<4000*A.PLAYABLE.length,String(size)); // ≈ 4 ko par borne au maximum
+  for(let i=0;i<50;i++)for(const id of A.PLAYABLE)big=A.commitResult(big,id,'normal',{score:1,rank:'D',completed:false,chartKey:R.SONGS[i%4].id}).records;
+  assert.equal(JSON.stringify(big).length,size,'more plays do not grow the record beyond its bounds');
 });
 
 test('the catalogue covers every bible code once, playable only where a real game exists',()=>{
@@ -151,13 +155,14 @@ test('the catalogue covers every bible code once, playable only where a real gam
   assert.equal(seen.size,codes.length);
   assert.equal(new Set(cat.map(e=>e.id)).size,cat.length);
   const playable=cat.filter(e=>e.playable).map(e=>e.code).sort();
-  assert.deepEqual(playable,['AR05','AR07','AR09','CA04','MA01','MA07','PR01','RH01','RH05','RH06']);
+  assert.equal(playable.length,cat.length,'lot 13 : les 75 bornes du catalogue sont jouables');
+  const engines=cat.map(e=>e.engine);assert.equal(new Set(engines).size,engines.length,'one engine per cabinet');
   const venues=new Set(['circuit-16','pixel-de-sel','dome-versus','bar-des-boulistes','cafe-des-deux-rives','hall-mecha','scene-frequence','gare-hikari',
     'atelier-hikari','marche-des-cartouches','studio-avatar','cafe-des-inventeurs','cafe-bd-manga']);
   for(const e of cat){
     for(const k of ['id','code','title','jp','genre','controller','venue','playable','art','summary'])assert(k in e,k);
     assert(Object.isFrozen(e));assert(venues.has(e.venue),e.venue);assert(e.summary.length>10);
-    if(e.playable){assert(R.MODULES[e.engine]||G.MODULES[e.engine],e.code);}
+    if(e.playable){const m=moduleOf(e.engine);assert(m,e.code);assert.equal(typeof m.create,'function');assert(m.controls.length>=2,e.code);}
     else assert.match(e.status,/restauration|prochainement/);
     assert.match(e.art,/^borne-[a-z0-9-]+$/); // chaque borne a son écran titre ou son illustration
   }

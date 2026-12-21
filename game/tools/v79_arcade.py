@@ -1,13 +1,14 @@
 """Passage Hikari arcade cabinets: shared rhythm engine, playable cabinets and window.__SOMA_ARCADE79__.
 
-Three standalone scripts are appended before </body>, after every parent runtime and before the
+Standalone scripts (rhythm, games, eight game families of batch 13, runtime) are appended before </body>, after every parent runtime and before the
 Hikari district extension that consumes the API. Records live in state.flags['arcade79.records']
 (native v37 serializer); no storage key, no persistence domain, no parent script is rewritten.
 """
 from build_v68 import replace_once
 
-MODULES = ('arcade-rhythm', 'arcade-games', 'arcade-runtime')
-SCRIPT_IDS = ('soma-v79-arcade-rhythm', 'soma-v79-arcade-games', 'soma-v79-arcade')
+FAMILIES = ('arcade-rail', 'arcade-retro', 'arcade-prize', 'arcade-cards2', 'arcade-table', 'arcade-sport', 'arcade-sim', 'arcade-leisure')
+MODULES = ('arcade-rhythm', 'arcade-games', *FAMILIES, 'arcade-runtime')
+SCRIPT_IDS = ('soma-v79-arcade-rhythm', 'soma-v79-arcade-games', *(f'soma-v79-{name}' for name in FAMILIES), 'soma-v79-arcade')
 # The native pause owner and the save restore that the runtime wraps at run time.
 ANCHORS = ('<div class="modal" id="pause">', 'function openModal(', 'function closeModals(',
            'function restoreContinuity(', 'id="soma-v54-runtime"')

@@ -48,7 +48,8 @@ class BuildInputsTest(unittest.TestCase):
         snapshot = B79.inputs()
         self.assertEqual(snapshot['modules79'], ['codex-runtime', 'cyberspace-runtime', 'factions-runtime', 'billboards-runtime',
                           'bible-runtime', 'netrun-runtime', 'soma-runtime', 'act4-runtime', 'landmarks-runtime',
-                          'arcade-rhythm', 'arcade-games', 'arcade-runtime', 'hikari-runtime',
+                          'arcade-rhythm', 'arcade-games', 'arcade-rail', 'arcade-retro', 'arcade-prize', 'arcade-cards2',
+                          'arcade-table', 'arcade-sport', 'arcade-sim', 'arcade-leisure', 'arcade-runtime', 'hikari-runtime',
                           'arsenal-runtime', 'operations-runtime', 'people-runtime', 'workshop-runtime',
                           'combat-runtime', 'garage-runtime', 'bonds-scenes', 'bonds-runtime', 'places-runtime',
                           'world-runtime', 'audio-runtime', 'perf-runtime', 'i18n-runtime', 'i18n-en-core',

@@ -205,11 +205,11 @@ const PLAYS=[
     await step('boot-in-real-marseille',async()=>{await start();const w=await world();assert.equal(w.real,true);return w;});
     await step('catalogue-and-refusals',async()=>{
       const o=await page.evaluate(()=>{const A=window.__SOMA_ARCADE79__,s=window.__SOMA__.state,cat=A.catalog();
-        const fiche=A.open('AR01');const old=s.driving;s.driving='fixture';const drive=A.open('RH01');s.driving=old;
+        const fiche=A.open('ZZ99');const old=s.driving;s.driving='fixture';const drive=A.open('RH01');s.driving=old;
         openModal('pause');const menu=A.open('RH01');closeModals();
         return {size:cat.length,playable:cat.filter(e=>e.playable).map(e=>e.code),fiche,drive,menu,open:A.isOpen(),snapshot:A.snapshot()};});
-      assert(o.size>=70);assert.equal(o.playable.length,10);
-      assert.match(o.fiche.refusal,/restauration/);assert.match(o.drive.refusal,/véhicule/);assert.match(o.menu.refusal,/menu/);assert.equal(o.open,false);
+      assert(o.size>=70);assert.equal(o.playable.length,o.size);
+      assert.match(o.fiche.refusal,/inconnue/);assert.match(o.drive.refusal,/véhicule/);assert.match(o.menu.refusal,/menu/);assert.equal(o.open,false);
       return o;
     });
     const only=opts.only?new Set(opts.only.split(',')):null;

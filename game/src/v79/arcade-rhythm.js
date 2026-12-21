@@ -133,7 +133,20 @@
   const CONTROLLERS=Object.freeze({
     doko:{lanes:2,laneNames:['centre','bord'],label:'deux grands tambours : centre et bord'},
     step:{lanes:4,laneNames:['←','↓','↑','→'],label:'tapis lumineux quatre flèches'},
-    orbit:{lanes:8,laneNames:['N','NE','E','SE','S','SO','O','NO'],label:'anneau de huit boutons'}
+    orbit:{lanes:8,laneNames:['N','NE','E','SE','S','SO','O','NO'],label:'anneau de huit boutons'},
+    // Contrôleurs « couloirs » génériques (v0.79 lot 13) : une piste verticale de N couloirs, une forme par borne.
+    frets:{lanes:5,laneNames:['vert','rouge','ambre','cyan','magenta'],label:'manche de guitare à cinq frettes',style:'bar',hold:1,keys:['D','F','␣','K','L']},
+    discs:{lanes:5,laneNames:['1','2','3','4','5'],label:'cinq disques lumineux',style:'disc',keys:['D','F','␣','K','L']},
+    air:{lanes:6,laneNames:['G haut','G milieu','G bas','D bas','D milieu','D haut'],label:'capteurs de gestes aériens',style:'chev',keys:['S','D','F','J','K','L']},
+    decks:{lanes:6,laneNames:['platine G','1','2','3','4','platine D'],label:'deux platines et quatre touches',style:'vinyl',hold:.5,keys:['S','D','F','J','K','L']},
+    keys7:{lanes:7,laneNames:['1','2','3','4','5','6','7'],label:'clavier sept touches',style:'key',keys:['S','D','F','␣','J','K','L']},
+    drums:{lanes:6,laneNames:['charleston','caisse claire','tom','pédale','tom basse','cymbale'],label:'pads et pédale',style:'pad',kick:3,snare:1,keys:['S','D','F','␣','K','L']},
+    grid9:{lanes:9,laneNames:['1','2','3','4','5','6','7','8','9'],label:'grille tactile 3×3',style:'grid',keys:['Q','W','E','A','S','D','Z','X','C']},
+    sliders:{lanes:4,laneNames:['rail 1','rail 2','rail 3','rail 4'],label:'quatre rails glissants',style:'bar',hold:1.25,keys:['D','F','K','L']},
+    voice:{lanes:3,laneNames:['grave','médium','aigu'],label:'trois hauteurs de voix',style:'note',hold:1.25,keys:['F','␣','K']},
+    duo:{lanes:8,laneNames:['J1 ←','J1 ↓','J1 ↑','J1 →','J2 ←','J2 ↓','J2 ↑','J2 →'],label:'deux tapis de danse',style:'chev',keys:['A','S','W','D','←','↓','↑','→']},
+    pop9:{lanes:9,laneNames:['1','2','3','4','5','6','7','8','9'],label:'neuf gros boutons',style:'disc',keys:['A','S','D','F','␣','J','K','L','M']},
+    idol:{lanes:4,laneNames:['chant','danse','pose','appel'],label:'lecteur de cartes et quatre boutons',style:'disc',keys:['D','F','K','L']}
   });
   const DIFF=Object.freeze({
     initiation:{grid:1,gap:.99,perc:0,rollRate:4,level:1,big:false,holdMin:2,doubles:false},
@@ -184,6 +197,20 @@
           if(!cands.length&&lead)cands.push({lane:((lead.pitch%12)+12)%4});
           if(!cands.length&&perc&&r()<D.perc)cands.push({lane:Math.floor(r()*4)});
           if(cands.length===2&&!D.doubles)cands.length=1;
+        }
+      }else if(controller!=='orbit'){
+        const N=ctl.lanes,hb=ctl.hold||0,ph=Math.floor(beat/4)%2;
+        const spread=(Math.floor(beat)*3+ph)%N;
+        if(lead&&lead.dur>=Math.max(hb?.5:1,D.holdMin-hb)&&!(difficulty==='initiation'&&r()<.5)){
+          cands.push({lane:((lead.pitch%N)+N)%N,type:'hold',dur:Math.min(lead.dur,4)-.25});
+        }else{
+          if(kick)cands.push({lane:ctl.kick!=null?ctl.kick:spread});
+          if(snare&&(cands.length===0||(D.doubles&&down)))cands.push({lane:ctl.snare!=null?ctl.snare:(spread+Math.ceil(N/2))%N});
+          if(!cands.length&&lead)cands.push({lane:((lead.pitch%N)+N)%N});
+          if(!cands.length&&perc&&r()<D.perc)cands.push({lane:Math.floor(r()*N)});
+          if(cands.length===2&&(!D.doubles||cands[0].lane===cands[1].lane))cands.length=1;
+          const pad=evs.find(e=>e.inst==='pad');
+          if(hb&&pad&&cands.length===1&&difficulty!=='initiation'&&r()<hb*.4)cands[0]={lane:cands[0].lane,type:'hold',dur:hb>=1.25?1.75:.75};
         }
       }else{
         if(lead&&lead.dur>=1.5&&difficulty!=='initiation'){
@@ -414,20 +441,42 @@
     step:{ArrowLeft:[0],ArrowDown:[1],ArrowUp:[2],ArrowRight:[3],KeyA:[0],KeyS:[1],KeyW:[2],KeyD:[3]},
     orbit:{KeyW:[0],KeyE:[1],KeyD:[2],KeyC:[3],KeyX:[4],KeyZ:[5],KeyA:[6],KeyQ:[7],ArrowUp:[0],ArrowRight:[2],ArrowDown:[4],ArrowLeft:[6]}
   };
+  // Couloirs génériques : touches du clavier + flèches et boutons de manette (0 Espace, 1 D, 2 F, 3 K, 5 L) là où ils tiennent.
+  const LANE_KEYS={
+    3:{KeyF:[0],ArrowLeft:[0],KeyD:[0],Space:[1],ArrowDown:[1],ArrowUp:[1],KeyK:[2],ArrowRight:[2],KeyL:[2]},
+    4:{KeyD:[0],ArrowLeft:[0],KeyF:[1],ArrowDown:[1],KeyK:[2],ArrowUp:[2],KeyL:[3],ArrowRight:[3]},
+    5:{KeyD:[0],ArrowLeft:[0],KeyF:[1],Space:[2],ArrowDown:[2],ArrowUp:[2],KeyK:[3],KeyL:[4],ArrowRight:[4]},
+    6:{KeyS:[0],ArrowLeft:[0],KeyD:[1],KeyF:[2],KeyJ:[3],Space:[3],ArrowDown:[3],KeyK:[4],KeyL:[5],ArrowRight:[5]},
+    7:{KeyS:[0],ArrowLeft:[0],KeyD:[1],KeyF:[2],Space:[3],ArrowDown:[3],KeyJ:[4],ArrowUp:[4],KeyK:[5],KeyL:[6],ArrowRight:[6]},
+    9:{KeyA:[0],KeyS:[1],ArrowLeft:[1],KeyD:[2],KeyF:[3],Space:[4],ArrowDown:[4],KeyJ:[5],ArrowUp:[5],KeyK:[6],KeyL:[7],ArrowRight:[7],KeyM:[8],Semicolon:[8]}
+  };
+  KEYMAP.grid9={KeyQ:[0],KeyW:[1],KeyE:[2],KeyA:[3],KeyS:[4],KeyD:[5],KeyZ:[6],KeyX:[7],KeyC:[8],Numpad7:[0],Numpad8:[1],Numpad9:[2],Numpad4:[3],Numpad5:[4],Numpad6:[5],Numpad1:[6],Numpad2:[7],Numpad3:[8],
+    ArrowUp:[1],ArrowLeft:[3],Space:[4],ArrowRight:[5],ArrowDown:[7]};
+  KEYMAP.duo={KeyA:[0],KeyS:[1],KeyW:[2],KeyD:[3],ArrowLeft:[4],ArrowDown:[5],ArrowUp:[6],ArrowRight:[7]};
+  for(const [id,c] of Object.entries(CONTROLLERS))if(!KEYMAP[id])KEYMAP[id]=LANE_KEYS[c.lanes];
   const CONTROLS={
     doko:['F / K / Espace : centre du tambour (●)','D / L / ← → : bord du tambour (◯)','Grosse note : F et K ensemble','Roulement : frappez vite pendant la barre ambre'],
     step:['← ↓ ↑ → (ou A S W D) : les quatre flèches du tapis','Doubles : deux flèches à la fois','Tenues : gardez la flèche enfoncée jusqu’au bout'],
     orbit:['Anneau : W E D C X Z A Q (N, NE, E… dans le sens horaire)','Flèches : N, E, S, O · souris/tactile : touchez l’anneau','Glissé ★ : touchez le départ puis la case d’arrivée sur le temps']
   };
+  const laneHelp=id=>{const c=CONTROLLERS[id];return [`${c.label} : ${c.keys.join(' ')} (${c.laneNames.join(', ')})`,
+    id==='grid9'?'Pavé numérique 7-8-9 / 4-5-6 / 1-2-3 ou flèches + Espace pour la croix centrale':c.lanes===8?'Joueur 1 : A S W D · joueur 2 : flèches (seul : les deux mains)':'Flèches et manette (Espace, D, F, K, L) acceptées · souris : touchez le couloir',
+    'Notes longues : gardez la touche jusqu’à la barre ; la note arrive sur la ligne ambre'];};
+  for(const id of Object.keys(CONTROLLERS))if(!CONTROLS[id])CONTROLS[id]=laneHelp(id);
   const THEMES={
     hikari:{bg:'#071016',accent:C.cyan,second:C.magenta,label:'Circuit 16'},
-    provence:{bg:'#140d08',accent:C.amber,second:C.cyan,label:'Tambourin provençal'}
+    provence:{bg:'#140d08',accent:C.amber,second:C.cyan,label:'Tambourin provençal'},
+    scene:{bg:'#12081a',accent:C.magenta,second:C.amber,label:'Scène Fréquence'},
+    darse:{bg:'#06121c',accent:'#6f8cff',second:C.amber,label:'Darse'}
   };
+  const IDOL_UNITS=Object.freeze([{id:'prisme',label:'Unité Prisme (cosmétique)',color:C.cyan},{id:'cigales',label:'Les Cigales Néon (cosmétique)',color:C.amber},{id:'gabianes',label:'Gabianes 2197 (cosmétique)',color:C.magenta}]);
 
   function rhythmModule(controller,theme='hikari'){
     return {
       id:controller,kind:'rhythm',controls:CONTROLS[controller],
-      options(){return [{id:'song',label:'Morceau',values:SONGS.map(s=>({id:s.id,label:s.title+' · '+s.bpm+' BPM',hint:s.style}))}];},
+      options(){const o=[{id:'song',label:'Morceau',values:SONGS.map(s=>({id:s.id,label:s.title+' · '+s.bpm+' BPM',hint:s.style}))}];
+        if(controller==='idol')o.push({id:'unit',label:'Équipe et tenue (cosmétique, sans effet sur le score)',values:IDOL_UNITS.map(u=>({id:u.id,label:u.label}))});
+        return o;},
       create(env){return new RhythmGame(controller,theme,env);}
     };
   }
@@ -472,12 +521,15 @@
       down?this.hit(lane,key,ev):this.lift(lane,key,ev);return true;
     }
     pointer(type,x,y){
-      if(this.controller!=='orbit'&&this.controller!=='doko'&&this.controller!=='step')return;
       let lane=null;
+      if(CONTROLLERS[this.controller].style){const L=this.laneLayout();
+        if(this.controller==='grid9'){const cx=Math.floor((x-L.gx)/L.cell),cy=Math.floor((y-L.gy)/L.cell);lane=cx>=0&&cx<3&&cy>=0&&cy<3?cy*3+cx:null;}
+        else if(y>100&&x>=L.x0&&x<L.x0+L.lw*L.n)lane=Math.floor((x-L.x0)/L.lw);}
+      else
       if(this.controller==='orbit'){const dx=x-640,dy=y-380,d=Math.hypot(dx,dy);if(d<120||d>340)lane=null;
         else lane=((Math.round(Math.atan2(dx,-dy)/(Math.PI/4))%8)+8)%8;}
       else if(this.controller==='doko'){const d=Math.hypot(x-210,y-380);lane=d<70?0:d<130?1:null;}
-      else{if(y>140)lane=Math.max(0,Math.min(3,Math.floor((x-440)/100)));}
+      else if(this.controller==='step'){if(y>140)lane=Math.max(0,Math.min(3,Math.floor((x-440)/100)));}
       if(type==='down'){this.pointer=lane;if(lane!=null)this.hit(lane,'P',null);}
       else if(type==='move'&&this.pointer!=null&&lane!=null&&lane!==this.pointer){this.lift(this.pointer,'P',null);this.pointer=lane;this.hit(lane,'P',null);}
       else if(type==='up'){if(this.pointer!=null)this.lift(this.pointer,'P',null);this.pointer=null;}
@@ -503,7 +555,9 @@
       const look=2.4/this.speed;
       if(this.controller==='doko')this.drawDoko(g,t,look,hc,rm);
       else if(this.controller==='step')this.drawStep(g,t,look,hc,rm);
-      else this.drawOrbit(g,t,look,hc,rm);
+      else if(this.controller==='orbit')this.drawOrbit(g,t,look,hc,rm);
+      else if(this.controller==='grid9')this.drawGrid(g,t,look,hc,rm);
+      else this.drawLanes(g,t,look,hc,rm);
       // HUD
       g.fillStyle=C.paper;g.font='600 28px monospace';g.textAlign='right';g.fillText(String(this.session.score()).padStart(7,'0'),W-40,60);
       g.font='14px monospace';g.fillStyle=th.accent;g.fillText(this.chart.title+' · '+DIFF_LABELS[this.chart.difficulty]+' · niv. '+this.chart.level,W-40,86);
@@ -514,7 +568,7 @@
         const j=this.lastJ.j,col=j==='perfect'?C.amber:j==='great'?C.cyan:j==='good'?C.magenta:C.dim;
         g.textAlign='center';g.font='700 40px monospace';g.fillStyle=col;
         const sym=j==='perfect'?'◆ ':j==='great'?'● ':j==='good'?'▲ ':'✕ ';
-        g.fillText(sym+LABELS[j]+(this.lastJ.partial?' …':''),this.controller==='orbit'?640:this.controller==='step'?640:640,this.controller==='orbit'?385:this.controller==='step'?640:250);
+        g.fillText(sym+LABELS[j]+(this.lastJ.partial?' …':''),640,this.controller==='orbit'?385:this.controller==='step'?640:this.controller==='doko'?250:this.controller==='grid9'?680:70);
       }
       if(this.clock?.mode==='système'){g.textAlign='left';g.font='12px monospace';g.fillStyle=C.dim;g.fillText('Audio indisponible : horloge système, musique muette.',40,H-42);}
       g.textAlign='left';
@@ -564,6 +618,48 @@
       }
       g.textAlign='center';g.font='13px monospace';g.fillStyle=C.paper;g.fillText('← ↓ ↑ →  ou  A S W D',640,712);
     }
+    laneLayout(){const n=this.chart.lanes,lw=Math.min(110,860/n);return {n,lw,x0:640-lw*n/2,top:110,hit:610,gx:640-225,gy:150,cell:150};}
+    laneHeld(l){return [...this.held.keys()].some(k=>k.startsWith(l+':'));}
+    noteShape(g,style,x,y,w,col,lane,n){
+      g.fillStyle=col;g.strokeStyle=C.ink;g.lineWidth=2;
+      if(style==='disc'||style==='note'){g.beginPath();g.arc(x,y,Math.min(26,w*.36),0,Math.PI*2);g.fill();g.stroke();if(style==='note'){g.fillStyle=C.ink;g.fillRect(x+8,y-34,4,34);}}
+      else if(style==='chev'){g.beginPath();g.moveTo(x-w*.38,y+10);g.lineTo(x,y-14);g.lineTo(x+w*.38,y+10);g.lineTo(x+w*.38,y+20);g.lineTo(x,y-2);g.lineTo(x-w*.38,y+20);g.closePath();g.fill();g.stroke();}
+      else if(style==='vinyl'&&(lane===0||lane===n-1)){g.beginPath();g.arc(x,y,24,0,Math.PI*2);g.fill();g.fillStyle=C.ink;g.beginPath();g.arc(x,y,7,0,Math.PI*2);g.fill();}
+      else if(style==='pad'){g.beginPath();g.rect(x-w*.4,y-14,w*.8,28);g.fill();g.stroke();g.strokeStyle=C.paper;g.beginPath();g.moveTo(x-w*.3,y);g.lineTo(x+w*.3,y);g.stroke();}
+      else if(style==='key'){g.fillRect(x-w*.38,y-18,w*.76,36);g.strokeRect(x-w*.38,y-18,w*.76,36);}
+      else{g.fillRect(x-w*.42,y-11,w*.84,22);g.strokeRect(x-w*.42,y-11,w*.84,22);}
+    }
+    drawLanes(g,t,look,hc,rm){
+      const ctl=CONTROLLERS[this.controller],L=this.laneLayout(),th=this.theme,len=L.hit-L.top,cols=[th.accent,th.second,C.cyan,C.magenta,C.amber];
+      const unit=this.controller==='idol'?IDOL_UNITS.find(u=>u.id===this.env.options?.unit)||IDOL_UNITS[0]:null;
+      g.fillStyle=hc?'#111':'#0d1c22';g.fillRect(L.x0-12,L.top-20,L.lw*L.n+24,L.hit-L.top+90);
+      for(let l=0;l<L.n;l++){const x=L.x0+l*L.lw;g.strokeStyle=hc?'#fff':C.dim;g.lineWidth=1;g.strokeRect(x,L.top-20,L.lw,L.hit-L.top+90);
+        if(this.laneHeld(l)){g.fillStyle=(cols[l%cols.length])+'33';g.fillRect(x,L.top-20,L.lw,L.hit-L.top+90);}}
+      g.strokeStyle=C.amber;g.lineWidth=4;g.beginPath();g.moveTo(L.x0-12,L.hit);g.lineTo(L.x0+L.lw*L.n+12,L.hit);g.stroke();g.lineWidth=2;
+      for(let l=0;l<L.n;l++){const x=L.x0+l*L.lw+L.lw/2;g.strokeStyle=cols[l%cols.length];g.strokeRect(x-L.lw*.4,L.hit-14,L.lw*.8,28);
+        text2(g,ctl.keys[l],x,L.hit+44,this.laneHeld(l)?C.amber:C.paper,'700 16px monospace');text2(g,ctl.laneNames[l],x,L.hit+64,C.dim,'11px monospace');}
+      for(const n of this.session.notes){
+        if(n.state==='done')continue;const dt=n.time-t;if(dt>look)break;
+        const x=L.x0+n.lane*L.lw+L.lw/2,y=L.hit-Math.max(0,dt)/look*len,col=cols[n.lane%cols.length];
+        if(n.type==='hold'){const y2=L.hit-Math.max(0,n.end-t)/look*len;g.fillStyle=col+(n.state==='holding'?'cc':'66');g.fillRect(x-L.lw*.18,y2,L.lw*.36,Math.max(0,y-y2));
+          g.fillStyle=C.paper;g.fillRect(x-L.lw*.3,y2-4,L.lw*.6,8);}
+        if(n.state!=='holding')this.noteShape(g,ctl.style,x,y,L.lw,col,n.lane,L.n);
+      }
+      text2(g,ctl.label+(unit?' · '+unit.label.replace(/ \(.*\)/,''):''),640,L.top-34,unit?unit.color:th.accent,'15px monospace');
+      if((this.controller==='voice'||this.controller==='idol')&&!rm){const k=Math.floor(Math.max(0,t)*2)%4;text2(g,['la','lu','li','lo'][k]+' ♪',L.x0-70,L.hit-60,C.paper,'22px monospace');}
+    }
+    drawGrid(g,t,look,hc,rm){
+      const L=this.laneLayout(),ctl=CONTROLLERS.grid9,cols=[C.cyan,C.magenta,C.amber];
+      for(let i=0;i<9;i++){const cx=L.gx+(i%3)*L.cell,cy=L.gy+Math.floor(i/3)*L.cell;g.fillStyle=this.laneHeld(i)?C.amber+'55':hc?'#111':'#0d1c22';g.fillRect(cx+4,cy+4,L.cell-8,L.cell-8);
+        g.strokeStyle=hc?'#fff':this.theme.accent;g.lineWidth=2;g.strokeRect(cx+4,cy+4,L.cell-8,L.cell-8);text2(g,ctl.keys[i],cx+20,cy+28,C.dim,'700 14px monospace');}
+      for(const n of this.session.notes){
+        if(n.state==='done')continue;const dt=n.time-t;if(dt>look)break;
+        const cx=L.gx+(n.lane%3)*L.cell+L.cell/2,cy=L.gy+Math.floor(n.lane/3)*L.cell+L.cell/2,k=1-Math.max(0,dt)/look,s=(L.cell-16)*k,col=cols[n.lane%3];
+        if(n.type==='hold'&&n.state==='holding'){const left=Math.max(0,(n.end-t)/(n.end-n.time));g.fillStyle=col+'99';g.fillRect(cx-(L.cell-16)/2,cy+(L.cell-16)/2-(L.cell-16)*left,L.cell-16,(L.cell-16)*left);continue;}
+        g.strokeStyle=col;g.lineWidth=n.type==='hold'?8:5;g.strokeRect(cx-s/2,cy-s/2,s,s);if(n.type==='hold'){g.fillStyle=col+'44';g.fillRect(cx-s/2,cy-s/2,s,s);}
+      }
+      g.lineWidth=2;text2(g,'Le carré atteint le bord de la case : frappez',640,130,C.paper,'14px monospace');
+    }
     drawOrbit(g,t,look,hc,rm){
       const cx=640,cy=380,R=250;
       g.strokeStyle=this.theme.accent;g.lineWidth=3;g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();
@@ -593,9 +689,13 @@
       }
     }
   }
+  function text2(g,s,x,y,col,font){g.font=font;g.fillStyle=col;g.textAlign='center';g.fillText(s,x,y);g.textAlign='left';}
   function star(g,x,y,r,col){g.fillStyle=col;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();}
 
-  const MODULES=Object.freeze({doko:rhythmModule('doko'),'doko-provence':rhythmModule('doko','provence'),step:rhythmModule('step'),orbit:rhythmModule('orbit')});
+  const MODULES=Object.freeze({doko:rhythmModule('doko'),'doko-provence':rhythmModule('doko','provence'),step:rhythmModule('step'),orbit:rhythmModule('orbit'),
+    frets:rhythmModule('frets'),discs:rhythmModule('discs'),air:rhythmModule('air'),decks:rhythmModule('decks','scene'),keys7:rhythmModule('keys7'),
+    drums:rhythmModule('drums','darse'),grid9:rhythmModule('grid9'),sliders:rhythmModule('sliders'),voice:rhythmModule('voice','scene'),duo:rhythmModule('duo'),
+    pop9:rhythmModule('pop9'),idol:rhythmModule('idol','scene'),karaoke:rhythmModule('voice','scene')});
 
   const API=Object.freeze({version:'0.79.0',WINDOWS,WEIGHTS,LABELS,DIFFICULTIES,DIFF_LABELS,TYPES,BIG_WINDOW,CLEAR_SCORE,SONGS,CONTROLLERS,
     judge,worse,downgrade,rankFor,hash,rng,beatToTime,timeToBeat,composeSong,makeChart,chart,validateChart,RhythmSession,
