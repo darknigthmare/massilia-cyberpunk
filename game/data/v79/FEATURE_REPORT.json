@@ -1,7 +1,7 @@
 {
   "schema": "soma-massilia/feature-report/79/1",
   "version": "0.79.0",
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "title": "La ville affichée",
   "parent": {
     "version": "0.78.0",
@@ -9,8 +9,8 @@
   },
   "status": "Extensions intégrées ; validation automatisée (unitaires, reconstruction, navigateur SwiftShader). Aucune partie humaine ni mesure GPU réelle.",
   "build": {
-    "bytes": 69459368,
-    "sha256": "834656a534ab608629d3aa6cfc8604772ed6041db5db9260f5ffe44ecbdf1273",
+    "bytes": 69473056,
+    "sha256": "5196eaee341f6c601146abdcab4029775a2b97903dc2542ac89f637144fdb5eb",
     "campaignPersistenceDomain": "core.v70",
     "newPersistenceDomain": false,
     "newLocalStorageKeys": 0,
@@ -157,6 +157,13 @@
         "test navigateur dédié audio/perf/i18n",
         "parcours complet en anglais"
       ]
+    },
+    "artWave": {
+      "date": "2026-12-21",
+      "unit": "node 294/294 ; pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès (03dfc14 puis 0cca065)",
+      "browser": "20/20 browser_*.cjs sur le build de 03dfc14 ; billboards et people relancés et réussis sur le build de 0cca065",
+      "facadeTextures": "browser_landmarks : drawnTexturedLastFrame 2 à 6 par lieu, aucune texture en attente ; capture du siège SÔMA observée"
     }
   },
   "limits": [
