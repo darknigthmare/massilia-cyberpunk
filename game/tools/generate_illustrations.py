@@ -76,6 +76,8 @@ def main():
                 "faction": s.get("faction"), "district": s.get("district"),
                 "file": f"{i}.webp", "sha256": sha, "model": s.get("model", cfg["model"]),
                 "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"}
+            if s.get("counters"):  # contre-pub dessinée sans image de base
+                man[i]["counters"] = s["counters"]
             print("OK", i)
     man_path.write_text(json.dumps(dict(sorted(man.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

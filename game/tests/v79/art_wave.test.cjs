@@ -35,7 +35,7 @@ test('the art wave ids are wired where they belong',()=>{
   assert.equal(ids.places.filter(i=>/^interieur-/.test(i)).length,6);
   assert.equal(ids.world.length,12);assert.equal(ids.people.filter(i=>/^pnj-\d\d$/.test(i)).length,36);
   assert.equal(ids.bonds.length,20);assert(ids.bonds.every(i=>/^lien-[a-z-]+$/.test(i)));
-  assert.equal(Object.values(BB.COUNTER).length,23); // contrepub-citoyennete-premium refusée par le filtre du générateur
+  assert.equal(Object.values(BB.COUNTER).length,24);
 });
 
 test('every image referenced by the v0.79 runtimes exists in manifest.json (missing ones are listed)',()=>{

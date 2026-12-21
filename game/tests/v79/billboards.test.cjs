@@ -21,7 +21,7 @@ test('catalogue matches manifest.json and the Codex',()=>{
     assert.equal(bb.FACTION[p.image],manifest[p.image].faction);
   }
   const counters=Object.keys(manifest).filter(k=>manifest[k].kind==='contre-pub'&&own(k));
-  assert.deepEqual(Object.entries(bb.COUNTER).sort(),counters.map(k=>[manifest[k].base,k]).sort());
+  assert.deepEqual(Object.entries(bb.COUNTER).sort(),counters.map(k=>[manifest[k].counters||manifest[k].base,k]).sort());
   for(const id of [...Object.values(bb.AFFICHES),...pubs,...counters])
     assert(fs.existsSync(path.join(GAME,'art/illustrations',manifest[id].file)),id);
 });
@@ -38,7 +38,7 @@ test('kinds, aspect fit and district choice',()=>{
   assert.deepEqual(['pub-garage-azur','pub-tram-phoceen','pub-taxi-azur','pub-zinc-lacydon','pub-salle-des-bornes'].map(i=>bb.PUBS.find(p=>p.image===i)?.district),Array(5).fill('port'));
   assert.deepEqual(['pub-euromed-recrutement','pub-neutralisation'].map(i=>bb.PUBS.find(p=>p.image===i)?.district),['corniche','corniche']);
   assert.deepEqual(['pub-sodium-recharge','pub-permanence-recours'].map(i=>bb.PUBS.find(p=>p.image===i)?.district),['couronne','couronne']);
-  assert.equal(Object.keys(bb.COUNTER).length,23);
+  assert.equal(Object.keys(bb.COUNTER).length,24);
   for(const [base,c] of Object.entries(bb.COUNTER))assert(bb.FACTION[base]&&/^contrepub-/.test(c),base);
   const a=bb.fit('affiche-cellule-null',1.886,2.34);assert(Math.abs(a.w/a.h-2/3)<1e-9&&a.h<=2.34+1e-9&&a.w<=1.886);
   const p=bb.fit('pub-marche-lacydon',1.19,1.37);assert(Math.abs(p.w/p.h-1.5)<1e-9&&p.w<=1.19+1e-9);

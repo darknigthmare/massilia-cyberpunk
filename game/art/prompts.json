@@ -2914,7 +2914,7 @@
       "faction": "Phocée Libre",
       "district": "Vieux-Port Vertical",
       "size": "1536x1024",
-      "prompt": "Le Zinc du Lacydon, bar de quartier sans alcool : long comptoir en zinc, carafes de sirop et citronnades, tableau de liège couvert de petites annonces, banquettes usées, lumière turquoise (#42d4c6) et ambre.",
+      "prompt": "Le Zinc du Lacydon, bar de quartier sans alcool : long comptoir en zinc, carafes de sirop et citronnades, tableau de liège couvert de petites annonces, banquettes usées, lumière turquoise (#42d4c6) et ambre. Bar sans alcool : étagères de sirops colorés, carafes d'eau et thermos de thé, aucune bouteille d'alcool, aucun verre à vin.",
       "style": "Illustration d'intérieur pour un jeu vidéo, plein cadre, vue large à hauteur d'œil, lieu fictif, éclairage chaleureux et néons d'accent, pièce vide ou une silhouette adulte au loin, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels."
     },
     {
@@ -3132,7 +3132,7 @@
       "npc": "Pêcheur (rôle de PNJ)",
       "district": "Vieux-Port",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Pêcheur » (Vieux-Port), adulte : pêcheur en ciré, filets et barques.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Pêcheur » (Vieux-Port), adulte : pêcheur en ciré, filets et barques. Personne représentée : une femme d’une soixantaine d’années, cheveux gris courts.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3150,7 +3150,7 @@
       "npc": "Réparateur (rôle de PNJ)",
       "district": "Aubagne",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Réparateur » (Aubagne), adulte : réparateur avec loupe et tournevis, atelier encombré.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Réparateur » (Aubagne), adulte : réparateur avec loupe et tournevis, atelier encombré. Personne représentée : une jeune femme d’origine maghrébine, vingt-cinq ans.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3159,7 +3159,7 @@
       "npc": "Chauffeur (rôle de PNJ)",
       "district": "Couronne",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Chauffeur » (Couronne), adulte : chauffeur privé en costume sombre, berline et tours.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Chauffeur » (Couronne), adulte : chauffeur privé en costume sombre, berline et tours. Personne représentée : une femme noire d’une cinquantaine d’années, tailleur strict.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3186,7 +3186,7 @@
       "npc": "Infirmier (rôle de PNJ)",
       "district": "Corniche",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Infirmier » (Corniche), adulte : infirmier en tenue de clinique blanche, couloir lumineux.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Infirmier » (Corniche), adulte : infirmier en tenue de clinique blanche, couloir lumineux. Personne représentée : un homme âgé aux cheveux blancs, sans barbe.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3195,7 +3195,7 @@
       "npc": "Chirurgien (rôle de PNJ)",
       "district": "Calanques",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Chirurgien » (Calanques), adulte : chirurgien implanteur en blouse, lunettes loupes, laboratoire côtier.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Chirurgien » (Calanques), adulte : chirurgien implanteur en blouse, lunettes loupes, laboratoire côtier. Personne représentée : une femme d’origine est-asiatique, quarantaine, lunettes.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3204,7 +3204,7 @@
       "npc": "Courtier (rôle de PNJ)",
       "district": "Corniche",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Courtier » (Corniche), adulte : courtier en licences élégant avec tablette holographique, terrasse sur la mer.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Courtier » (Corniche), adulte : courtier en licences élégant avec tablette holographique, terrasse sur la mer. Personne représentée : une femme rousse, trentaine.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3222,7 +3222,7 @@
       "npc": "Avocat (rôle de PNJ)",
       "district": "If",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Avocat » (If), adulte : avocat en robe noire avec dossier, quai des navettes vers l'île.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Avocat » (If), adulte : avocat en robe noire avec dossier, quai des navettes vers l'île. Personne représentée : une femme d’origine ouest-africaine, quarantaine, cheveux tressés.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3249,7 +3249,7 @@
       "npc": "Cybermancien (rôle de PNJ)",
       "district": "Notre-Dame",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Cybermancien » (Notre-Dame), adulte : cybermancien aux implants lumineux discrets sur les tempes, antennes relais.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Cybermancien » (Notre-Dame), adulte : cybermancien aux implants lumineux discrets sur les tempes, antennes relais. Personne représentée : un homme âgé, sans barbe, crâne rasé.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3276,7 +3276,7 @@
       "npc": "Plongeur (rôle de PNJ)",
       "district": "Calanques",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Plongeur » (Calanques), adulte : plongeur en combinaison fermée, masque relevé, calanque.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Plongeur » (Calanques), adulte : plongeur en combinaison fermée, masque relevé, calanque. Personne représentée : une femme d’une cinquantaine d’années aux cheveux poivre et sel.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3285,7 +3285,7 @@
       "npc": "Détenu (rôle de PNJ)",
       "district": "If",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Détenu » (If), adulte : détenu libéré, regard fatigué, combinaison grise de détention, brume de l'île.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Détenu » (If), adulte : détenu libéré, regard fatigué, combinaison grise de détention, brume de l'île. Personne représentée : un jeune homme d’origine vietnamienne, glabre.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3303,7 +3303,7 @@
       "npc": "Agent (rôle de PNJ)",
       "district": "Couronne",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Agent » (Couronne), adulte : agent de sécurité corporatiste en uniforme, oreillette, hall de tour.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Agent » (Couronne), adulte : agent de sécurité corporatiste en uniforme, oreillette, hall de tour. Personne représentée : une femme métisse d’une trentaine d’années.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3330,7 +3330,7 @@
       "npc": "Réfugié (rôle de PNJ)",
       "district": "Station Zéro",
       "size": "1024x1024",
-      "prompt": "Personnage générique incarnant le rôle de PNJ « Réfugié » (Station Zéro), adulte : réfugié en vêtements superposés, couverture sur l'épaule, quais de gare.",
+      "prompt": "Personnage générique incarnant le rôle de PNJ « Réfugié » (Station Zéro), adulte : réfugié en vêtements superposés, couverture sur l'épaule, quais de gare. Personne représentée : un homme corpulent d’une soixantaine d’années, moustache blanche, sans barbe.",
       "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
     },
     {
@@ -3694,6 +3694,15 @@
       "size": "1024x1024",
       "prompt": "Façade de clinique : panneaux composites blanc cassé lisses, bandeaux de fenêtres régulières, fins liserés lumineux cyan, aspect propre et aseptisé.",
       "style": "Texture de matériau de façade pour moteur de jeu vidéo : vue orthographique strictement de face, aucune perspective, aucun point de fuite, aucun ciel, aucun sol, aucune rue, aucun texte, aucun logo, aucune personne. Le motif remplit tout le cadre bord à bord et se répète régulièrement pour être carrelé. Éclairage uniforme et plat, sans ombre portée ni vignettage. Style réaliste légèrement peint, univers cyberpunk méditerranéen, Marseille augmentée en 2197."
+    },
+    {
+      "id": "contrepub-citoyennete-premium",
+      "kind": "contre-pub",
+      "faction": "Cellule NULL",
+      "district": "Corniche Haute",
+      "size": "1536x1024",
+      "prompt": "Visuel plein cadre, vue de face, bord à bord : affiche publicitaire dorée et luxueuse du Directoire Euromed (Marseille augmentée, 2197) intitulée « CITOYENNETÉ PREMIUM », montrant une carte d'abonnement dorée et un sourire figé de mannequin. L'affiche a été piratée par la Cellule NULL : glitch cyan, la carte dorée est fendue et un Ø cyan la traverse. Le slogan d'origine « Passez au statut premium. » est barré à la peinture et remplacé, bien lisible, par « Les droits ne s'achètent pas. » Effet piratage crédible, texte français correctement orthographié.",
+      "counters": "pub-citoyennete-premium"
     }
   ]
 }

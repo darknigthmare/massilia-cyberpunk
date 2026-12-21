@@ -14,10 +14,11 @@ python3 game/tools/serve_v79.py --no-browser --port 8790
 
 Les 424 illustrations de `game/art/illustrations/` (affiches, publicités, contre-pubs, logos, portraits, liens, lieux, intérieurs, escouades, textures de façade, écrans de chargement, key art ; le détail par type est dans `game/data/v79/FEATURE_REPORT.json`) sont générées par IA à partir de `game/art/prompts.json` avec `game/tools/generate_illustrations.py`. Ce sont des interprétations artistiques ; elles ne représentent aucune façade, enseigne ou personne réelle. Le build vérifie chaque fichier contre le SHA-256 de `manifest.json`, et l'hébergement les copie à côté du HTML.
 
-Vague du 21 décembre 2026 : 119 images ajoutées et branchées. 9 pubs (transports, zinc, salle des bornes, Euromed, Sodium, permanence), 13 contre-pubs, 12 lieux de la bible, 6 intérieurs, 6 escouades, 11 portraits de personnel et de chefs, 36 portraits de rôles PNJ (`pnj-01…36`), 20 illustrations de liens (sans contenu explicite, montrées dès le palier « loyauté ») et 6 textures de façade raccordables.
+Vague du 21 décembre 2026 : 120 images ajoutées et branchées. 9 pubs (transports, zinc, salle des bornes, Euromed, Sodium, permanence), 14 contre-pubs, 12 lieux de la bible, 6 intérieurs, 6 escouades, 11 portraits de personnel et de chefs, 36 portraits de rôles PNJ (`pnj-01…36`), 20 illustrations de liens (sans contenu explicite, montrées dès le palier « loyauté ») et 6 textures de façade raccordables.
 
 - Les textures sont appliquées aux murs des lieux de la bible par `landmarks-runtime.js`, avec une répétition tous les 12 m, un maximum de 512 px et une libération avec les volumes lointains.
-- La contre-pub « Citoyenneté premium » a été refusée trois fois par le filtre du générateur. Elle n'est pas branchée.
+- Le filtre du générateur a refusé trois fois de retoucher la pub source « Citoyenneté premium ». Sa contre-pub a donc été dessinée sans image de base. Le champ `counters` du manifeste indique la pub qu'elle contre.
+- Douze portraits de rôles PNJ ont été refaits pour varier l'âge, le genre et l'origine. Le bar sans alcool a été redessiné sans bouteilles d'alcool.
 - Le bloc tricolore façon logo officiel de `pub-cadastre-des-corps` a été effacé à la main.
 
 ## Lot 0 — socle de l'édition
