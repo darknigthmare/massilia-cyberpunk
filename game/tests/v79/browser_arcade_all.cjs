@@ -67,8 +67,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
       }
     }
     for(const e of entries)await step('cabinet-'+e.code+'-'+e.engine,async()=>{
-      const before=await pose();
-      const ok=await page.evaluate(id=>{window.__arcadeClosed=null;return window.__SOMA_ARCADE79__.open(id,{onClose:r=>{window.__arcadeClosed=r;}});},e.id);
+      const {ok,before}=await page.evaluate(id=>{window.__arcadeClosed=null;const s=window.__SOMA__,c=s.camera;
+        const before={zone:s.zone?.id,x:c.x,z:c.z,yaw:c.yaw,time:s.state.time};
+        return {ok:window.__SOMA_ARCADE79__.open(id,{onClose:r=>{window.__arcadeClosed=r;}}),before};},e.id);
       assert.equal(ok,true,e.id+' opens: '+JSON.stringify(ok));
       await waitScreen('title',5000);
       await page.keyboard.press('Enter');await waitScreen('setup',5000);
@@ -81,6 +82,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
       if(rhythm)await rhythmKeys(full.has(e.engine)?400:6);
       else{await sleep(1500);for(const k of ['ArrowLeft','ArrowRight','Space','KeyD'])await page.keyboard.press(k);await sleep(2500);}
       const mid=await inspect();
+      assert.equal(await page.evaluate(()=>window.__SOMA__.state.time),before.time,'game time frozen while the cabinet is open');
       await shot(e.code+'-'+e.engine);
       const row={kind:g0.kind,demo,screen:mid.screen,changed:JSON.stringify(mid.game)!==JSON.stringify(g0)};
       if(mid.screen==='play')assert(row.changed,e.engine+' state evolves while played');
@@ -98,7 +100,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
       await page.waitForFunction(()=>!window.__SOMA_ARCADE79__.isOpen()&&window.__arcadeClosed);
       const after=await pose();
       assert.equal(after.zone,before.zone);assert(Math.abs(after.x-before.x)<1e-9&&Math.abs(after.z-before.z)<1e-9,'same pose');
-      assert.equal(after.time,before.time,'game time frozen');
       assert.deepEqual(report.pageErrors,[],'no page error');
       report.games[e.engine]=row;return row;
     });
