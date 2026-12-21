@@ -158,8 +158,8 @@ test('the catalogue covers every bible code once, playable only where a real gam
     for(const k of ['id','code','title','jp','genre','controller','venue','playable','art','summary'])assert(k in e,k);
     assert(Object.isFrozen(e));assert(venues.has(e.venue),e.venue);assert(e.summary.length>10);
     if(e.playable){assert(R.MODULES[e.engine]||G.MODULES[e.engine],e.code);}
-    else{assert.equal(e.art,null);assert.match(e.status,/restauration|prochainement/);}
-    if(e.art)assert.match(e.art,/^borne-[a-z0-9-]+$/);
+    else assert.match(e.status,/restauration|prochainement/);
+    assert.match(e.art,/^borne-[a-z0-9-]+$/); // chaque borne a son écran titre ou son illustration
   }
   assert.equal(A.get('A01').code,'AR05');assert.equal(A.get('AR11').code,'PR01');assert.equal(A.get('MA08').code,'MA07');
   assert.equal(A.get('MA12').code,'AR06');assert.equal(A.DEDUP.A05,'AR09');

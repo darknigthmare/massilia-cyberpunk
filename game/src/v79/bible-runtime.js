@@ -199,12 +199,31 @@ ${EXTRA.map(x=>`<h4>${esc(x.title)}</h4>${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.
       reprise:'L’étape atteinte et le paiement unique sont suivis par la continuité de la ville (v45) ; une partie rechargée reprend à l’étape atteinte.'};
   }
 
+  /* ---------------- Cyberespace et mégastructures (bible partagée : CYBERSPACE_DEEP_SPEC, MEGASTRUCTURE_LEVEL_DESIGN) ----------------
+   * Catalogues illustrés du Codex ; ils ne créent ni programme jouable ni niveau. */
+  const ART='art/illustrations/';
+  const PROGRAMS=Object.freeze([["Observation","charge",[["Écho","programme-echo"],["Prisme","programme-prisme"],["Cartographe","programme-cartographe"],["Témoin","programme-temoin"]]],["Accès","bande passante",[["Sésame","programme-sesame"],["Accord","programme-accord"],["Passerelle","programme-passerelle"],["Dérivation","programme-derivation"]]],["Défense","énergie",[["Bastion","programme-bastion"],["Voile","programme-voile"],["Quarantaine","programme-quarantaine"],["Ancre","programme-ancre"]]],["Contrôle","trace",[["Marionnette","programme-marionnette"],["Silence","programme-silence"],["Relais","programme-relais"],["Interruption","programme-interruption"]]],["Mémoire","stabilité",[["Rémanence","programme-remanence"],["Suture","programme-suture"],["Extrait","programme-extrait"],["Séparation","programme-separation"]]]].map(([family,resource,list])=>Object.freeze({family,resource,list:Object.freeze(list.map(([name,art])=>Object.freeze({name,art})))})));
+  const COUNTER_AI=Object.freeze([["Sentinelle","contre-ia-sentinelle"],["Archiviste","contre-ia-archiviste"],["Gardien de licence","contre-ia-gardien-de-licence"],["Leurre","contre-ia-leurre"],["Restaurateur","contre-ia-restaurateur"],["Chasseur de session","contre-ia-chasseur-de-session"],["Arbitre de quarantaine","contre-ia-arbitre-de-quarantaine"],["Essaim de relais","contre-ia-essaim-de-relais"]].map(([name,art])=>Object.freeze({name,art})));
+  const MEGASTRUCTURES=Object.freeze([["M01","Tour des Concessions","Couronne","contester une licence","megastructure-tour-des-concessions"],["M02","Palais des Visages","Corniche","vérifier les droits d'image","megastructure-palais-des-visages"],["M03","Bastion Euromed","Couronne","obtenir un recours pour un agent","megastructure-bastion-euromed"],["M04","Cathédrale du Signal","Notre-Dame","identifier une anomalie","megastructure-cathedrale-du-signal"],["M05","Forge-Monde","Aubagne","résoudre un conflit industriel","megastructure-forge-monde"],["M06","Habitat des Terrasses","Corniche","rétablir l'accès solaire","megastructure-habitat-des-terrasses"],["M07","Crypte des Années","If","préserver une mémoire","megastructure-crypte-des-annees"],["M08","Arc logistique","Joliette","rouvrir une ligne","megastructure-arc-logistique"],["M09","Station Nérée","Calanques","secourir une équipe","megastructure-station-neree"],["M10","Chantier Léviathan","La Ciotat","réparer un ferry","megastructure-chantier-leviathan"],["M11","Docks suspendus","Vieux-Port","retrouver un manifeste","megastructure-docks-suspendus"],["M12","Citadelle du Vent","Garlaban","rétablir l'énergie","megastructure-citadelle-du-vent"],["M13","Théâtre des Sens","Velours","protéger un témoignage","megastructure-theatre-des-sens"],["M14","Marché des Corps","Vieux-Port","vérifier une licence","megastructure-marche-des-corps"],["M15","Réservoir des Voix","Calanques","comparer deux mémoires","megastructure-reservoir-des-voix"],["M16","Station Zéro étendue","Base","préparer une opération","megastructure-station-zero-etendue"]].map(([code,name,district,goal,art])=>Object.freeze({code,name,district,goal,art})));
+  const pic=(art,alt)=>`<img alt="${esc(alt)}" src="${ART}${esc(art)}.webp" onerror="this.remove()">`;
+  function cyberspaceHTML(){
+    return `<h3>Cyberespace : programmes et contre-IA</h3><p><b>Proposition.</b> Vingt programmes fictifs en cinq familles et huit contre-IA de la bible. En jeu, le netrun reste celui du cyberdeck et de ses programmes natifs : ces fiches ne donnent aucun programme jouable.</p>
+${PROGRAMS.map(f=>`<h4>${esc(f.family)} · ressource : ${esc(f.resource)}</h4><ul class="v79-cards">${f.list.map(p=>`<li>${pic(p.art,p.name)}<b>${esc(p.name)}</b></li>`).join('')}</ul>`).join('')}
+<h4>Contre-IA</h4><ul class="v79-cards">${COUNTER_AI.map(c=>`<li>${pic(c.art,c.name)}<b>${esc(c.name)}</b></li>`).join('')}</ul>
+<p class="note">États des contre-IA : veille, vérification, confinement, poursuite symbolique, restauration. La possession ne s’applique pas à toute conscience humaine.</p>`;
+  }
+  function megastructuresHTML(){
+    return `<h3>Mégastructures</h3><p><b>Proposition.</b> Seize mégastructures de la bible, chacune en douze secteurs, du hall public à la toiture, avec une sortie de secours toujours disponible. Elles appartiennent à la ville simulée et ne sont pas encore construites en jeu.</p>
+<ul class="v79-megas">${MEGASTRUCTURES.map(m=>`<li>${pic(m.art,m.name)}<div><b>${m.code} · ${esc(m.name)}</b> <small>${esc(m.district)}</small><br><small>Objectif : ${esc(m.goal)}</small></div></li>`).join('')}</ul>`;
+  }
+
   const API_PURE={canon:CANON,guide:GUIDE,canonHTML,addCanonSection,guideHTML,TEXT_SCALES,OPTION_KEYS,normalizeOptions,coerceOption,
-    DETECTION,detectionState,FIELDS,LABELS,missionSheet,sheetHTML,operationSpec};
+    DETECTION,detectionState,FIELDS,LABELS,missionSheet,sheetHTML,operationSpec,PROGRAMS,COUNTER_AI,MEGASTRUCTURES,cyberspaceHTML,megastructuresHTML};
   if(typeof module!=='undefined'&&module.exports){module.exports=API_PURE;return;}
 
   // ---------------- Browser runtime ----------------
-  const CSS=`
+  const CSS=`#v79-codex .v79-cards{list-style:none;padding-left:0;display:flex;flex-wrap:wrap;gap:10px}#v79-codex .v79-cards li{width:120px;text-align:center;font-size:12px}#v79-codex .v79-cards img{width:120px;height:120px;object-fit:cover;display:block;border-radius:6px;margin-bottom:4px}#v79-codex .v79-megas{list-style:none;padding-left:0}#v79-codex .v79-megas li{display:flex;gap:10px;margin:8px 0}#v79-codex .v79-megas img{width:180px;height:120px;object-fit:cover;border-radius:6px}
+
 #v79-codex .v79-tag{display:inline-block;padding:0 7px;margin-left:6px;border-radius:9px;font:600 11px/18px system-ui,sans-serif;vertical-align:1px}
 #v79-codex .v79-tag.jeu{border:1px solid #59d9d2;color:#59d9d2}
 #v79-codex .v79-tag.prop{border:1px dashed #e7ba74;color:#e7ba74}
@@ -336,6 +355,8 @@ body.v79-high-contrast #v42-posture-hud,body.v79-high-contrast #v79-cyber-badge{
     const style=document.createElement('style');style.id='soma-v79-bible-style';style.textContent=CSS;document.head.appendChild(style);
     codex.registerPage({id:'canon',label:'Canon',small:'Promesse, cadre et voies',render:canonHTML});
     codex.registerPage({id:'guide',label:'Guide de l’opérateur',small:'La boucle d’une opération',render:guideHTML});
+    codex.registerPage({id:'cyberespace-programmes',label:'Programmes et contre-IA',small:'20 programmes, 8 contre-IA',render:cyberspaceHTML});
+    codex.registerPage({id:'megastructures',label:'Mégastructures',small:'M01–M16',render:megastructuresHTML});
     buildOptions();
     if(typeof root.applySettings==='function'&&!root.applySettings.v79Bible){
       const base=root.applySettings;

@@ -75,6 +75,15 @@ for(let i=2;i<process.argv.length;i+=2){
       assert.equal(items.length,7);assert.equal(items[0],'Choisir un contrat');assert.equal(items[6],'Revenir et livrer');
       await shot('guide.png');return {items};
     });
+    await step('codex-cyberspace-and-megastructures',async()=>{
+      const out={};
+      for(const [id,sel,count] of [['cyberespace-programmes','#v79-codex .v79-cards li',28],['megastructures','#v79-codex .v79-megas li',16]]){
+        await page.click(`#v79-codex nav button[data-page="${id}"]`);await page.waitForTimeout(1500);
+        const o=await page.evaluate(sel=>({n:document.querySelectorAll(sel).length,imgs:[...document.querySelectorAll(sel+' img')].filter(i=>i.complete&&i.naturalWidth>0).length}),sel);
+        assert.equal(o.n,count,id);assert.equal(o.imgs,count,id+' images');await shot(id+'.png');out[id]=o;
+      }
+      return out;
+    });
     await step('codex-faction-still-ok-and-close-returns-to-pause',async()=>{
       await page.click('#v79-codex nav button[data-district="couronne"]');
       assert.equal(await page.textContent('#v79-codex article h3'),'SÔMA Concessions');

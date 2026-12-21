@@ -102,7 +102,7 @@
     ['LO12','capsule-rest','Capsule Rest','カプセル・レスト','repos','cabines','gare-hikari',false,null,'Espace repos et cabines.',[]]
   ];
   const CATALOG=Object.freeze(RAW.map(([code,id,title,jp,genre,controller,venue,playable,art,summary,aliases,engine])=>Object.freeze({
-    id,code,title,jp,genre,controller,venue,playable,art,summary,aliases:Object.freeze(aliases.slice()),engine:engine||null,
+    id,code,title,jp,genre,controller,venue,playable,art:art||'borne-'+id,summary,aliases:Object.freeze(aliases.slice()),engine:engine||null,
     status:playable?'jouable':code.startsWith('LO')?'prochainement':'en restauration'})));
   const BY_ID=Object.freeze(Object.fromEntries(CATALOG.flatMap(e=>[[e.id,e],[e.code,e],...e.aliases.map(a=>[a,e])])));
   const PLAYABLE=Object.freeze(CATALOG.filter(e=>e.playable).map(e=>e.id));

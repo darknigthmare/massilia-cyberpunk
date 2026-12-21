@@ -261,7 +261,7 @@
     {id:'mascottes',name:'Mascottes des Deux Rives',items:['Gabian lumineux','Chat-hologramme','Tanuki des docks','Cigale néon','Poulpe de la Criée','Renard de Notre-Dame']},
     {id:'bd-manga',name:'BD & Manga du Futur',items:['Les Veilleurs du Mistral','Docks en Syncope','La Couturière de Minuit','Pixel de Sel','Mémoire 16 bits','Deux Rives']},
     {id:'cartes',name:'Cartes de la Criée',capsule:false,items:['Carte Quartier : Cours Julien','Carte Métier : Réparatrice','Carte Robot : R-07','Carte Véhicule : Tram','Carte Artiste : Fréquence 13','Carte Équipe : Les Gabians (club fictif)']}
-  ].map(s=>Object.freeze({...s,capsule:s.capsule!==false,items:Object.freeze(s.items.map((name,i)=>Object.freeze({id:`${s.id}-${i+1}`,name})))})));
+  ].map(s=>Object.freeze({...s,art:'collection-'+s.id,capsule:s.capsule!==false,items:Object.freeze(s.items.map((name,i)=>Object.freeze({id:`${s.id}-${i+1}`,name})))})));
   const ITEM=Object.freeze(Object.fromEntries(SERIES.flatMap(s=>s.items.map(it=>[it.id,{...it,series:s.id}]))));
   const COSMETICS=Object.freeze({
     'haori-du-mistral':'Haori du Mistral (pièce de collection)','costume-accessible':'Patron du costume accessible de Yuna',
@@ -288,7 +288,7 @@
      alt:'Hors Nuit des bornes, Ren laisse jouer en mode libre et note votre nom pour la prochaine.'},
     {id:'karaoke',name:'Soirée karaoké',place:'guinguette-holographique',from:21,to:24,item:'mascottes-4',
      alt:'Les box de la Guinguette restent ouverts : chansons originales, micro facultatif.'}
-  ].map(Object.freeze));
+  ].map(e=>Object.freeze({...e,art:e.art||'pub-hikari-'+e.id})));
   const EVENT=Object.freeze(Object.fromEntries(EVENTS.map(e=>[e.id,e])));
 
   /* ---------------- fashion catalogue (lot 08 + lot 11 + lot 09 tenues) ---------------- */
@@ -1068,13 +1068,13 @@ ${SIGNS.filter(p=>PLACE_BY_ID[p.id]).map(row).join('')}<h4>Cafés à enseigne pr
   }
   function codexLeisure(){
     const r=rec(),s=S(),list=catalog();
-    const series=SERIES.map(se=>{const p=seriesProgress(r,se.id);return `<li><b>${esc(se.name)}</b> ${p.owned}/${p.total}${se.capsule?'':' (défis et quêtes seulement)'}<br><small>${se.items.map(it=>`${r.items[it.id]>0?'✓':'·'} ${esc(it.name)}${r.items[it.id]>1?' ×'+r.items[it.id]:''}`).join(' · ')}</small></li>`;}).join('');
-    const ev=EVENTS.map(e=>`<li><b>${esc(e.name)}</b> · ${hourLabel(e.from)} – ${hourLabel(e.to)} · ${esc(SIGN_BY_ID[e.place].name)}${inWindow(e,s?.time)?' · <b>en cours</b>':''}${r.events.seen.includes(e.id)?' · ✓':''}<br><small>Si manqué : ${esc(e.alt)}</small></li>`).join('');
+    const series=SERIES.map(se=>{const p=seriesProgress(r,se.id);return `<li><img alt="" src="${ART}${esc(se.art)}.webp"><b>${esc(se.name)}</b> ${p.owned}/${p.total}${se.capsule?'':' (défis et quêtes seulement)'}<br><small>${se.items.map(it=>`${r.items[it.id]>0?'✓':'·'} ${esc(it.name)}${r.items[it.id]>1?' ×'+r.items[it.id]:''}`).join(' · ')}</small></li>`;}).join('');
+    const ev=EVENTS.map(e=>`<li><img alt="" src="${ART}${esc(e.art)}.webp"><b>${esc(e.name)}</b> · ${hourLabel(e.from)} – ${hourLabel(e.to)} · ${esc(SIGN_BY_ID[e.place].name)}${inWindow(e,s?.time)?' · <b>en cours</b>':''}${r.events.seen.includes(e.id)?' · ✓':''}<br><small>Si manqué : ${esc(e.alt)}</small></li>`).join('');
     const bornes=list.length?list.map(e=>`<li>${e.art?`<img alt="" src="${ART}${esc(e.art)}.webp">`:''}<b>${esc(e.title)}</b> ${e.jp?`<span lang="ja">${esc(e.jp)}</span>`:''} · ${esc(e.code)} · ${esc(e.genre)} · ${esc((SIGN_BY_ID[venueOf(e)]||CAFE[venueOf(e)])?.name||e.venue)}${e.playable?'':' · en restauration (fiche)'}${r.arcade.rewarded.includes(e.id)?' · ✓ première réussite':''}</li>`).join(''):'<li>Module de bornes absent de cette édition.</li>';
     return `<h3>Passage Hikari · loisirs</h3>
-<h4>Agenda (heure de jeu, chaque jour)</h4><ul>${ev}</ul>
+<h4>Agenda (heure de jeu, chaque jour)</h4><ul class="hk-bornes">${ev}</ul>
 <h4>Bornes</h4><ul class="hk-bornes">${bornes}</ul>
-<h4>Collections</h4><p>Capsule gratuite une fois par jour au Circuit 16 (contenu affiché avant de la prendre, ou sélection directe), échange de ${CONFIG.dupesForSwap} doublons contre un objet manquant de la même série, objets des quêtes et événements. Aucun achat, aucun tirage payant, aucun avantage de combat. Une collection complète rapporte une fois KŌSA +1.</p><ul>${series}</ul>
+<h4>Collections</h4><p>Capsule gratuite une fois par jour au Circuit 16 (contenu affiché avant de la prendre, ou sélection directe), échange de ${CONFIG.dupesForSwap} doublons contre un objet manquant de la même série, objets des quêtes et événements. Aucun achat, aucun tirage payant, aucun avantage de combat. Une collection complète rapporte une fois KŌSA +1.</p><ul class="hk-bornes">${series}</ul>
 <h4>Cafés visités</h4><p>${r.cafes.souvenirs.length}/${CAFES.length} souvenirs · ${r.cafes.photos} photo(s) avec accord · cosmétiques : ${r.cosmetics.map(c=>esc(COSMETICS[c])).join(', ')||'aucun'}.</p>`;
   }
   function codexFashion(){

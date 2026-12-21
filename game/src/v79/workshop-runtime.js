@@ -24,7 +24,7 @@
     ['E','w79-elec','Composant électronique','Cartes, capteurs et relais récupérés (atelier de la bible).',{data:1}],
     ['B','w79-bio','Biomatériau','Gels, fibres et tissus biocompatibles stabilisés (atelier de la bible).',{components:1}],
     ['C','w79-cell','Cellule énergétique','Petite cellule rechargeable standardisée (atelier de la bible).',{components:1}]
-  ].map(([key,id,name,description,yieldTo])=>Object.freeze({key,id,name,description,
+  ].map(([key,id,name,description,yieldTo])=>Object.freeze({key,id,name,description,art:'composant-'+key.toLowerCase(),
     v29:Object.freeze({id,name,category:'composant',weight:.2,volume:.15,value:9,stack:40,description,yield:Object.freeze({...yieldTo})})})));
   const COMP=Object.freeze(Object.fromEntries(COMPONENTS.map(c=>[c.key,c])));
   const KEYS=Object.freeze(COMPONENTS.map(c=>c.key));
@@ -92,7 +92,7 @@
     ['R24','Module rangement',2,0,0,0,'garage',{kind:'equipment',id:'util-pockets'},'Harnais de récupération (équipement v27, unique)']
   ].map(([id,name,M,E,B,C,inst,out,as])=>{
     const cost=Object.freeze(Object.fromEntries([['M',M],['E',E],['B',B],['C',C]].filter(([,n])=>n>0)));
-    return Object.freeze({id,name,cost,inst,out:Object.freeze(out),as,units:M+E+B+C});
+    return Object.freeze({id,name,cost,inst,out:Object.freeze(out),as,units:M+E+B+C,art:'recette-'+id.toLowerCase()});
   }));
   const RECIPE=Object.freeze(Object.fromEntries(RECIPES.map(r=>[r.id,r])));
   const LIGHTS=Object.freeze([[.35,.85,.82],[.87,.36,.64],[.91,.73,.45]]);
@@ -541,10 +541,10 @@
   function codexWorkshop(){
     const x=rec();
     return `<h3>Atelier</h3><p>Fabrication de la bible (lot 07) branchée sur les systèmes du jeu : recettes déterministes, aperçu puis confirmation, composants réservés pendant ${duration(RECIPES[0])}–${Math.max(...RECIPES.map(duration))} s de fabrication hors mission (pas de conduite, d’alerte ni d’hostile proche), annulation atomique. Aucun objet narratif n’est consommé ; un objet unique (équipement, module, puce) déjà possédé n’est jamais refabriqué. Menu Pause › Atelier, ou l’établi natif.</p>
-<h4>Composants</h4><ul>${COMPONENTS.map(c=>`<li><b>${c.key} · ${esc(c.name)}</b> — ${esc(c.description)} Objet v29 « ${c.id} ».</li>`).join('')}</ul>
+<h4>Composants</h4><ul class="ws-list">${COMPONENTS.map(c=>`<li><img class="ws-ico" alt="" src="${ART}${c.art}.webp" onerror="this.remove()"><b>${c.key} · ${esc(c.name)}</b> — ${esc(c.description)} Objet v29 « ${c.id} ».</li>`).join('')}</ul>
 <p>Sources : démontage annoncé (moitié du rendement natif, arrondie au supérieur, selon la catégorie : mécanique/métal/blindage/arme/maritime/industriel → M ; neural/optique/cyber/corporatif → E ; médical/textile/science/survie → B ; énergie → C) ; réparation d’une machine du bestiaire en panne (1 composant par machine et par jour de jeu).</p>
 <h4>Installations</h4><ul>${Object.entries(INSTALLATIONS).map(([k,v])=>`<li><b>${esc(v.label)}</b> — ${esc(v.places)}</li>`).join('')}</ul>
-<h4>Recettes</h4><table class="ws-table"><tr><th>ID</th><th>Produit</th><th>Coût</th><th>Installation</th><th>Durée</th><th>Représenté en jeu par</th><th>Fabriqué</th></tr>${RECIPES.map(r=>`<tr><td>${r.id}</td><td>${esc(r.name)}</td><td>${esc(costText(r.cost))}</td><td>${esc(INSTALLATIONS[r.inst].label)}</td><td>${duration(r)} s</td><td>${esc(r.as)}</td><td>${x.crafted[r.id]||0}</td></tr>`).join('')}</table>
+<h4>Recettes</h4><table class="ws-table"><tr><th>ID</th><th>Produit</th><th>Coût</th><th>Installation</th><th>Durée</th><th>Représenté en jeu par</th><th>Fabriqué</th></tr>${RECIPES.map(r=>`<tr><td><img class="ws-ico" alt="" src="${ART}${r.art}.webp" onerror="this.remove()">${r.id}</td><td>${esc(r.name)}</td><td>${esc(costText(r.cost))}</td><td>${esc(INSTALLATIONS[r.inst].label)}</td><td>${duration(r)} s</td><td>${esc(r.as)}</td><td>${x.crafted[r.id]||0}</td></tr>`).join('')}</table>
 <p class="note">Hypothèses du jeu : durée = 10 s + 3 s par unité au-delà de la première ; coûts de la bible inchangés, non calibrés sur les revenus. Non construits : modifier/personnaliser un module hors liseré de véhicule, stocks versionnés par recette, coffre de véhicule.</p>`;
   }
   function codexBestiary(){
@@ -601,7 +601,7 @@
 #v79-codex .ws-list{list-style:none;padding-left:0}#v79-codex .ws-list li{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
 #v79-codex .ws-list img{width:120px;height:80px;object-fit:cover;flex:none}#v79-codex .ws-list small{color:#9fb6ba}
 #v79-codex .ws-seen{color:#9fd88a;font-size:12px}#v79-codex .ws-unseen{color:#8aa3a8;font-size:12px}
-#v79-codex .ws-table{border-collapse:collapse;font-size:12px}#v79-codex .ws-table td,#v79-codex .ws-table th{border:1px solid #2a4a52;padding:2px 6px}`;
+#v79-codex .ws-table{border-collapse:collapse;font-size:12px}#v79-codex .ws-ico{width:40px;height:40px;object-fit:cover;vertical-align:middle;margin-right:6px;border-radius:4px}#v79-codex .ws-list{list-style:none;padding-left:0}#v79-codex .ws-list .ws-ico{width:56px;height:56px}#v79-codex .ws-table td,#v79-codex .ws-table th{border:1px solid #2a4a52;padding:2px 6px}`;
   function tick(){
     const s=S();if(!s)return;
     if(R.stateRef!==s){R.stateRef=s;R.last=nowMs();R.down.clear();R.stop.clear();R.flee.clear();R.lastHealth.clear();R.preview=null;}
