@@ -740,6 +740,7 @@ ${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${G
 <table class="ax-table"><tr><th>Escouade</th><th>Rôle</th><th>Rattachement proposé</th><th>Objectif</th></tr>${SQUADS.map(q=>`<tr><td>${esc(q.name)}</td><td>${esc(q.role)}</td><td>${esc(q.maker)}</td><td>${esc(q.goal)}</td></tr>`).join('')}</table>
 <p class="note">Lien en jeu : le contrôle de licence (patrouille) et l’alerte de secours (médicale) sont des événements dynamiques.</p>`;
   }
+  const imgTop=(n,a)=>img(n,a).replace('<img ','<img style="object-position:50% 12%" ');
   function codexStyles(){
     return `<h3>Styles futuristes</h3><p><b>Proposition.</b> Douze styles vestimentaires de la bible (lot 04), chacun en quatre tenues : quotidien, professionnel, protection, cérémonie ou sortie. Le jeu n’a pas de rendu d’apparence : ces planches illustrent le monde, elles ne donnent aucune tenue portable.</p>
 <ul class="ax-list">${FUTURE_STYLES.map(s=>`<li>${img(s.art,s.name)}<div><b>${esc(s.name)}</b><br><small>${esc(s.silhouette)} · ${esc(s.matter)} · ${esc(s.context)}</small></div></li>`).join('')}</ul>
@@ -750,13 +751,13 @@ ${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${G
   function codexBodies(){
     const fams=[...new Set(AUGMENTS.map(a=>a.family))];
     return `<h3>Corps augmentés</h3><p><b>Proposition.</b> Six états corporels et vingt-quatre concepts d’augmentation de la bible. Aucun rang moral ni obligation de progression ; aucun implant ne fait perdre son humanité. En jeu, les augmentations restent les puces et l’équipement natifs (cyberdeck, bail SÔMA) : ces concepts ne sont pas des implants jouables.</p>
-<h4>États corporels</h4><ul class="ax-list">${BODY_STATES.map(b=>`<li>${img(b.art,b.name)}<div><b>${esc(b.name)}</b><br><small>${esc(b.text)}</small></div></li>`).join('')}</ul>
+<h4>États corporels</h4><ul class="ax-list">${BODY_STATES.map(b=>`<li>${imgTop(b.art,b.name)}<div><b>${esc(b.name)}</b><br><small>${esc(b.text)}</small></div></li>`).join('')}</ul>
 ${fams.map(f=>`<h4>${esc(f)}</h4><ul class="ax-list">${AUGMENTS.filter(a=>a.family===f).map(a=>`<li>${img(a.art,a.name)}<div><b>${esc(a.name)}</b></div></li>`).join('')}</ul>`).join('')}
 <p class="note">Tension, énergie, maintenance, intimité et licence sont des contraintes distinctes. Illustrations interprétées, sans plaie ni violence.</p>`;
   }
   function codexBuilds(){
     return `<h3>Profils de référence</h3><p><b>Proposition.</b> Douze builds de la bible. Chacun combine deux axes dominants, un corps compatible, une arme ou un outil, un implant et une faiblesse ; aucun choix de classe n’est irréversible. Ils ne sont pas sélectionnables en jeu.</p>
-<ul class="ax-list">${BUILDS.map(b=>`<li>${img(b.art,b.name)}<div><b>${esc(b.name)}</b>${b.note?`<br><small>${esc(b.note)}</small>`:''}</div></li>`).join('')}</ul>`;
+<ul class="ax-list">${BUILDS.map(b=>`<li>${imgTop(b.art,b.name)}<div><b>${esc(b.name)}</b>${b.note?`<br><small>${esc(b.note)}</small>`:''}</div></li>`).join('')}</ul>`;
   }
   function registerAll(){
     const C=root.__SOMA_CODEX79__,BI=root.__SOMA_BIBLE79__,N=root.__SOMA_NETRUN79__,I=R.installed;
