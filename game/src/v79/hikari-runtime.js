@@ -292,6 +292,8 @@
   const EVENT=Object.freeze(Object.fromEntries(EVENTS.map(e=>[e.id,e])));
 
   /* ---------------- fashion catalogue (lot 08 + lot 11 + lot 09 tenues) ---------------- */
+  /* Planches de mode générées après le lot 08/11 (nom du style → image). */
+  const LOOK_ART=Object.freeze({"Classic Lolita":"mode-classic-lolita","Sweet Lolita":"mode-sweet-lolita","Punk Lolita":"mode-punk-lolita","Visual Kei":"mode-visual-kei","Jirai Kei inspiré":"mode-jirai-kei","Decora":"mode-decora","Fairy Kei":"mode-fairy-kei","Gyaru":"mode-gyaru","Mori Kei":"mode-mori-kei","Harajuku mix":"mode-harajuku-mix","Streetwear Ura-Harajuku":"mode-ura-harajuku","Techwear Tokyo":"mode-techwear-tokyo","Mode minimaliste":"mode-minimaliste","Cyber-goth":"mode-cyber-goth","Yukata futuriste":"mode-yukata-futuriste","Hakama contemporain":"mode-hakama-contemporain","Haori urbain":"mode-haori-urbain","Jinbei futuriste":"mode-jinbei-futuriste","Artisan portuaire":"mode-artisan-portuaire","Marin phocéen SF":"mode-marin-phoceen","Streetwear Massilia":"mode-streetwear-massilia","Provençal contemporain":"mode-provencal-contemporain","Artisan savon":"mode-artisan-savon","Docker augmenté":"mode-docker-augmente","Couture française cyber":"mode-couture-francaise-cyber","Goth romantique français":"mode-goth-romantique","Supporter futuriste":"mode-supporter-futuriste","Ouji phocéen":"mode-ouji"});
   const LOOKS=Object.freeze([
     ['Gothic Lolita','robe structurée, jupon, dentelle noire, coiffe','dentelle conductrice, bijoux de données','mode-gothic-lolita'],
     ['Classic Lolita','coupe historique, motifs sobres','textile thermorégulé'],['Sweet Lolita','volumes, pastel, motifs ludiques','broderie lumineuse discrète'],
@@ -305,7 +307,7 @@
     ['Yukata futuriste','textile léger, motifs saisonniers','régulation thermique'],['Hakama contemporain','plis et veste adaptée','textile résistant'],
     ['Haori urbain','veste superposée','membrane anti-mistral'],['Jinbei futuriste','ensemble léger','tissu respirant'],
     ['Artisan portuaire','vêtements de travail inspirés du noragi','protections modulaires']
-  ].map(([name,silhouette,adaptation,art])=>Object.freeze({name,silhouette,adaptation,art:art||null,source:'lot 08'})));
+  ].map(([name,silhouette,adaptation,art])=>Object.freeze({name,silhouette,adaptation,art:art||LOOK_ART[name]||null,source:'lot 08'})));
   const LOCAL_LOOKS=Object.freeze([
     ['Marin phocéen SF','marinière technique, veste anti-embruns'],['Streetwear Massilia','survêtement futuriste, sneakers, accessoires AR'],
     ['Techwear Mistral','coupe-vent, membranes, capuche','mode-techwear-mistral'],['Provençal contemporain','motifs textiles originaux, fibres thermiques'],
@@ -313,7 +315,7 @@
     ['Couture française cyber','tailleur sculpté, tissu électrochrome'],['Goth romantique français','dentelle, manteau, métal sombre'],
     ['Lolita des Deux Rives','silhouette Lolita adulte, motifs maritimes originaux','mode-lolita-deux-rives'],['Ouji phocéen','gilet aristocratique, broderie portuaire'],
     ['Haori du Mistral','haori adapté au vent, motifs méditerranéens','mode-haori-du-mistral'],['Supporter futuriste','écharpe et maillot de club fictif']
-  ].map(([name,silhouette,art])=>Object.freeze({name,silhouette,adaptation:'',art:art||null,source:'lot 11'})));
+  ].map(([name,silhouette,art])=>Object.freeze({name,silhouette,adaptation:'',art:art||LOOK_ART[name]||null,source:'lot 11'})));
   const OUTFITS_JP=Object.freeze(['quotidien','sortie','événement','variante fonctionnelle']);
   const OUTFITS_FR=Object.freeze(['quotidien','sortie','travail ou fonction','événement']);
   const ARCADE_LOOKS=Object.freeze(['Gothic Lolita de performance','Visual Kei guitariste','techwear danse','Decora rythme tactile',
@@ -1081,6 +1083,7 @@ ${SIGNS.filter(p=>PLACE_BY_ID[p.id]).map(row).join('')}<h4>Cafés à enseigne pr
 <h4>Modes japonaises futuristes (22 styles × 4 tenues, lot 08)</h4><ul class="hk-looks">${LOOKS.map(l=>look(l,OUTFITS_JP)).join('')}</ul>
 <h4>Modes locales et hybrides (12 styles × 4 tenues, lot 11)</h4><ul class="hk-looks">${LOCAL_LOOKS.map(l=>look(l,OUTFITS_FR)).join('')}</ul>
 <h4>Tenues liées aux bornes (lot 09, à rapprocher des précédentes)</h4><p>${ARCADE_LOOKS.join(' · ')}.</p>
+<h4>Uniformes maid et butler hybrides (lot 11)</h4><ul class="hk-looks"><li><img alt="Planche Uniformes maid et butler hybrides" src="${ART}mode-uniforme-maison.webp"><b>Uniformes maid et butler hybrides</b> — dentelle, tablier, motifs maritimes, versions non genrées, employés adultes.</li></ul>
 <p class="note">Dédoublonnage : Haori urbain (lot 08) et Haori du Mistral (lot 11), Techwear Tokyo et Techwear Mistral, Gothic Lolita et Lolita des Deux Rives, Ouji et Ouji phocéen sont des variantes proches ; les variantes de couleur ne sont pas de nouveaux modèles.</p>`;
   }
   function loadingFor(title){

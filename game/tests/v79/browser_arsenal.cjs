@@ -67,7 +67,7 @@ const WEAPON='bx-silex';
       for(const k of ['weapons','equipment','vehicles','material','object','codex','canon','netrun'])assert.equal(o.snap.installed[k],true,k);
       assert.equal(o.bx,21);assert.equal(o.total,35);assert.equal(o.v30,true);assert.equal(o.equipment,true);
       assert(o.boat.includes('Darse S1'));assert.equal(o.brands,10);assert(o.groups.includes('fabricants'));
-      for(const p of ['arsenal-armes','arsenal-vehicules','arsenal-garde-robe','arsenal-evenements','arsenal-escouades'])assert(o.pages.includes(p),p);
+      for(const p of ['arsenal-armes','arsenal-vehicules','arsenal-garde-robe','arsenal-evenements','arsenal-escouades','arsenal-styles','arsenal-corps','arsenal-builds'])assert(o.pages.includes(p),p);
       return o;
     });
     await step('bible-vehicles-in-the-city',async()=>{
@@ -223,12 +223,14 @@ const WEAPON='bx-silex';
     await step('codex-pages-and-manufacturers',async()=>{
       await A(()=>{openModal('pause');window.__SOMA_CODEX79__.open('arsenal-armes');});await page.waitForTimeout(800);
       const pages={};
-      for(const id of ['arsenal-armes','arsenal-vehicules','arsenal-garde-robe','arsenal-evenements','arsenal-escouades']){
+      for(const id of ['arsenal-armes','arsenal-vehicules','arsenal-garde-robe','arsenal-evenements','arsenal-escouades','arsenal-styles','arsenal-corps','arsenal-builds']){
         await A(id=>window.__SOMA_CODEX79__.open(id),id);await page.waitForTimeout(700);
         pages[id]=await A(()=>document.querySelector('#v79-codex article')?.textContent||'');
         await shot('codex-'+id);assert(pages[id].length>300,id);
       }
       assert.match(pages['arsenal-armes'],/SILEX/);assert.match(pages['arsenal-vehicules'],/Non pilotable/);assert.match(pages['arsenal-escouades'],/Proposition/);
+      assert.match(pages['arsenal-styles'],/Haute couture somatique/);assert.match(pages['arsenal-corps'],/Cœur auxiliaire/);assert.match(pages['arsenal-builds'],/Netrunner/);
+      assert.equal(await A(()=>document.querySelectorAll('#v79-codex article img.v79-ax-missing').length),0,'images des profils');
       await A(()=>window.__SOMA_CODEX79__.open('forge-phoceenne'));await page.waitForTimeout(700);
       const maker=await A(()=>document.querySelector('#v79-codex article')?.textContent||'');await shot('codex-forge-phoceenne');
       assert.match(maker,/pas de réputation propre/);assert.doesNotMatch(maker,/Réputation :/);

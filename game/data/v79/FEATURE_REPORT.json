@@ -18,14 +18,17 @@
     "certifiedOneToOne": false
   },
   "illustrations": {
-    "count": 425,
+    "count": 509,
     "kinds": {
       "affiche": 9,
       "arme": 24,
+      "augmentation": 24,
       "bestiaire": 20,
       "borne": 9,
+      "build": 12,
       "chargement": 9,
       "contre-pub": 26,
+      "corps": 6,
       "escouade": 6,
       "evenement": 8,
       "illustration": 2,
@@ -34,10 +37,11 @@
       "lien": 20,
       "lieu": 12,
       "logo": 25,
-      "mode": 6,
+      "mode": 34,
       "operation": 24,
       "portrait": 84,
       "pub": 70,
+      "style": 14,
       "tenue": 40,
       "texture": 6,
       "vehicule": 18
@@ -69,7 +73,8 @@
     "world": "Balises d'objectif sans collision, bandeau de secteur, influence des factions par secteur, 6 escouades corporatistes en patrouille (non hostiles par défaut), gardes Cerbère et Sentinelle, 4 créatures aquatiques scannables depuis les quais ; propositions de jeu.",
     "audio": "9 signaux synthétisés par le navigateur (oscillateurs Web Audio, aucun fichier), choisis d'après le texte des annonces du jeu ; volume du réglage existant.",
     "perf": "Mémo par enregistrement du contrôle de provenance v0.53 appelé par les tests de collision ; mesure avant/après en rendu logiciel sur une machine.",
-    "i18n": "Français par défaut, anglais par un bouton du menu Pause ; dictionnaires appliqués à l'affichage sur le texte de l'interface v0.79."
+    "i18n": "Français par défaut, anglais par un bouton du menu Pause ; dictionnaires appliqués à l'affichage sur le texte de l'interface v0.79.",
+    "corpsEtModes": "Codex › Styles futuristes (12 styles, coiffures, accessoires), Corps augmentés (6 états, 24 augmentations), Profils de référence (12 builds) ; planches pour les 34 modes du Passage Hikari et les uniformes hybrides. Catalogues illustrés : aucun rendu d'apparence, implant ni build jouable ajouté."
   },
   "stateOwners": [
     "state.flags.hikari79",

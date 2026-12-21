@@ -812,6 +812,8 @@
     add(name[0],name[1]);add(sil[0],sil[1]);add('— '+sil[0],'— '+sil[1]);
     if(ad){add(ad[0],ad[1]);add('2197 : '+ad[0],'2197: '+ad[1]);}
   }
+  add('Uniformes maid et butler hybrides (lot 11)','Hybrid maid and butler uniforms (lot 11)');add('Uniformes maid et butler hybrides','Hybrid maid and butler uniforms');
+  add('— dentelle, tablier, motifs maritimes, versions non genrées, employés adultes.','— lace, apron, maritime prints, gender-neutral versions, adult staff.');
 
   /* quests: id, bible codes, giver, title, brief, completion, steps (label, line, options) */
   const o=(l,n,x)=>({l,n,...(x||{})});

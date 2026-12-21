@@ -3703,6 +3703,678 @@
       "size": "1536x1024",
       "prompt": "Visuel plein cadre, vue de face, bord à bord : affiche publicitaire dorée et luxueuse du Directoire Euromed (Marseille augmentée, 2197) intitulée « CITOYENNETÉ PREMIUM », montrant une carte d'abonnement dorée et un sourire figé de mannequin. L'affiche a été piratée par la Cellule NULL : glitch cyan, la carte dorée est fendue et un Ø cyan la traverse. Le slogan d'origine « Passez au statut premium. » est barré à la peinture et remplacé, bien lisible, par « Les droits ne s'achètent pas. » Effet piratage crédible, texte français correctement orthographié.",
       "counters": "pub-citoyennete-premium"
+    },
+    {
+      "id": "mode-classic-lolita",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Classic Lolita : robe à coupe historique, motifs sobres, textile thermorégulé, coiffe discrète ; silhouette Lolita adulte, élégante et couvrante ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-sweet-lolita",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Sweet Lolita : robe à volumes, pastels, motifs ludiques, broderie lumineuse discrète ; silhouette Lolita adulte, couvrante ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-punk-lolita",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Punk Lolita : robe asymétrique en tartan, bottes, pièces modulaires, épingles ; silhouette Lolita adulte, couvrante ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-visual-kei",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Visual Kei : silhouette dramatique, manteau long, coiffure sculptée, fibres optiques dans les cheveux, scène AR en arrière-plan ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-jirai-kei",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Jirai Kei inspiré : rubans, contraste noir et rose, chemisier à col, accessoires personnalisés ; ton doux, sans stigmatisation ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-decora",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Decora : couches colorées, multiples barrettes et accessoires, badges numériques lumineux ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-fairy-kei",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Fairy Kei : pastels et références rétro, gilet doux, textile phosphorescent ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-gyaru",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Gyaru : mode expressive, coiffure volumineuse, maquillage AR volontaire projeté, tenue de sortie habillée et couvrante ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-mori-kei",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Mori Kei : couches naturelles en lin, volumes souples, fibres biosourcées, tons terre ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-harajuku-mix",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Harajuku mix : assemblage créatif de pièces interchangeables, couleurs vives ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-ura-harajuku",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Streetwear Ura-Harajuku : sneakers montantes, veste oversize, volumes, textiles intelligents ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-techwear-tokyo",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Techwear Tokyo : membranes noires, coupes techniques, sangles, régulation climatique ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-minimaliste",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Mode minimaliste : lignes nettes, monochrome, tissu électrochrome qui change de teinte ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-cyber-goth",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Cyber-goth : noir, accessoires techniques, optiques et prothèse de bras visibles ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-yukata-futuriste",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Yukata futuriste : yukata léger à motifs saisonniers, coupe respectée, régulation thermique ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-hakama-contemporain",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Hakama contemporain : hakama plissé et veste adaptée, textile résistant ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-haori-urbain",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Haori urbain : haori superposé sur tenue de ville, membrane anti-mistral ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-jinbei-futuriste",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Jinbei futuriste : ensemble jinbei léger, tissu respirant ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-artisan-portuaire",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Artisan portuaire : vêtements de travail inspirés du noragi, protections modulaires, outils ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-marin-phoceen",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Marin phocéen SF (mode locale et hybride de Marseille) : marinière technique, veste anti-embruns, bonnet, capteurs discrets ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-streetwear-massilia",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Streetwear Massilia (mode locale et hybride de Marseille) : survêtement futuriste, sneakers, lunettes AR ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-provencal-contemporain",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Provençal contemporain (mode locale et hybride de Marseille) : motifs textiles provençaux originaux, fibres thermiques, coupe moderne ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-artisan-savon",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Artisan savon (mode locale et hybride de Marseille) : tablier technique, poches, gants, cubes de savon de Marseille sans marque ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-docker-augmente",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Docker augmenté (mode locale et hybride de Marseille) : veste robuste, protections modulaires, bras industriel augmenté visible ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-couture-francaise-cyber",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Couture française cyber (mode locale et hybride de Marseille) : tailleur sculpté, tissu électrochrome, élégance haute couture ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-goth-romantique",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Goth romantique français (mode locale et hybride de Marseille) : dentelle, manteau long, métal sombre, romantisme ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-supporter-futuriste",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1024x1536",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : une personne adulte en pied, de face, pose neutre de catalogue, tenue complète lisible, fond uni sombre avec motif discret du Passage Hikari, légende du style en bas. Élégant, non sexualisé, sans stéréotype. Supporter futuriste (mode locale et hybride de Marseille) : écharpe et maillot d'un club fictif aux couleurs cyan et blanc (aucun club réel), drapeau holographique ; personne adulte.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "mode-uniforme-maison",
+      "kind": "mode",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Planche de mode de jeu vidéo, plein cadre : deux employés adultes d'un café du Passage Hikari, côte à côte, en uniformes maid et butler hybrides non genrés (dentelle, tablier technique, gilet, motifs maritimes), pose professionnelle neutre, fond de café. Élégant, couvrant, non sexualisé.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "style-rue",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Cyberpunk de rue » (veste courte, cargo, patchs, LED réparées) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : port. Titre « CYBERPUNK DE RUE » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-techwear",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Techwear » (couches asymétriques, membranes, sangles) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : mobilité. Titre « TECHWEAR » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-goth-cybernetique",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Goth cybernétique » (manteau long, noir, métal, verre fumé) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : Docks de Velours. Titre « GOTH CYBERNÉTIQUE » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-industrial-punk",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Industrial punk » (combinaison modifiée, pièces de la Forge, rivets) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : ateliers. Titre « INDUSTRIAL PUNK » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-militarisme-sf",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Militarisme SF » (armure segmentée originale, composite, visière) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : Euroméditerranée. Titre « MILITARISME SF » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-agent-corporatiste",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Agent corporatiste » (costume ajusté, tissu actif, badge) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : Couronne. Titre « AGENT CORPORATISTE » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-haute-couture-somatique",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Haute couture somatique » (silhouette sculptée, peau synthétique, fibres optiques) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : Corniche. Titre « HAUTE COUTURE SOMATIQUE » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-cybermancien",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Cybermancien » (robe technique, motifs originaux, relais) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : Notre-Dame. Titre « CYBERMANCIEN » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-marin-futuriste",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Marin futuriste » (manteau étanche, flotteurs, capteurs) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : littoral. Titre « MARIN FUTURISTE » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-plongeur-cyberorganique",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Plongeur cyberorganique » (combinaison intégrale, membranes, joints) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : Calanques. Titre « PLONGEUR CYBERORGANIQUE » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-nomade-mistral",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Nomade du Mistral » (capuche, protections, textile solaire, poussière) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : Garlaban. Titre « NOMADE DU MISTRAL » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-medecin-clandestin",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de style vestimentaire de jeu vidéo, plein cadre : quatre personnes adultes de genres et d'origines variés, en pied, alignées côte à côte dans une seule scène, montrant le style « Médecin clandestin » (veste modulaire, poches, diagnostic) en quatre tenues : quotidien, professionnel, protection, cérémonie. Décor de fond flou : Clinique des Craies. Titre « MÉDECIN CLANDESTIN » lisible en haut.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-coiffures",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Planche de coiffures de 2197, plein cadre : huit bustes de personnes adultes variées alignés en deux rangées dans une seule composition de catalogue de salon de coiffure : crâne rasé, crête, undercut, tresses, fibres optiques lumineuses, coupe classique, cheveux longs, implants crâniens apparents. Titre « COIFFURES 2197 ».",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "style-accessoires",
+      "kind": "style",
+      "district": "Catalogues de la bible",
+      "size": "1536x1024",
+      "prompt": "Vitrine d'accessoires de 2197, plein cadre, dans une seule composition de boutique : lunettes AR, piercings lumineux, masque filtrant anti-mistral, col neural, bijoux de données, prothèse de main décorée, posés sur des présentoirs. Titre « ACCESSOIRES » sur une étiquette.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "corps-biologique",
+      "kind": "corps",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'une personne adulte, pose neutre et digne, état corporel « Biologique » : corps sans implant, seulement des lunettes AR amovibles et des vêtements techniques. Fond : rue de Marseille augmentée en 2197 légèrement floue. Aucun jugement moral, aucune violence, aucune plaie. Légende « Biologique » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "corps-medicalement-augmente",
+      "kind": "corps",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'une personne adulte, pose neutre et digne, état corporel « Médicalement augmenté » : implants médicaux discrets : régulateur cardiaque visible sous la peau en lueur douce, prothèse de genou, patch de diagnostic. Fond : rue de Marseille augmentée en 2197 légèrement floue. Aucun jugement moral, aucune violence, aucune plaie. Légende « Médicalement augmenté » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "corps-modulaire",
+      "kind": "corps",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'une personne adulte, pose neutre et digne, état corporel « Modulaire » : membres et plaques interchangeables aux jonctions visibles, ports standardisés, outils clipsés. Fond : rue de Marseille augmentée en 2197 légèrement floue. Aucun jugement moral, aucune violence, aucune plaie. Légende « Modulaire » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "corps-hybride",
+      "kind": "corps",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'une personne adulte, pose neutre et digne, état corporel « Hybride » : moitié du corps biologique, moitié prothétique, bras et épaule synthétiques, coutures lumineuses cyan. Fond : rue de Marseille augmentée en 2197 légèrement floue. Aucun jugement moral, aucune violence, aucune plaie. Légende « Hybride » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "corps-synthetique-integral",
+      "kind": "corps",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'une personne adulte, pose neutre et digne, état corporel « Synthétique intégral » : corps entièrement synthétique au visage humain expressif, peau composite mate, lueur ambre aux articulations. Fond : rue de Marseille augmentée en 2197 légèrement floue. Aucun jugement moral, aucune violence, aucune plaie. Légende « Synthétique intégral » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "corps-presence-distribuee",
+      "kind": "corps",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'une personne adulte, pose neutre et digne, état corporel « Présence distribuée temporaire » : une personne assise en interface, sa présence projetée en trois silhouettes holographiques translucides dans la ville, câbles de relais. Fond : rue de Marseille augmentée en 2197 légèrement floue. Aucun jugement moral, aucune violence, aucune plaie. Légende « Présence distribuée temporaire » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-cache-sensoriel",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Cache sensoriel » (famille Cybercerveau) : fine ligne lumineuse derrière l'oreille, halo de données sensorielles. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Cache sensoriel » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-cloison-memorielle",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Cloison mémorielle » (famille Cybercerveau) : implant temporal à volet, souvenirs représentés en tiroirs lumineux. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Cloison mémorielle » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-interface-cortex",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Interface Cortex » (famille Cybercerveau) : port neural à la nuque, nappe de fibres cyan. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Interface Cortex » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-filtre-affectif",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Filtre affectif volontaire » (famille Cybercerveau) : diadème fin sur la tempe avec interrupteur visible, émotion apaisée. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Filtre affectif volontaire » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-multispectral",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Optique multispectrale » (famille Optiques) : œil prothétique à iris segmenté, vision thermique en surimpression. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Optique multispectrale » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-telemetrie",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Télémétrie » (famille Optiques) : œil à réticule ambre, distances affichées sur les toits de Marseille. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Télémétrie » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-lecture-signatures",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Lecture de signatures » (famille Optiques) : œil magenta lisant les signatures réseau des passants. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Lecture de signatures » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-projection-ar",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Projection AR » (famille Optiques) : yeux projetant une interface AR flottante devant le visage. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Projection AR » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-bras-industriel",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Bras industriel » (famille Membres) : bras mécanique massif soulevant une caisse sur les quais. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Bras industriel » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-main-precision",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Main de précision » (famille Membres) : main prothétique fine aux doigts multiples réparant un circuit. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Main de précision » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-jambes-franchissement",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Jambes de franchissement » (famille Membres) : jambes prothétiques à ressorts sautant entre deux toits. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Jambes de franchissement » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-articulation-amphibie",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Articulation amphibie » (famille Membres) : bras et jambes à joints étanches, nageant dans l'eau du Vieux-Port. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Articulation amphibie » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-derme-adaptatif",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Derme adaptatif » (famille Peau) : peau qui change de teinte comme un caméléon contre un mur de calcaire. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Derme adaptatif » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-isolation-thermique",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Isolation thermique » (famille Peau) : peau à motifs hexagonaux discrets résistant à la chaleur d'une forge. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Isolation thermique » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-composite",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Peau composite » (famille Peau) : plaques composites fines sur l'avant-bras arrêtant un éclat. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Peau composite » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-peau-personnalisable",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Peau personnalisable » (famille Peau) : tatouages lumineux animés choisis par la personne. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Peau personnalisable » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-relais-personnel",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Relais personnel » (famille Réseau) : petite antenne à l'épaule reliée à un drone relais. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Relais personnel » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-antenne-fictive",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Antenne fictive » (famille Réseau) : antenne discrète émettant une fausse identité réseau, double fantôme. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Antenne fictive » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-coprocesseur-spectre",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Coprocesseur Spectre » (famille Réseau) : boîtier dorsal ventilé, lignes de code cyan dans l'air. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Coprocesseur Spectre » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-pare-feu-somatique",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Pare-feu somatique » (famille Réseau) : bouclier hexagonal translucide repoussant une intrusion autour de la tête. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Pare-feu somatique » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-coeur-auxiliaire",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Cœur auxiliaire » (famille Organes) : vue d'imagerie médicale stylisée du thorax : second cœur mécanique ambre, sans plaie. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Cœur auxiliaire » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-filtre-pulmonaire",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Filtre pulmonaire » (famille Organes) : respiration dans un nuage de pollution, filtres lumineux visibles au cou, sans plaie. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Filtre pulmonaire » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-reserve-oxygene",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Réserve d'oxygène » (famille Organes) : plongeuse en apnée longue dans les Calanques, jauge d'oxygène AR. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Réserve d'oxygène » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "augment-stabilisateur-metabolique",
+      "kind": "augmentation",
+      "district": "Catalogues de la bible",
+      "size": "1024x1024",
+      "prompt": "Illustration de catalogue in-lore d'une augmentation, plein cadre : une personne adulte augmentée, cadrage serré sur l'augmentation, « Stabilisateur métabolique » (famille Organes) : coureur au repos, implant abdominal lumineux discret sous le tee-shirt, courbes métaboliques AR. Lumière cinématographique, réaliste, aucune plaie ni sang, aucune violence. Petite légende « Stabilisateur métabolique » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-agent-corporatiste",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Agent corporatiste » : costume ajusté, badge, tablette, regard calculateur, tour de concession derrière. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « AGENT CORPORATISTE » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-fantome-urbain",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Fantôme urbain » : capuche, derme adaptatif à demi camouflé, toits du Panier la nuit. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « FANTÔME URBAIN » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-cybermancien",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Cybermancien » : robe technique, relais aux mains, motifs lumineux, Notre-Dame-de-la-Garde au loin. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « CYBERMANCIEN » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-netrunner",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Netrunner » : cyberdeck ouvert, port neural, câbles, faible en combat direct. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « NETRUNNER » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-cyborg-lourd",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Cyborg lourd » : corps renforcé, bras industriel, plaques composites, présence imposante. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « CYBORG LOURD » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-medecin-de-terrain",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Médecin de terrain » : veste modulaire de soins, gel somatique, main de précision. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « MÉDECIN DE TERRAIN » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-pilote",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Pilote » : combinaison de pilote, casque sous le bras, aéro-van en arrière-plan. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « PILOTE » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-plongeur",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Plongeur » : combinaison cyberorganique, articulation amphibie, Calanques. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « PLONGEUR » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-technicien-forge",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Technicien Forge » : tablier ignifugé, outils, bras multi-outils, ateliers d'Aubagne Forge. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « TECHNICIEN FORGE » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-enqueteur",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Enquêteur » : manteau, optique de lecture de signatures, carnet, ruelle sous la pluie. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « ENQUÊTEUR » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-negociateur",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Négociateur » : tenue soignée, filtre affectif à la tempe, table de négociation. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « NÉGOCIATEUR » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
+    },
+    {
+      "id": "build-chef-escouade",
+      "kind": "build",
+      "district": "Catalogues de la bible",
+      "size": "1024x1536",
+      "prompt": "Illustration en pied d'un profil de personnage jouable, « Chef d'escouade » : armure légère, liaison radio, gestes de commandement, équipe en arrière-plan floue. Personne adulte, pose de présentation héroïque mais sobre, Marseille augmentée en 2197 en arrière-plan. Titre « CHEF D'ESCOUADE » en bas.",
+      "style": "Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire chaude, lumière méditerranéenne, mer, accents cyan, magenta et ambre. Personnes adultes de toutes origines, dignes, non sexualisées, sans stéréotype. Design original et crédible pour un jeu vidéo. Aucun logo, marque, personnage, jeu, film ou personne réels ; ne pas imiter un design reconnaissable d'une autre licence. Une seule image cohérente : pas de cases, pas de planche de personnage en vues multiples. Texte éventuel en français correctement orthographié."
     }
   ]
 }

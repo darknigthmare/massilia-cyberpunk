@@ -241,6 +241,13 @@
     ['escorte','transport','Azur Transit','Escorter un convoi ou une navette.']
   ].map(([id,role,maker,goal])=>Object.freeze({id,name:id==='reseau'?'Réseau':id==='medicale'?'Médicale':id.charAt(0).toUpperCase()+id.slice(1),role,maker,goal})));
 
+  /* ---------------- Styles, corps augmentés, builds (bible partagée : lot 04, direction cyberpunk, builds) ----------------
+   * Catalogues illustrés du Codex : aucun rendu d'apparence, aucun implant ni build jouable ajouté. */
+  const FUTURE_STYLES=Object.freeze([["rue","Cyberpunk de rue","veste courte, cargo","patchs, LED réparées","port"],["techwear","Techwear","couches asymétriques","membranes, sangles","mobilité"],["goth-cybernetique","Goth cybernétique","manteau long","noir, métal, verre fumé","Velours"],["industrial-punk","Industrial punk","combinaison modifiée","pièces Forge, rivets","ateliers"],["militarisme-sf","Militarisme SF","armure segmentée","composite, visière","Euromed"],["agent-corporatiste","Agent corporatiste","costume ajusté","tissu actif, badge","Couronne"],["haute-couture-somatique","Haute couture somatique","silhouette sculptée","peau synthétique, fibres optiques","Corniche"],["cybermancien","Cybermancien","robe technique","motifs originaux, relais","Notre-Dame"],["marin-futuriste","Marin futuriste","manteau étanche","flotteurs, capteurs","littoral"],["plongeur-cyberorganique","Plongeur cyberorganique","combinaison intégrale","membranes, joints","Calanques"],["nomade-mistral","Nomade du Mistral","capuche, protections","textile solaire, poussière","Garlaban"],["medecin-clandestin","Médecin clandestin","veste modulaire","poches, diagnostic","Craie"]].map(([id,name,silhouette,matter,context])=>Object.freeze({id,name,silhouette,matter,context,art:'style-'+id})));
+  const BODY_STATES=Object.freeze([["biologique","Biologique","Aucun implant ; lunettes AR amovibles et vêtements techniques."],["medicalement-augmente","Médicalement augmenté","Implants médicaux discrets : régulateur, prothèse articulaire, diagnostic."],["modulaire","Modulaire","Membres et plaques interchangeables sur des ports standardisés."],["hybride","Hybride","Corps en partie biologique, en partie prothétique."],["synthetique-integral","Synthétique intégral","Corps entièrement synthétique, visage expressif."],["presence-distribuee","Présence distribuée temporaire","Une conscience projetée dans plusieurs relais, pour un temps ; elle ne contourne pas les fins terminales."]].map(([id,name,text])=>Object.freeze({id,name,text,art:'corps-'+id})));
+  const AUGMENTS=Object.freeze([["Cybercerveau","cache-sensoriel","Cache sensoriel"],["Cybercerveau","cloison-memorielle","Cloison mémorielle"],["Cybercerveau","interface-cortex","Interface Cortex"],["Cybercerveau","filtre-affectif","Filtre affectif volontaire"],["Optiques","multispectral","Optique multispectrale"],["Optiques","telemetrie","Télémétrie"],["Optiques","lecture-signatures","Lecture de signatures"],["Optiques","projection-ar","Projection AR"],["Membres","bras-industriel","Bras industriel"],["Membres","main-precision","Main de précision"],["Membres","jambes-franchissement","Jambes de franchissement"],["Membres","articulation-amphibie","Articulation amphibie"],["Peau","derme-adaptatif","Derme adaptatif"],["Peau","isolation-thermique","Isolation thermique"],["Peau","composite","Peau composite"],["Peau","peau-personnalisable","Peau personnalisable"],["Réseau","relais-personnel","Relais personnel"],["Réseau","antenne-fictive","Antenne fictive"],["Réseau","coprocesseur-spectre","Coprocesseur Spectre"],["Réseau","pare-feu-somatique","Pare-feu somatique"],["Organes","coeur-auxiliaire","Cœur auxiliaire"],["Organes","filtre-pulmonaire","Filtre pulmonaire"],["Organes","reserve-oxygene","Réserve d'oxygène"],["Organes","stabilisateur-metabolique","Stabilisateur métabolique"]].map(([family,id,name])=>Object.freeze({family,id,name,art:'augment-'+id})));
+  const BUILDS=Object.freeze([["agent-corporatiste","Agent corporatiste",""],["fantome-urbain","Fantôme urbain",""],["cybermancien","Cybermancien",""],["netrunner","Netrunner","Exemple de la bible : Spectre et Corps, faible en combat direct."],["cyborg-lourd","Cyborg lourd",""],["medecin-de-terrain","Médecin de terrain",""],["pilote","Pilote",""],["plongeur","Plongeur","Exemple de la bible : Corps et Spectre, limité hors milieu adapté."],["technicien-forge","Technicien Forge",""],["enqueteur","Enquêteur",""],["negociateur","Négociateur",""],["chef-escouade","Chef d’escouade","Exemple de la bible : Cortex et Influence, dépend de l’équipe."]].map(([id,name,note])=>Object.freeze({id,name,note,art:'build-'+id})));
+
   /* ---------------- Pure helpers (exported for tests) ---------------- */
   const finite=n=>typeof n==='number'&&Number.isFinite(n);
   function hash(text){let h=2166136261;for(const c of String(text))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
@@ -733,6 +740,24 @@ ${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${G
 <table class="ax-table"><tr><th>Escouade</th><th>Rôle</th><th>Rattachement proposé</th><th>Objectif</th></tr>${SQUADS.map(q=>`<tr><td>${esc(q.name)}</td><td>${esc(q.role)}</td><td>${esc(q.maker)}</td><td>${esc(q.goal)}</td></tr>`).join('')}</table>
 <p class="note">Lien en jeu : le contrôle de licence (patrouille) et l’alerte de secours (médicale) sont des événements dynamiques.</p>`;
   }
+  function codexStyles(){
+    return `<h3>Styles futuristes</h3><p><b>Proposition.</b> Douze styles vestimentaires de la bible (lot 04), chacun en quatre tenues : quotidien, professionnel, protection, cérémonie ou sortie. Le jeu n’a pas de rendu d’apparence : ces planches illustrent le monde, elles ne donnent aucune tenue portable.</p>
+<ul class="ax-list">${FUTURE_STYLES.map(s=>`<li>${img(s.art,s.name)}<div><b>${esc(s.name)}</b><br><small>${esc(s.silhouette)} · ${esc(s.matter)} · ${esc(s.context)}</small></div></li>`).join('')}</ul>
+<h4>Coiffures et accessoires</h4><ul class="ax-list"><li>${img('style-coiffures','Coiffures')}<div><b>Coiffures</b><br><small>crâne rasé, crête, undercut, tresses, fibres optiques, coupe classique, cheveux longs, implants crâniens</small></div></li>
+<li>${img('style-accessoires','Accessoires')}<div><b>Accessoires</b><br><small>lunettes AR, piercings, masque filtrant, col neural, bijoux de données, prothèses apparentes</small></div></li></ul>
+<p class="note">Une couleur seule est une variante, pas un nouveau modèle. Les modes japonaises et locales sont au Codex › Passage Hikari.</p>`;
+  }
+  function codexBodies(){
+    const fams=[...new Set(AUGMENTS.map(a=>a.family))];
+    return `<h3>Corps augmentés</h3><p><b>Proposition.</b> Six états corporels et vingt-quatre concepts d’augmentation de la bible. Aucun rang moral ni obligation de progression ; aucun implant ne fait perdre son humanité. En jeu, les augmentations restent les puces et l’équipement natifs (cyberdeck, bail SÔMA) : ces concepts ne sont pas des implants jouables.</p>
+<h4>États corporels</h4><ul class="ax-list">${BODY_STATES.map(b=>`<li>${img(b.art,b.name)}<div><b>${esc(b.name)}</b><br><small>${esc(b.text)}</small></div></li>`).join('')}</ul>
+${fams.map(f=>`<h4>${esc(f)}</h4><ul class="ax-list">${AUGMENTS.filter(a=>a.family===f).map(a=>`<li>${img(a.art,a.name)}<div><b>${esc(a.name)}</b></div></li>`).join('')}</ul>`).join('')}
+<p class="note">Tension, énergie, maintenance, intimité et licence sont des contraintes distinctes. Illustrations interprétées, sans plaie ni violence.</p>`;
+  }
+  function codexBuilds(){
+    return `<h3>Profils de référence</h3><p><b>Proposition.</b> Douze builds de la bible. Chacun combine deux axes dominants, un corps compatible, une arme ou un outil, un implant et une faiblesse ; aucun choix de classe n’est irréversible. Ils ne sont pas sélectionnables en jeu.</p>
+<ul class="ax-list">${BUILDS.map(b=>`<li>${img(b.art,b.name)}<div><b>${esc(b.name)}</b>${b.note?`<br><small>${esc(b.note)}</small>`:''}</div></li>`).join('')}</ul>`;
+  }
   function registerAll(){
     const C=root.__SOMA_CODEX79__,BI=root.__SOMA_BIBLE79__,N=root.__SOMA_NETRUN79__,I=R.installed;
     if(C?.registerFactions&&!I.codex)try{
@@ -746,6 +771,9 @@ ${w?`<small>En jeu : ${esc(w.name)} · ${esc(w.kind)} · dégâts ${w.damage}${G
       C.registerPage({id:'arsenal-garde-robe',label:'Garde-robe',small:'40 pièces EQ001–EQ040',render:codexOutfits});
       C.registerPage({id:'arsenal-evenements',label:'Événements',small:'8 événements dynamiques',render:codexEvents});
       C.registerPage({id:'arsenal-escouades',label:'Escouades corporatistes',small:'6 compositions (proposition)',render:codexSquads});
+      C.registerPage({id:'arsenal-styles',label:'Styles futuristes',small:'12 styles de la bible',render:codexStyles});
+      C.registerPage({id:'arsenal-corps',label:'Corps augmentés',small:'6 états, 24 augmentations',render:codexBodies});
+      C.registerPage({id:'arsenal-builds',label:'Profils de référence',small:'12 builds de la bible',render:codexBuilds});
       I.codex=true;}catch(e){err(e);}
     if(BI?.addCanonSection&&!I.canon)try{BI.addCanonSection(canonSection());I.canon=true;}catch(e){err(e);}
     if(N?.registerEffects&&!I.netrun)try{N.registerEffects(()=>activeHere('rupture-reseau')?{refusal:'Rupture réseau : Spectre local seulement, la Contre-pub passe par le réseau public.'}:null);I.netrun=true;}catch(e){err(e);}
