@@ -9,8 +9,8 @@
   },
   "status": "Extensions intégrées ; validation automatisée (unitaires, reconstruction, navigateur SwiftShader). Aucune partie humaine ni mesure GPU réelle.",
   "build": {
-    "bytes": 69500950,
-    "sha256": "78f921f31a59419727f282683af82585de65d46ef0902064f968ec8c5be376b6",
+    "bytes": 70123752,
+    "sha256": "f499fb2b0cfc8a8cc830f5e9c6cba6b945ff7b2e97496d60049d03bf5e5ec487",
     "campaignPersistenceDomain": "core.v70",
     "newPersistenceDomain": false,
     "newLocalStorageKeys": 0,
@@ -64,7 +64,7 @@
     "soma": "Bail somatique, recouvreurs, QR NULL.",
     "act4": "Acte IV « Le bail du réel », 4 étapes, 3 approches, fins selon les réputations.",
     "landmarks": "Lieux de la bible sur des bâtiments réels masqués.",
-    "arcade": "10 bornes jouables, records.",
+    "arcade": "75 bornes jouables du début à la fin (lot 13) : 10 d'origine, 13 de rythme sur le moteur commun, 52 réparties en 8 familles (tir, rétro, lots, cartes, table, sport, simulation, loisirs) ; mode démo ; records.",
     "hikari": "Passage Hikari au Cours Julien (choix de l'utilisateur ; la bible le place à la Joliette/Vieux-Port).",
     "arsenal": "21 armes natives, 3 appareils, 6 protections, 18 véhicules (14 sur gabarits natifs), 10 fabricants, garde-robe de 34 pièces, 8 événements dynamiques.",
     "operations": "24 opérations O01–O24 sur les contrats v20, 9 secteurs × 5 indices économiques bornés.",
@@ -186,6 +186,13 @@
       "unit": "node 294/294 ; pytest 86",
       "build": "lancer.py --prepare-only puis --verify : succès (703c121)",
       "browser": "bible (pages Programmes et Mégastructures, 28 et 16 images chargées), workshop, billboards, codex, arcade, hikari : réussis"
+    },
+    "arcadeLot13": {
+      "date": "2026-12-21",
+      "unit": "node 504/504 (dont un fichier de test par famille : pilote de chaque borne jusqu'à la fin sur 3 graines, fin garantie sans entrée, déterminisme, règles pures) ; pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès",
+      "browser": "arcade_all (65 nouvelles bornes ouvertes, lancées, jouées, mises en pause et quittées depuis le vrai Marseille ; 7 parties jusqu'au résultat, dont keys7 au clavier), arcade, hikari : réussis",
+      "limits": "Équilibrage réglé sur les pilotes automatiques, sans joueur humain ; la plupart des bornes n'ont été jouées que quelques secondes en navigateur."
     }
   },
   "limits": [
