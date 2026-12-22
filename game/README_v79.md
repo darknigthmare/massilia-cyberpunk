@@ -285,6 +285,13 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - Pendant le chargement du modèle d'arme, le rendu de la ville ne montre plus l'ancien bloc.
 - Validation : `node --test game/tests/v79/outdoor.test.cjs` et les étapes du lot 20 de `browser_life.cjs`.
 
+### Lot 21 — voix, mesure, arme du rendu de secours
+
+- `voice-runtime` : lecture facultative des dialogues par une voix **déjà installée et locale** ; désactivée au départ, réglable au menu Pause, aucun texte envoyé. Une personne garde la même voix. Ce ne sont pas des voix enregistrées. État : `state.flags.voice79`. Essayé avec une voix simulée seulement : le navigateur de test n'en a aucune.
+- `bench-runtime` : menu Pause › « Mesurer cet ordinateur ». Trois réglages du rendu de la ville, un tour de caméra chacun, puis images par seconde, 95 % des images, pire image et réglage conseillé. Rien n'est envoyé ; le résultat se copie. Vue et réglage d'avant sont rendus.
+- Rendu de secours : l'arme native était dessinée à 19 cm de l'œil, à gauche, et cachait un quart de l'écran. Mêmes pièces, à droite et plus petites (`held` dans `combat-runtime`). Visée et tir inchangés.
+- Validation : `node --test game/tests/v79/tools_player.test.cjs` et les étapes du lot 21 de `browser_life.cjs`.
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.

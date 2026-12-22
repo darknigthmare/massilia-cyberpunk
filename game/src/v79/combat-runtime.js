@@ -271,6 +271,12 @@
     return true;
   }
 
+  /* Tenue en main du rendu de secours. Le modèle natif est dessiné à 19 cm de l'œil, du côté gauche, et bouche l'écran : mêmes pièces,
+   * ramenées à droite, plus petites, toujours dans le rayon de collision : un mur ne les coupe pas. L'image seule change ; la visée et le tir partent toujours de la caméra. */
+  function held(geo,cam,k,thin=1){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),f=[sy*cp,sp,cy*cp],l=[cy,0,-sy],u=[-sy*sp,cp,-cy*sp],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const at=c=>{const d=[c[0]-cam.x,c[1]-cam.y,c[2]-cam.z],a=-(.13+(dot(d,l)-.12)*k),b=-.115+(dot(d,u)+.11)*k,q=.30+(dot(d,f)-.19)*k;return [0,1,2].map(i=>[cam.x,cam.y,cam.z][i]+l[i]*a+u[i]*b+f[i]*q);};
+    return {obox:(c,r,v,w,x,y,z,col)=>geo.obox(at(c),r,v,w,x*k*thin,y*k,z*k,col),cylAxis:(c,d,r,h,col,n)=>geo.cylAxis(at(c),d,r*k,h*k,col,n),box:(x,y,z,w,h,d,col)=>{/* x et z au centre, y à la base */const p=at([x,y+h/2,z]);geo.box(p[0],p[1]-h*k/2,p[2],w*k,h*k,d*k,col);}};}
+
   function priceRows(arsenal){
     const rows=[],A=arsenal||{};
     for(const w of A.WEAPON_DEFS||[])if(PRICES[w.id])rows.push({id:w.id,name:w.name,group:'arme',bible:PRICES[w.id][0],game:PRICES[w.id][1]});
@@ -385,7 +391,8 @@
     if(!R.peek)try{R.peek=(0,eval)('(function(){return [state.weapon,camera,recoil,muzzle];})');}catch(e){err(e);}
     hook('weaponGeo',function(base,args){
       try{const p=R.peek?.(),W=K('WEAPONS'),w=p&&Array.isArray(W)?W[p[0]]:null,Cx=K('C');
-        if(w&&SIL[w.id]&&Cx&&args[0]&&drawSilhouette(args[0],w,p[1],p[2],p[3],Cx)){R.drawn=w.id;return;}}catch(e){err(e);}
+        if(w&&SIL[w.id]&&Cx&&args[0]&&drawSilhouette(held(args[0],p[1],.6),w,p[1],p[2],p[3],Cx)){R.drawn=w.id;return;}
+        R.drawn=null;if(p&&args[0]?.obox)return base.call(this,held(args[0],p[1],.42,.42));}catch(e){err(e);}
       R.drawn=null;return base.apply(this,args);});
     // UI : type et résistance dans l'armurerie et l'arsenal.
     hook('v27RenderShop',(base,args)=>{const r=base.apply(null,args);try{decorateShop();}catch(e){err(e);}return r;});
@@ -487,7 +494,7 @@
   }
   const API={version:VERSION,FLAG,T,TYPES,TYPE_BY_ID,TARGET_MULT,RESIST,RESIST_CAP,LEVELS,LEVEL_IDS,CONFIG,INCOME,PRICES,SIL_IDS,SCALE,
     weaponType,targetClass,outgoingMult,incomingType,resistance,normalizeDifficulty,incomingFactor,scaleArchetypes,isNonLethal,heatFactor,
-    fresh,normalize,recordDown,gamePrice,outfitPrice,silhouette,silhouetteBounds,drawSilhouette,priceRows,canonSection,
+    fresh,normalize,recordDown,gamePrice,outfitPrice,silhouette,silhouetteBounds,drawSilhouette,held,priceRows,canonSection,
     difficulty:()=>difficulty(),setDifficulty,record:()=>rec(),last:()=>R.last?{...R.last}:null,drawn:()=>R.drawn||null,
     typeOf:id=>{const W=g('WEAPONS');return weaponType(Array.isArray(W)?W.find(w=>w.id===id):null);},
     snapshot:()=>({owner:'soma-v79-combat',version:VERSION,newPersistenceDomain:false,recordOwner:`state.flags["${FLAG}"]`,
