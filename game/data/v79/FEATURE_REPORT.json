@@ -202,6 +202,14 @@
       "browser": "hikari 16/16 (13 lieux à bornes atteints, touche E et rayons au Circuit 16, son et pause sur Stack Light, table du Café des Deux Rives), arcade (10 bornes d'origine), arcade_all 68/68 (65 bornes, 7 parties jusqu'au résultat) : réussis",
       "correction": "Le rapport du lot 13 vérifiait l'ouverture par l'API : 31 des 41 bornes du Circuit 16 n'étaient pas proposées par son dialogue. Corrigé ici.",
       "limits": "Joueur placé par script. Le déclenchement du son est mesuré, sa qualité n'a pas été écoutée. Un premier passage d'arcade_all, avec deux navigateurs et la vérification du build en parallèle, a expiré à la première borne ; relancé seul, il réussit. Autres suites navigateur non relancées sur ce build."
+    },
+    "arcadeLot15": {
+      "date": "2026-12-22",
+      "unit": "node 517/517, pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès ; 70 180 047 octets, sha256 0973de46f875e435b6bc4603247b93c6208d8159ded38cac403d612c46a0d8e3",
+      "browser": "places 20/20 (23 points de jeu de l'étage capture ouverts à la touche E, une capsule jouée au clavier jusqu'au comptoir des lots), hikari 16/16, arcade 17/17, arcade_all 73/73 (70 bornes) : réussis",
+      "correction": "Des meubles des intérieurs étaient refusés en silence par addSolid (zones réservées natives) : écrans sans borne à la Salle des Bornes du Quai. Meubles posés directement, avec collision.",
+      "limits": "Joueur placé par script ; équilibrage réglé sur les pilotes automatiques. Coupe-Ficelle, Panisse Catcher, Navette Scoop et Grand Gabian joués quelques secondes en navigateur, leurs fins sont vérifiées en Node. Textes des écrans de machines et noms des lots en français. Autres suites navigateur non relancées sur ce build."
     }
   },
   "limits": [
