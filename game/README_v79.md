@@ -268,6 +268,14 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - État : `state.flags.world79`. Codex › Territoires. Secteurs, emplacements des gardes et des créatures : propositions de jeu. L’extension est chargée après ses propriétaires requis (factions, codex, billboards, bible, arsenal, operations, workshop). Détails et limites : `docs/BIBLE_JEU.md` §20.
 - Validation : `node --test game/tests/v79/world.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_world_patch.py`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_world.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
 
+## Lieux ajoutés, corps, contrats, vie publique (`v79_spaces`, lot 19)
+
+- `spaces-runtime` porte ce qui est commun : portes et postes de rue placés dans les cellules réelles, zones intérieures, retour à l'endroit exact, carnet, effets durables (`X.FX`, ajoutés à la liste native `v27ItemEffects`). `spaces-kit` construit les décors pour le moteur `venue-engine`.
+- Un domaine = une paire règles / affichage : `deep-*`, `mega-*`, `home-runtime`, `base-runtime`, `play-core` + `play-runtime`, `work-data` + `work-runtime`, `civic-runtime`, `score-runtime`, `move-runtime`. Les règles se chargent dans Node.
+- 138 lieux. État dans `state.flags.{spaces79,deep79,mega79,home79,base79,play79,work79,civic79,score79}` ; aucune clé de stockage ajoutée.
+- `performArrest`, `raisePoliceHeat`, `enterZone` et `update` sont enveloppés, jamais remplacés.
+- Détail du contenu et limites : [BIBLE_JEU §22](../docs/BIBLE_JEU.md).
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.

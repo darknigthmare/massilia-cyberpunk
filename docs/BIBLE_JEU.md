@@ -604,7 +604,7 @@ Décisions 24, 25, 27, 28 et 29 (`docs/specs/v79-ville-affichee/decisions-30-que
 - Neuf signaux courts (`ok`, `coin`, `deny`, `fail`, `alert`, `banner`, `engine`, `bond`, `event`), chacun fait de deux ou trois notes d’oscillateur Web Audio du navigateur ; aucun fichier audio.
 - Le signal est choisi en classant le texte des annonces du jeu (`announce`, texte français ou anglais, première règle qui correspond). Un signal exprime une annonce qui a réellement eu lieu et ne change aucune valeur de jeu.
 - Volume : le réglage existant `state.settings.volume` ; à zéro, rien n’est joué. Une annonce de Contre-pub ne joue pas de signal propre. Rien n’est stocké. API : `window.__SOMA_AUDIO79__`.
-- Limite : pas de musique, pas de son spatialisé, pas d’ambiance ; une annonce qu’aucune règle ne reconnaît reste muette.
+- Limite de ce module : ni musique ni ambiance (voir §22 pour le lot 19) ; une annonce qu’aucune règle ne reconnaît reste muette.
 
 ### Publicités piratées mémorisées (décision 25)
 
@@ -626,6 +626,43 @@ Décisions 24, 25, 27, 28 et 29 (`docs/specs/v79-ville-affichee/decisions-30-que
 ### Contenu adulte (décisions 10 et 29)
 
 - Texte uniquement, entre adultes consentants ; option « Contenu adulte » désactivée par défaut (`state.settings.adultContent`, §18) ; écriture retenue, littéraire, sans description graphiquement explicite.
+
+## 22. Lieux, corps, activités, contrats et vie publique (v0.79, lot 19)
+
+Extension `game/tools/v79_spaces.py`, dix-sept modules `game/src/v79/{spaces,deep,mega,home,base,play,work,civic,score,move}-*.js`. Contrôles : `game/tests/v79/spaces.test.cjs`, `life.test.cjs`, `test_spaces_patch.py` et la suite navigateur `browser_life.cjs`. Tous les lieux sont fictifs, marqués comme tels, et s'ouvrent par une porte posée dans une cellule réelle ; aucun ne décrit l'intérieur d'un bâtiment existant.
+
+### Ce qui se joue
+
+| Domaine | Contenu | État (`state.flags`) |
+| --- | --- | --- |
+| Réseau profond | 12 espaces N01–N12, chacun avec son énigme ; 20 programmes, 8 contre-IA, 6 disciplines ; rupture annoncée quatre secondes avant | `deep79` |
+| Mégastructures | M01–M16, 110 secteurs visitables, trois pièces à réunir par affaire, deux fins | `mega79` |
+| Logements | 6 logements à louer ou acheter, lit, coffre, couleurs | `home79` |
+| Corps | 9 corps, 24 implants en 6 familles (énergie, masse, emplacement, entretien, inconvénient), transfert consenti à la Salle de transfert | `base79` |
+| Base | 6 personnes, 6 affectations volontaires, 6 domaines de recherche en 5 étapes, 8 dilemmes (un par jour) | `base79` |
+| Rencontres | Bastion, Archiviste, Hydre, Veilleur : jauge de contention, coups annoncés au sol, personne ne meurt ; Régisseur Velours : duel de paroles | `play79` |
+| Activités | tir de précision, arène non létale, pêche technologique, plongée avec réserve d'air, 3 courses chronométrées, 12 sujets de photographie | `play79` |
+| Contrats | Q01–Q20 et les 13 contrats signature D01–D13 : deux voies, deux décisions, conséquence durable, aucune échéance | `work79` |
+| Messages | 12 types filtrables, chacun déclenché par un fait du jeu ; nouvelles de quartier tirées des décisions prises | `civic79` |
+| Justice | suspicion, faits, mandat, dette et réputation distincts ; retenue avec quatre sorties ; audience à la Chambre des recours ; papiers d'emprunt ; réputation réparable | `civic79` |
+| Son | musique originale en 4 états (exploration, suspicion, engagement, extraction), 32 repères avec version écrite à l'écran | `score79` |
+| Déplacement | saut court et franchissement d'un obstacle bas (Espace, à pied) | aucun |
+
+### Règles
+
+- Le Carnet du lot 19 est dans le menu Pause. Une récompense par activité et par jour, une seule fois par rencontre et par contrat.
+- L'impulsion des salles d'épreuve remplace le tir pendant l'épreuve : elle ne consomme pas de munition et ne change ni l'arme ni les dégâts du jeu.
+- L'intégrité ne descend jamais sous 12 dans une rencontre. L'interpellation garde ses frais, sa dette et ses saisies d'origine ; dans la ville réelle, elle mène à la salle de retenue puis rend le joueur à l'endroit exact.
+- Canicule : environ un jour sur onze, de 12 h à 18 h, dehors, course ralentie de 10 % sauf implant thermique. Elle est annoncée.
+
+### Limites
+
+- Plusieurs contrats prévus hors du centre (Aubagne, Garlaban, Cassis, La Ciotat, l'Estaque, les Calanques) sont placés au plus près dans la zone où l'on peut marcher ; le jeu l'indique.
+- Les courses se font sur les routes existantes. La course de skiff et la nage libre en mer ne sont pas réalisées ; on ne nage que dans le lieu de plongée.
+- Un obstacle de la ville dont la hauteur n'est pas connue ne se franchit pas. L'escalade de façade n'existe pas.
+- Les papiers d'emprunt n'ont pas de tenue visible. Les personnes des contrats utilisent les silhouettes du catalogue, sans portrait propre.
+- Le Cortex ne donne pas d'ordres de combat au compagnon : la décision 15 dit qu'il ne combat pas.
+- Rencontres équilibrées avec un joueur simulé (20 à 35 s pour un tir régulier) ; aucune partie humaine.
 
 ## Intégration en jeu v0.79
 
