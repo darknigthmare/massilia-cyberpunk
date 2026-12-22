@@ -116,7 +116,7 @@ Huit adultes portent les arcs du quartier : Aiko Laurent (couturière Gothic Lol
 
 - **Arcades** : jeux originaux du lot 09 (rythme, course, combat, puzzle, tir coopératif, pétanque futuriste…), en mode libre sans jeton payant, sans pari et sans récompense aléatoire payante.
 - **Cafés** (lots 10–11) : cafés à thème et maid ou butler **non sexualisés** (service, costume et politesse de métier ; le personnel peut refuser une photo), salons de thé, cafés de jeux, cantines fusion. Prix fictifs, options végétales.
-- **Collections** : santons, monuments, mechas, véhicules, mascottes et BD-manga ; capsules **sans achat aléatoire**, choix direct possible, échange des doublons.
+- **Collections** : santons, monuments, mechas, véhicules, mascottes et BD-manga ; capsules **sans achat aléatoire**, choix direct possible, échange des doublons. En jeu : le Mur de Gacha (GC01, ajout hors catalogue) tire au hasard mais gratuitement, dans un stock fini aux chances affichées ; le choix direct reste possible aux trois distributeurs PR06–PR08.
 - **Événements** : marché de cartes, ateliers textiles, exposition mecha, convention cosplay, Coupe du Mistral, Festival des Deux Rives, défilé Minuit, Nuit des bornes, karaoké — à horaires annoncés, avec une alternative si on les manque.
 - **Modes** : Gothic, Classic, Sweet et Punk Lolita, Ouji, Visual Kei, kimono et yukata futuristes, techwear… (22 styles, plus 12 styles locaux du lot 11), quatre tenues par style. La Lolita est une sous-culture vestimentaire, sans sexualisation ni présentation infantilisante ; les costumes ne donnent aucune capacité.
 
@@ -496,7 +496,7 @@ compagnon en combat ou en véhicule. Les scènes ont une traduction anglaise (§
 
 Décisions 18, 20, 23 et 26 du 19 décembre 2026 (`docs/specs/v79-ville-affichee/decisions-30-questions.md`). Extension `game/tools/v79_places.py` (`game/src/v79/places-runtime.js`), plus un ajout à `game/src/v79/act4-runtime.js` (décision 18). État : un seul enregistrement `state.flags.places79` normalisé et borné (`inside`, `dive`, `visits`, `bar.day`, `guide`, `seen`) ; aucun domaine de sauvegarde, aucune clé de stockage. API de test : `window.__SOMA_PLACES79__`. Observations : tests unitaires et test navigateur automatisé `game/tests/v79/browser_places.cjs` (Chromium, SwiftShader, profils neufs, caméra placée par script près des points puis touche E réelle), pas une partie humaine.
 
-### Six intérieurs fictifs (décision 20)
+### Sept intérieurs fictifs (décision 20, lot 15)
 
 Chaque intérieur est une **vraie zone native** (`WORLD.zones`, construite par `buildZone`, parcourue à pied, collisions natives), rattachée à une cellule réelle par le contrat natif des intérieurs v51 (`v51Interior`, `v51ParentCellId`). On y entre par une porte de la cellule réelle (invite « Entrer — … (intérieur fictif) », touche E, dialogue qui cite la source de la porte) et on en sort par le point « Sortir vers la rue », qui ramène **à l’endroit exact** où l’on se tenait (position et cap mémorisés dans `places79.inside`). **Aucun intérieur ne décrit l’intérieur du bâtiment réel** : le sous-titre de zone, l’invite, le dialogue de porte et le Codex le disent.
 
@@ -508,6 +508,7 @@ Chaque intérieur est une **vraie zone native** (`WORLD.zones`, construite par `
 | Chambre refuge du Revenant | V52-MC-14 | lieu du canon `station-zero` | permanent | zone de type planque native (`v28-hideout`) : **repos** natif (lit `v28Bed` : heure avancée à la phase suivante, santé, blindage, tension, énergie), **coffre** = réserve native de planque (`state.player28.stash`, fabricateur v28), établi polyvalent natif ; **garde-robe** = garde-robe d’arsenal79 ; terminal des dossiers des actes ; étagère des souvenirs (lieux visités, actes clos) |
 | Salle des Bornes du Quai | V52-MC-42 | façade d’une empreinte réelle de la cellule | 10 h – 24 h | quatre bornes = les quatre premiers jeux jouables d’arcade79 (`open(id)`), sans mise ni gain |
 | Permanence de la Chambre Civique | V52-MC-W01-S03 | lieu du canon `chambre-recours` | 8 h – 19 h | règlement d’une échéance (40 CR → dette −4, propriétaire natif `state.debt`) ; terminal des dossiers des actes |
+| Circuit 16 — étage capture | V52-MC-E02-S03 | enseigne `hikari-circuit-16` du Passage Hikari | 10 h – 24 h | 23 points de jeu : toutes les machines à lots PR01–PR11 et les cinq machines GC01–GC05 (ajout hors catalogue de la bible) ; comptoir des lots gagnés. Jetons gratuits, lots cosmétiques |
 
 - Loyer, bail et propriété de la chambre (URBAN_SIMULATION_SPEC § Habitation) ne sont **pas** simulés : la chambre est prêtée par la Cellule NULL. Un seul logement.
 - Un PNJ nommé par lieu (hors chambre) ouvre les mêmes services par « Parler ».

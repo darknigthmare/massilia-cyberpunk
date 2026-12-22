@@ -1075,6 +1075,18 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "borne-coupe-ficelle": {
+    "kind": "borne",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "borne-coupe-ficelle.webp",
+    "sha256": "a66f2474f66bae6995922cce88a90687964dd09d33d99531e15b47d107e8217c",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "borne-criee-des-donnees": {
     "kind": "borne",
     "size": "1536x1024",
@@ -1228,6 +1240,18 @@
     "district": "Passage Hikari",
     "file": "borne-garlaban-rescue.webp",
     "sha256": "9b895d0bd54d934974b9b27595e05bbaf32f16e7495dc50984954e3daa7ef364",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "borne-grand-gabian": {
+    "kind": "borne",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "borne-grand-gabian.webp",
+    "sha256": "07d5444b91d3cafec9e498fa70227bc8f696d6952981da7678cdcbea759fb6fa",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -1435,6 +1459,18 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "borne-mur-de-gacha": {
+    "kind": "borne",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "borne-mur-de-gacha.webp",
+    "sha256": "2386ce21d9e823400c1c50a74e95033bc5f8b68fb9ed43105d2a98e7e6759b9a",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "borne-mythes-du-mistral": {
     "kind": "borne",
     "size": "1536x1024",
@@ -1444,6 +1480,18 @@
     "district": "Passage Hikari",
     "file": "borne-mythes-du-mistral.webp",
     "sha256": "f3ddf50aad537a4fac16947a91e56cdaaaceefe1b162a2b88ba5ddaee5426c22",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "borne-navette-scoop": {
+    "kind": "borne",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "borne-navette-scoop.webp",
+    "sha256": "82b5a83512ad3071dc7c5b9f5c7ca4fa01c0084247910526ecfa0b75e865d700",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -1480,6 +1528,18 @@
     "district": "Passage Hikari",
     "file": "borne-orbit-beat.webp",
     "sha256": "4610380b7f792f6c9893d382c7c73c1825b93a70ca94b9e461c12525a15b7449",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "borne-panisse-catcher": {
+    "kind": "borne",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "borne-panisse-catcher.webp",
+    "sha256": "968ef11e0b30fb9ee99168328f987a07dc136af8976e520eff183b87e26db88b",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -2840,6 +2900,102 @@
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
+  "gacha-bornes": {
+    "kind": "gacha",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "gacha-bornes.webp",
+    "sha256": "485cbf663a878e55c6388ab8b96de8d1c1b84f539b4f694034fae8d26abab68d",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "gacha-calanques": {
+    "kind": "gacha",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "gacha-calanques.webp",
+    "sha256": "f1ffdd3bc64f3c3ad7e1c551f9ad15fb595c9c1b48c10c664cc448ddba49f6e5",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "gacha-chats": {
+    "kind": "gacha",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "gacha-chats.webp",
+    "sha256": "86fb42dbb3075a94da1273bd31c96c5ac61e67094c14b016ef50cabbbb67d84c",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "gacha-gabians": {
+    "kind": "gacha",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "gacha-gabians.webp",
+    "sha256": "6c2cc1df9113434d7644fff77a9c5f744f43f07fafcea25e6c189a12e277acec",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "gacha-gourmandises": {
+    "kind": "gacha",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "gacha-gourmandises.webp",
+    "sha256": "21b979cf250d7f27d2f8c5508522d5583036d87c00137455ce4463a5a1456148",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "gacha-mechas": {
+    "kind": "gacha",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "gacha-mechas.webp",
+    "sha256": "8f993de609c1170e169b3ea8532ab4048683bb171b1115239daf2e0b0a473803",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "gacha-monuments": {
+    "kind": "gacha",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "gacha-monuments.webp",
+    "sha256": "89bee81e6378951effe252cb33f78f8f569b2befbbf750fa9f0934de0ba537ea",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "gacha-santons": {
+    "kind": "gacha",
+    "size": "1024x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "gacha-santons.webp",
+    "sha256": "6d2081e5f7210d2152c64b7d3dbba3e1eecafe9b8268ae799cd0e401eac419de",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
   "interieur-appartement": {
     "kind": "interieur",
     "size": "1536x1024",
@@ -2897,6 +3053,18 @@
     "district": "Couronne Phocéenne",
     "file": "interieur-bureau.webp",
     "sha256": "eaeacbe1cba1e34adff178f9c19cf696cf26b9fdca02d34579bea120f2b5a241",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "interieur-capture": {
+    "kind": "interieur",
+    "size": "1536x1024",
+    "base": null,
+    "npc": null,
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "interieur-capture.webp",
+    "sha256": "83b5cfbe15fbc4c4af4fa5386a9c75ec2efd29f1c4439469bcef6b76a77408b6",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },
@@ -5053,6 +5221,18 @@
     "district": "Monde de la bible",
     "file": "portrait-clara-prado.webp",
     "sha256": "78ef4235cb53dccfd90e879c4d9121597fa36da8b9ef60bc729aa3eac2e2b6d7",
+    "model": "gpt-image-2",
+    "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
+  },
+  "portrait-emi-castellan": {
+    "kind": "portrait",
+    "size": "1024x1024",
+    "base": null,
+    "npc": "Emi Castellan",
+    "faction": "KŌSA",
+    "district": "Passage Hikari",
+    "file": "portrait-emi-castellan.webp",
+    "sha256": "7e6516e8ece81a059abbf1f04669f490d503c228eb9cddc5de7af1e5b584ab1c",
     "model": "gpt-image-2",
     "provenance": "généré par IA, illustration interprétée (pas un relevé réel)"
   },

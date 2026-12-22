@@ -5662,6 +5662,142 @@
       "size": "1536x1024",
       "prompt": "Concept art d'architecture, plein cadre : la mégastructure « Station Zéro étendue » (Base) de Néo-Massilia, douze niveaux visibles du hall public à la toiture, ascenseur principal et escalier de secours, échelle humaine indiquée par de petites silhouettes. Lieu dont l'objectif est de préparer une opération. Titre « STATION ZÉRO ÉTENDUE » discret en bas.",
       "style": "Néo-Massilia, la ville simulée de 2197 (cyberespace du jeu) : architecture de Marseille réinterprétée en géométrie lumineuse, calcaire translucide, grilles de données, néons cyan, magenta et ambre sur fond nuit. Design original ; aucun logo, personnage, jeu ou film réels ; texte éventuel en français correctement orthographié. Ville simulée : pierre méditerranéenne, mer et collines réinterprétées en volumes de données."
+    },
+    {
+      "id": "borne-mur-de-gacha",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « MUR DE GACHA » (ガチャの壁) ; contrôleur : manivelle. Un mur de distributeurs de capsules colorés à manivelle, capsules transparentes remplies de figurines, une capsule qui s’ouvre dans la lumière.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "borne-coupe-ficelle",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « COUPE-FICELLE » (ストリングカット) ; contrôleur : un bouton. Une peluche de mouette géante pend à une ficelle, une paire de ciseaux mécanique s’en approche.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "borne-panisse-catcher",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « PANISSE CATCHER » (パニス・キャッチャー) ; contrôleur : deux boutons. Une pince lâche une balle dorée au-dessus d’un plateau d’alvéoles rondes, quelques-unes brillent en or.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "borne-navette-scoop",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « NAVETTE SCOOP » (ナヴェット・スクープ) ; contrôleur : un bouton. Un dôme rotatif rempli de biscuits navettes et de bonbons colorés, une petite pelle mécanique, un plateau poussoir.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "borne-grand-gabian",
+      "kind": "borne",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1536x1024",
+      "prompt": "Écran titre (attract screen) d'une borne d'arcade fictive originale, plein cadre, vue de face : l'image EST l'écran, sans borne ni salle autour. Pixel art moderne et néons, logo du jeu original lisible, mention « INSÉREZ UN JETON — コインを入れてください ». Aucun jeu, personnage ou logo existant. « GRAND GABIAN » (ジャンボ・ガビアン) ; contrôleur : deux boutons fléchés. Une pince géante à deux bras saisit une énorme peluche de gabian (mouette marseillaise) dans une vitrine éclairée.",
+      "style": "Marseille augmentée en 2197, Passage Hikari au Cours Julien et à Notre-Dame-du-Mont : escaliers et terrasses du Cours Julien, pierre calcaire chaude, volets, street art marseillais, jardins suspendus, tram suspendu, enseignes verticales originales, écrans d'arcade, lanternes, néons cyan, magenta et ambre, nuit. Carrefour franco-japonais vivant, pas une enclave ni une copie d'Akihabara : cultures marseillaise, provençale, française et japonaise côte à côte dans les mêmes rues. Signalétique bilingue : japonais correct (kanji et kana) et français lisible pour le texte principal. Personnes adultes de toutes origines. Graphisme in-lore crédible. Aucun logo, marque, personnage, jeu ou club réel, aucune personne réelle, pas de caricature ni de cliché exotique."
+    },
+    {
+      "id": "interieur-capture",
+      "kind": "interieur",
+      "faction": "KŌSA",
+      "district": "Passage Hikari",
+      "size": "1536x1024",
+      "prompt": "Étage capture du Circuit 16 : grande salle d'arcade remplie de machines à pince vitrées débordant de peluches originales (mouettes, poulpes, chats, renards), un long mur de distributeurs de capsules à manivelle multicolores sur deux rangées, comptoir des lots au fond, néons cyan, magenta et ambre, pierre calcaire apparente, propre et joyeux, aucune machine à sous.",
+      "style": "Illustration d'intérieur pour un jeu vidéo, plein cadre, vue large à hauteur d'œil, lieu fictif, éclairage chaleureux et néons d'accent, pièce vide ou une silhouette adulte au loin, aucun texte lisible. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque ou personne réels."
+    },
+    {
+      "id": "portrait-emi-castellan",
+      "kind": "portrait",
+      "npc": "Emi Castellan",
+      "faction": "KŌSA",
+      "district": "Passage Hikari",
+      "size": "1024x1024",
+      "prompt": "Emi Castellan, 34 ans, responsable de l'étage capture d'une salle d'arcade franco-japonaise : tablier de travail à badges, trousseau de clés de machines à la ceinture, une capsule transparente dans la main, machines à pince et peluches derrière, sourire tranquille.",
+      "style": "Portrait buste de PNJ adulte pour un jeu vidéo, cadrage carré, regard vers le spectateur, arrière-plan flou de son lieu de travail. Réaliste, digne, non caricatural, personne de toute origine. Néo-Massilia en 2197 : Marseille augmentée, pierre calcaire, lumière méditerranéenne, accents cyan, magenta et ambre. Aucun logo, marque, personnage ou personne réels. Aucun texte."
+    },
+    {
+      "id": "gacha-santons",
+      "kind": "gacha",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1024x1024",
+      "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : santons de Provence néon : ravi lumineux, poissonnière, tambourinaire, ange à réacteur, berger avec drone, meunier chromé, santon doré. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
+      "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
+    },
+    {
+      "id": "gacha-chats",
+      "kind": "gacha",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1024x1024",
+      "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : chats des toits de Marseille en costumes : chat pêcheur, chat électricien, chat DJ, chat facteur, chat cuisinier, chat astronaute, chat fantôme argenté. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
+      "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
+    },
+    {
+      "id": "gacha-gabians",
+      "kind": "gacha",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1024x1024",
+      "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : gabians (mouettes) déguisés : marin, docker, plagiste, pétanqueur, capitaine, gabian cyborg, gabian impérial. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
+      "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
+    },
+    {
+      "id": "gacha-mechas",
+      "kind": "gacha",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1024x1024",
+      "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : mini robots de port trapus et originaux : grue, remorqueur, plongeur, soudeur, conteneur, phare, robot prototype noir et or. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
+      "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
+    },
+    {
+      "id": "gacha-calanques",
+      "kind": "gacha",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1024x1024",
+      "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : créatures marines kawaii : poulpe, mérou, oursin, hippocampe, murène, méduse lune, baleine. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
+      "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
+    },
+    {
+      "id": "gacha-gourmandises",
+      "kind": "gacha",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1024x1024",
+      "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : gourmandises marseillaises avec de petits visages : navette, panisse, chichi, calisson, pan bagnat, bouillabaisse, aïoli couronné. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
+      "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
+    },
+    {
+      "id": "gacha-monuments",
+      "kind": "gacha",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1024x1024",
+      "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : monuments miniatures stylisés : fort, phare, escalier de gare, tram suspendu, cabanon, pont transbordeur, basilique dorée sur colline. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
+      "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
+    },
+    {
+      "id": "gacha-bornes",
+      "kind": "gacha",
+      "district": "Passage Hikari",
+      "faction": "KŌSA",
+      "size": "1024x1024",
+      "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : mini bornes d'arcade originales : tambour, danse, course, pince, flipper, cabine de mecha, borne dorée. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
+      "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
     }
   ]
 }

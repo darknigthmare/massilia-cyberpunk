@@ -133,6 +133,7 @@ test('every string and template of the places T table has an English text',()=>{
     hoursLine:PL.INTERIORS.map(d=>[PL.hoursText(d)]),closed:timed.map(d=>[d.name,PL.hoursText(d)]),
     entered:names,left:[[BAR.cell]],zoneSub:PL.INTERIORS.map(d=>[T.kinds[d.kind],d.cell]),
     cabinet:AR.PLAYABLE.slice(0,4).map(id=>[AR.get(id).title]),
+    gacha:Object.values(PL.GACHA_NAMES).map(n=>[n]),prizeCount:[[0,120],[7,120]],
     healOffer:[[45,62,100]],healDo:[[45]],healDone:[[100]],poor:[[45],[8]],
     benchLine:[['Soins'],['Atelier, Armurerie'],['Atelier, Laboratoire, Soins, Armurerie'],['—']],
     drinkOffer:[[8,6]],drinkDo:[[8]],drinkDone:[[6]],
@@ -148,7 +149,8 @@ test('every string and template of the places T table has an English text',()=>{
     returned:PL.ACTS.map(a=>[a.n,a.place]),
     objAct:PL.ACTS.map(a=>[a.n,T.acts[a.n].title,a.place,a.cell]),objActHere:PL.ACTS.map(a=>[a.n,T.acts[a.n].title,12]),objDive:[[1],[2],[3],[4]],
     guideTag:[[2,6]],guideStep:Object.values(T.guideNames).map(n=>[n]),codexVisited:[[0],[1],[3]],
-  },['talk','counterHere','kinds.bar','guideState.active','close','enterGo','benchOpen',
+  },['talk','prizeRow', /* machine and prize names, French on purpose like the machine screens */
+    'counterHere','kinds.bar','guideState.active','close','enterGo','benchOpen',
     ...Object.keys(T.staff).map(k=>`staff.${k}[0]`),...[1,2,3,4,5,6].map(n=>`acts.${n}.locked`),
     ...Object.keys(T.guide).map(k=>'guide.'+k),...Object.keys(T.guideNames).map(k=>'guideNames.'+k)]);
   assert.ok(samples.length>220,`samples: ${samples.length}`);
@@ -177,7 +179,7 @@ test('doors, hours and refusals as the runtime builds them',()=>{
   assert.equal(en(T.zoneSub(T.kinds.arcade,'V52-MC-42')),'Arcade · fictional interior · cell V52-MC-42');
   assert.equal(en(T.exitLine('V52-MC-14')),'The door opens onto real cell V52-MC-14, at the exact spot where you came in.');
   const refusals=timed.flatMap(d=>[['closed '+d.id,PL.doorRefusal(d,{alive:true,hour:(d.hours[1]%24)+1})]]);
-  assert.equal(refusals.length,4);covered(refusals,'refusals');
+  assert.equal(refusals.length,5);covered(refusals,'refusals');
   // every label of an interior stays labelled as fiction
   for(const d of PL.INTERIORS)for(const s of [T.enter(d.name),T.entered(d.name),T.zoneSub(T.kinds[d.kind],d.cell)])assert.match(en(s),/fictional interior/,s);
   // prompts of every room, as the native prompt shows them
@@ -220,9 +222,9 @@ test('services, rumors and keepsake shelf',()=>{
     'Places visited: Le Zinc du Lacydon (2), Quayside Cabinet Hall (1). Acts closed: I, III.');
   assert.equal(en(T.shelfLine('—','Acte VI')),'Places visited: —. Acts closed: VI.');
   assert.equal(en(T.shelfLine(PL.INTERIORS.map((d,i)=>`${d.name} (${i+1})`).join(', '),'—')),
-    'Places visited: Clinique des Craies — treatment room (1), Le Zinc du Lacydon (2), Carrosseries Open Workshop (3), The Revenant’s Refuge Room (4), Quayside Cabinet Hall (5), Chambre Civique Duty Office (6). Acts closed: —.');
+    'Places visited: Clinique des Craies — treatment room (1), Le Zinc du Lacydon (2), Carrosseries Open Workshop (3), The Revenant’s Refuge Room (4), Quayside Cabinet Hall (5), Chambre Civique Duty Office (6), Circuit 16 — Capture Floor (7). Acts closed: —.');
   // every subset of visited interiors, in the order of the runtime
-  const subsets=[];for(let m=1;m<64;m++)subsets.push(['shelf '+m,T.shelfLine(PL.INTERIORS.filter((d,i)=>m>>i&1).map(d=>`${d.name} (3)`).join(', '),'Acte II, Acte V')]);
+  const subsets=[];for(let m=1;m<128;m++)subsets.push(['shelf '+m,T.shelfLine(PL.INTERIORS.filter((d,i)=>m>>i&1).map(d=>`${d.name} (3)`).join(', '),'Acte II, Acte V')]);
   covered(subsets,'shelf subsets');
   // arcade room: cabinet prompts and list lines (titles are names; the genre belongs to the catalogue dictionary)
   const cab=AR.get(AR.PLAYABLE[0]);
@@ -315,10 +317,10 @@ test('tracked objective and guided first hour, through the real runtime',()=>{
 });
 
 test('Codex page « Intérieurs » and canon section, as their text nodes hold them',()=>{
-  assert.equal(en(T.codexLabel),'Interiors');assert.equal(en(T.codexSmall),'6 visitable places · acts');
+  assert.equal(en(T.codexLabel),'Interiors');assert.equal(en(T.codexSmall),'7 visitable places · acts');
   const nodes=[['h3',T.codexTitle],['lead',T.codexLead],['h3 acts',T.codexActs],['h3 guide',T.codexGuide]];
   for(const d of PL.INTERIORS){
-    const lm=d.landmark&&LM.LANDMARKS.find(l=>l.id===d.landmark);
+    const lm=d.landmark&&(LM.LANDMARKS.find(l=>l.id===d.landmark)||require('../../src/v79/hikari-runtime.js').SIGNS.find(s=>'hikari-'+s.id===d.landmark));
     if(d.landmark)assert.ok(lm,'landmark '+d.landmark);
     if(en(d.name)!==d.name)nodes.push(['name '+d.id,d.name]);
     if(d.kind!=='bar')nodes.push(['kind '+d.id,` · ${T.kinds[d.kind]} `]);
@@ -343,7 +345,7 @@ test('Codex page « Intérieurs » and canon section, as their text nodes hold t
   // canon section handed to the bible runtime
   const sec=PL.canonSection(),canon=[['title',sec.title],['lead',sec.lead],['source',sec.source],...sec.entries.flatMap((e,i)=>[[`entry ${i} title`,e.title],[`entry ${i} text`,e.text]])];
   assert.equal(canon.length,13);covered(canon,'canon section');
-  assert.match(en(sec.entries[0].text),/^6 fictional interiors \(clinic, bar, workshop, the Revenant’s home, arcade, office\)/);
+  assert.match(en(sec.entries[0].text),/^7 fictional interiors \(clinic, bar, workshop, the Revenant’s home, arcade, office, capture floor\)/);
 });
 
 test('KŌSA support of Act IV is translated by the dictionaries that own Act IV, not by this one',()=>{

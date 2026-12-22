@@ -6,7 +6,7 @@ Hikari district extension that consumes the API. Records live in state.flags['ar
 """
 from build_v68 import replace_once
 
-FAMILIES = ('arcade-rail', 'arcade-retro', 'arcade-prize', 'arcade-cards2', 'arcade-table', 'arcade-sport', 'arcade-sim', 'arcade-leisure')
+FAMILIES = ('arcade-rail', 'arcade-retro', 'arcade-prize', 'arcade-cards2', 'arcade-table', 'arcade-sport', 'arcade-sim', 'arcade-leisure', 'arcade-gacha')
 MODULES = ('arcade-rhythm', 'arcade-games', *FAMILIES, 'arcade-runtime')
 SCRIPT_IDS = ('soma-v79-arcade-rhythm', 'soma-v79-arcade-games', *(f'soma-v79-{name}' for name in FAMILIES), 'soma-v79-arcade')
 # The native pause owner and the save restore that the runtime wraps at run time.

@@ -10,7 +10,7 @@ test('sound feedback: rising score sounds once, a lost life is heard, listening 
   g.score=20;assert.deepEqual(poll(),[],'continuous score is not repeated');
   assert.deepEqual(poll(),[]);g.score=30;g.lives=2;assert.deepEqual(poll(),['gain','perte']);
   let sounding=0,total=0;
-  for(const f of ['arcade-games','arcade-rail','arcade-retro','arcade-prize','arcade-cards2','arcade-table','arcade-sport','arcade-sim','arcade-leisure'])
+  for(const f of ['arcade-games','arcade-rail','arcade-retro','arcade-prize','arcade-cards2','arcade-table','arcade-sport','arcade-sim','arcade-leisure','arcade-gacha'])
     for(const [id,m] of Object.entries(require(`../../src/v79/${f}.js`).MODULES)){
       if(!m.bot)continue;let heard=0;
       const run=listen=>{const options=Object.fromEntries((m.options?.()||[]).map(o=>[o.id,o.values[0].id]));

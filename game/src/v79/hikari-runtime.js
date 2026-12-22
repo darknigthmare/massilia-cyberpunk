@@ -806,7 +806,7 @@
 
   // ---- bornes (__SOMA_ARCADE79__) ----
   const BORNE_PAGE=12;
-  const BORNE_AISLES=[['Rythme et danse',/^RH/],['Tir, course et combat',/^A(R|\d)/],['Pinces, lots et capsules',/^PR/],['Jeux de cartes',/^CA/],['Jeux de Marseille',/^MA/],['Loisirs et salons',/^LO/]];
+  const BORNE_AISLES=[['Rythme et danse',/^RH/],['Tir, course et combat',/^A(R|\d)/],['Pinces, lots et capsules',/^PR/],['Gacha et pinces géantes',/^GC/],['Jeux de cartes',/^CA/],['Jeux de Marseille',/^MA/],['Loisirs et salons',/^LO/]];
   function venueOf(entry){return SIGN_BY_ID[entry.venue]||CAFE[entry.venue]?entry.venue:'circuit-16';}
   function bornesAt(placeId){
     const rooms=roomsOf(placeId);

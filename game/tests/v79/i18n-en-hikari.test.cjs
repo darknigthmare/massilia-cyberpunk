@@ -27,7 +27,7 @@ const KEEP=[
   'Gothic Lolita','Classic Lolita','Sweet Lolita','Punk Lolita','Ouji','Visual Kei','Decora','Fairy Kei','Gyaru','Mori Kei','Harajuku mix',
   'Techwear Tokyo','Cyber-goth','Techwear Mistral','Tambourinaire','Chichi frégi','Pan bagnat','Fougasse','Panini','Calisson','Croque-mecha',
   // genres and controllers identical in both languages, difficulty labels
-  'DJ','puzzle','exploration','capture','UFO catcher','collection','capsules','tickets','robots','performance','sport','simulation','belote',
+  'DJ','puzzle','exploration','capture','UFO catcher','collection','capsules','gacha','tickets','robots','performance','sport','simulation','belote',
   'tarot','bowling','batterie','stick','table','Normal','Expert','Master','Parfait','Super','Bien','Raté'
 ].sort((a,b)=>b.length-a.length);
 const FRENCH=/ [:;!?](?= |$)|[«»]|(?:^|[\s(’'])(?:le|la|les|des|du|une|est|et|à|au|aux|pour|avec|sur|dans|ou|vous|votre|qui|que)(?=[\s,.)]|$)/i;
@@ -130,7 +130,7 @@ test('coverage: every exported label of the Hikari runtime is translated or a li
 });
 
 test('coverage: every exported label of the arcade runtimes is translated or a listed proper name',()=>{
-  const fam=['arcade-rail','arcade-retro','arcade-prize','arcade-cards2','arcade-table','arcade-sport','arcade-sim','arcade-leisure'].map(f=>require('../../src/v79/'+f+'.js'));
+  const fam=['arcade-rail','arcade-retro','arcade-prize','arcade-cards2','arcade-table','arcade-sport','arcade-sim','arcade-leisure','arcade-gacha'].map(f=>require('../../src/v79/'+f+'.js'));
   const mods=[...Object.values(R.MODULES),...Object.values(G.MODULES),...fam.flatMap(F=>Object.values(F.MODULES))];
   assertCovered([
     ...A.CATALOG.flatMap(e=>[...e.genre.split(' · '),e.controller,e.summary,e.status]),

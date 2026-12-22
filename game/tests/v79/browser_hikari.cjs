@@ -215,7 +215,7 @@ const SIGN_SHOTS=['circuit-16','pixel-de-sel','studio-avatar','maison-dentelle',
       await page.keyboard.press('e');
       await page.waitForFunction(()=>/^Bornes — /.test(document.getElementById('dialogueTitle')?.textContent||''));await page.waitForTimeout(400);
       const hall=await dialogue();await shot('bornes-circuit-16-rayons');
-      assert.equal(hall.choices.filter(c=>/ · \d+ bornes$/.test(c)).length,6,'six aisles');
+      assert.equal(hall.choices.filter(c=>/ · \d+ bornes$/.test(c)).length,7,'seven aisles');
       await click('Rythme et danse');const d=await dialogue();await shot('bornes-circuit-16');
       const arc=await page.evaluate(()=>!!window.__SOMA_ARCADE79__);
       const out={arcade:arc,near,aisles:hall.choices,choices:d.choices,text:d.text};

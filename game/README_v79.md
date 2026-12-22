@@ -12,7 +12,7 @@ python3 game/tools/serve_v79.py --no-browser --port 8790
 
 ## Illustrations
 
-Les 660 illustrations de `game/art/illustrations/` (affiches, publicités, contre-pubs, logos, portraits, liens, lieux, intérieurs, escouades, textures de façade, écrans de chargement, key art ; le détail par type est dans `game/data/v79/FEATURE_REPORT.json`) sont générées par IA à partir de `game/art/prompts.json` avec `game/tools/generate_illustrations.py`. Ce sont des interprétations artistiques ; elles ne représentent aucune façade, enseigne ou personne réelle. Le build vérifie chaque fichier contre le SHA-256 de `manifest.json`, et l'hébergement les copie à côté du HTML.
+Les 675 illustrations de `game/art/illustrations/` (affiches, publicités, contre-pubs, logos, portraits, liens, lieux, intérieurs, escouades, textures de façade, écrans de chargement, key art ; le détail par type est dans `game/data/v79/FEATURE_REPORT.json`) sont générées par IA à partir de `game/art/prompts.json` avec `game/tools/generate_illustrations.py`. Ce sont des interprétations artistiques ; elles ne représentent aucune façade, enseigne ou personne réelle. Le build vérifie chaque fichier contre le SHA-256 de `manifest.json`, et l'hébergement les copie à côté du HTML.
 
 Vague du 21 décembre 2026 : 120 images ajoutées et branchées. 9 pubs (transports, zinc, salle des bornes, Euromed, Sodium, permanence), 14 contre-pubs, 12 lieux de la bible, 6 intérieurs, 6 escouades, 11 portraits de personnel et de chefs, 36 portraits de rôles PNJ (`pnj-01…36`), 20 illustrations de liens (sans contenu explicite, montrées dès le palier « loyauté ») et 6 textures de façade raccordables.
 
@@ -138,6 +138,10 @@ ones conceptuelles : ils se jouent donc aujourd'hui dans le cyberespace.
     - Loisirs (`arcade-leisure`) : Purikura sans caméra, Dôme VR, Studio Mecha, Retro Repair, Manga Lounge (récit original), Capsule Rest.
   - Accès sur place (lot 14) : point « Bornes » devant chaque lieu du Passage Hikari. Une salle de plus de 12 bornes les classe en rayons (Circuit 16 : 41 bornes en 6 rayons). À une table de café, l'activité propose toutes les bornes de la salle. Avant ce lot, 31 bornes du Circuit 16 n'étaient pas proposées à sa borne d'accès.
   - Son (lot 14) : les moteurs hors rythme ont des effets (touche, gain, vie perdue, décompte, fin) et une musique de fond, une des 4 musiques originales du jeu de rythme. La borne écoute l'état public du jeu, sans le modifier. Le volume suit le réglage général ; la pause coupe la musique.
+  - Étage capture (lot 15, `arcade-gacha`) : 5 machines ajoutées par le jeu, codes GC01–GC05, **hors catalogue de la bible**.
+    - Mur de Gacha : 8 distributeurs à manivelle, 56 figurines. Le tirage se fait au hasard, sans remise, dans un stock de 24 capsules (5 communes ×4, 1 rare ×3, 1 secrète ×1) ; le stock restant et la chance réelle de chaque figurine sont affichés. Jetons gratuits et limités par partie, 2 doublons contre 1 jeton, aucun achat.
+    - Coupe-Ficelle, Panisse Catcher (balle et alvéoles), Navette Scoop (pelle et poussoir), Grand Gabian (pince géante à deux bras) : règles fixes et affichées, aucun tirage caché.
+    - Au Passage Hikari, elles forment un septième rayon du Circuit 16. Une machine de la salle peut ouvrir sa borne avec un réglage de départ (`open(id,{options})`).
   - Mode « Démo : la borne joue seule » : le pilote du module n'agit que par les commandes du joueur ; ni record ni lot.
   - Les tests Node font finir chaque borne par son pilote ; l'équilibrage n'a pas été mesuré avec des joueurs humains.
   - Jetons fictifs gratuits, aucun pari ni paiement. Records : `state.flags['arcade79.records']`.
@@ -201,7 +205,9 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 
 ## Intérieurs, points d’entrée, prise en main (`v79_places`)
 
-- Six intérieurs fictifs (clinique, bar, atelier, chambre du Revenant, salle d’arcade, bureau) s’ouvrent depuis une porte posée sur un bâtiment réel et ramènent à l’endroit exact de l’entrée. Ils branchent des services existants (soins, comptoir, rumeurs, établis de l’atelier, repos et coffre de planque, garde-robe, bornes d’arcade, échéance de dette) et ne décrivent pas le bâtiment réel.
+- Sept intérieurs fictifs (clinique, bar, atelier, chambre du Revenant, salle d’arcade, bureau, étage capture) s’ouvrent depuis une porte posée sur un bâtiment réel et ramènent à l’endroit exact de l’entrée. Ils branchent des services existants (soins, comptoir, rumeurs, établis de l’atelier, repos et coffre de planque, garde-robe, bornes d’arcade, échéance de dette) et ne décrivent pas le bâtiment réel.
+- **Circuit 16 — étage capture** (lot 15, cellule `V52-MC-E02-S03`, 10 h – 00 h) : salle à parcourir à pied, avec 23 points de jeu sur 23 meubles. Six pinces vitrées aux peluches visibles, une pince géante au centre, un mur de 8 colonnes de gacha (chacune ouvre sa série), 4 machines d’adresse, 4 machines en îlot et un comptoir des lots. L’étagère du comptoir montre une peluche par lot gagné (24 au plus).
+- Correction (lot 15) : le placement natif refusait en silence une partie des meubles des intérieurs, d’où des écrans flottants sans borne à la Salle des Bornes du Quai. Les meubles sont maintenant posés, avec leur collision.
 - Chaque acte a un point d’entrée dans une cellule réelle, objectif suivi de l’acte courant, qui mène à sa séquence (plongée dans le cyberespace pour les actes I–IV) et rend la position au retour.
 - Une prise en main en six objectifs se lance sur une nouvelle partie et se passe depuis le menu Pause.
 - Un rapport KŌSA d’au moins +2 ouvre un piratage moins coûteux à l’étape 3 de l’Acte IV (ajout à `act4-runtime.js`).

@@ -6,7 +6,7 @@ const path=require('node:path');
 const R=require('../../src/v79/arcade-rhythm.js');
 const G=require('../../src/v79/arcade-games.js');
 const A=require('../../src/v79/arcade-runtime.js');
-const FAMILIES=['arcade-rail','arcade-retro','arcade-prize','arcade-cards2','arcade-table','arcade-sport','arcade-sim','arcade-leisure'].map(f=>require('../../src/v79/'+f+'.js'));
+const FAMILIES=['arcade-rail','arcade-retro','arcade-prize','arcade-cards2','arcade-table','arcade-sport','arcade-sim','arcade-leisure','arcade-gacha'].map(f=>require('../../src/v79/'+f+'.js'));
 const moduleOf=engine=>R.MODULES[engine]||G.MODULES[engine]||FAMILIES.map(F=>F.MODULES[engine]).find(Boolean);
 const SRC=path.resolve(__dirname,'../../src/v79');
 
@@ -149,13 +149,15 @@ test('the catalogue covers every bible code once, playable only where a real gam
     .concat([...Array(12)].map((_,i)=>'AR'+String(i+1).padStart(2,'0')),[...Array(24)].map((_,i)=>'MA'+String(i+1).padStart(2,'0')),
       [...Array(12)].map((_,i)=>'PR'+String(i+1).padStart(2,'0')),[...Array(8)].map((_,i)=>'CA'+String(i+1).padStart(2,'0')),
       [...Array(12)].map((_,i)=>'LO'+String(i+1).padStart(2,'0')),[...Array(12)].map((_,i)=>'A'+String(i+1).padStart(2,'0')));
-  const cat=A.catalog(),seen=new Map();
+  // Lot 15 : les machines « maison » de l'étage capture portent un code GC hors bible et sont comptées à part.
+  const all=A.catalog(),house=all.filter(e=>e.code.startsWith('GC')),cat=all,seen=new Map();
+  assert.deepEqual(house.map(e=>e.code),['GC01','GC02','GC03','GC04','GC05']);
   for(const e of cat)for(const c of [e.code,...e.aliases]){assert(!seen.has(c),'duplicate '+c);seen.set(c,e.id);}
   for(const c of codes)assert(seen.has(c),'missing '+c);
-  assert.equal(seen.size,codes.length);
+  assert.equal(seen.size-house.length,codes.length);
   assert.equal(new Set(cat.map(e=>e.id)).size,cat.length);
   const playable=cat.filter(e=>e.playable).map(e=>e.code).sort();
-  assert.equal(playable.length,cat.length,'lot 13 : les 75 bornes du catalogue sont jouables');
+  assert.equal(playable.length,cat.length,'toutes les machines du catalogue sont jouables');
   const engines=cat.map(e=>e.engine);assert.equal(new Set(engines).size,engines.length,'one engine per cabinet');
   const venues=new Set(['circuit-16','pixel-de-sel','dome-versus','bar-des-boulistes','cafe-des-deux-rives','hall-mecha','scene-frequence','gare-hikari',
     'atelier-hikari','marche-des-cartouches','studio-avatar','cafe-des-inventeurs','cafe-bd-manga']);

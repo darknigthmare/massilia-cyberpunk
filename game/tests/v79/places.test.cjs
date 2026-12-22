@@ -5,17 +5,19 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const P=require('../../src/v79/places-runtime.js');
 const L=require('../../src/v79/landmarks-runtime.js');
+const H=require('../../src/v79/hikari-runtime.js'),AR=require('../../src/v79/arcade-runtime.js'),GA=require('../../src/v79/arcade-gacha.js');
 const SRC=fs.readFileSync(path.resolve(__dirname,'../../src/v79/places-runtime.js'),'utf8');
 const plain=v=>JSON.parse(JSON.stringify(v));
 
-test('six fictional interiors on real cells; landmark doors use canon places of their own cell',()=>{
-  assert.equal(P.INTERIORS.length,6);
-  assert.deepEqual(P.INTERIORS.map(d=>d.kind).sort(),['appartement','arcade','atelier','bar','bureau','clinique']);
-  assert.equal(new Set(P.INTERIORS.map(d=>d.id)).size,6);
+test('seven fictional interiors on real cells; landmark doors use canon places of their own cell',()=>{
+  assert.equal(P.INTERIORS.length,7);
+  assert.deepEqual(P.INTERIORS.map(d=>d.kind).sort(),['appartement','arcade','atelier','bar','bureau','capture','clinique']);
+  assert.equal(new Set(P.INTERIORS.map(d=>d.id)).size,7);
   for(const d of P.INTERIORS){
     assert.match(d.cell,/^V52-MC-/);assert(d.name&&d.desc);assert(P.T.kinds[d.kind]);
     assert(['geo-interior','v28-hideout'].includes(d.type));
-    if(d.landmark){const lm=L.LANDMARKS.find(l=>l.id===d.landmark);assert(lm,d.landmark);assert.equal(lm.cell,d.cell);}
+    if(d.landmark?.startsWith('hikari-')){const s=H.SIGN_BY_ID?.[d.landmark.slice(7)]||H.SIGNS.find(x=>x.id===d.landmark.slice(7));assert(s,d.landmark);assert.equal(s.cell,d.cell);}
+    else if(d.landmark){const lm=L.LANDMARKS.find(l=>l.id===d.landmark);assert(lm,d.landmark);assert.equal(lm.cell,d.cell);}
     assert.equal(P.zoneIdOf(d.id),'places79:'+d.id);
   }
   // The Revenant's room is the only one on the native hideout type (bed, chest, general bench).
@@ -65,7 +67,7 @@ test('entering stores the door pose and counts the visit; leaving clears only th
 });
 
 test('room layouts: exit and spawn in bounds, every point reachable, services declared per kind',()=>{
-  const want={clinique:['clinic','bench'],bar:['bar','rumours'],atelier:['bench'],appartement:['wardrobe','acts','shelf'],arcade:[],bureau:['office']};
+  const want={clinique:['clinic','bench'],bar:['bar','rumours'],atelier:['bench'],appartement:['wardrobe','acts','shelf'],arcade:[],bureau:['office'],capture:['prizes']};
   for(const d of P.INTERIORS){
     const l=P.layout(d),inside=(x,z,m)=>Math.abs(x)<=d.w/2-m&&Math.abs(z)<=d.h/2-m;
     assert(inside(l.spawn.x,l.spawn.z,1.3),d.id+' spawn');
@@ -196,10 +198,25 @@ test('guide hack step: names the nearest hackable panel, or says the cell has no
 });
 
 test('illustrations: interior of each door, staff portraits, act entry points on lieu-<landmark>',()=>{
-  assert.deepEqual(P.INTERIORS.map(P.interiorArt),['interieur-clinique','interieur-bar','interieur-atelier','interieur-appartement','interieur-arcade','interieur-bureau']);
+  assert.deepEqual(P.INTERIORS.map(P.interiorArt),['interieur-clinique','interieur-bar','interieur-atelier','interieur-appartement','interieur-arcade','interieur-bureau','interieur-capture']);
   assert.deepEqual(Object.keys(P.STAFF_ART).sort(),Object.keys(P.T.staff).sort(),'one portrait per staff member');
-  assert.deepEqual(Object.values(P.STAFF_ART),['portrait-salome-craie','portrait-tonin','portrait-mado-ferrand','portrait-yuki-morel','portrait-greffiere-lenoir']);
+  assert.deepEqual(Object.values(P.STAFF_ART),['portrait-salome-craie','portrait-tonin','portrait-mado-ferrand','portrait-yuki-morel','portrait-greffiere-lenoir','portrait-emi-castellan']);
   for(const a of P.ACTS){assert.equal(P.actArt(a),'lieu-'+a.landmark);assert.equal(L.LANDMARKS.find(l=>l.id===a.landmark).art,P.actArt(a));}
   // A missing picture removes its <img> instead of breaking the dialogue or the Codex.
   assert.match(SRC,/img\.onerror=\(\)=>img\.remove\(\)/);assert.match(SRC,/interiorArt\(d\)\}\.webp" onerror="this\.remove\(\)"/);
+});
+
+test('capture floor: every prize machine stands in the hall, opens a real cabinet, gacha columns preset their series',()=>{
+  const def=P.INTERIORS.find(d=>d.id==='capture'),l=P.layout(def,99),cabs=l.points.filter(p=>p.type==='places79Cabinet');
+  assert.equal(cabs.length,23);
+  for(const p of cabs)assert(AR.get(p.arcadeId)?.playable,p.arcadeId);
+  // Toutes les machines maison, et toutes les machines à lots de la bible sauf l'atelier d'assemblage.
+  const ids=new Set(cabs.map(p=>p.arcadeId));
+  assert.deepEqual(AR.CATALOG.filter(e=>/^(PR|GC)/.test(e.code)&&!ids.has(e.id)).map(e=>e.code),['PR12']);
+  const g=cabs.filter(p=>p.options);assert.deepEqual(g.map(p=>p.options.serie),GA.SERIES.map(s=>s.id));
+  assert.deepEqual(GA.SERIES.map(s=>P.GACHA_NAMES[s.id]),GA.SERIES.map(s=>s.name),'same names on the wall and in the game');
+  for(const [i,a] of cabs.entries())for(const b of cabs.slice(i+1))assert(Math.hypot(a.x-b.x,a.z-b.z)>=1.8,`${a.key} / ${b.key}`);
+  assert.deepEqual(AR.presetOptions(GA.MODULES['gacha-wall'].options(),{serie:'chats'}),{serie:'chats'});
+  assert.deepEqual(AR.presetOptions(GA.MODULES['gacha-wall'].options(),{serie:'inconnue'}),{serie:'santons'});
+  assert.equal(l.balls.length-P.layout(def,0).balls.length,48,'the shelf shows at most 24 prizes');
 });

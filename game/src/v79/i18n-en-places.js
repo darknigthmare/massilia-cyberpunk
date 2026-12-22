@@ -46,6 +46,8 @@
     'Habitation du Revenant':'The Revenant’s home',
     'Salle d’arcade':'Arcade',
     'Bureau':'Office',
+    'Étage capture':'Capture floor',
+    'ÉTAGE CAPTURE':'CAPTURE FLOOR',
     'CLINIQUE':'CLINIC',
     'ATELIER':'WORKSHOP',
     'HABITATION DU REVENANT':'THE REVENANT’S HOME',
@@ -78,6 +80,10 @@
     'patron du zinc':'owner of the bar',
     'cheffe d’atelier':'head of the workshop',
     'gérante de la salle':'manager of the arcade',
+    'responsable de l’étage capture':'head of the capture floor',
+    '« Ici rien ne se paie : le stock et les chances sont écrits sur chaque machine. Vos lots s’alignent sur l’étagère derrière moi. »':
+      '“Nothing costs money here: the stock and the odds are written on every machine. Your prizes line up on the shelf behind me.”',
+    'Aucun lot pour l’instant. Les jetons sont gratuits : choisissez une machine.':'No prizes yet. Tokens are free: pick a machine.',
     'permanence des recours':'appeals duty desk',
     '« Ici on soigne d’abord, on compte ensuite. Asseyez-vous. »':'“Here we treat first and count afterwards. Have a seat.”',
     '« Le zinc écoute tout et ne répète que ce qui aide. Qu’est-ce que je vous sers ? »':'“The bar hears everything and repeats only what helps. What can I get you?”',
@@ -120,9 +126,9 @@
     'Passer la prise en main':'Skip getting started',
     /* ---------- Codex page ---------- */
     'Intérieurs':'Interiors',
-    '6 lieux visitables · actes':'6 visitable places · acts',
+    '7 lieux visitables · actes':'7 visitable places · acts',
     'Intérieurs visitables et points d’entrée de l’histoire':'Visitable interiors and entry points of the story',
-    'Six intérieurs fictifs s’ouvrent depuis une porte posée sur un bâtiment réel. Ce sont des décors de jeu : aucun ne décrit l’intérieur du bâtiment qui porte la porte.':
+    'Sept intérieurs fictifs s’ouvrent depuis une porte posée sur un bâtiment réel. Ce sont des décors de jeu : aucun ne décrit l’intérieur du bâtiment qui porte la porte.':
       'Six fictional interiors open from a door set on a real building. They are game sets: none of them depicts the inside of the building that carries the door.',
     'jamais visité':'never visited',
     'visité 1 fois':'visited once',
@@ -138,8 +144,8 @@
     'Lieux visitables fictifs et entrées de l’histoire dans Marseille réelle, sur les propriétaires natifs.':
       'Fictional visitable places and entries of the story in real Marseille, on the native owners.',
     'Intérieurs visitables':'Visitable interiors',
-    '6 intérieurs fictifs (clinique, bar, atelier, habitation du Revenant, salle d’arcade, bureau) ouverts depuis une porte posée sur un bâtiment réel ; sortie à la porte exacte ; services branchés sur les systèmes existants.':
-      '6 fictional interiors (clinic, bar, workshop, the Revenant’s home, arcade, office) opened from a door set on a real building; exit at the exact door; services plugged into the existing systems.',
+    '7 intérieurs fictifs (clinique, bar, atelier, habitation du Revenant, salle d’arcade, bureau, étage capture) ouverts depuis une porte posée sur un bâtiment réel ; sortie à la porte exacte ; services branchés sur les systèmes existants.':
+      '7 fictional interiors (clinic, bar, workshop, the Revenant’s home, arcade, office, capture floor) opened from a door set on a real building; exit at the exact door; services plugged into the existing systems.',
     'Chambre refuge à Station Zéro : repos (lit de planque), coffre (réserve native), garde-robe, terminal des actes, étagère des souvenirs.':
       'A refuge room at Station Zéro: rest (safehouse bed), chest (native stash), wardrobe, act terminal, keepsake shelf.',
     'Chaque acte a un point d’entrée sur un lieu du canon ; les actes I à IV mènent à leur séquence du cyberespace et ramènent au point d’entrée.':
@@ -231,7 +237,7 @@
   const prompt=(k,v)=>{put(k,v);put('[E] '+k,'[E] '+v);};
   const ROMAN=['I','II','III','IV','V','VI'];
 
-  /* ---- six interiors: [name, English name, hours as shown or '', description, English description] ----
+  /* ---- seven interiors: [name, English name, hours as shown or '', description, English description] ----
    * « Le Zinc du Lacydon » and « Clinique des Craies » are names of the fiction and stay as they are. */
   const INTERIORS=[
     ['Clinique des Craies — salle de soins','Clinique des Craies — treatment room','',
@@ -251,7 +257,10 @@
       'Arcade: the playable cabinets of the v79 catalog, all originals, with no stakes and no money to win.'],
     ['Permanence de la Chambre Civique','Chambre Civique Duty Office','08 h – 19 h',
       'Bureau de permanence : dossiers des actes et règlement d’une échéance de dette.',
-      'Duty office: act files and payment of a debt installment.']];
+      'Duty office: act files and payment of a debt installment.'],
+    ['Circuit 16 — étage capture','Circuit 16 — Capture Floor','10 h – 00 h',
+      'Étage des machines à lots du Circuit 16 : pinces vitrées, pince géante, mur de gacha à manivelle, comptoir des lots. Jetons gratuits, lots cosmétiques.',
+      'The prize-machine floor of Circuit 16: glass claw machines, a giant claw, a wall of crank gacha, a prize counter. Free tokens, cosmetic prizes.']];
   for(const [fr,en,hours,descFr,descEn] of INTERIORS){
     put(fr,en);put(descFr,descEn);
     prompt(`Entrer — ${fr} (intérieur fictif)`,`Enter — ${en} (fictional interior)`);
@@ -259,17 +268,23 @@
     if(hours)put(`${fr} est fermé à cette heure (${hours}).`,`${en} is closed at this hour (${T(hours)}).`);
   }
   // Codex row: the kind sits in a text node that starts with the separator (« · Bureau »), so it is not a segment.
-  for(const [fr,en] of [['Clinique',T('Clinique')],['Atelier',T('Atelier')],['Habitation du Revenant','The Revenant’s home'],['Salle d’arcade','Arcade'],['Bureau','Office']])
+  for(const [fr,en] of [['Clinique',T('Clinique')],['Atelier',T('Atelier')],['Habitation du Revenant','The Revenant’s home'],['Salle d’arcade','Arcade'],['Bureau','Office'],['Étage capture','Capture floor']])
     put('· '+fr,'· '+en);
   /* Keepsake shelf: « Lieux visités : A (2), B (1). Actes clos : Acte I, Acte II. » The visited interiors come in a
    * fixed order: one pattern per subset; the closed acts are carried over by their numerals. */
   const ACTS_RE=`(?:${ROMAN.map(r=>`(?:Acte (${r})(, )?)?`).join('')}|(—))`;
-  for(let mask=0;mask<64;mask++){
+  for(let mask=0;mask<128;mask++){
     const picked=INTERIORS.filter((x,i)=>mask>>i&1),n=picked.length;
     const fr=picked.map(x=>rx(x[0])+' \\((\\d+)\\)').join(', ')||'—',en=picked.map((x,i)=>`${x[1]} ($${i+1})`).join(', ')||'—';
     more.push([`^Lieux visités : ${fr}\\. Actes clos : ${ACTS_RE}\\.$`,
       `Places visited: ${en}. Acts closed: ${Array.from({length:13},(x,i)=>'$'+(n+i+1)).join('')}.`]);
   }
+
+  /* ---- capture floor: gacha machines and prize counter ---- */
+  prompt('Comptoir des lots','Prize counter');
+  for(const [fr,en] of [['Santons néon','Neon santons'],['Chats des toits','Rooftop cats'],['Gabians déguisés','Gulls in costume'],['Mechas de la Darse','Mechas of the Darse'],
+    ['Faune des Calanques','Calanques wildlife'],['Gourmandises','Sweet treats'],['Marseille miniature','Miniature Marseille'],['Mini bornes','Mini cabinets']])prompt('Gacha — '+fr,'Gacha — '+en);
+  pat2('Lots gagnés : {n} sur {n}.','Prizes won: $1 of $2.');
 
   /* ---- six acts: [title, English title, entry place, cell]; a title another dictionary owns keeps its English ---- */
   const own=(fr,en)=>{const had=T(fr);if(had!==fr)return had;put(fr,en);return en;};

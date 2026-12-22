@@ -99,7 +99,13 @@
     ['LO09','studio-mecha','Studio Mecha','スタジオ・メカ','modélisme','établi','hall-mecha',true,null,'Assemblage et peinture (fusion de Mecha Workshop A07).',['A07'],'studio-mecha'],
     ['LO10','retro-repair','Retro Repair','レトロ・リペア','restauration','établi','pixel-de-sel',true,null,'Restauration de consoles fictives.',[],'retro-repair'],
     ['LO11','manga-lounge','Manga Lounge','マンガ・ラウンジ','lecture','liseuse','cafe-bd-manga',true,null,'Lecture de récits originaux.',[],'manga-lounge'],
-    ['LO12','capsule-rest','Capsule Rest','カプセル・レスト','repos','cabines','gare-hikari',true,null,'Espace repos et cabines.',[],'capsule-rest']
+    ['LO12','capsule-rest','Capsule Rest','カプセル・レスト','repos','cabines','gare-hikari',true,null,'Espace repos et cabines.',[],'capsule-rest'],
+    // Lot 15 : machines « maison » de l'étage capture, hors codes de la bible.
+    ['GC01','mur-de-gacha','Mur de Gacha','ガチャの壁','capsules · gacha','manivelle','circuit-16',true,null,'Huit distributeurs à manivelle, 56 figurines, stock et chances affichés, jetons gratuits.',[],'gacha-wall'],
+    ['GC02','coupe-ficelle','Coupe-Ficelle','ストリングカット','capture','un bouton','circuit-16',true,null,'Couper la ficelle d’une peluche suspendue, entaille après entaille.',[],'barber-cut'],
+    ['GC03','panisse-catcher','Panisse Catcher','パニス・キャッチャー','capture','deux boutons','circuit-16',true,null,'Lâcher une balle dans les alvéoles dorées d’un plateau.',[],'panisse-drop'],
+    ['GC04','navette-scoop','Navette Scoop','ナヴェット・スクープ','médailles et lots','un bouton','circuit-16',true,null,'Pelle, tambour tournant et poussoir pleins de friandises.',[],'navette-scoop'],
+    ['GC05','grand-gabian','Grand Gabian','ジャンボ・ガビアン','capture géante','deux boutons fléchés','circuit-16',true,null,'Traîner une peluche géante jusqu’à la trappe avec une pince à deux bras.',[],'grand-gabian']
   ];
   const CATALOG=Object.freeze(RAW.map(([code,id,title,jp,genre,controller,venue,playable,art,summary,aliases,engine])=>Object.freeze({
     id,code,title,jp,genre,controller,venue,playable,art:art||'borne-'+id,summary,aliases:Object.freeze(aliases.slice()),engine:engine||null,
@@ -115,7 +121,7 @@
   // Lot 13 : familles de bornes supplémentaires, un script autonome chacune (globale → fichier Node).
   const FAMILIES=Object.freeze([['__SOMA_ARCADE79_RAIL__','arcade-rail'],['__SOMA_ARCADE79_RETRO__','arcade-retro'],['__SOMA_ARCADE79_PRIZE__','arcade-prize'],
     ['__SOMA_ARCADE79_CARDS2__','arcade-cards2'],['__SOMA_ARCADE79_TABLE__','arcade-table'],['__SOMA_ARCADE79_SPORT__','arcade-sport'],
-    ['__SOMA_ARCADE79_SIM__','arcade-sim'],['__SOMA_ARCADE79_LEISURE__','arcade-leisure']]);
+    ['__SOMA_ARCADE79_SIM__','arcade-sim'],['__SOMA_ARCADE79_LEISURE__','arcade-leisure'],['__SOMA_ARCADE79_GACHA__','arcade-gacha']]);
   const FAM=()=>FAMILIES.map(([g,f])=>root[g]||(typeof require==='function'?require('./'+f+'.js'):null)).filter(Boolean);
   const allPrizes=()=>new Set([...Object.keys(GM()?.claw.PRIZES||{}),...FAM().flatMap(a=>Object.keys(a.PRIZES||{}))]);
   const int=(v,min,max,def=0)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Math.round(Number(v)))):def;
@@ -524,6 +530,8 @@
   }
 
   // ---------------- ouverture / fermeture
+  // Réglages de départ : premier choix de chaque option, sauf valeur connue demandée par la machine de la salle.
+  const presetOptions=(list,want)=>Object.fromEntries(list.map(o=>[o.id,(o.values.find(v=>v.id===want?.[o.id])||o.values[0]).id]));
   function open(id,opts={}){
     const entry=BY_ID[id]||null;
     if(opts.closeMenus&&!session&&document.querySelector('.modal.open'))root.closeModals?.();
@@ -533,7 +541,7 @@
     build();
     const s=soma(),cam=s.camera;
     session={entry,module,screen:'title',difficulty:DIFFICULTIES.includes(opts.difficulty)?opts.difficulty:'normal',
-      options:Object.fromEntries((module.options?.(entry)||[]).map(o=>[o.id,o.values[0].id])),training:false,
+      options:presetOptions(module.options?.(entry)||[],opts.options),training:false,
       onClose:typeof opts.onClose==='function'?opts.onClose:null,stateRef:s.state,zoneId:s.zone.id,
       pose:{x:cam.x,z:cam.z,yaw:cam.yaw,pitch:cam.pitch,y:cam.y},played:0,anyNewRecord:false,anyFirstClear:false,lastResult:null,paused:false};
     opening=true;
@@ -604,7 +612,7 @@
   function chartNotes(){return session?.game?.notesForBot?.()||null;}
   function deepFreeze(o){if(o&&typeof o==='object'){Object.values(o).forEach(deepFreeze);Object.freeze(o);}return o;}
 
-  const API={version:'0.79.0',ready:false,RECORD_KEY,DIFFICULTIES,CATALOG,DEDUP,PLAYABLE,
+  const API={version:'0.79.0',ready:false,RECORD_KEY,DIFFICULTIES,CATALOG,DEDUP,PLAYABLE,presetOptions,
     catalog:()=>CATALOG.slice(),get:id=>BY_ID[id]||null,open,close,isOpen:()=>!!session,
     records:()=>deepFreeze(records()),inspect,chartNotes,
     normalizeRecords,commitResult,refusal,emptyRecords,createFeedback,

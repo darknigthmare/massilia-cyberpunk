@@ -130,7 +130,7 @@ for(let i=2;i<process.argv.length;i+=2){
       assert.equal(o.newPersistenceDomain,false);for(const k of ['zones','build','object','npc','hud','tracked','codex','canon'])assert.equal(o.installed[k],true,k);
       const zones=await pa.evaluate(()=>window.__SOMA_PLACES79__.INTERIORS.map(d=>{const z=window.__SOMA__.world.zones[window.__SOMA_PLACES79__.zoneIdOf(d.id)];
         return {id:d.id,type:z?.type,parent:z?.v51ParentCellId,interior:z?.v51Interior};}));
-      assert.equal(zones.length,6);for(const z of zones){assert.equal(z.interior,true);assert.match(z.parent,/^V52-MC-/);}
+      assert.equal(zones.length,7);for(const z of zones){assert.equal(z.interior,true);assert.match(z.parent,/^V52-MC-/);}
       const hud=await A.waitHud(/^PRISE EN MAIN 1\/6 · Marchez/);assert.equal(hud.visible,true);
       await pa.evaluate(()=>{window.__SOMA__.state.credits=600;});
       await A.shot('A-01-prise-en-main-objectif');
@@ -428,6 +428,7 @@ for(let i=2;i<process.argv.length;i+=2){
       const o=await B.through('arcade','B-02-arcade');
       const cabs=await pb.evaluate(()=>window.__SOMA__.zone.interactables.filter(p=>p.type==='places79Cabinet').map(p=>({id:p.id,label:p.label,arcadeId:p.arcadeId})));
       assert.equal(cabs.length,4);const playable=await pb.evaluate(()=>window.__SOMA_ARCADE79__.PLAYABLE.slice(0,4));assert.deepEqual(cabs.map(c=>c.arcadeId),playable);
+      assert.equal(await pb.evaluate(()=>window.__SOMA__.zone.colliders.filter(c=>c.tag==='cabinet').length),4,'every cabinet has a body, not only a floating screen');
       await pb.evaluate(()=>{const c=window.__SOMA__.camera;c.x=0;c.z=5;c.yaw=Math.PI;c.pitch=-.03;});await pb.waitForTimeout(1500);await B.shot('B-03-arcade-interieur');
       await B.faceAndPress(cabs[0].id,/^Borne — /);
       await pb.waitForFunction(()=>window.__SOMA_ARCADE79__.isOpen(),null,{timeout:30000});await pb.waitForTimeout(800);await B.shot('B-04-arcade-borne');
@@ -435,6 +436,39 @@ for(let i=2;i<process.argv.length;i+=2){
       await pb.evaluate(()=>window.__SOMA_ARCADE79__.close());await pb.waitForTimeout(500);await pb.evaluate(()=>{try{closeModals();}catch{}});
       const cam=await B.out();assert(Math.hypot(cam.x-o.near.x,cam.z-o.near.y)<.6);
       return {door:o.door,cabinets:cabs,opened:ins.id,back:cam};
+    });
+    await step('B-capture-floor-gacha-and-claws',async()=>{
+      await B.enterCell('V52-MC-E02-S03');await pb.waitForFunction(()=>window.__SOMA_PLACES79__.door('capture'),null,{timeout:90000});
+      await pb.evaluate(()=>{window.__SOMA__.state.time=15;});await pb.waitForTimeout(2500);
+      const o=await B.through('capture','B-10-capture');
+      const view=async(x,z,yaw,pitch,name)=>{await pb.evaluate(([x,z,yaw,pitch])=>{const c=window.__SOMA__.camera;c.x=x;c.z=z;c.yaw=yaw;c.pitch=pitch;},[x,z,yaw,pitch]);await pb.waitForTimeout(1200);await B.shot(name);};
+      await view(0,11,Math.PI,-.04,'B-11-capture-salle');await view(-9,-7.6,Math.PI,-.08,'B-12-capture-pinces');await view(-14.5,-1.3,-Math.PI/2,-.02,'B-13-capture-gacha');
+      const cabs=await pb.evaluate(()=>window.__SOMA__.zone.interactables.filter(p=>p.type==='places79Cabinet').map(p=>({id:p.id,label:p.label,arcadeId:p.arcadeId,options:p.arcadeOptions||null})));
+      assert.equal(cabs.length,23);
+      assert.deepEqual(await pb.evaluate(()=>['cabinet','gacha'].map(t=>window.__SOMA__.zone.colliders.filter(c=>c.tag===t).length)),[15,8]);
+      // Every machine answers to the real E key from where a player stands, and opens the right game.
+      for(const c of cabs){await B.faceAndPress(c.id,c.options?/^Gacha — /:/^Borne — /);
+        await pb.waitForFunction(()=>window.__SOMA_ARCADE79__.isOpen(),null,{timeout:30000});
+        const i=await pb.evaluate(()=>window.__SOMA_ARCADE79__.inspect());assert.equal(i.id,c.arcadeId);if(c.options)assert.equal(i.options.serie,c.options.serie);
+        await pb.evaluate(()=>{window.__SOMA_ARCADE79__.close();try{closeModals();}catch{}});await pb.waitForTimeout(150);}
+      // One gacha played with the keyboard: token, three cranks, capsule, figure kept in the record and on the shelf.
+      const g=cabs.find(c=>c.options?.serie==='gabians');await B.faceAndPress(g.id,/^Gacha — Gabians déguisés$/);
+      await pb.waitForFunction(()=>window.__SOMA_ARCADE79__.isOpen());await pb.waitForTimeout(600);await B.shot('B-14-gacha-titre');
+      for(const act of ['setup','start'])await pb.locator(`#arcade79 button[data-act="${act}"]`).first().click();
+      const game=()=>pb.evaluate(()=>window.__SOMA_ARCADE79__.inspect().game);
+      await pb.waitForFunction(()=>window.__SOMA_ARCADE79__.inspect().screen==='play',null,{timeout:60000});assert.equal((await game()).machine,'gabians');
+      await pb.waitForTimeout(1500);await B.shot('B-15-gacha-choix');
+      for(let i=0;i<4;i++){await pb.keyboard.press('Space');await pb.waitForTimeout(150);}
+      await pb.waitForFunction(()=>window.__SOMA_ARCADE79__.inspect().game?.phase==='capsule',null,{timeout:30000});await pb.keyboard.press('Space');await pb.waitForTimeout(500);
+      const opened=await game();assert.equal(opened.phase,'open');assert.equal(opened.won.length,1);await B.shot('B-16-gacha-capsule-ouverte');
+      await pb.keyboard.press('Space');await pb.waitForTimeout(200);await pb.keyboard.press('l');
+      await pb.waitForFunction(()=>window.__SOMA_ARCADE79__.inspect().screen==='results',null,{timeout:30000});
+      await pb.evaluate(()=>{window.__SOMA_ARCADE79__.close();try{closeModals();}catch{}});await pb.waitForTimeout(400);
+      const kept=await pb.evaluate(()=>window.__SOMA_ARCADE79__.records().games['mur-de-gacha'].prizes);assert.deepEqual(kept,opened.won);
+      await B.faceAndPress('places79-capture-prizes',/Comptoir des lots/);await B.title(/étage capture/);
+      const d=await B.dialogue();assert.match(d.text,/Lots gagnés : 1 sur \d+/);assert.match(d.text,/Mur de Gacha : /);await B.shot('B-17-comptoir-des-lots');
+      const cam=await B.out();assert(Math.hypot(cam.x-o.near.x,cam.z-o.near.y)<.6);
+      return {door:o.door,machines:cabs.length,opened,kept,back:cam};
     });
     await step('B-clinic-heal-and-bench',async()=>{
       await B.enterCell('V52-MC-E06-N05');await pb.waitForFunction(()=>window.__SOMA_PLACES79__.door('clinique'),null,{timeout:90000});

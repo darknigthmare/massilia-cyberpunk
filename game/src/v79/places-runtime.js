@@ -1,4 +1,4 @@
-/* SOMA v79 places: six intérieurs visitables fictifs, points d'entrée des actes dans Marseille
+/* SOMA v79 places: sept intérieurs visitables fictifs, points d'entrée des actes dans Marseille
  * réelle et première heure guidée (décisions 20, 26 et 23 du 19 décembre 2026 ; URBAN_SIMULATION_SPEC
  * lot 05, « hypothèse de jeu »). Rien ici ne prétend décrire l'intérieur d'un bâtiment réel.
  * Propriétaires réutilisés :
@@ -38,11 +38,12 @@
     entered:n=>`${n} · intérieur fictif`,left:c=>`Retour dans la rue · ${c}`,
     restored:'Vous étiez à l’intérieur : retour à la porte.',
     zoneSub:(k,c)=>`${k} · intérieur fictif · cellule ${c}`,
-    kinds:{clinique:'Clinique',bar:'Bar',atelier:'Atelier',appartement:'Habitation du Revenant',arcade:'Salle d’arcade',bureau:'Bureau'},
+    kinds:{clinique:'Clinique',bar:'Bar',atelier:'Atelier',appartement:'Habitation du Revenant',arcade:'Salle d’arcade',bureau:'Bureau',capture:'Étage capture'},
     // services
     counter:'Comptoir',counterHere:'le comptoir de ce bar',reception:'Accueil — soins',bench:'Établi de l’atelier',diag:'Table de diagnostic',desk:'Guichet des recours',
     board:'Tableau des rumeurs',wardrobe:'Ouvrir la garde-robe',terminal:'Terminal — dossiers des actes',shelf:'Étagère des souvenirs',
-    bed:'Se reposer (lit de la chambre)',chest:'Ouvrir le coffre (réserve)',cabinet:t=>`Borne — ${t}`,
+    bed:'Se reposer (lit de la chambre)',chest:'Ouvrir le coffre (réserve)',cabinet:t=>`Borne — ${t}`,gacha:t=>`Gacha — ${t}`,counterPrizes:'Comptoir des lots',
+    prizeCount:(n,t)=>`Lots gagnés : ${n} sur ${t}.`,prizeRow:(m,l)=>`${m} : ${l}`,prizeNone:'Aucun lot pour l’instant. Les jetons sont gratuits : choisissez une machine.',
     talk:n=>n,
     healOffer:(p,h,m)=>`Soins complets : ${p} CR. Intégrité ${h}/${m}.`,
     healDo:p=>`Se faire soigner · ${p} CR`,healDone:m=>`Soins terminés · intégrité ${m}`,healFull:'Votre intégrité est déjà au maximum.',
@@ -60,13 +61,14 @@
     shelfLine:(v,a)=>`Lieux visités : ${v}. Actes clos : ${a}.`,shelfEmpty:'L’étagère est vide : elle se remplira avec les lieux que vous visiterez.',
     homeLine:'Chambre refuge prêtée par la Cellule NULL, sans loyer ni bail. Le lit, le coffre et l’établi sont ceux d’une planque.',
     staff:{clinique:['Dr Salomé Craie','médecin de garde'],bar:['Tonin','patron du zinc'],atelier:['Mado Ferrand','cheffe d’atelier'],
-      arcade:['Yuki Morel','gérante de la salle'],bureau:['Greffière Lenoir','permanence des recours']},
+      arcade:['Yuki Morel','gérante de la salle'],bureau:['Greffière Lenoir','permanence des recours'],capture:['Emi Castellan','responsable de l’étage capture']},
     staffLines:{
       clinique:'« Ici on soigne d’abord, on compte ensuite. Asseyez-vous. »',
       bar:'« Le zinc écoute tout et ne répète que ce qui aide. Qu’est-ce que je vous sers ? »',
       atelier:'« Les établis sont libres. Ce que vous réparez vous appartient. »',
       arcade:'« Quatre bornes en état, toutes originales. Les scores restent les vôtres. »',
-      bureau:'« La permanence reçoit sans rendez-vous. Les dossiers des actes sont consultables ici. »'},
+      bureau:'« La permanence reçoit sans rendez-vous. Les dossiers des actes sont consultables ici. »',
+      capture:'« Ici rien ne se paie : le stock et les chances sont écrits sur chaque machine. Vos lots s’alignent sur l’étagère derrière moi. »'},
     // actes
     actMood:'POINT D’ENTRÉE',actKicker:n=>`ACTE ${ROMAN[n]}`,
     actPoint:(n,t)=>`Point d’entrée — Acte ${ROMAN[n]} · ${t}`,
@@ -104,16 +106,16 @@
     guideNames:{move:'se déplacer',buy:'acheter à un comptoir',deck:'ouvrir le cyberdeck',hack:'pirater une publicité',talk:'parler à un personnage',codex:'ouvrir le Codex'},
     guideButton:'Passer la prise en main',
     // codex
-    codexLabel:'Intérieurs',codexSmall:'6 lieux visitables · actes',
+    codexLabel:'Intérieurs',codexSmall:'7 lieux visitables · actes',
     codexTitle:'Intérieurs visitables et points d’entrée de l’histoire',
-    codexLead:'Six intérieurs fictifs s’ouvrent depuis une porte posée sur un bâtiment réel. Ce sont des décors de jeu : aucun ne décrit l’intérieur du bâtiment qui porte la porte.',
+    codexLead:'Sept intérieurs fictifs s’ouvrent depuis une porte posée sur un bâtiment réel. Ce sont des décors de jeu : aucun ne décrit l’intérieur du bâtiment qui porte la porte.',
     codexVisited:n=>n?`visité ${n} fois`:'jamais visité',
     codexActs:'Points d’entrée des actes',codexGuide:'Prise en main',
     guideState:{none:'non commencée (elle ne se lance que sur une nouvelle partie)',active:'en cours',done:'terminée',skipped:'passée'}
   };
   const ROMAN=Object.freeze({1:'I',2:'II',3:'III',4:'IV',5:'V',6:'VI'});
 
-  /* ---------------- six intérieurs ----------------
+  /* ---------------- sept intérieurs ----------------
    * cell : cellule réelle qui porte la porte. landmark : lieu du canon (landmarks79) dont la façade porte
    * la porte ; sinon la façade d'une empreinte de bâtiment de la cellule. hours : [ouverture, fermeture) en heures
    * de jeu, null = permanent. type : type de zone natif réutilisé. bench : établi déclaré à l'atelier v79. */
@@ -135,7 +137,10 @@
      desc:'Salle d’arcade : les bornes jouables du catalogue v79, originales, sans mise ni gain d’argent.'},
     {id:'bureau',kind:'bureau',name:'Permanence de la Chambre Civique',cell:'V52-MC-W01-S03',landmark:'chambre-recours',district:'couronne',
      w:26,h:20,hours:[8,19],type:'geo-interior',bench:null,accent:[.91,.73,.45],
-     desc:'Bureau de permanence : dossiers des actes et règlement d’une échéance de dette.'}
+     desc:'Bureau de permanence : dossiers des actes et règlement d’une échéance de dette.'},
+    {id:'capture',kind:'capture',name:'Circuit 16 — étage capture',cell:'V52-MC-E02-S03',landmark:'hikari-circuit-16',district:'port',
+     w:44,h:30,hours:[10,24],type:'geo-interior',bench:null,accent:[.93,.38,.66],
+     desc:'Étage des machines à lots du Circuit 16 : pinces vitrées, pince géante, mur de gacha à manivelle, comptoir des lots. Jetons gratuits, lots cosmétiques.'}
   ].map(Object.freeze));
   const BY_ID=Object.freeze(Object.fromEntries(INTERIORS.map(d=>[d.id,d])));
   const zoneIdOf=id=>ZONE_PREFIX+id;
@@ -154,7 +159,7 @@
    * portrait of the staff member, place of each act entry point (lieu-<landmark> of landmarks79). */
   const ART='art/illustrations/';
   const STAFF_ART=Object.freeze({clinique:'portrait-salome-craie',bar:'portrait-tonin',atelier:'portrait-mado-ferrand',
-    arcade:'portrait-yuki-morel',bureau:'portrait-greffiere-lenoir'});
+    arcade:'portrait-yuki-morel',bureau:'portrait-greffiere-lenoir',capture:'portrait-emi-castellan'});
   const interiorArt=def=>'interieur-'+def.id;
   const actArt=a=>'lieu-'+a.landmark;
   const GUIDE_STEPS=Object.freeze(['move','buy','deck','hack','talk','codex']);
@@ -207,8 +212,15 @@
   /* ---------------- plans de pièce (purs) ----------------
    * Repère : x ∈ [-w/2, w/2], z ∈ [-h/2, h/2] ; la sortie est au sud (z positif), le joueur regarde au nord.
    * solids : volumes avec collision ; deco : volumes sans collision ; points : interactions. */
-  function layout(def){
-    const w=def.w,h=def.h,N=-h/2,S=h/2,solids=[],deco=[],points=[],staff=[];
+  /* Étage capture. Chaque machine : [id du catalogue, x, z, face]. La face est le côté où se tient le joueur. */
+  const PLUSH=Object.freeze([[.93,.95,.96],[.95,.42,.68],[.98,.72,.3],[.36,.86,.82],[.55,.5,.95],[.98,.45,.35],[.5,.85,.5]]);
+  const GACHA=Object.freeze(['santons','chats','gabians','mechas','calanques','gourmandises','monuments','bornes']);
+  const GACHA_NAMES=Object.freeze({santons:'Santons néon',chats:'Chats des toits',gabians:'Gabians déguisés',mechas:'Mechas de la Darse',calanques:'Faune des Calanques',
+    gourmandises:'Gourmandises',monuments:'Marseille miniature',bornes:'Mini bornes'});
+  const CAPTURE=Object.freeze({north:['gabian-catch','hikari-claw','bridge-drop','ring-lift','coupe-ficelle','panisse-catcher'],
+    east:['push-parade','ticket-lab','stack-light','lucky-route'],island:['navette-scoop','capsule-hikari','mini-mecha-capsule','memory-capsule']});
+  function layout(def,shelf=0){
+    const w=def.w,h=def.h,N=-h/2,S=h/2,solids=[],deco=[],points=[],staff=[],balls=[];
     const solid=(x,z,sw,sh,sd,tone='metal',tag='prop')=>solids.push({x,z,w:sw,h:sh,d:sd,tone,tag});
     const dec=(x,y,z,sw,sh,sd,tone='accent')=>deco.push({x,y,z,w:sw,h:sh,d:sd,tone});
     const point=(key,type,x,z,label,extra)=>points.push({key,type,x,z,label,...(extra||{})});
@@ -257,8 +269,42 @@
       for(const x of [-9,9])for(let y=.5;y<2.4;y+=.5)dec(x,y,N+2.75,4.4,.06,.06,'accent');
       for(const x of [-7,7])solid(x,4.5,4,.5,1.1,'wood','bench');
       staff.push({x:0,z:-4.6});point('desk','places79Service',0,-.7,T.desk,{service:'office'});
+    }else if(def.kind==='capture'){
+      // Vitrine : socle plein (collision), montants, fronton lumineux ; l'intérieur ouvert montre les peluches.
+      const plush=(x,y,z,r,c,k=0,f=1)=>{const top=y+r*2,face=z+f*r*.66;balls.push({x,y:y+r*.8,z,r,c},{x,y:top,z,r:r*.72,c});
+        for(const a of [-1,1]){dec(x+a*r*.28,top+r*.05,face,r*.16,r*.18,r*.12,[.05,.06,.08]);if(k%2)dec(x+a*r*.42,top+r*.55,z,r*.26,r*.4,r*.16,c);}
+        if(!(k%2))dec(x,top-r*.2,face+f*r*.08,r*.24,r*.14,r*.24,PLUSH[2]);};
+      const vitrine=(x,z,sw,sd,sh,i)=>{const base=.85,c=PLUSH[i%PLUSH.length];solid(x,z,sw,base,sd,'dark','cabinet');
+        for(const a of [-1,1])for(const b of [-1,1])dec(x+a*(sw/2-.06),base,z+b*(sd/2-.06),.12,sh-base,.12,'white');
+        dec(x,sh,z,sw,.42,sd,i%2?'glow':c.map(v=>v*1.45));dec(x,sh-.1,z,sw-.3,.08,sd-.3,'light');};
+      for(const [i,id] of CAPTURE.north.entries()){const x=-16+i*6.4,z=N+2.4;vitrine(x,z,3,2.2,2.6,i);
+        for(let k=0;k<8;k++)plush(x-1.05+(k%4)*.7,.88,z-.5+(k/4|0)*.85,.25+((k*7+i)%3)*.03,PLUSH[(k+i*2)%7],k+i);
+        dec(x,1.95,z,.1,.6,.1,'metal');dec(x,1.85,z,.7,.12,.16,'accent');for(const a of [-1,1])dec(x+a*.32,1.6,z,.09,.3,.12,'light');
+        dec(x,.9,z+1.2,1.4,.12,.3,'glow');point('m-'+id,'places79Cabinet',x,z+2.5,T.cabinet('…'),{arcadeId:id});}
+      // Pince géante au centre de la salle : une seule peluche, plus haute que le joueur.
+      // Tapis de couleur par rayon et rampe lumineuse sur le mur du fond.
+      for(const [x,z,cw,cd,c] of [[0,N+5,40,3,[.34,.12,.3]],[-w/2+5,0,3.4,17,[.1,.3,.32]],[w/2-5.8,-3,3.4,16,[.36,.26,.1]],[0,-1,9,8,[.2,.14,.34]]])dec(x,0,z,cw,.03,cd,c);
+      for(let i=0;i<7;i++)dec(-18+i*6,3.05,N+.7,5.6,.22,.1,i%2?[1.5,1.15,.45]:[.5,1.45,1.4]);
+      vitrine(0,-1.5,5.6,4,3.3,1);balls.push({x:.3,y:1.75,z:-1.5,r:.95,c:PLUSH[0]},{x:.3,y:2.75,z:-1.35,r:.55,c:PLUSH[0]});
+      dec(.3,2.66,-.78,.26,.14,.3,PLUSH[2]);for(const a of [-1,1]){dec(.3+a*.2,2.85,-.87,.1,.12,.08,'dark');dec(.3+a*.95,1.3,-1.5,.2,1,.8,'metal');}
+      point('m-grand-gabian','places79Cabinet',0,1.7,T.cabinet('…'),{arcadeId:'grand-gabian'});
+      // Mur de gacha : huit colonnes de deux distributeurs, une colonne par série.
+      for(const [i,s] of GACHA.entries()){const x=-w/2+1.7,z=N+7+i*1.9,c=PLUSH[i%7];solid(x,z,1.1,2.5,1.7,'white','gacha');
+        for(const y of [.35,1.5]){dec(x+.58,y+.32,z,.06,.62,1.4,'dark');dec(x+.6,y,z,.08,.28,1.5,c);dec(x+.68,y+.06,z,.12,.16,.16,'white');
+          for(let k=0;k<10;k++)balls.push({x:x+.64,y:y+.43+(k/5|0)*.25,z:z-.52+(k%5)*.26,r:.12,c:PLUSH[(k*3+i)%7]});}
+        point('g-'+s,'places79Cabinet',x+2.2,z,T.gacha(GACHA_NAMES[s]),{arcadeId:'mur-de-gacha',options:{serie:s}});}
+      dec(-w/2+1.5,2.75,N+13.65,.5,.5,14.6,'glow');
+      for(const [i,id] of CAPTURE.east.entries()){const x=w/2-2.2,z=N+6.5+i*3.7;solid(x,z,1.8,1.1,2.4,'dark','cabinet');dec(x+.6,1.1,z,.5,1.5,2.4,'metal');dec(x+.3,1.35,z,.08,1,2,i%2?'glow':'accent');dec(x-.2,1.1,z,1,.06,1.8,PLUSH[2]);
+        point('m-'+id,'places79Cabinet',x-2.5,z,T.cabinet('…'),{arcadeId:id});}
+      for(const [i,id] of CAPTURE.island.entries()){const x=[-9.5,9.5,-9.5,9.5][i],z=i<2?-4:3;vitrine(x,z,2.4,2,2.3,i+3);
+        for(let k=0;k<12;k++)balls.push({x:x-.8+(k%4)*.52,y:1.02,z:z-.55+(k/4|0)*.52,r:.17,c:PLUSH[(k+i)%7]});
+        point('m-'+id,'places79Cabinet',x,z+2.4,T.cabinet('…'),{arcadeId:id});}
+      // Comptoir : l'étagère montre autant de peluches que de lots déjà gagnés (vingt-quatre places).
+      solid(12,9.6,6,1.1,1.2,'wood','counter');solid(12,S-1.2,8,2.6,.8,'wood','shelf');for(let y=.3;y<2.3;y+=.75)dec(12,y,S-1.72,7.6,.06,.3,'accent');
+      for(let i=0;i<Math.min(24,shelf);i++)plush(8.7+(i%8)*.94,.36+(i/8|0)*.75,S-1.85,.16,PLUSH[i%7],i,-1);
+      staff.push({x:12,z:11.4});point('prizes','places79Service',12,7.8,T.counterPrizes,{service:'prizes'});
     }
-    return {w,h,spawn:{x:0,z:S-4,yaw:Math.PI},solids,deco,points,staff};
+    return {w,h,spawn:{x:0,z:S-4,yaw:Math.PI},solids,deco,points,staff,balls};
   }
 
   /* ---------------- services (purs) ---------------- */
@@ -358,7 +404,7 @@
     return {id:'interieurs-actes',title:'Intérieurs, actes et prise en main',source:'URBAN_SIMULATION_SPEC.md (lot 05), décisions 18, 20, 23 et 26',
       lead:'Lieux visitables fictifs et entrées de l’histoire dans Marseille réelle, sur les propriétaires natifs.',
       entries:[
-        {title:'Intérieurs visitables',status:'jeu',text:`${INTERIORS.length} intérieurs fictifs (clinique, bar, atelier, habitation du Revenant, salle d’arcade, bureau) ouverts depuis une porte posée sur un bâtiment réel ; sortie à la porte exacte ; services branchés sur les systèmes existants.`},
+        {title:'Intérieurs visitables',status:'jeu',text:`${INTERIORS.length} intérieurs fictifs (clinique, bar, atelier, habitation du Revenant, salle d’arcade, bureau, étage capture) ouverts depuis une porte posée sur un bâtiment réel ; sortie à la porte exacte ; services branchés sur les systèmes existants.`},
         {title:'Habitation du Revenant',status:'jeu',text:'Chambre refuge à Station Zéro : repos (lit de planque), coffre (réserve native), garde-robe, terminal des actes, étagère des souvenirs.'},
         {title:'Points d’entrée des actes',status:'jeu',text:'Chaque acte a un point d’entrée sur un lieu du canon ; les actes I à IV mènent à leur séquence du cyberespace et ramènent au point d’entrée.'},
         {title:'Première heure guidée',status:'jeu',text:'Six objectifs validés sur l’action réelle, que l’on peut passer ; jamais reproposés une fois terminés ou passés.'},
@@ -429,8 +475,20 @@
       cloth:mix(a,[.5,.52,.56],.6),accent:a,glow:[a[0]*1.7,a[1]*1.7,a[2]*1.7],light:[1.6,1.52,1.36],
       floor:mix(mix(base,stone,.5),[.42,.4,.38],.6),wall:mix(mix(base,stone,.4),[.5,.48,.46],.5)};
   }
+  // Boule facettée (peluches, capsules) : le constructeur natif n'a que boîtes et cylindres.
+  function ball(geo,{x,y,z,r,c}){
+    const U=r>.4?14:7,V=r>.4?9:4,p=(i,j)=>{const a=i/U*Math.PI*2,b=j/V*Math.PI,n=[Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)];return [[x+n[0]*r,y+n[1]*r,z+n[2]*r],n];};
+    const put=q=>geo.vertex(q[0],q[1],c);
+    for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=p(i,j),b=p(i+1,j),d=p(i,j+1),e=p(i+1,j+1);if(j)[a,b,d].forEach(put);if(j<V-1)[b,e,d].forEach(put);}
+  }
+  function prizeRows(){
+    const A=root.__SOMA_ARCADE79__,names={};if(!A?.records)return {rows:[],count:0,total:0};
+    for(const k of ['GAMES','PRIZE','GACHA']){const m=root['__SOMA_ARCADE79_'+k+'__'];for(const [id,p] of Object.entries(m?.PRIZES||m?.claw?.PRIZES||{}))names[id]=p.name||id;}
+    const games=A.records().games||{},rows=Object.keys(games).map(id=>[A.get(id)?.title||id,(games[id].prizes||[]).filter(p=>names[p]).map(p=>names[p])]).filter(r=>r[1].length);
+    return {rows,count:rows.reduce((n,r)=>n+r[1].length,0),total:Object.keys(names).length};
+  }
   function build(z){
-    const def=BY_ID[z.places79],Geo=g('Geo'),L=layout(def),tone=tones(def);
+    const def=BY_ID[z.places79],Geo=g('Geo'),L=layout(def,def.kind==='capture'?prizeRows().count:0),tone=tones(def);
     for(const k of ['colliders','clusters','roads','sidewalks','crosswalks','vehicleRoutes','waterRoutes','airRoutes','landingPads','roadblocks',
       'interactables','actors','robots','animals','vehicles'])z[k]=[];
     root.setupReserved?.(z);root.prepareAccess?.(z);
@@ -438,13 +496,16 @@
     // Sol clair et lambris posés devant les murs natifs (sans collision : la limite reste celle de la zone).
     geo.plane(0,-.02,0,z.w-.6,z.h-.6,tone.floor);
     for(const [x,zc,ww,dd] of [[0,-z.h/2+.5,z.w-1,.12],[0,z.h/2-.5,z.w-1,.12],[-z.w/2+.5,0,.12,z.h-1],[z.w/2-.5,0,.12,z.h-1]])geo.box(x,0,zc,ww,3.6,dd,tone.wall);
-    for(const s of L.solids)root.addSolid(z,geo,s.x,.05,s.z,s.w,s.h,s.d,tone[s.tone]||tone.metal,s.tag);
-    for(const d of L.deco)geo.box(d.x,d.y,d.z,d.w,d.h,d.d,tone[d.tone]||tone.accent);
+    /* Pose directe : `addSolid` refuse en silence tout meuble dans les zones réservées natives (allée centrale, bord de
+     * salle), ce qui laissait des écrans sans borne. Le plan est déjà vérifié (murs, sortie, points) par les tests. */
+    for(const s of L.solids){z.colliders.push(root.aabb(s.x,s.z,s.w,s.d,s.tag));geo.box(s.x,.05,s.z,s.w,s.h,s.d,tone[s.tone]||tone.metal);}
+    for(const d of L.deco)geo.box(d.x,d.y,d.z,d.w,d.h,d.d,Array.isArray(d.tone)?d.tone:tone[d.tone]||tone.accent);
+    for(const b of L.balls)ball(geo,b);
     const safe=(x,zc,r=.45)=>{try{return root.safePosition(z,{x,z:zc},r);}catch{return {x,z:zc};}};
     const cabs=def.kind==='arcade'?cabinetEntries():[];
     for(const p of L.points){
-      if(p.type==='places79Cabinet'){const e=cabs[p.slot];if(!e)continue;const q=safe(p.x,p.z);
-        z.interactables.push({id:`places79-${def.id}-${p.key}`,type:p.type,x:q.x,z:q.z,label:T.cabinet(e.title),arcadeId:e.id,places79:def.id});continue;}
+      if(p.type==='places79Cabinet'){const e=p.arcadeId?root.__SOMA_ARCADE79__?.get?.(p.arcadeId):cabs[p.slot];if(!e)continue;const q=safe(p.x,p.z);
+        z.interactables.push({id:`places79-${def.id}-${p.key}`,type:p.type,x:q.x,z:q.z,label:p.label&&p.options?p.label:T.cabinet(e.title),arcadeId:e.id,places79:def.id,...(p.options?{arcadeOptions:p.options}:{})});continue;}
       const q=safe(p.x,p.z);
       z.interactables.push({id:p.type.startsWith('v28')?`${p.type==='v28Bed'?'v28-bed':'v28-stash'}-places79`:`places79-${def.id}-${p.key}`,
         type:p.type,x:q.x,z:q.z,label:p.label,places79:def.id,...(p.service?{service:p.service}:{})});
@@ -509,7 +570,7 @@
     }
     return null;
   }
-  function landmarkInfo(id){return root.__SOMA_LANDMARKS79__?.LANDMARKS?.find(l=>l.id===id)||null;}
+  function landmarkInfo(id){const M=root.__SOMA_LANDMARKS79__;return M?.LANDMARKS?.find(l=>l.id===id)||M?.list?.().find(l=>l.id===id)||null;}
   /* Façades candidates d'une cellule réelle : milieu du plus long côté des premières empreintes de bâtiment (même
    * règle que les entrées d'immeuble natives v51, qui ne sont pas reconstruites après un rechargement : on ne
    * dépend donc pas d'elles, la porte reste au même endroit d'une session à l'autre). */
@@ -538,7 +599,7 @@
     for(const def of INTERIORS){
       if(def.cell!==cellId)continue;let p=null,src='';
       const st=def.landmark&&stands.get(def.landmark),lm=def.landmark&&landmarkInfo(def.landmark);
-      if(st){p=place(st.x,st.z,'door:'+def.id);src=lm?`${lm.realName}, ${lm.target}`:'';}
+      if(st){p=place(st.x,st.z,'door:'+def.id);src=[lm?.realName,lm?.target].filter(Boolean).join(', ');}
       // Sans lieu du canon : devant une façade d'empreinte réelle de la cellule. Le milieu de façade est dans le mur ou
       // en bord de cellule : on prend la première (ordre stable) qui offre un point libre à côté.
       // Passes : au plus près et hors couture, puis un peu plus loin, puis en acceptant la couture de la cellule.
@@ -574,7 +635,8 @@
     const cam=s.camera,pose={x:cam.x,z:cam.z,yaw:cam.yaw};
     R.busy=true;
     try{
-      ensureBuilt(s.world?.zones?.[zoneIdOf(id)]);
+      const inner=s.world?.zones?.[zoneIdOf(id)];if(inner&&def.kind==='capture')inner.places79Built=false; // l'étagère suit les lots gagnés
+      ensureBuilt(inner);
       const ok=s.enterZone(zoneIdOf(id));
       if(ok){write(enterRecord(rec(),id,pose));persist();try{root.closeModals?.();}catch{}say(T.entered(def.name),3);}
       return {ok:!!ok,zone:zoneIdOf(id)};
@@ -640,9 +702,9 @@
     const A=root.__SOMA_ARSENAL79__;if(!A?.openWardrobe){say(T.wardrobeNone,3);return false;}
     try{root.openModal?.('pause');return A.openWardrobe()!==false;}catch(e){err(e);return false;}
   }
-  function openCabinet(id){
+  function openCabinet(id,options){
     const A=root.__SOMA_ARCADE79__;if(!A?.open){say(T.arcadeNone,3);return {ok:false};}
-    let res;try{res=A.open(id,{closeMenus:true});}catch(e){err(e);res={refusal:String(e?.message||e)};}
+    let res;try{res=A.open(id,{closeMenus:true,options});}catch(e){err(e);res={refusal:String(e?.message||e)};}
     if(res!==true){say(res?.refusal||T.arcadeNone,4);return {ok:false,reason:res?.refusal};}
     return {ok:true};
   }
@@ -681,17 +743,19 @@
       return show(T.shelf,[T.homeLine,v.length||a.length?T.shelfLine(v.join(', ')||'—',a.join(', ')||'—'):T.shelfEmpty],[{label:T.close}],def.name,mood,art);}
     if(kind==='arcade')return show(def.name,[T.staffLines.arcade,...cabinetEntries().map(e=>`${e.title} — ${e.genre}`)],
       [...cabinetEntries().map(e=>choice(T.cabinet(e.title),()=>openCabinet(e.id),'borne')),{label:T.close}],meta,mood,art);
+    if(kind==='prizes'){const P=prizeRows();
+      return show(def.name,[T.staffLines.capture,T.prizeCount(P.count,P.total),...(P.rows.length?P.rows.map(([m,l])=>T.prizeRow(m,l.join(', '))):[T.prizeNone])],[{label:T.close}],meta,mood,art);}
     return false;
   }
   function staffDialogue(defId){
-    const kind={clinique:'clinic',bar:'bar',atelier:'bench',arcade:'arcade',bureau:'office'}[defId];
+    const kind={clinique:'clinic',bar:'bar',atelier:'bench',arcade:'arcade',bureau:'office',capture:'prizes'}[defId];
     return kind?serviceDialogue(kind,defId):false;
   }
   function objectHandler(o){
     if(o.type==='places79Door')return doorDialogue(o);
     if(o.type==='places79Exit')return exitDialogue();
     if(o.type==='places79Act')return actDialogue(o.act);
-    if(o.type==='places79Cabinet')return openCabinet(o.arcadeId);
+    if(o.type==='places79Cabinet')return openCabinet(o.arcadeId,o.arcadeOptions);
     if(o.type==='places79Service')return serviceDialogue(o.service,o.places79);
     return false;
   }
@@ -898,7 +962,7 @@
     document.addEventListener('click',e=>{if(e.target?.closest?.('button'))R.uiAt=nowS();},true);
     setInterval(()=>{try{tick();}catch(e){err(e);}},250);
   }
-  const API={version:VERSION,FLAG,CONFIG,T,INTERIORS,ACTS,GUIDE_STEPS,ZONE_PREFIX,zoneIdOf,ART,STAFF_ART,interiorArt,actArt,
+  const API={version:VERSION,FLAG,CONFIG,T,INTERIORS,ACTS,GUIDE_STEPS,CAPTURE,GACHA,GACHA_NAMES,ZONE_PREFIX,zoneIdOf,ART,STAFF_ART,interiorArt,actArt,
     fresh,normalize,openAt,hoursText,doorRefusal,enterRecord,leaveRecord,layout,healPlan,drinkPlan,debtPlan,rumoursFor,
     actStatus,currentAct,actTarget,actLines,isNewContinuity,guideStart,guideSkip,guideStepDone,guideAdvance,guideText,objectiveText,canonSection,hash,
     record:()=>rec(),enter,leave,door:id=>{const o=soma()?.zone?.interactables?.find(x=>x.type==='places79Door'&&x.interior===id);return o?{id:o.id,x:o.x,z:o.z,label:o.label,source:o.source}:null;},

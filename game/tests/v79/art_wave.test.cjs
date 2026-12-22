@@ -32,7 +32,7 @@ test('the art wave ids are wired where they belong',()=>{
   const ids=referenced();
   assert.equal(ids.landmarks.filter(i=>/^lieu-/.test(i)).length,10);
   assert.equal(ids.landmarks.filter(i=>/^texture-facade-/.test(i)).length,6);
-  assert.equal(ids.places.filter(i=>/^interieur-/.test(i)).length,6);
+  assert.equal(ids.places.filter(i=>/^interieur-/.test(i)).length,7);
   assert.equal(ids.world.length,12);assert.equal(ids.people.filter(i=>/^pnj-\d\d$/.test(i)).length,36);
   assert.equal(ids.bonds.length,20);assert(ids.bonds.every(i=>/^lien-[a-z-]+$/.test(i)));
   assert.equal(Object.values(BB.COUNTER).length,24);
