@@ -66,3 +66,10 @@ test('anglais : toute phrase affichée a sa traduction, règles comprises',()=>{
   const same=new Set(['Studio','studio','Sésame','Silence','Suture','Bastion','agent','service','stock','hall','consultation','salon','direction','maintenance','archives','triage','Extrait']),miss=[...new Set(seen.filter(Boolean))].filter(s=>/[a-zà-ÿ]{4}/i.test(s)&&E(s)===s&&!(s in X.EN)&&!same.has(s));assert.deepEqual(miss,[]);
 });
 test('sources : aucun stockage propre, aucune ancre interdite',()=>{for(const n of ['spaces-runtime','spaces-kit','deep-core','deep-rooms','deep-runtime','mega-data','mega-rooms','mega-runtime','home-runtime','base-runtime','play-core','play-runtime','work-data','work-runtime','civic-runtime','score-runtime','move-runtime','spaces-i18n']){const s=fs.readFileSync(SRC+n+'.js','utf8');for(const bad of ['localStorage','sessionStorage','indexedDB','</script','function interact(','function nearest(','function announce(','function integrateVehicle(','id="pause"','const V29_DATA='])assert.ok(!s.includes(bad),n+' '+bad);assert.ok(s.length<2*1024*1024);}});
+test('enveloppes « top » : plusieurs modules sur la même fonction ne font pas grossir la chaîne ; une étrangère au-dessus est recouverte une fois',()=>{
+  let made=0;const B=b=>{made++;return function(){return 'b'+b();};},C=b=>{made++;return function(){return 'c'+b();};};
+  const base=()=>'.';base.mark=true;globalThis.zzChain=base;const pass=()=>{for(const f of [B,C])assert.equal(X.wrap('zzChain',f,true),true);};
+  try{for(let i=0;i<500;i++)pass();assert.equal(made,2);assert.equal(globalThis.zzChain(),'cb.');assert.equal(globalThis.zzChain.mark,true,'marque des autres modules gardée');
+    const under=globalThis.zzChain;globalThis.zzChain=()=>'X'+under();for(let i=0;i<500;i++)pass();assert.equal(made,4);assert.equal(globalThis.zzChain(),'cbXcb.');}
+  finally{delete globalThis.zzChain;}
+});

@@ -20,7 +20,7 @@ for(let i=2;i<process.argv.length;i+=2){
 }
 const SHOWN=['pistol','bx-gabian-9','bx-silex','bx-euromed-f4','bx-forge-12','bx-if-longue-vue','bx-mole-support','bx-orage','bx-sodium',
   'bx-fil-de-craie','bx-vigile','bx-ancre','bx-forge-decoupe','bx-darse','bx-mistral-l','bx-veilleur'];
-const CLIP={x:180,y:300,width:600,height:420};
+const CLIP={x:560,y:300,width:600,height:420}; // l'arme est tenue à droite depuis le lot 21
 
 (async()=>{
   const report={schema:'soma/browser-combat/79/1',steps:[],pageErrors:[],consoleErrors:[],httpErrors:[],passed:false,

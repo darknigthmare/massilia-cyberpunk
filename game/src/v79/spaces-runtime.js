@@ -48,10 +48,16 @@
     const s=g.scene(d);kept.delete(id);kept.set(id,{key,scene:s});if(kept.size>3)kept.delete(kept.keys().next().value);return s;}
 
   const API={version:'0.79.0',FLAG,PREFIX,T,EN,RULES,rules,tr,tf,hash,rng,normalize,SPACES,GROUPS,DOORS,PANELS,FX,group,add,door,post,panel,scene,zoneIdOf};
-  root.__SOMA_SPACES79__=API;if(node){module.exports=API;return;}
+  const G=n=>{try{return (0,eval)(n);}catch{return undefined;}};
+  /* Une enveloppe se pose une seule fois : d'autres modules enveloppent la même fonction après nous, et la reposer ferait agir la nôtre deux fois.
+   * top : la reposer quand une fonction étrangère l'a recouverte ; l'appelant ne doit alors agir que dans la dernière. Être sous une autre
+   * enveloppe de ce fichier suffit : sinon deux modules « top » se recouvriraient l'un l'autre à chaque passage et la chaîne grossirait sans fin. */
+  const WRAPPED=new Set(),UNDER=new WeakMap(),onTop=(f,key)=>{for(;UNDER.has(f);f=UNDER.get(f).base)if(UNDER.get(f).key===key)return true;return false;};
+  function wrap(name,make,top=false){const base=G(name),key=name+make;if(typeof base!=='function')return false;if(top?onTop(base,key):WRAPPED.has(key))return true;const w=Object.assign(make(base),base);/* garder les marques « déjà enveloppée » des autres modules, sinon ils se reposent sans fin */UNDER.set(w,{base,key});WRAPPED.add(key);root.__spaces79wrap=w;try{(0,eval)(`${name}=globalThis.__spaces79wrap`);}finally{delete root.__spaces79wrap;}return G(name)===w;}
+  root.__SOMA_SPACES79__=API;if(node){module.exports=Object.assign(API,{wrap});return;}
 
   /* ================= navigateur ================= */
-  const G=n=>{try{return (0,eval)(n);}catch{return undefined;}},soma=()=>root.__SOMA__,S=()=>soma()?.state,places=()=>root.__SOMA_PLACES79__,errors=[];
+  const soma=()=>root.__SOMA__,S=()=>soma()?.state,places=()=>root.__SOMA_PLACES79__,errors=[];
   const err=e=>{const t=String(e?.message||e);if(errors.length<20&&!errors.includes(t))errors.push(t);};
   const say=(t,sec=3)=>{try{(root.announce||G('announce'))?.(t,sec);}catch{}},persist=()=>{try{G('save')?.();}catch(e){err(e);}};
   const rec=()=>normalize(S()?.flags?.[FLAG]),write=r=>{const s=S();if(s){s.flags??={};s.flags[FLAG]=r;}};
@@ -76,10 +82,6 @@
     try{root.finishAccess?.(z);}catch(e){err(e);}
     fillPoints(z,d,sc);z.spawn={...sc.spawn};z.static=geo.v;z.spaces79Built=true;return z;}
   function refreshPoints(){const z=soma()?.zone,d=own(z);if(d&&z.static)fillPoints(z,d,scene(d.id));}
-  /* Une enveloppe se pose une seule fois : d'autres modules enveloppent la même fonction après nous, et la reposer ferait agir la nôtre deux fois.
-   * top : la reposer au-dessus des nouvelles venues ; l'appelant ne doit alors agir que dans la dernière. */
-  const WRAPPED=new Set();
-  function wrap(name,make,top=false){const base=G(name),key=name+make;if(typeof base!=='function')return false;if(top?base.__spaces79===key:WRAPPED.has(key))return true;const w=make(base);w.__spaces79=key;WRAPPED.add(key);root.__spaces79wrap=w;try{(0,eval)(`${name}=globalThis.__spaces79wrap`);}finally{delete root.__spaces79wrap;}return G(name)===w;}
   let installed=false;
   function install(){
     if(installed)return;register();
