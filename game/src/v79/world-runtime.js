@@ -63,7 +63,7 @@
     aquaSeen:'Fiche complétée : intégrité {integrity} · énergie {energy} · vitesse {speed}.',aquaUnseen:'Non observé : scannez depuis le quai pour compléter la fiche du bestiaire.',
     medusa:'Méduse relais : perturbation réseau à courte portée (charge du cyberdeck −{n}). Éloignez-vous du bord.',
     ruleB06:'observe et remonte en surface ; n’agit jamais sur le joueur.',ruleB13:'territoriale : elle s’écarte quand on approche du bord.',
-    ruleB14:'perturbe le réseau à moins de {r} m seulement (charge du cyberdeck), jamais au-delà.',ruleB18:'curieux : il s’approche du quai, puis se désengage.',
+    ruleB14:'perturbe le réseau à moins de {r} m seulement (charge du cyberdeck), jamais au-delà.',ruleB15:'colonie immobile : elle se referme et n’agit jamais.',ruleB18:'curieux : il s’approche du quai, puis se désengage.',
     codexLabel:'Territoires',codexSmall:'influence des factions par secteur',
     codexTitle:'Territoires · influence des factions',
     codexLead:'Proposition de jeu. Chaque cellule réelle est rattachée au secteur de la bible dont le lieu documenté est le plus proche. Dans chaque secteur, la faction dominante dépend des indices économiques des opérations, de vos réputations et de son ancrage ; elle évolue d’au plus {step} points par jour de jeu ou par opération close. Elle choisit les affiches et publicités des panneaux fictifs du secteur et modifie légèrement les prix des comptoirs.',
@@ -73,7 +73,7 @@
     codexSquadsLead:'Présence et effectif suivent l’indice de contrôle du secteur (un jour donné, une cellule a une escouade avec une probabilité égale au contrôle ; trois unités à partir de {high}). Elles ne sont jamais des unités de police : aucune n’apparaît tant que la police native est déployée, et aucune n’arrête le joueur. Hostiles seulement si on les attaque ou si vous êtes recherché (alerte ≥ {wanted}).',
     codexSquadCols:['Escouade','Chef','Rôle','Interaction réelle','Règle d’engagement'],
     codexGuardsTitle:'Gardes et bestiaire aquatique',
-    codexGuardsLead:'Cerbère Euromed garde le Siège de SÔMA Concessions ; Sentinelle If garde la Chambre Civique des Recours (palais de justice). Sommation, puis engagement en cas d’intrusion ou d’attaque seulement. Raie réseau, Anguille synaptique, Méduse relais et Poulpe interface nagent dans le Vieux-Port : on les scanne depuis un poste d’observation du quai.',
+    codexGuardsLead:'Cerbère Euromed garde le Siège de SÔMA Concessions ; Sentinelle If garde la Chambre Civique des Recours (palais de justice). Sommation, puis engagement en cas d’intrusion ou d’attaque seulement. Raie réseau, Anguille synaptique, Méduse relais et Poulpe interface nagent dans le Vieux-Port, une colonie de Moules mémoire tient sous le quai : on les scanne depuis un poste d’observation du quai.',
     presenceNone:'aucune (contrôle bas)',presence:'{p} % des cellules · {n} unité(s)',
     morale:['bas','ferme','élevé'],
     canonTitle:'Monde vivant : balises, territoires, escouades, gardes',
@@ -253,9 +253,10 @@
     {beast:'B06',kind:'ray',cells:['V52-MC-42'],where:'Vieux-Port, quai des Belges : dans l’eau, scan depuis le quai'},
     {beast:'B13',kind:'eel',cells:['V52-MC-52'],where:'Vieux-Port, Rive-Neuve : dans l’eau, scan depuis le quai'},
     {beast:'B14',kind:'jelly',cells:['V52-MC-41'],where:'Vieux-Port, quai de l’Hôtel de Ville : dans l’eau, scan depuis le quai'},
-    {beast:'B18',kind:'octopus',cells:['V52-MC-51'],where:'Vieux-Port, quai de Rive-Neuve (place aux Huiles) : dans l’eau, scan depuis le quai'}]);
+    {beast:'B18',kind:'octopus',cells:['V52-MC-51'],where:'Vieux-Port, quai de Rive-Neuve (place aux Huiles) : dans l’eau, scan depuis le quai'},
+    {beast:'B15',kind:'mussels',cells:['V52-MC-41'],where:'Vieux-Port, quai de l’Hôtel de Ville : colonie fixée sous le quai, scan depuis le bord'}]);
   // Fiches minimales pour les libellés quand l'atelier n'est pas chargé (tests) ; l'atelier reste la source.
-  const BEAST_NAMES=Object.freeze({B03:'Cerbère Euromed',B04:'Sentinelle If',B06:'Raie réseau',B13:'Anguille synaptique',B14:'Méduse relais',B18:'Poulpe interface'});
+  const BEAST_NAMES=Object.freeze({B03:'Cerbère Euromed',B04:'Sentinelle If',B06:'Raie réseau',B13:'Anguille synaptique',B14:'Méduse relais',B15:'Moule mémoire',B18:'Poulpe interface'});
   /* Intrusion : le garde doit voir lui-même le joueur dans le périmètre ; sommation, puis délai. */
   function trespassStep(st,ev){
     // st : {deadline|null} ; ev : {inside, seen, cleared, now} -> {deadline, summons, trespass}
@@ -330,6 +331,7 @@
         n=pushBox(out,n,x,y+.1+bob,z,.11-.008*i,.09,.23,h,i%2?[1.3,.5,1.1]:[.35,.2,.55]);}
       return n;
     }
+    if(q.kind==='mussels')return pushBox(out,n,q.x,y+.12,q.z,.5,.12,.4,h,[.2,.35,.5]);
     if(q.kind==='jelly'){ // méduse : cloche pulsante et filaments
       const p=1+.12*Math.sin(t*1.8+q.phase),c=[.55,1.3,1.25];
       n=pushBox(out,n,q.x,y+.3+bob,q.z,.45*p,.16,.45*p,h,c);n=pushBox(out,n,q.x,y+.5+bob,q.z,.28*p,.1,.28*p,h,[.8,1.4,1.35]);
@@ -350,7 +352,7 @@
         {title:'Bandeau de secteur',status:'jeu',text:'À l’entrée d’un secteur : faction dominante, cinq indices économiques et effet sur les prix des comptoirs.'},
         {title:'Territoires',status:'jeu',text:'La faction dominante de chaque secteur évolue par pas bornés (jour de jeu, opération close) ; elle choisit les affiches des panneaux fictifs et modifie légèrement les prix.'},
         {title:'Escouades corporatistes',status:'jeu',text:'Six escouades en patrouille selon le contrôle du secteur, non hostiles par défaut, chacune avec une interaction réelle ; jamais des unités de police.'},
-        {title:'Gardes et faune aquatique',status:'jeu',text:'Cerbère Euromed et Sentinelle If gardent un siège et le palais de justice (sommation, puis engagement) ; raie, anguille, méduse et poulpe se scannent depuis les quais.'},
+        {title:'Gardes et faune aquatique',status:'jeu',text:'Cerbère Euromed et Sentinelle If gardent un siège et le palais de justice (sommation, puis engagement) ; raie, anguille, méduse, moules et poulpe se scannent depuis les quais.'},
         {title:'Rattachement des cellules',status:'proposition',text:'Les 168 cellules réelles sont rattachées au secteur de la bible le plus proche ; ce découpage n’est pas un relevé administratif.'}]};
   }
 
@@ -687,7 +689,7 @@
   }
   function moveAqua(dt,t){
     const cam=soma()?.camera;
-    for(const q of R.aqua.list){
+    for(const q of R.aqua.list){if(q.kind==='mussels')continue; // colonie fixée
       const near=cam?Math.hypot(cam.x-q.land.x,cam.z-q.land.z)<10:false;
       // raie : large cercle ; anguille : s'écarte du bord quand on approche ; méduse : dérive lente ; poulpe : s'approche puis se désengage
       const sp=q.kind==='ray'?.5:q.kind==='eel'?.8:q.kind==='jelly'?.12:.3;q.phase+=dt*sp;
@@ -765,7 +767,7 @@ void main(){float f=clamp(1.-exp(-fog*fog*d*d),0.,.9)*fogK;o=vec4(mix(min(col.rg
   function draw(cam,weather,t){
     R.drawn={beacons:0,creatures:0};
     const z=zoneNow();if(!z||!weather)return;
-    const beacons=beaconsNow().filter(b=>Math.hypot(b.x-cam.x,b.z-cam.z)<CONFIG.beacon.far),creatures=R.aqua.zone===z?R.aqua.list:[];
+    const beacons=beaconsNow().filter(b=>Math.hypot(b.x-cam.x,b.z-cam.z)<CONFIG.beacon.far),creatures=R.aqua.zone===z&&!root.__SOMA_CITY79__?.ownsBeasts?.()?R.aqua.list:[];
     if(!beacons.length&&!creatures.length)return;
     const r=g('renderer'),gl=r?.gl,M4=g('M4'),fov=g('currentFovRadians');if(!gl||!M4||typeof fov!=='function')return;
     const G=ensureGL(gl);let n=0;
@@ -871,7 +873,7 @@ padding:8px 18px;background:#0a1418e6;border-top:2px solid #59d9d2;border-bottom
     showBanner:()=>{R.lastSector=null;syncBanner();return R.lastBanner||null;},priceFor:d=>priceEffect(d),
     units:()=>unitsHere().map(q=>({id:q.id,...q.world79,x:q.x,z:q.z,homeX:q.homeX,homeZ:q.homeZ,heading:q.heading,health:q.health,hostile:!!q.hostile,kind:q.kind,police:!!q.police,dispatch:!!q.dispatch})),
     squadService,surrender,identify:id=>{const q=unitsHere().find(x=>x.id===id);return q?identify(q):{ok:false};},
-    aquatics:()=>R.aqua.list.map(q=>({id:q.id,beast:q.beast,kind:q.kind,x:q.x,z:q.z,land:{...q.land},dist:q.dist,leash:q.leash})),
+    aquatics:()=>R.aqua.list.map(q=>({id:q.id,beast:q.beast,kind:q.kind,x:q.x,z:q.z,heading:q.heading||0,land:{...q.land},dist:q.dist,leash:q.leash})),
     scan:scanBeast,tick:()=>{try{tick();}catch(e){err(e);}return true;},
     snapshot:()=>({owner:'soma-v79-world',version:VERSION,newPersistenceDomain:false,recordOwner:`state.flags["${FLAG}"]`,colliders:0,
       unitOwner:'zone.robots natifs (kind security, jamais police/dispatch)',installed:{...R.installed},cell:cellNow(),sector:API.sector(),record:rec(),

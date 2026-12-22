@@ -3,7 +3,7 @@
  * Volumes décrits par champs de distance, maillés par « dual contouring » (arêtes vives conservées), normales par coin,
  * occlusion précalculée, niveaux de détail, puis fichier binaire .s79 compact lu par city-models.js.
  * Dépendance de développement pour les niveaux de détail : meshoptimizer (npm, MIT), jamais livrée avec le jeu.
- * Usage : NODE_PATH=<node_modules> node tools/v79_sculpt.cjs [people|vehicles|creatures|weapons …] [--only=nom,…] [--out=dossier] */
+ * Usage : NODE_PATH=<node_modules> node tools/v79_sculpt.cjs [people|vehicles|creatures|weapons|beasts …] [--only=nom,…] [--out=dossier] */
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,hyp=Math.hypot;
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],lerp3=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
 /* ---------------- champs : {d(x,y,z), b:[x0,y0,z0,x1,y1,z1]} ---------------- */

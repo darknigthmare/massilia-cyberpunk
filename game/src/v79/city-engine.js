@@ -187,11 +187,11 @@ vec3 litMat(Mat m,vec3 p,vec3 n,vec3 ng,vec3 V,float occ,out float refl){float n
  refl=0.;return L+m.em;}
 `;
   const RIG_FS=H+UTIL+SKY+HAZE+LIT+SHADE+`
-in vec3 wp,vn,lp,ln;in float ao;flat in int slot;layout(location=0) out vec4 o;layout(location=1) out vec4 g1;uniform vec4 pal[24],seam[8],lamps;uniform float seamN,wear,kind,cut,flashK,seed;
+in vec3 wp,vn,lp,ln;in float ao;flat in int slot;layout(location=0) out vec4 o;layout(location=1) out vec4 g1;uniform vec4 pal[24],seam[8],lamps;uniform float seamN,wear,kind,cut,flashK,seed,fade;
 float n3(vec3 p){return texture(noise,p).g;}
 /* Matière tissée : hauteur dans l'espace de repos, réduite avec la distance. */
 float weaveH(vec3 q,float t){float a=sin(q.x*900.+q.z*900.),b=sin(q.y*900.);return t<1.5?sin(q.y*620.)*.5+sin((q.x+q.z)*520.)*sin(q.y*310.)*.5:t<2.5?sin((q.x+q.z+q.y)*780.):a*b;}
-void main(){if(cut>.5&&(slot==17||slot==18||slot==19))discard;vec3 V=wp-eye;float dist=length(V);V/=dist;vec3 ng=normalize(vn),n=ng;if(!gl_FrontFacing&&dot(ng,V)>0.){ng=-ng;n=-n;}
+void main(){if(fade>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))+time*7.13))>fade)discard;if(cut>.5&&(slot==17||slot==18||slot==19))discard;vec3 V=wp-eye;float dist=length(V);V/=dist;vec3 ng=normalize(vn),n=ng;if(!gl_FrontFacing&&dot(ng,V)>0.){ng=-ng;n=-n;}
  vec4 P=pal[slot];Mat m;m.c=P.rgb;m.rough=.6;m.metal=0.;m.spec=.04;m.coat=0.;m.wrap=0.;m.sheen=0.;m.em=vec3(0.);float occ=ao*ao,near=smoothstep(26.,5.,dist)*detail,fine=smoothstep(4.5,1.2,dist)*detail;
  vec3 q=lp;float dirt=0.,wetK=1.;
  if(slot<=2){ // carrosserie, coque, pelage
@@ -378,7 +378,7 @@ void main(){vec3 c=texture(a,uv).rgb;c=mix(c,texture(bloomT,uv).rgb,bloomK);c*=t
           else{const p=packs.get(q.pack),m=p?.meshes[q.name];if(!m)continue;vao=meshVao(p,q.name);const l=m.lods[Math.min(m.lods.length-1,q.lod+(cast?1:0))];range=[m.i[0]+l[0],l[1]];oB=m.o;sB=m.s;}
           if(!begun){use(pr,vals);begun=true;}g.bindVertexArray(vao);g.uniform3fv(u.boxO.l,oB);g.uniform3fv(u.boxS.l,sB);if(lastB!==q.bones){v4('bones',q.bones);lastB=q.bones;}if(lastR!==q.root){rootB.set(q.root);v4('root',rootB);lastR=q.root;}
           if(!cast){if(human){const t=q.tint;v4('tint',t.tint);g.uniform3fv(u.tref.l,t.ref);v4('dye',t.dye);for(const k of ['dyeP','hairO','weave','weaveC'])v4(k,t[k]);}
-            else{if(lastP!==q.pal){v4('pal',q.pal);lastP=q.pal;}const ss=q.seams||null;if(ss!==lastS){lastS=ss;if(ss){seamB.fill(0);ss.slice(0,8).forEach((v,i)=>seamB.set(v,i*4));v4('seam',seamB);}f1('seamN',ss?Math.min(8,ss.length):0);}v4('lamps',q.lamps||[0,0,0,0]);f1('kind',q.car||q.wheel?1:q.robot?2:0);f1('wear',q.wear||0);f1('cut',q.cut?1:0);f1('flashK',q.flash||0);f1('weapon',q.hand?1:0);g.frontFace(q.hand?g.CW:g.CCW);f1('seed',(q.pal[0]*7+q.pal[4]*13)%1);}}
+            else{if(lastP!==q.pal){v4('pal',q.pal);lastP=q.pal;}const ss=q.seams||null;if(ss!==lastS){lastS=ss;if(ss){seamB.fill(0);ss.slice(0,8).forEach((v,i)=>seamB.set(v,i*4));v4('seam',seamB);}f1('seamN',ss?Math.min(8,ss.length):0);}v4('lamps',q.lamps||[0,0,0,0]);f1('kind',q.car||q.wheel?1:q.robot?2:0);f1('wear',q.wear||0);f1('cut',q.cut?1:0);f1('flashK',q.flash||0);f1('fade',q.fade||0);f1('weapon',q.hand?1:0);g.frontFace(q.hand?g.CW:g.CCW);f1('seed',(q.pal[0]*7+q.pal[4]*13)%1);}}
           g.drawElements(g.TRIANGLES,range[1],g.UNSIGNED_SHORT,range[0]*2);stats.draws++;seen++;tris+=range[1]/3;}}
       if(!cast){g.enable(g.CULL_FACE);g.frontFace(g.CCW);}return [tris,seen];}
     const blobB=new Float32Array(384);

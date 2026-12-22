@@ -133,7 +133,7 @@ test('guards: own sight is required, summons first, engagement only after the de
 });
 
 test('bestiary entries put in the world are the Codex-only ones of the workshop',()=>{
-  const ids=[...W.GUARDS,...W.AQUATICS].map(e=>e.beast);assert.deepEqual(ids,['B03','B04','B06','B13','B14','B18']);
+  const ids=[...W.GUARDS,...W.AQUATICS].map(e=>e.beast);assert.deepEqual(ids,['B03','B04','B06','B13','B14','B18','B15']);
   for(const id of ids){assert(WS.BEASTS.some(b=>b.id===id),id);assert(WS.CODEX_ONLY[id],id);assert(!WS.ENCOUNTERS.some(e=>e.id===id),id);}
   assert.equal(W.GUARDS[0].cell,O.PLACES['tour-marseillaise'].cell);assert.equal(W.GUARDS[1].cell,O.PLACES['chambre-recours'].cell);
   assert(W.CONFIG.aqua.medusaRange>W.CONFIG.aqua.landMax,'the quay observation point is inside the Méduse range');

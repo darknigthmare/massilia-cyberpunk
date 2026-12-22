@@ -72,7 +72,7 @@ test('quality: normalised flag, adaptive ladder steps down, never comes back fro
   for(const [q] of City.LADDER)assert(q==='native'||Engine.QUALITY[q]);
 });
 test('contracts: no storage, no save domain, no parent anchor, no gameplay write',()=>{
-  for(const n of ['city-sky','city-mesh','city-water','city-models','city-engine','city-runtime']){const s=fs.readFileSync(path.join(__dirname,D,n+'.js'),'utf8');assert(!/localStorage|sessionStorage|indexedDB|<\/script/i.test(s));assert(s.length<2097152);
+  for(const n of ['city-sky','city-mesh','city-water','city-models','city-moves','city-life','city-engine','city-runtime']){const s=fs.readFileSync(path.join(__dirname,D,n+'.js'),'utf8');assert(!/localStorage|sessionStorage|indexedDB|<\/script/i.test(s));assert(s.length<2097152);
     for(const a of ['function interact(','function nearest(','function announce(','function integrateVehicle(','id="pause"','global.__SOMA_V53_CORE__=api','const V29_DATA='])assert(!s.includes(a),a);
     assert(!/state\.(time|weather|hp|money|credits)\s*[-+*]?=[^=]/.test(s),n);}
 });

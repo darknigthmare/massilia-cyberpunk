@@ -17,7 +17,7 @@
   /* Volumes éloignés d'un enregistrement OSM ; `h` fournit hauteur, altitude de base et couleurs déjà employées par le jeu. */
   function farItems(record,h,ox,oz){const out=[];for(const f of record.featureCollection?.features||[]){const p=f.properties||{};if(p['soma:layer']!=='buildings'||!Array.isArray(p['soma:mesh53']))continue;const b=h(p,p.canonical_id||f.id);if(!b)continue;const q=v=>[v[0]-ox,oz-v[1]];
       for(const m of p['soma:mesh53'])if(m.areaM2>=12)out.push({...b,area:m.areaM2,walls:b.open?[]:m.wallsL93.map(w=>w.map(q)),roof:m.trianglesL93.map(t=>t.map(q))});}return out;}
-  const API={version:'0.79.0',FLAG,QUALITIES,LABEL,LADDER,normalize,adapt,nativeFog,displayTone,farItems};
+  const API={version:'0.79.0',ownsBeasts:()=>false,FLAG,QUALITIES,LABEL,LADDER,normalize,adapt,nativeFog,displayTone,farItems};
   if(node){module.exports=API;return;}
   root.__SOMA_CITY79__=API;
 
@@ -70,14 +70,14 @@
     const p=Mesh.farCell(farItems(q.v50Record,heights(q),o[0],o[1]));R.engine.addFar(q.v52CellId,p);F.done++;F.buildings+=p.buildings;const ms=performance.now()-t;R.ms.far+=ms;R.ms.farMax=Math.max(R.ms.farMax||0,ms);}
 
   /* ---- modèles : chargés une fois, versés un par image ; le rendu natif des objets reste en place tant qu'ils manquent ---- */
-  const FILES='art/models/',X={stage:null,packs:{},heads:new Map(),clips:null,queue:[],asked:false,token:0,failed:null,at:0,drawn:0,hooked:false};
+  const FILES='art/models/',Life=root.__SOMA_CITY79_LIFE__,X={watch:Life.watch(),now:0,trams:new Map(),driving:null,stage:null,packs:{},heads:new Map(),clips:null,queue:[],asked:false,token:0,failed:null,at:0,drawn:0,hooked:false};
   const picture=src=>new Promise((ok,ko)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>ko(Error('image absente : '+src));i.src=src;}),binary=n=>fetch(FILES+n+'.s79').then(q=>{if(!q.ok)throw Error('modèle absent : '+n);return q.arrayBuffer();}).then(b=>EN.parseModel(b));
   const shrink=(im,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return c;};
   function dropModels(){X.token++;X.stage=null;X.packs={};X.heads=new Map();X.clips=null;X.queue=[];X.asked=false;X.done=false;X.failed=null;}
   async function askModels(){X.asked=true;const token=++X.token,live=()=>X.token===token,small=plan()[0]==='basse';
     try{
       for(const n of Models.PACKS){const m=await binary('city-'+n);if(!live())return;X.queue.push(()=>{R.engine.addPack(n,m);const {data,...head}=m;if(n==='people')for(const k in head.rigs){const q=head.rigs[k];q.inverse=Float32Array.from(q.inverse);q.offsets=Float32Array.from(q.offsets);}X.packs[n]=head;});}
-      const c=await binary('clips');if(!live())return;const o={};for(const [k,q] of Object.entries(c.clips))o[k]={...q,q:c.data['q_'+k],p:c.data['p_'+k],length:(q.frames-1)/q.fps};X.queue.push(()=>{X.clips=o;X.stage=Models.stage({packs:X.packs,clips:o,heads:X.heads});});
+      const c=await binary('clips');if(!live())return;const o={};for(const [k,q] of Object.entries(c.clips))o[k]={...q,q:c.data['q_'+k],p:c.data['p_'+k],length:(q.frames-1)/q.fps};X.queue.push(()=>{X.clips=root.__SOMA_CITY79_MOVES__.extend(o,X.packs.people.rigs.A);X.stage=Models.stage({packs:X.packs,clips:X.clips,heads:X.heads});});
       for(const id of Models.cast('jour '+(S()?.day||1),small?4:7)){const [m,base,detail,mask]=await Promise.all([binary(id),picture(FILES+id+'-base.webp'),picture(FILES+id+'-detail.webp'),picture(FILES+id+'-mask.webp')]);if(!live())return;const e=small?512:1024;
         X.queue.push(()=>{R.engine.addPerson(id,m,[shrink(base,e,e),shrink(detail,512,512),shrink(mask,1024,512)]);X.heads.set(id,Models.headOf(m));});}
       X.queue.push(()=>{X.done=true;});
@@ -90,16 +90,26 @@
     const T=TERR(),limit=(k,d)=>{const v=G('visualLimit')?.(k);return Number.isFinite(v)?v:d;},cam=()=>G('camera'),off=(x,z)=>Math.hypot(x-cam().x,z-cam().z),level=(x,z)=>T.activeFor(soma().zone)?T.ground(soma().zone,x,z):0;
     const wrapGeo=(name,own)=>{const base=root[name];if(typeof base!=='function')return;root[name]=function(...a){try{if(own(...a))return;}catch(e){err(e);}return base.apply(this,a);};};
     const accent=()=>G('D')?.[soma().zone.district]?.cAccent||[.3,.8,.8],mark=(g,n,f)=>T.pointObject(soma().zone,g,n.x,n.z,f);
-    const dynamic=root.dynamicGeo;root.dynamicGeo=function(...a){if(R.on&&X.stage){const now=performance.now(),c=G('v44RenderCamera')||cam();X.stage.begin({dt:G('paused')===true?0:(now-X.at)/1000,eye:[c.x,c.y,c.z],night:R.light?.night||0,calm:calm()});X.at=now;}return dynamic.apply(this,a);};
+    const dynamic=root.dynamicGeo;root.dynamicGeo=function(...a){if(R.on&&X.stage){const now=performance.now(),c=G('v44RenderCamera')||cam();X.stage.begin({dt:G('paused')===true?0:(now-X.at)/1000,eye:[c.x,c.y,c.z],night:R.light?.night||0,calm:calm(),rain:R.wx?.rain||0});X.at=now;try{street(c);}catch(e){err(e);}}return dynamic.apply(this,a);};
+    const level2=(x,z)=>{const y=level(x,z);return y===null?null:y;};
+    /* Rames, bestiaire aquatique, corps tombés, portières : tout ce que la liste native n'appelle pas. */
+    function street(c){const s=S(),z=soma().zone,dt=X.stage.dt,own=has('beasts');X.now+=dt;if(!own)return;
+      if(X.driving!==s.driving){const id=s.driving||X.driving;if(X.driving!==undefined&&id)X.stage.door(id,1);X.driving=s.driving;}
+      if(real(z)){let l=X.trams.get(z.v52CellId);if(!l){const G79=root.__SOMA_GARAGE79__,L=[];for(const q of G79?.stops?.()||[])if(q.cell===z.v52CellId){const t=Life.tramLine(z.v50Record,q);if(t&&!L.some(k=>k.line.street===t.street))L.push({line:t,train:Life.newTram(L.length)});}l=L;X.trams.set(z.v52CellId,l);}
+        if(l.length){const me=[cam().x,cam().z,s.driving?1.6:.5],near2=[me,...(z.vehicles||[]).filter(v=>!v.hidden).map(v=>[v.x,v.z,1.4]),...(z.actors||[]).map(n=>[n.x,n.z,.35])];for(const q of l){Life.stepTram(q.line,q.train,dt,near2);for(const k of Life.trainCars(q.line,q.train)){const y=level2(k.x,k.z);if(y!==null)X.stage.tram(q.line.id,k,y);}}}}
+      for(const q of root.__SOMA_WORLD79__?.aquatics?.()||[]){const y=level2(q.x,q.z);if(y!==null)X.stage.creature(q.beast,q,y+(q.kind==='jelly'?.02:q.kind==='mussels'?0:-.12),{});}
+      for(const q of X.watch.fallen(z.robots,z,X.now)){const y=level2(q.x,q.z);if(y!==null&&off(q.x,q.z)<limit('robot',105)&&!root.__SOMA_VISUALS37__?.handles?.(q)&&!q.v27ICE)X.stage.robot(q,y,X.watch.state(q,X.now));}}
+    const prep=q=>({charge:!!root.__SOMA_COMBAT75__?.isPreparing?.(q)||!!root.__SOMA_COMBAT76__?.isPreparing?.(q),soin:!!root.__SOMA_COMBAT_SUPPORT74__?.isPreparing?.(q),reseau:!!root.__SOMA_NETRUNNER72__?.isPreparing?.(q)});
     wrapGeo('actorGeo',(g,n)=>{if(!has('people')||!n)return false;const d=off(n.x,n.z);if(d>(n.name||n.characterId||n.police?170:limit('actor',92)))return true;const y=level(n.x,n.z);if(y===null)return true;
-      const talk=!!G('activeDialogue')&&d<3.2;const sea=y<=SEA;if(!X.stage.person(n,sea?y+X.stage.afloat(n.id,n.x,n.z,y,n.heading||0):y,{talk,afloat:sea}))return false;
+      const talk=!!G('activeDialogue')&&d<3.2;const sea=y<=SEA;if(!X.stage.person(n,sea?y+X.stage.afloat(n.id,n.x,n.z,y,n.heading||0):y,{talk,afloat:sea,act:n.v42Neutralized?'down':n.people79State==='abri'?'cower':n.people79State==='sur place'?'look':undefined,trade:n.v22Job||n.job||n.role||''}))return false;
       if(n.characterId)mark(g,n,()=>{g.box(n.x,2.32,n.z,.32,.06,.06,accent());g.box(n.x,2.18,n.z,.06,.32,.06,accent());});if(n.panic>0)mark(g,n,()=>g.box(n.x,2.2,n.z,.08,.4,.08,[1,.2,.15]));return true;});
     wrapGeo('vehicleGeo',(g,v)=>{if(!has('vehicles')||!v)return false;const own=v.id===S().driving,now=G('v44CurrentVehicle')?.()===v;if(!own&&!now&&!v.dispatch&&off(v.x,v.z)>limit('vehicle',155)*1.3)return true;
       const land=T.activeFor(soma().zone)&&!Models.OFFROAD.has(v.kind)&&!G('isFlyingVehicleKind')?.(v.kind),pose=land?T.poseVehicle(v):null;if(land&&!pose)return true;const deck=pose&&pose.height<=SEA?{...pose,height:pose.height+X.stage.afloat(v.id,v.x,v.z,pose.height,v.heading||0,2.3)}:pose;return X.stage.vehicle(v,deck,{driven:own||now});});
-    wrapGeo('robotGeo',(g,q)=>{if(!has('creatures')||!q||q.v26BossId||root.__SOMA_VISUALS37__?.handles?.(q)||q.v32Enemy&&!has('people'))return false;if(!q.hostile&&!q.dispatch&&off(q.x,q.z)>limit('robot',105))return true;const y=level(q.x,q.z);if(y===null)return true;const lift=y<=SEA&&q.kind!=='policeDrone'&&q.v32Role!=='drone'?X.stage.afloat(q.id,q.x,q.z,y,q.heading||0,1.15):0;if(!X.stage.robot(q,y+lift))return false;
+    wrapGeo('robotGeo',(g,q)=>{if(!has('creatures')||!q||q.v26BossId||root.__SOMA_VISUALS37__?.handles?.(q)||q.v32Enemy&&!has('people'))return false;if(!q.hostile&&!q.dispatch&&off(q.x,q.z)>limit('robot',105))return true;const y=level(q.x,q.z);if(y===null)return true;const lift=y<=SEA&&q.kind!=='policeDrone'&&q.v32Role!=='drone'?X.stage.afloat(q.id,q.x,q.z,y,q.heading||0,1.15):0;if(!X.stage.robot(q,y+lift,X.watch.state(q,X.now,q.v32Enemy?prep(q):{})))return false;
       if(q.v32Enemy&&(q.v32Elite||q.v32Role==='boss'))mark(g,q,()=>g.cyl(q.x,2.3,q.z,.42,.04,[1.3,.4,.12],18));return true;});
     wrapGeo('animalGeo',(g,a)=>{if(!has('creatures')||!a)return false;if(off(a.x,a.z)>limit('animal',68))return true;const y=level(a.x,a.z);return y===null||X.stage.animal(a,y<=SEA&&a.kind!=='gull'?y+X.stage.afloat(a.id,a.x,a.z,y,a.heading||0,.7):y);});
-    wrapGeo('weaponGeo',g=>{if(!has('weapons'))return false;const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{recoil:Number(G('recoil'))||0,muzzle,color:w.c||w.col});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
+    const hand=()=>{const v=G('v28VM')||{},a=G('v29Anim')||{};return {ads:v.ads,draw:v.draw,sprint:v.sprint,reload:v.reload,blade:v.blade,inspect:a.inspectDuration?a.inspectLeft/a.inspectDuration:0,casing:a.casing,jammed:!!root.__SOMA_V30__?.getState?.()?.durability?.[G('WEAPONS')?.[S().weapon]?.name]?.jammed,side:G('v28State')?.()?.view?.weaponSide==='left'?-1:1};};
+    wrapGeo('weaponGeo',g=>{if(!has('weapons'))return false;const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{...hand(),recoil:Number(G('recoil'))||0,muzzle,color:w.c||w.col});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
     // Les deux barres claires posées devant les phares par la vue extérieure font double emploi avec les optiques du modèle.
     const object=T.vehicleObject;if(typeof object==='function')T.vehicleObject=function(g,v,fn){return has('vehicles')?true:object.call(this,g,v,fn);};
   }
@@ -154,7 +164,7 @@
     const slot=Math.floor(R.time/6.5);if(w.storm>.5&&slot!==A.slot&&Sky.lightning(R.time,w.storm)>.02){A.slot=slot;A.strikes++;const at=t+.9+Math.random()*2.6,s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain();s.buffer=A.noise;l.type='lowpass';l.frequency.setValueAtTime(420,at);l.frequency.exponentialRampToValueAtTime(60,at+3.2);g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.42,at+.09);g.gain.exponentialRampToValueAtTime(.0001,at+3.8);s.loop=true;s.connect(l).connect(g).connect(A.out);s.start(at);s.stop(at+4);}
   }
   function tick(){if(!R.installed&&!install())return;syncOption();try{sound();}catch(e){err(e);}}
-  API.setQuality=setQuality;
+  API.setQuality=setQuality;API.ownsBeasts=()=>has('beasts');
   /* Termine d'un coup le travail étalé (captures et tests) ; le jeu n'en a pas besoin. */
   API.settle=(max=400)=>{const z=soma()?.zone;if(!R.on||!real(z))return false;R.state=null;for(let i=0;i<max;i++){work(z,50);modelWork();if(!R.job&&!R.grid.job&&R.grid.at&&!R.far.todo?.length&&near(z).every(fresh))return true;}return false;};
   API.models=()=>X.stage; // lecture seule : essais et captures

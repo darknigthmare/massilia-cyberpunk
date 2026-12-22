@@ -135,21 +135,22 @@
     {id:'B05',cells:[],zones:['calanques-exterior'],comp:'C',where:'Calanques du cyberespace'},
     {id:'B07',cells:['V52-MC-32'],zones:['port-exterior'],comp:'M',where:'Vieux-Port Centre ; Vieux-Port du cyberespace'},
     {id:'B08',cells:[],zones:['relais-exterior'],comp:'C',where:'Notre-Dame Relais du cyberespace'},
+    {id:'B09',cells:['V52-MC-E06-N02'],zones:[],comp:'E',where:'Cinq-Avenues, au plus près du Garlaban (hors carte)'},
     {id:'B10',cells:[],zones:['forge-exterior'],comp:'M',where:'Forge du cyberespace (Estaque absent de la carte)'},
     {id:'B11',cells:['V52-MC-W03-N06'],zones:['corniche-exterior'],comp:'E',where:'Euroméditerranée (tours de la Couronne, fiction) ; Corniche du cyberespace'},
     {id:'B12',cells:['V52-MC-E06-N05'],zones:[],comp:'B',where:'Clinique des Craies (fiction · Rotonde Pautrier)'},
     {id:'B16',cells:['V52-MC-41'],zones:['port-exterior'],animal:'gull',where:'Rive-Neuve ; Vieux-Port du cyberespace'},
     {id:'B17',cells:['V52-MC-33'],zones:[],animal:'rat',where:'Canebière (bouches d’égout)'},
+    {id:'B19',cells:['V52-MC-W05-N01'],zones:[],comp:'M',where:'Bassin de la Grande Joliette, au plus près de La Ciotat (hors carte)'},
     {id:'B20',cells:[],zones:['calanques-exterior'],comp:'C',where:'Calanques du cyberespace (Cassis absent de la carte)'}
   ].map(e=>Object.freeze({...e,cells:Object.freeze(e.cells),zones:Object.freeze(e.zones)})));
   const ENCOUNTER=Object.freeze(Object.fromEntries(ENCOUNTERS.map(e=>[e.id,e])));
   const CODEX_ONLY=Object.freeze({
     B03:'garde armé corporatiste : relève des sentinelles de sécurité natives, aucune unité dédiée (un garde « non hostile par défaut » armé n’est pas simulé)',
     B04:'contrôle d’accès armé à If : relève des sentinelles et caméras natives (v42), aucune unité dédiée',
-    B06:'volume de déplacement aquatique non simulé',B09:'Garlaban hors de la carte ; aucune météo pilotant un drone',
+    B06:'volume de déplacement aquatique non simulé',
     B13:'cyberorganique aquatique : territoire sous-marin et défense non simulés',B14:'cyberorganique aquatique : perturbation réseau non simulée',
-    B15:'colonie immobile : aucun modèle sans nouveau modèle', B18:'laboratoire immergé absent ; défense et désengagement non simulés',
-    B19:'La Ciotat hors de la carte ; inspection de coque non simulée'});
+    B15:'colonie fixée sous le quai : filtration de données non simulée', B18:'laboratoire immergé absent ; défense et désengagement non simulés'});
   const CONFIG=Object.freeze({scanEnergy:4,stopEnergy:8,stopSeconds:60,fleeSeconds:8,assistHeat:3,damagedEvery:3,maxRewards:60,maxObserved:20});
   function hash(text){let h=2166136261;for(const c of String(text))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
   function rngFrom(seed){let a=seed>>>0||1;return ()=>{a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return ((a^a>>>14)>>>0)/4294967296;};}

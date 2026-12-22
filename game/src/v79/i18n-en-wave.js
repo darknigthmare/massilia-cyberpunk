@@ -266,6 +266,8 @@
     'DRONE IMMERGÉ':'SUBMERGED DRONE',
     'Défensif : observe et remonte en surface ; n’agit jamais sur le joueur.':'Defensive: observes and surfaces; never acts on the player.',
     'Défensif : territoriale : elle s’écarte quand on approche du bord.':'Defensive: territorial; it moves away when you approach the edge.',
+    'Défensif : colonie immobile : elle se referme et n’agit jamais.':'Defensive: immobile colony; it closes up and never acts.',
+    'colonie immobile : elle se referme et n’agit jamais.':'immobile colony; it closes up and never acts.',
     'Défensif : curieux : il s’approche du quai, puis se désengage.':'Defensive: curious; it comes up to the quay, then disengages.',
     'Non observé : scannez depuis le quai pour compléter la fiche du bestiaire.':'Not observed: scan from the quay to complete the bestiary entry.',
     'Territoires':'Territories',
@@ -525,7 +527,7 @@
   pat('Diagnostic : charge du cyberdeck +{n} (−{n} CR). Événement en cours ou annoncé : {x}.','Diagnostic: cyberdeck charge +$1 (−$2 CR). Event under way or announced: $3.');
 
   /* ---- living world: guards and aquatic bestiary (names as the bestiary dictionary gives them) ---- */
-  const B={B03:'Cerbère Euromed',B04:'Sentinelle If',B06:'Raie réseau',B13:'Anguille synaptique',B14:'Méduse relais',B18:'Poulpe interface'};
+  const B={B03:'Cerbère Euromed',B04:'Sentinelle If',B06:'Raie réseau',B13:'Anguille synaptique',B14:'Méduse relais',B15:'Moule mémoire',B18:'Poulpe interface'};
   const N=id=>T(B[id]);
   let beasts=[];try{beasts=root.__SOMA_WORKSHOP79__?.BEASTS||[];}catch{}
   const sheet=id=>beasts.find(b=>b.id===id)||null;
@@ -545,7 +547,7 @@
   pat('{s} attaqué : il engage.','$1 attacked: it engages.');
   pat('{s} : repli, retour au poste.','$1: standing down, back to its post.');
   pat('Défensif : il n’engage qu’en cas d’intrusion après sommation, ou d’attaque. Contre-jeu : {x} ; secours : {x}.','Defensive: it only engages on trespass after a warning, or when attacked. Counterplay: $1; fallback: $2.');
-  for(const id of ['B06','B13','B14','B18']){const b=sheet(id);
+  for(const id of ['B06','B13','B14','B15','B18']){const b=sheet(id);
     put(`Scanner — ${B[id]} (dans l’eau)`,`Scan — ${N(id)} (in the water)`);put(`[E] Scanner — ${B[id]} (dans l’eau)`,`[E] Scan — ${N(id)} (in the water)`);
     if(b)pat(`${b.behaviour}. Dans l’eau, à {n} m du quai : hors d’atteinte, sans collision.`,`${T(b.behaviour)}. In the water, $1 m from the quay: out of reach, no collision.`);
   }
@@ -553,16 +555,17 @@
   pat('Scanner — {x} (dans l’eau)','Scan — $1 (in the water)');
   pat('{s}. Dans l’eau, à {n} m du quai : hors d’atteinte, sans collision.','$1. In the water, $2 m from the quay: out of reach, no collision.');
   pat(`${B.B14} : perturbation réseau à courte portée (charge du cyberdeck −{n}). Éloignez-vous du bord.`,`${N('B14')}: short-range network disruption (cyberdeck charge −$1). Move away from the edge.`);
-  put('Cerbère Euromed garde le Siège de SÔMA Concessions ; Sentinelle If garde la Chambre Civique des Recours (palais de justice). Sommation, puis engagement en cas d’intrusion ou d’attaque seulement. Raie réseau, Anguille synaptique, Méduse relais et Poulpe interface nagent dans le Vieux-Port : on les scanne depuis un poste d’observation du quai.',
-    `${N('B03')} guards the SÔMA Concessions headquarters; ${N('B04')} guards the Chambre Civique des Recours (Palais de justice). A warning, then engagement only on trespass or attack. ${N('B06')}, ${N('B13')}, ${N('B14')} and ${N('B18')} swim in the Vieux-Port: they are scanned from an observation post on the quay.`);
-  put('Cerbère Euromed et Sentinelle If gardent un siège et le palais de justice (sommation, puis engagement) ; raie, anguille, méduse et poulpe se scannent depuis les quais.',
-    `${N('B03')} and ${N('B04')} guard a headquarters and the Palais de justice (a warning, then engagement); ray, eel, jellyfish and octopus are scanned from the quays.`);
+  put('Cerbère Euromed garde le Siège de SÔMA Concessions ; Sentinelle If garde la Chambre Civique des Recours (palais de justice). Sommation, puis engagement en cas d’intrusion ou d’attaque seulement. Raie réseau, Anguille synaptique, Méduse relais et Poulpe interface nagent dans le Vieux-Port, une colonie de Moules mémoire tient sous le quai : on les scanne depuis un poste d’observation du quai.',
+    `${N('B03')} guards the SÔMA Concessions headquarters; ${N('B04')} guards the Chambre Civique des Recours (Palais de justice). A warning, then engagement only on trespass or attack. ${N('B06')}, ${N('B13')}, ${N('B14')} and ${N('B18')} swim in the Vieux-Port, and a colony of ${N('B15')} clings under the quay: they are scanned from an observation post on the quay.`);
+  put('Cerbère Euromed et Sentinelle If gardent un siège et le palais de justice (sommation, puis engagement) ; raie, anguille, méduse, moules et poulpe se scannent depuis les quais.',
+    `${N('B03')} and ${N('B04')} guard a headquarters and the Palais de justice (a warning, then engagement); ray, eel, jellyfish, mussels and octopus are scanned from the quays.`);
   // Where each one is met: Codex › Territoires (« — lieu », with a tick once observed) and the bestiary sheet of the workshop.
   const WHERE={
     'Siège de SÔMA Concessions (fiction · tour La Marseillaise) : garde défensif':'SÔMA Concessions headquarters (fiction · Tour La Marseillaise): defensive guard',
     'Chambre Civique des Recours (fiction · palais de justice) : contrôle d’accès défensif':'Chambre Civique des Recours (fiction · Palais de justice): defensive access control',
     'Vieux-Port, quai des Belges : dans l’eau, scan depuis le quai':'Vieux-Port, quai des Belges: in the water, scanned from the quay',
     'Vieux-Port, Rive-Neuve : dans l’eau, scan depuis le quai':'Vieux-Port, Rive-Neuve: in the water, scanned from the quay',
+    'Vieux-Port, quai de l’Hôtel de Ville : colonie fixée sous le quai, scan depuis le bord':'Vieux-Port, quai de l’Hôtel de Ville: colony fixed under the quay, scanned from the edge',
     'Vieux-Port, quai de l’Hôtel de Ville : dans l’eau, scan depuis le quai':'Vieux-Port, quai de l’Hôtel de Ville: in the water, scanned from the quay',
     'Vieux-Port, quai de Rive-Neuve (place aux Huiles) : dans l’eau, scan depuis le quai':'Vieux-Port, quai de Rive-Neuve (place aux Huiles): in the water, scanned from the quay'};
   for(const [fr,en] of Object.entries(WHERE)){
