@@ -305,6 +305,13 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - Limites : sons non écoutés par un humain, équilibrage non joué, fluidité avec la rue peuplée non mesurée sur un vrai GPU.
 - Validation : `node --test game/tests/v79/openworld.test.cjs` et `node game/tests/v79/browser_openworld.cjs`.
 
+### Lot 23 — réseau, implants actifs, mémoire, vitesse et lumière
+
+- `net-runtime.js` : appareils de rue, douze programmes, vue par caméra, trace et remontée (`state.flags.net79`). `chrome-runtime.js` : six gestes d'implants et leur usure (`chrome79`). `tech-runtime.js` : charge, guidage, rebond, sans état. `speed-runtime.js` : courses et traînées (`speed79`). `recall-runtime.js` : Cabinet Peyrol et six souvenirs rejoués (`recall79`). `glow-runtime.js` : hologrammes, vapeur, faisceaux, dirigeable (`glow79`).
+- Commandes : ² réseau, U implant (Maj+U : suivant), réaffectables ; dans un souvenir, flèches pour le temps, la pause et la couche, E pour relever un indice.
+- Défauts antérieurs corrigés : deux modules écrivant la même enveloppe mot pour mot étaient confondus et le second ne s'affichait pas (engins lancés, brume, aires de pose, repères de scènes, fumée) ; la charge IEM et le filet n'atteignaient pas le registre d'effets v42 ; les accroches « au sommet » s'empilaient sans fin et menaient à une erreur après une quinzaine de minutes.
+- Validation : `node --test game/tests/v79/chrome.test.cjs`, `node game/tests/v79/browser_chrome.cjs`. Sur machine lente : `node -r ./game/tests/v79/slow.cjs …` multiplie les délais d'attente sans changer les vérifications.
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.

@@ -710,6 +710,18 @@ Extension `game/tools/v79_landmarks.py` (`game/src/v79/landmarks-runtime.js`). D
 - **Confort** : commandes réaffectables, bascules, marche automatique, roue d'équipement, taille des textes, réticule.
 - **Non fait** : inventaire des passants (choix : les civils ne sont pas une source de butin), escouade commandée, montures ou véhicules lourds pilotés hors route.
 
+## Réseau, chair et mémoire (v0.79, lot 23)
+
+Références de genre demandées par le joueur, retenues comme principes seulement : aucun nom, personnage, lieu ou texte existant n'est repris.
+
+- **Réseau de rue** (touche ²) : jusqu'à quinze appareils fictifs par cellule réelle (caméras, lampadaires, bornes, relais), toujours aux mêmes places. Douze programmes sur appareils, unités hostiles et véhicules. Une caméra prise prête son œil ; le corps reste sur place, sans défense. L'énergie est celle du cyberdeck. La trace monte à chaque programme : pleine, elle déclenche une remontée de huit secondes à couper ou à fuir. On ne pirate ni un passant ni un esprit.
+- **Implants actifs** (U à pied) : six gestes portés par des implants déjà posés à la Salle de transfert — camouflage, réflexes, vision de chaleur (jamais à travers un mur), bond, onde de choc non létale, garde. Le prix est l'usure : une fatigue d'être soi, jamais une folie, qui ne prend pas les commandes et que réparent le sommeil, le calme et les conversations.
+- **Tirs de technologie** : visée tenue pour charger (Sodium, Mistral L), guidage (Corniche S, Gabian-9), rebond unique à 60 % de force (Calanque C8, Silex).
+- **Courses de motos** : tracé enchaîné sur les voies réelles de la cellule, trois rivaux fictifs à allure indépendante de celle du joueur, traînées lumineuses.
+- **Enquêtes de mémoire** : Cabinet Peyrol, six souvenirs prêtés par des personnes présentes et consentantes. Trois couches (image, chaleur, son), trois indices, une conclusion, une décision qui appartient au client.
+- **Lumière de rue** : hologrammes, vapeur, faisceaux et dirigeable publicitaire, sans collision, désactivables, figés par « réduire les mouvements ».
+- **Non fait** : possession d'une machine en marche, course entre plusieurs cellules avec rivaux, faisceaux réellement translucides, réglage à l'oreille ou à la main par une personne.
+
 ## Sources
 
 - [S1 — README et portée du projet](https://github.com/darknigthmare/massilia-cyberpunk/blob/main/README.md).
