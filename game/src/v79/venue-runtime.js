@@ -163,6 +163,8 @@
   /* Palette d'accessoire : quatre cases unies, lues au centre. */
   function swatch(colors){const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');for(let i=0;i<4;i++){g.fillStyle=colors[i%colors.length];g.fillRect(i*16,0,16,16);}return c;}
   function changeLook(id){const p=R.people.find(q=>q.def?.id===id);if(!p)return null;const n=((R.wear.get(id)??day())+1)%60;R.wear.set(id,n);dress(p,LK.outfit(id,n,Object.keys(R.have)));burst(p.x,1.2,p.z,24);return p.wear;}
+  /* La fenêtre se ferme : le changement se voit sur le personnage, face au joueur. */
+  function restyle(id){try{G('closeModals')?.();}catch(e){err(e);}const w=changeLook(id);if(w)try{G('announce')?.(STYLE[(R.wear.get(id)||0)%STYLE.length],4);}catch(e){err(e);}return w;}
   function updatePeople(dt,cam){
     const crowd=R.engine.stats&&setting()==='basse'?2:R.step<3&&setting()==='auto'?2:99;
     const zone=soma().zone,skins=[];
@@ -284,10 +286,10 @@
   const STYLE=['Une minute, je change. Voilà : même tête, autre humeur.','Le Passage Hikari prête ses portants. Dites-moi si la couleur tient sous les néons.','Bonne idée. On ne vient pas ici pour se ressembler deux jours de suite.'];API.STYLE=STYLE;API.changeLook=changeLook;API.dressed=()=>R.people.map(p=>({id:p.actor,...p.wear}));
   API.wear=(actor,look)=>{const p=R.people.find(q=>q.actor===actor);if(p)dress(p,look);return !!p;};
   API.talk=n=>{const c=BY[n?.places79Guest];if(!c)return false;R.talk=n.id;const P=places(),A=arcade(),tip=A?.get?.(c.tip[0]);
-    const say=k=>P.dialogue(c.name,[k==='tip'?c.tip[1]:k==='style'?STYLE[c.id.length%STYLE.length]:c.lines[k]],[
+    const say=k=>P.dialogue(c.name,[k==='tip'?c.tip[1]:c.lines[k]],[
       ...(k===1?[]:[{label:'Parler de sa tenue',action:()=>setTimeout(()=>{R.talk=n.id;say(1);},0)}]),
       ...(k==='tip'||!tip?[]:[{label:`Demander un conseil — ${tip.title}`,action:()=>setTimeout(()=>{R.talk=n.id;say('tip');},0)}]),
-      ...(k==='tip'&&tip?[{label:`Jouer à ${tip.title}`,tone:'borne',action:()=>setTimeout(()=>P.openCabinet(tip.id),0)}]:[]),{label:'Proposer un autre style',action:()=>setTimeout(()=>{R.talk=n.id;changeLook(c.id);say('style');},0)},{label:'Au revoir'}],c.role,'client de la salle',[{img:'mode-'+c.id,alt:c.name,round:true}]);
+      ...(k==='tip'&&tip?[{label:`Jouer à ${tip.title}`,tone:'borne',action:()=>setTimeout(()=>P.openCabinet(tip.id),0)}]:[]),{label:'Proposer un autre style',action:()=>setTimeout(()=>{restyle(c.id);},0)},{label:'Au revoir'}],c.role,'client de la salle',[{img:'mode-'+c.id,alt:c.name,round:true}]);
     say(0);return true;};
   API.staffTalk=id=>{R.talk=id;};
   API.setQuality=setQuality;API.burst=burst;
