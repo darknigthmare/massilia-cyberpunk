@@ -9,7 +9,7 @@
   const rng=seed=>{let a=hash(seed);return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};};
   const lacquer=(c,r=.3)=>({c,r}),metal=(c=C.steel,r=.24)=>({c,r,k:1,t:MAT.metal}),glow=(c,e=4,fl=0)=>({c,e,r:.4,l:fl?-1-fl:0}),wood=(c=C.wood,r=.42)=>({c,r,t:MAT.wood}),cloth=c=>({c,r:.8,t:MAT.fabric});
 
-  function kit({w,h,height=4.6,floor='stone',floorColor=null,wall=[.14,.15,.19],ceil=[.05,.05,.065],accent=C.cyan,second=C.amber,ambient=[.12,.12,.15],bounce=.95,light=2,open=false,seed='lieu',cell,panels=1}){
+  function kit({w,h,height=4.6,floor='stone',floorColor=null,wall=[.14,.15,.19],ceil=[.05,.05,.065],accent=C.cyan,second=C.amber,ambient=[.12,.12,.15],bounce=.95,light=2,open=false,sky=null,seed='lieu',cell,panels=1}){
     const m=new Mesh(),gl=new Mesh(),W=w-1,H=h-1,solids=[],points=[],people=[],lights=[],occ=[],art=[],parts={},movers=[],emitters=[],r=rng(seed);let X=0,Z=0,F=0;
     const at=(x=0,z=0,f=0)=>{X=x;Z=z;F=f;m.at(x,z,f);gl.at(x,z,f);},world=(x,z)=>[X+Math.cos(F)*x+Math.sin(F)*z,Z-Math.sin(F)*x+Math.cos(F)*z];
     const K={m,gl,W,H,height,C,r,accent,second,at,world,solids,points,people,lights,movers,emitters,parts,MAT};
@@ -29,8 +29,8 @@
     /* ---- coque ---- */
     const FL={stone:{c:[.3,.28,.25],r:.42,t:MAT.floor},lacquer:{c:[.08,.085,.11],r:.14,t:MAT.floor},wood:{c:[.36,.23,.14],r:.36,t:MAT.wood},metal:{c:[.26,.28,.31],r:.4,k:.6,t:MAT.floor},carpet:{c:accent.map(v=>v*.09+.1),r:.95,t:MAT.fabric},white:{c:[.72,.74,.74],r:.24,t:MAT.floor},concrete:{c:[.32,.32,.33],r:.7,t:MAT.floor},void:{c:[.012,.014,.022],r:.08,t:MAT.floor},earth:{c:[.24,.19,.13],r:.95,t:MAT.fabric},water:{c:[.01,.035,.045],r:.04,t:MAT.floor}};
     K.shell=()=>{at();const L=W/2,D=H/2,q=FL[floor];m.mat(floorColor?{...q,c:floorColor}:q);m.quad([-L,0,D],[L,0,D],[L,0,-D],[-L,0,-D],[0,1,0]);
-      if(open){m.mat({c:[.004,.006,.012],r:.95});}else m.mat({c:ceil,r:.9,t:MAT.ceiling});m.quad([-L,height,-D],[L,height,-D],[L,height,D],[-L,height,D],[0,-1,0]);
-      m.mat(open?{c:[.006,.008,.016],r:.95}:{c:wall,r:.5,t:MAT.wall});
+      if(open){m.mat(sky?glow(sky,1):{c:[.004,.006,.012],r:.95});}else m.mat({c:ceil,r:.9,t:MAT.ceiling});m.quad([-L,height,-D],[L,height,-D],[L,height,D],[-L,height,D],[0,-1,0]);
+      m.mat(open?sky?glow(sky,.55):{c:[.006,.008,.016],r:.95}:{c:wall,r:.5,t:MAT.wall});
       m.quad([-L,0,-D],[L,0,-D],[L,height,-D],[-L,height,-D],[0,0,1]);m.quad([L,0,D],[-L,0,D],[-L,height,D],[L,height,D],[0,0,-1]);m.quad([-L,0,D],[-L,0,-D],[-L,height,-D],[-L,height,D],[1,0,0]);m.quad([L,0,-D],[L,0,D],[L,height,D],[L,height,-D],[-1,0,0]);
       if(!open){m.mat(lacquer(C.dark));for(const [x,z,a,d] of [[0,-D+.05,W,.1],[0,D-.05,W,.1],[-L+.05,0,.1,H],[L-.05,0,.1,H]])m.box(x,0,z,a,.2,d,.02);
         for(const [x,z,a,d,c] of [[0,-D+.1,W-.6,.04,accent],[-L+.1,0,.04,H-.6,second],[L-.1,0,.04,H-.6,second]]){m.mat(glow(c,2.8));m.box(x,height-.5,z,a,.04,d,0);}

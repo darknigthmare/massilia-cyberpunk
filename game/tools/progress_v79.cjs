@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+'use strict';
+// Statistiques de progression : catalogues de la bible comparés à ce que le code charge réellement.
+// « Codé » ne veut dire ni équilibré ni observé par un joueur ; ces deux points restent à part.
+// Usage : node game/tools/progress_v79.cjs [--json] [--suites résumé.txt]
+const path=require('path'),fs=require('fs'),SRC=path.join(__dirname,'../src/v79/'),q=n=>require(SRC+n+'.js');
+const A=q('arsenal-runtime'),P=q('people-runtime'),W=q('workshop-runtime'),O=q('operations-runtime'),L=q('landmarks-runtime'),H=q('hikari-runtime'),R=q('arcade-runtime'),X=q('spaces-runtime'),D=q('deep-core'),M=q('mega-runtime'),HO=q('home-runtime'),B=q('base-runtime'),PC=q('play-core'),PL=q('play-runtime'),WD=q('work-data'),C=q('civic-runtime'),S=q('score-runtime');q('deep-runtime');
+const n=v=>Array.isArray(v)?v.length:Object.keys(v).length;
+/* Espèces visibles : rencontres de ville, rencontres majeures, arène, et celles posées dans les décors. */
+const SEEN=new Set([...W.ENCOUNTERS.map(e=>e.id),...Object.values(PC.BOSS).map(b=>b.beast),...(fs.readFileSync(SRC+'play-runtime.js','utf8').match(/creature\('B\d\d'/g)||[]).map(t=>t.slice(10,13))]);
+// [domaine, objet, visé par la bible, présent dans le code]
+const ROWS=[
+  ['Monde','lieux de la bible posés sur la carte',10,n(L.LANDMARKS)],['Monde','mégastructures visitables',16,n(M.MEGA)],['Monde','logements',6,n(HO.HOMES)],['Monde','événements dynamiques',8,n(A.EVENTS)],
+  ['Personnages','personnages nommés',20,n(P.CHARS)],['Personnages','rôles d’habitants',36,n(P.ROLES)],['Personnages','espèces du bestiaire',20,n(W.BEASTS)],['Personnages','espèces rencontrées en jeu',20,SEEN.size],
+  ['Équipement','armes et appareils',24,n(A.WEAPON_DEFS)+n(A.DEVICE_DEFS)],['Équipement','véhicules',18,n(A.BIBLE_VEHICLES)],['Équipement','tenues',40,n(A.OUTFITS)],['Équipement','recettes',24,n(W.RECIPES)],
+  ['Corps','corps',9,n(B.BODIES)],['Corps','implants',24,n(B.IMPLANTS)],['Corps','domaines de recherche',6,n(B.RESEARCH)],['Corps','dilemmes',8,n(B.DILEMMAS)],
+  ['Missions','opérations corporatistes',24,n(O.OPS)],['Missions','contrats secondaires',20,WD.CONTRACTS.filter(c=>!c.sign).length],['Missions','contrats signature',13,WD.CONTRACTS.filter(c=>c.sign).length],['Missions','rencontres majeures',5,n(PC.BOSS)+1],
+  ['Cyberespace','espaces',12,n(D.SPACES)],['Cyberespace','programmes',20,n(D.PROGRAMS)],['Cyberespace','contre-IA',8,n(D.AIS)],['Cyberespace','disciplines',6,n(D.DISCIPLINES)],
+  ['Vie urbaine','types de messages',12,n(C.KINDS)],['Vie urbaine','repères sonores',32,n(S.CUES)],['Vie urbaine','états de la musique',4,n(S.STATES)],['Vie urbaine','sujets de photographie',12,n(PL.SUBJECTS)],
+  ['Hikari','enseignes',24,n(H.SIGNS)],['Hikari','quêtes de la bible couvertes',32,H.BIBLE_QUEST_IDS.filter(i=>H.QUESTS.some(k=>k.codes.includes(i))).length],['Hikari','bornes d’arcade jouables',80,n(R.PLAYABLE)]
+];
+/* Prévu par la bible et absent du code : tenu à la main, retiré quand c'est fait. */
+const MISSING=['Escalade de façade, corde et reptation','Nage libre en mer et course de skiff','Feux de circulation et passages piétons actifs','Tenue visible pour les papiers d’emprunt','Portraits propres des clients de contrat','Voix enregistrées','Partie humaine complète et mesure sur une vraie carte graphique'];
+const by={};for(const [d,,t,v] of ROWS){const o=by[d]??={target:0,done:0};o.target+=t;o.done+=Math.min(t,v);}
+const all=ROWS.reduce((a,r)=>[a[0]+Math.min(1,r[3]/r[2]),a[1]+1],[0,0]),spaces=X.SPACES.size,lines=fs.readdirSync(SRC).filter(f=>f.endsWith('.js')).reduce((a,f)=>a+fs.statSync(SRC+f).size,0);
+const out={percent:Math.round(all[0]/all[1]*1000)/10,domains:by,rows:ROWS,spaces,arcade:n(R.PLAYABLE),sourcesMB:+(lines/1e6).toFixed(2),missing:MISSING};
+const i=process.argv.indexOf('--suites');if(i>0){const l=fs.readFileSync(process.argv[i+1],'utf8').trim().split('\n'),m=new Map(l.map(x=>[x.split(' ')[0],/EXIT 0/.test(x)]));out.suites={passed:[...m.values()].filter(Boolean).length,run:m.size};}
+if(process.argv.includes('--json'))console.log(JSON.stringify(out,null,2));
+else{const bar=p=>'█'.repeat(Math.round(p*20)).padEnd(20,'░');console.log(`Catalogues de la bible présents dans le code : ${out.percent} %`);for(const [d,o] of Object.entries(by))console.log(`${d.padEnd(13)} ${bar(o.done/o.target)} ${o.done}/${o.target}`);for(const r of ROWS)if(r[3]<r[2])console.log(`  incomplet : ${r[1]} ${r[3]}/${r[2]}`);console.log(`Lieux intérieurs ajoutés : ${spaces} · sources v0.79 : ${out.sourcesMB} Mo`);if(out.suites)console.log(`Suites navigateur : ${out.suites.passed}/${out.suites.run}`);console.log('Encore absent :\n- '+MISSING.join('\n- '));}

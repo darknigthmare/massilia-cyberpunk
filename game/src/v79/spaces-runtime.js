@@ -59,7 +59,7 @@
   const later=f=>()=>setTimeout(()=>{try{f();}catch(e){err(e);}},0),choice=(label,action,tone='')=>({label,tone,action:later(action)});
   function talk(title,lines,choices=[],meta='',mood='',art){const P=places();return P?.dialogue?P.dialogue(title,[].concat(lines),choices.length?choices:[{label:T.close}],meta,mood,art):false;}
   let busy=false;
-  function freshZone(d){return {id:zoneIdOf(d.id),district:d.district,type:d.type,title:d.name,subtitle:d.subtitle||'',w:d.w,h:d.h,portals:[],colliders:[],interactables:[],actors:[],vehicles:[],animals:[],robots:[],clusters:[],roads:[],sidewalks:[],crosswalks:[],
+  function freshZone(d){return {id:zoneIdOf(d.id),district:d.district,type:d.type,title:d.name,subtitle:d.subtitle||d.kicker||'',w:d.w,h:d.h,portals:[],colliders:[],interactables:[],actors:[],vehicles:[],animals:[],robots:[],clusters:[],roads:[],sidewalks:[],crosswalks:[],
     vehicleRoutes:[],waterRoutes:[],airRoutes:[],landingPads:[],roadblocks:[],reserved:[],portalRepairs:[],nightInteractables:[],static:null,spawn:{x:0,z:d.h/2-4,yaw:Math.PI},indoor:true,v51Interior:true,v51ParentCellId:d.cell||'V52-MC-14',spaces79:d.id};}
   function register(){const W=G('WORLD');if(!W?.zones)return false;for(const d of SPACES.values())W.zones[zoneIdOf(d.id)]??=freshZone(d);return true;}
   function fillPoints(z,d,sc){
@@ -76,7 +76,10 @@
     try{root.finishAccess?.(z);}catch(e){err(e);}
     fillPoints(z,d,sc);z.spawn={...sc.spawn};z.static=geo.v;z.spaces79Built=true;return z;}
   function refreshPoints(){const z=soma()?.zone,d=own(z);if(d&&z.static)fillPoints(z,d,scene(d.id));}
-  function wrap(name,make){const base=G(name);if(typeof base!=='function'||base.__spaces79)return base?.__spaces79===true;const w=make(base);w.__spaces79=true;root.__spaces79wrap=w;try{(0,eval)(`${name}=globalThis.__spaces79wrap`);}finally{delete root.__spaces79wrap;}return G(name)===w;}
+  /* Une enveloppe se pose une seule fois : d'autres modules enveloppent la même fonction après nous, et la reposer ferait agir la nôtre deux fois.
+   * top : la reposer au-dessus des nouvelles venues ; l'appelant ne doit alors agir que dans la dernière. */
+  const WRAPPED=new Set();
+  function wrap(name,make,top=false){const base=G(name),key=name+make;if(typeof base!=='function')return false;if(top?base.__spaces79===key:WRAPPED.has(key))return true;const w=make(base);w.__spaces79=key;WRAPPED.add(key);root.__spaces79wrap=w;try{(0,eval)(`${name}=globalThis.__spaces79wrap`);}finally{delete root.__spaces79wrap;}return G(name)===w;}
   let installed=false;
   function install(){
     if(installed)return;register();
@@ -150,7 +153,7 @@
 
   /* ---- boucle ---- */
   let lastT=0;
-  function frame(){requestAnimationFrame(frame);const now=performance.now()/1000,dt=Math.min(.1,now-lastT);lastT=now;const z=soma()?.zone,d=own(z);if(!d||G('paused')===true||document.hidden)return;try{GROUPS.get(d.group).frame?.(d,{dt,now,camera:soma().camera,zone:z});}catch(e){err(e);}}
+  function frame(){requestAnimationFrame(frame);const now=performance.now()/1000,dt=Math.min(.1,now-lastT);lastT=now;const z=soma()?.zone,d=own(z);if(!d||G('paused')===true||document.hidden||root.__SOMA_VENUE79__?.opening?.())return;try{GROUPS.get(d.group).frame?.(d,{dt,now,camera:soma().camera,zone:z});}catch(e){err(e);}}
   function tick(){install();heal();syncDoors();ui();for(const f of DAILY)try{f();}catch(e){err(e);}}
   Object.assign(API,{spot,wrap,add:d=>{add(d);register();return d;},enter,leave,route,talk,choice,say,persist,err,esc,button,routeButton,card,open,render,refreshPoints,own,G,soma,S,later,every:f=>DAILY.push(f),
     current:()=>own(soma()?.zone),day:()=>{const d=S()?.city?.day;return finite(d)&&d>=1?Math.floor(d):1;},hour:()=>Number(S()?.time)||0,

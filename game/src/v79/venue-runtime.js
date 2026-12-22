@@ -319,6 +319,7 @@
     say(0);return true;};
   API.staffTalk=id=>{R.talk=id;};
   API.setQuality=setQuality;API.burst=burst;
+  API.opening=()=>!!R.loading; // salle en cours d'ouverture : rien de jouable ne doit avancer derrière l'écran d'attente
   API.status=()=>({installed:R.installed,ready:R.ready,kind:R.kind||null,loading:!!R.loading,quality:setting(),step:LADDER[R.step],gpu:R.gpu,software:R.soft,median:R.median||null,frames:R.shown,people:R.people.map(p=>({id:p.actor,model:p.model.name,clip:p.cur,x:p.x,z:p.z,moving:!!p.moving})),
     screens:R.screens.map(s=>({id:s.id,mode:s.mode,demoFrames:s.demoFrames||0,bad:s.bad})),stats:R.engine?{...R.engine.stats}:null,live:R.engine?.live()||null,sound:sound.status(),errors:R.errors.slice()});
   document.addEventListener('soma:arcade79',e=>{const d=e.detail;if(!active()||!d||d.aborted||!(d.completed||d.newRecord||d.firstClear))return;const cam=soma().camera,x=cam.x+Math.sin(cam.yaw)*1.3,z=cam.z+Math.cos(cam.yaw)*1.3;setTimeout(()=>{burst(x,1.7,z);sound.win(x,z);},250);});

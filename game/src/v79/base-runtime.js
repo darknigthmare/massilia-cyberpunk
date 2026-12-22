@@ -162,10 +162,10 @@
 
   /* ================= navigateur ================= */
   const store=X.store(FLAG,normalize),rec=store.get,put=r=>{store.set(r);memo=null;X.persist();},say=X.say,S=X.S;let memo=null;
-  const fx=()=>{const day=X.day(),raw=S()?.flags?.[FLAG];if(memo?.raw===raw&&memo.day===day)return memo.fx;const q=fxOf(rec(),day);memo={raw,day,fx:q};return q;};
+  const fx=()=>{const day=X.day(),raw=S()?.flags?.[FLAG];if(memo&&memo.raw===raw&&memo.day===day)return memo.fx;const q=fxOf(rec(),day);memo={raw,day,fx:q};return q;};
   X.FX.push(fx);
   /* Propriétaire unique des effets : la liste native des objets portés. */
-  function hook(){const base=X.G('v27ItemEffects');if(typeof base!=='function'||base.base79)return;const w=function(...a){const l=base.apply(this,a);for(const f of X.FX)try{l.push(f());}catch(e){X.err(e);}return l;};w.base79=true;root.__base79wrap=w;try{(0,eval)('v27ItemEffects=globalThis.__base79wrap');}finally{delete root.__base79wrap;}}
+  let hooked=false;function hook(){const base=X.G('v27ItemEffects');if(hooked||typeof base!=='function')return;hooked=true;const w=function(...a){const l=base.apply(this,a);for(const f of X.FX)try{l.push(f());}catch(e){X.err(e);}return l;};w.base79=true;root.__base79wrap=w;try{(0,eval)('v27ItemEffects=globalThis.__base79wrap');}finally{delete root.__base79wrap;}}
   const vitals=()=>{try{X.G('v27ReconcileVitals')?.();}catch(e){X.err(e);}};
   const comps=k=>Number(X.G('v29ItemQty')?.('w79-'+{M:'meca',E:'elec',B:'bio',C:'cell'}[k]))||0,compId=k=>'w79-'+{M:'meca',E:'elec',B:'bio',C:'cell'}[k];
   function use(d,k,actor){if(k==='capsule')return bodies(0);if(k==='bench')return bench();if(k==='lab')return lab();if(k==='board')return board();const c=MAN[k];if(c)return crew(c);}
@@ -204,5 +204,5 @@
     const h=Math.floor(X.hour());if(hour!==null&&h!==hour&&X.G('paused')!==true){const c=fx().calm;if(c>0&&s.tension>0)s.tension=Math.max(0,s.tension-c);}hour=h;});
   X.panel({id:'corps',label:T.tabBody,render(){const r=rec(),b=BODY[r.body],st=stateOf(r);return `<p>${T.lead}</p><p>${T.at} ${X.routeButton('V52-MC-14',T.room)}</p><div class="g">${X.card(b.name,[b.text,T.stats(b.integ,b.mob,slots(r),Math.round(b.upkeep*.5)),T.state(T.st[st]),T.slots(r.imp.length,slots(r),sum(r,'energy'),energyMax(r),sum(r,'mass')),effects(fxOf(r,X.day()))||T.none,r.late?T.late:r.moved>=X.day()&&r.body!=='origine'?T.adapt:''],r.late?X.button(T.settle(upkeep(r)),'settle'):'','ok')}${r.imp.map(i=>X.card(IMP[i].name,[T.imp(IMP[i].energy,IMP[i].mass,IMP[i].upkeep),T.gain(effects(IMP[i].fx)),Object.keys(IMP[i].back).length?T.cost(effects(IMP[i].back)):''])).join('')}</div>`;},on(k){if(k==='settle')settle();}});
   X.panel({id:'base',label:T.tabBase,render(){const r=rec(),day=X.day();return `<p>${T.at} ${X.routeButton('V52-MC-14',T.room)}</p><h3>${T.lab}</h3><div class="g">${RESEARCH.map(q=>{const e=r.res[q.id];return X.card(q.name,[q.text,T.step(STEP[e?.s||0]),e?.d>day?T.wait:''],'',e?.s>=4?'ok':'');}).join('')}</div><h3>${T.board}</h3><div class="g">${CREW.map(c=>{const j=r.jobs.find(q=>q.who===c.id);return X.card(c.name,[c.role,j?T.out(c.name,JOB[j.job].name,Math.max(1,j.end-day)):r.tired[c.id]>=day?T.tired(c.name):c.line]);}).join('')}</div>${Object.keys(r.dil).length?`<h3>${T.dilemmas}</h3><div class="g">${DILEMMAS.filter(d=>r.dil[d.id]!==undefined).map(d=>X.card(d.name,[T.decided(d.opt[r.dil[d.id]].label),d.opt[r.dil[d.id]].rule],'','ok')).join('')}</div>`:''}`;}});
-  Object.assign(API,{record:rec,fx,moveTo,buyBody,setIn,pull,stepUp,validate,go,recall,decide,settle,status:()=>({record:rec(),fx:fx(),hooked:X.G('v27ItemEffects')?.base79===true})});
+  Object.assign(API,{record:rec,fx,moveTo,buyBody,setIn,pull,stepUp,validate,go,recall,decide,settle,status:()=>({record:rec(),fx:fx(),hooked})});
 })(typeof window!=='undefined'?window:globalThis);
