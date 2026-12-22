@@ -16,5 +16,5 @@
   /* Le relief repose l'œil au sol après chaque mise à jour : le décalage du saut s'ajoute donc tout au-dessus, et une seule fois. */
   let last=0;X.every(()=>X.wrap('update',base=>{const me=++last;return function(dt,...r){const z=X.soma()?.zone,o=base.call(this,dt,...r);if(a&&me===last){if(X.soma()?.zone!==z||X.S()?.driving)a=null;else if(X.G('paused')!==true)step(Math.min(.1,Number(dt)||0),X.soma().camera);}return o;};},true));
   root.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||/* pas de contrôle de defaultPrevented : les commandes natives l'appliquent toujours à Espace */X.G('paused')===true||document.querySelector('.modal.open')||e.target?.closest?.('input,textarea,select,button'))return;jump();});
-  Object.assign(API,{jump,airborne:()=>!!a});
+  Object.assign(API,{jump,/* élan donné par un autre module : l'arrivée doit déjà être libre */leap:(to,h,dur)=>{const c=X.soma()?.camera;if(!c||a)return false;a={t:0,dur,h,from:{x:c.x,z:c.z},to,add:0};return true;},airborne:()=>!!a});
 })(typeof window!=='undefined'?window:globalThis);

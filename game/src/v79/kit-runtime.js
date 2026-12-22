@@ -42,7 +42,7 @@
   function launch(){aim=0;const g=gear();if(!foot())return false;if(calmPlace()){return false;}if(!spend(g)){X.say(T.none(g.name),2);return false;}flying.push({...throwAt(cam()),g,zone:zone().id});sound('throw');kick=.02;return true;}
   const sound=n=>{G('audio')?.(n==='throw'?'use':'hit');};
   const foes=()=>(zone()?.robots||[]).filter(q=>q.health>0&&(q.v32Enemy||q.hostile||q.kind==='security'||q.kind==='policeDrone'||q.v42Camera));
-  const hack=(q,o)=>{const V=G('V42');if(!V)return;const z=V.hacks[zone().id]??={},e=z[q.id]??={cooldown:{},blind:0,lock:0,jam:0};for(const k in o)e[k]=max(e[k]||0,o[k]);};
+  const hack=(q,o)=>{const V=root.__SOMA_V42__?.state?.();if(!V)return;const z=V.hacks[zone().id]??={},e=z[q.id]??={cooldown:{},blind:0,lock:0,jam:0};for(const k in o)e[k]=max(e[k]||0,o[k]);};
   function burst(p){const g=p.g,near=foes().filter(q=>hypot(q.x-p.x,q.z-p.z)<g.r);clouds.push({x:p.x,y:p.y,z:p.z,r:g.id==='brume'?.6:0,R:g.r,t:0,g,last:g.last||.6,zone:p.zone});sound('burst');root.dispatchEvent(new CustomEvent('soma79:gear',{detail:{id:g.id,x:p.x,z:p.z,hit:near.length}}));
     if(g.id==='iem')for(const q of near){if(root.__SOMA_V42__?.isMachine?.(q)??!q.v32Enemy){hack(q,{lock:8,jam:8,blind:5});q.v28DisabledUntil=performance.now()+8000;}else hack(q,{jam:4});}
     if(g.id==='filet')for(const q of near){const heavy=/heavy|turret|boss/.test(q.v32Role||'')||q.v26BossId;if(q.v26BossId)continue;hack(q,{lock:heavy?3:7,jam:heavy?2:7});nets.set(q,clock+(heavy?3:7));}
@@ -87,5 +87,5 @@
   root.addEventListener('mousedown',e=>{if(e.button===0){trig.held=true;trig.fired=0;}if(e.button===1&&free(e)&&document.pointerLockElement){e.preventDefault();hold();}},true);root.addEventListener('mouseup',e=>{if(e.button===0){trig.held=false;trig.fired=0;}if(e.button===1&&aim)launch();},true);root.addEventListener('blur',()=>{trig.held=false;aim=0;fAt=0;clearTimeout(fT);});
   X.panel({id:'kit79',label:T.tab,render(){const r=rec();return `<p>${X.esc(T.lead)}</p><div class="g">${GEAR.map(g=>X.card(g.name,[g.text,T.stock(count(g),g.max||3)],X.button(r.gear===g.id?T.inhand:T.use,'gear',g.id,r.gear===g.id)+(g.price?X.button(T.buy(g.price),'buy',g.id,count(g)>=g.max):''),r.gear===g.id?'ok':'')).join('')}</div>`;},
     on(k,id){const g=BY[id];if(!g)return;if(k==='gear')select(id);if(k==='buy'&&g.max){const r=rec();if(r.stock[id]>=g.max)X.say(T.full,2);else if(!X.pay(g.price))X.say(T.poor,2);else{r.stock[id]++;put(r);X.persist();}}}});
-  Object.assign(API,{select,launch,hold,hit,cycle,mode:modeOf,count:id=>count(BY[id]),gear:()=>gear().id,clouds:()=>clouds,flying:()=>flying,nets,sliding:()=>!!slide,leaning:()=>lean,record:rec,burst:(id,x,z)=>burst({x,y:floorAt(zone())(x,z)+.06,z,g:BY[id],zone:zone().id}),tick:step});
+  Object.assign(API,{select,launch,hold,hit,decoy,cycle,mode:modeOf,count:id=>count(BY[id]),gear:()=>gear().id,clouds:()=>clouds,flying:()=>flying,nets,sliding:()=>!!slide,leaning:()=>lean,record:rec,burst:(id,x,z)=>burst({x,y:floorAt(zone())(x,z)+.06,z,g:BY[id],zone:zone().id}),tick:step});
 })(typeof window!=='undefined'?window:globalThis);

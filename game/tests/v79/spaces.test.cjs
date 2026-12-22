@@ -73,3 +73,7 @@ test('enveloppes « top » : plusieurs modules sur la même fonction ne font pas
     const under=globalThis.zzChain;globalThis.zzChain=()=>'X'+under();for(let i=0;i<500;i++)pass();assert.equal(made,4);assert.equal(globalThis.zzChain(),'cbXcb.');}
   finally{delete globalThis.zzChain;}
 });
+
+test('enveloppes : deux modules au texte identique posent chacun la leur, une seule fois',()=>{
+  const X=require('../../src/v79/spaces-runtime.js'),seen=[];globalThis.__essaiTexte=()=>0;const mod=id=>{const draw=()=>seen.push(id);return ()=>X.wrap('__essaiTexte',base=>function(...a){const g=base.apply(this,a);draw();return g;});};
+  const A=mod('a'),B=mod('b');for(let i=0;i<4;i++){X.as(0,A);X.as(1,B);}globalThis.__essaiTexte();delete globalThis.__essaiTexte;assert.deepEqual(seen,['a','b']);});

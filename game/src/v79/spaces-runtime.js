@@ -52,9 +52,11 @@
   /* Une enveloppe se pose une seule fois : d'autres modules enveloppent la même fonction après nous, et la reposer ferait agir la nôtre deux fois.
    * top : la reposer quand une fonction étrangère l'a recouverte ; l'appelant ne doit alors agir que dans la dernière. Être sous une autre
    * enveloppe de ce fichier suffit : sinon deux modules « top » se recouvriraient l'un l'autre à chaque passage et la chaîne grossirait sans fin. */
+  /* L'auteur entre dans la clé : deux modules peuvent écrire la même enveloppe mot pour mot, chacun doit poser la sienne. */
+  let author='';const as=(who,f)=>{author=who;try{return f();}finally{author='';}};
   const WRAPPED=new Set(),UNDER=new WeakMap(),onTop=(f,key)=>{for(;UNDER.has(f);f=UNDER.get(f).base)if(UNDER.get(f).key===key)return true;return false;};
-  function wrap(name,make,top=false){const base=G(name),key=name+make;if(typeof base!=='function')return false;if(top?onTop(base,key):WRAPPED.has(key))return true;const w=Object.assign(make(base),base);/* garder les marques « déjà enveloppée » des autres modules, sinon ils se reposent sans fin */UNDER.set(w,{base,key});WRAPPED.add(key);root.__spaces79wrap=w;try{(0,eval)(`${name}=globalThis.__spaces79wrap`);}finally{delete root.__spaces79wrap;}return G(name)===w;}
-  root.__SOMA_SPACES79__=API;if(node){module.exports=Object.assign(API,{wrap});return;}
+  function wrap(name,make,top=false){const base=G(name),key=name+'#'+author+'#'+make;if(typeof base!=='function')return false;if(top?onTop(base,key):WRAPPED.has(key))return true;const w=Object.assign(make(base),base);/* garder les marques « déjà enveloppée » des autres modules, sinon ils se reposent sans fin */UNDER.set(w,{base,key});WRAPPED.add(key);root.__spaces79wrap=w;try{(0,eval)(`${name}=globalThis.__spaces79wrap`);}finally{delete root.__spaces79wrap;}return G(name)===w;}
+  root.__SOMA_SPACES79__=API;if(node){module.exports=Object.assign(API,{wrap,as});return;}
 
   /* ================= navigateur ================= */
   const soma=()=>root.__SOMA__,S=()=>soma()?.state,places=()=>root.__SOMA_PLACES79__,errors=[];
@@ -156,7 +158,7 @@
   /* ---- boucle ---- */
   let lastT=0;
   function frame(){requestAnimationFrame(frame);const now=performance.now()/1000,dt=Math.min(.1,now-lastT);lastT=now;const z=soma()?.zone,d=own(z);if(!d||G('paused')===true||document.hidden||root.__SOMA_VENUE79__?.opening?.())return;try{GROUPS.get(d.group).frame?.(d,{dt,now,camera:soma().camera,zone:z});}catch(e){err(e);}}
-  function tick(){install();heal();syncDoors();ui();for(const f of DAILY)try{f();}catch(e){err(e);}}
+  function tick(){install();heal();syncDoors();ui();DAILY.forEach((f,i)=>{try{as(i,f);}catch(e){err(e);}});}
   Object.assign(API,{spot,wrap,add:d=>{add(d);register();return d;},enter,leave,route,talk,choice,say,persist,err,esc,button,routeButton,card,open,render,refreshPoints,own,G,soma,S,later,every:f=>DAILY.push(f),
     current:()=>own(soma()?.zone),day:()=>{const d=S()?.city?.day;return finite(d)&&d>=1?Math.floor(d):1;},hour:()=>Number(S()?.time)||0,
     /* Domaine d'un groupe dans les drapeaux de la sauvegarde existante. */
