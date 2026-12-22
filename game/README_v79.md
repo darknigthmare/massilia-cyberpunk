@@ -208,12 +208,20 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - Moteur WebGL 2 dédié à la Salle des Bornes du Quai et à l’étage capture ; le reste du jeu garde le rendu natif. Volume de lumière calculé à l’ouverture (ombres des meubles, rebond diffus), matériaux, reflets de sol en espace écran, halo, brume légère, particules, vitrines transparentes.
 - `venue-engine` (moteur), `venue-rooms` (géométrie des salles, à partir du même plan que les collisions), `venue-runtime` (cycle de vie, clients, écrans, son).
 - **Clients** : 11 adultes fictifs habillés d’après les planches `mode-*` (gothic, sweet et punk lolita, jirai kei, decora, fairy kei, visual kei, cyber goth, gyaru, ouji, kimono augmenté), plus Emi et Yuki au comptoir. Touche E : ils parlent de leur tenue, donnent un conseil sur une borne et peuvent la lancer. Deux se promènent et s’arrêtent devant le joueur.
+- **Garde-robe modulaire** (`venue-look`, `venue-wear`) : les 13 personnages partagent un squelette et se découpent en corps, visage et coiffure échangeables.
+  - Une couleur se remplace par zone (peau, cheveux, deux tissus) grâce à un masque `<modèle>-mask.webp` calculé localement. 12 carnations, proposées à tous les visages, sans lien avec un rôle ou un style.
+  - 39 colorations préparées, en huit techniques : uni, ombré, pointes trempées, mèches larges, fines ou de visage, bicolore, halo ; racines ombrées possibles. 46 coloris de tenue, dont dégradés, carreaux, rayures et pois.
+  - 8 accessoires construits par le jeu et ajustés à chaque tête : lunettes, visière, masque, casque, barrettes, nœud, mini-sac, bracelets.
+  - **Hasard cohérent** : le tirage choisit parmi les recettes préparées qui vont au vestiaire, puis refuse les teintes fortes qui jurent (`harmony`). Un visage ne reçoit qu’une coiffure compatible. Même graine, même résultat.
+  - Six visiteurs de passage par salle (deux en qualité basse), renouvelés chaque jour de jeu. Les habitués gardent visage et peau ; le choix « Proposer un autre style » change leur tenue. Rien n’est sauvegardé.
+  - Pour ajouter une pièce : une ligne dans `DYES`, `COLORS` ou `EXTRAS` (et un tracé dans `KINDS`) ; les tests vérifient l’accord et l’ajustement.
+  - Limites : les vêtements d’un corps restent d’un seul tenant (pas encore de haut, bas ou chaussures échangeables) ; visual kei et fairy kei gardent leur coiffure sur leur propre visage.
 - **Écrans** : les bornes proches affichent une vraie partie de démonstration ; celles sans pilote (rythme surtout) une affiche animée. **Son** : synthèse spatialisée, une boucle par borne proche, foule, pas selon le sol, fanfare de victoire. Aucun fichier audio.
 - **Jeux** (`arcade-fx`) : volume et ombres sur les formes, décor tiré de l’illustration de la borne, halo, particules, secousses. Rien ne change aux règles. « Réduire les mouvements » et « contraste élevé » sont respectés.
 - **Qualité** : menu Pause › « Rendu des salles d’arcade » : automatique, haute, moyenne, basse, rendu d’origine. L’automatique suit le temps de trame. Une erreur du moteur rend la main au rendu natif. État : `state.flags.venue79`. API de test : `window.__SOMA_VENUE79__`.
-- Modèles : `art/models/` (13 personnages, 4 peluches, animations ; environ 20 Mo), générés par IA (Meshy) puis simplifiés localement ; empreintes dans `manifest.json`.
+- Modèles : `art/models/` (13 personnages, 4 peluches, animations ; environ 24 Mo), générés par IA (Meshy) puis simplifiés localement ; empreintes dans `manifest.json`.
 - Limites : aucune mesure sur une vraie carte graphique ; vêtements sans simulation de tissu ; éclairage des salles fixe hors néons animés.
-- Validation : `node --test game/tests/v79/venue.test.cjs`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_venue.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+- Validation : `node --test game/tests/v79/venue.test.cjs game/tests/v79/venue_look.test.cjs`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_venue.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
 
 ## Intérieurs, points d’entrée, prise en main (`v79_places`)
 
