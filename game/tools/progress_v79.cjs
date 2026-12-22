@@ -4,7 +4,7 @@
 // « Codé » ne veut dire ni équilibré ni observé par un joueur ; ces deux points restent à part.
 // Usage : node game/tools/progress_v79.cjs [--json] [--suites résumé.txt]
 const path=require('path'),fs=require('fs'),SRC=path.join(__dirname,'../src/v79/'),q=n=>require(SRC+n+'.js');
-const A=q('arsenal-runtime'),P=q('people-runtime'),W=q('workshop-runtime'),O=q('operations-runtime'),L=q('landmarks-runtime'),H=q('hikari-runtime'),R=q('arcade-runtime'),X=q('spaces-runtime'),D=q('deep-core'),M=q('mega-runtime'),HO=q('home-runtime'),B=q('base-runtime'),PC=q('play-core'),PL=q('play-runtime'),WD=q('work-data'),C=q('civic-runtime'),S=q('score-runtime');q('deep-runtime');
+const A=q('arsenal-runtime'),P=q('people-runtime'),W=q('workshop-runtime'),O=q('operations-runtime'),L=q('landmarks-runtime'),H=q('hikari-runtime'),R=q('arcade-runtime'),X=q('spaces-runtime'),D=q('deep-core'),M=q('mega-runtime'),HO=q('home-runtime'),B=q('base-runtime'),PC=q('play-core'),PL=q('play-runtime'),WD=q('work-data'),C=q('civic-runtime'),S=q('score-runtime');q('deep-runtime');q('recall-runtime');
 const n=v=>Array.isArray(v)?v.length:Object.keys(v).length;
 /* Espèces visibles : rencontres de ville, rencontres majeures, arène, et celles posées dans les décors. */
 const SEEN=new Set([...W.ENCOUNTERS.map(e=>e.id),...Object.values(PC.BOSS).map(b=>b.beast),...(fs.readFileSync(SRC+'play-runtime.js','utf8').match(/creature\('B\d\d'/g)||[]).map(t=>t.slice(10,13)),...q('world-runtime').AQUATICS.map(e=>e.beast)]);
