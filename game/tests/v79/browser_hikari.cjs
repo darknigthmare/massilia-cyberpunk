@@ -62,6 +62,15 @@ const SIGN_SHOTS=['circuit-16','pixel-de-sel','studio-avatar','maison-dentelle',
     await page.waitForFunction(c=>window.__SOMA__.zone?.v52CellId===c&&window.__SOMA__.zone.static,cell);
     await page.waitForTimeout(1200);
   };
+  // Stand next to a « Bornes » point; each try waits for frames, since the eye altitude (used by the sight line) follows the ground per frame.
+  const standAtBornes=async id=>{
+    const h=await page.waitForFunction(id=>{const S=window.__SOMA__,c=S.camera,o=window.__SOMA_HIKARI79__.points().find(p=>p.id==='hikari79-bornes-'+id);if(!o)return false;
+      const n=S.nearest?.();if(n?.ref?.id===o.id&&window.__standFor===id)return n.label;
+      if(window.__standFor!==id){window.__standFor=id;window.__standTry=0;}
+      for(let i=0;i<64;i++){const t=window.__standTry++,d=[1.2,1.7,.8,2.3][(t>>4)%4],a=(t%16)/16*Math.PI*2,x=o.x+Math.sin(a)*d,z=o.z+Math.cos(a)*d;
+        if(blocked(zone,x,z,.36))continue;c.x=x;c.z=z;c.yaw=Math.atan2(o.x-x,o.z-z);c.pitch=0;break;}
+      return false;},id,{timeout:60000,polling:900}).catch(()=>null);
+    return h?await h.jsonValue():null;};
   const dialogue=()=>page.evaluate(()=>({title:document.getElementById('dialogueTitle')?.textContent||'',
     text:[...document.querySelectorAll('#dialogue p, .dialogue p')].map(p=>p.textContent).join(' | ').slice(0,1500),
     choices:[...document.querySelectorAll('#dialogueChoices button')].map(b=>b.textContent),
@@ -201,9 +210,7 @@ const SIGN_SHOTS=['circuit-16','pixel-de-sel','studio-avatar','maison-dentelle',
     await step('bornes',async()=>{
       // Real path: stand at the cabinet point of the sign, press E, choose an aisle, then a cabinet.
       await enter('V52-MC-E02-S03');
-      const near=await page.evaluate(()=>{const o=window.__SOMA_HIKARI79__.points().find(p=>p.id==='hikari79-bornes-circuit-16'),c=window.__SOMA__.camera;
-        for(const d of [.8,1.2,1.7])for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=o.x+Math.sin(a)*d,z=o.z+Math.cos(a)*d;if(blocked(zone,x,z,.36))continue;
-          c.x=x;c.z=z;c.yaw=Math.atan2(o.x-x,o.z-z);c.pitch=0;const n=window.__SOMA__.nearest?.();if(n?.id===o.id)return n.label;}return null;});
+      const near=await standAtBornes('circuit-16');
       assert.match(String(near),/^Bornes — Circuit 16/);
       await page.keyboard.press('e');
       await page.waitForFunction(()=>/^Bornes — /.test(document.getElementById('dialogueTitle')?.textContent||''));await page.waitForTimeout(400);
@@ -226,6 +233,15 @@ const SIGN_SHOTS=['circuit-16','pixel-de-sel','studio-avatar','maison-dentelle',
       await page.evaluate(r=>{window.__SOMA_HIKARI79__.onArcade(r);window.__SOMA_HIKARI79__.onArcade({...r});},res);
       const r=await rec();assert(r.arcade.rewarded.includes(entry.id));assert.equal(await kosa(),k0+1,'firstClear rewarded once');
       out.entry=entry.id;out.rewarded=r.arcade.rewarded;return out;
+    });
+    await step('every-bornes-point-is-reachable-in-its-cell',async()=>{
+      const want=await page.evaluate(()=>{const H=window.__SOMA_HIKARI79__,sig=new Set(H.SIGNS.map(p=>p.id));const out={};
+        for(const e of window.__SOMA_ARCADE79__.catalog()){const place=sig.has(e.venue)?e.venue:H.placeOfCafe(e.venue)||'circuit-16',p=H.SIGNS.find(x=>x.id===place);(out[p.cell]??=[]).includes(place)||out[p.cell].push(place);}return out;});
+      const got={},missing=[];
+      for(const [cell,places] of Object.entries(want)){await page.evaluate(()=>closeModals());await enter(cell);await page.waitForTimeout(900);
+        for(const id of places){const label=String(await standAtBornes(id));
+          got[id]=label;if(!/^Bornes — /.test(label))missing.push(id+' : '+label);}}
+      assert.deepEqual(missing,[]);await enter('V52-MC-E02-S03');return got;
     });
     await step('borne-from-another-aisle-has-sound',async()=>{
       await page.evaluate(()=>{closeModals();window.__SOMA_HIKARI79__.bornes('circuit-16');});await page.waitForTimeout(400);
