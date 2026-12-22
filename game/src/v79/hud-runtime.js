@@ -22,7 +22,7 @@
   function sync(){const s=S(),box=document.getElementById('v72-hud-layout');if(!s||!box)return;const full=store.get().full,calm=!!s.settings?.reduceMotion,now=performance.now();document.body.classList.toggle('hud79',!full&&!calm);off=0;
     const fight=!full&&((Number(s.police?.level)||0)>0||(X.soma()?.zone?.robots||[]).some(q=>q.hostile&&q.health>0&&(q.v32State==='combat'||q.alert>.6||q.aware===true))||now-shot<HOLD);
     for(const e of box.querySelectorAll('[data-v72-hud]')){const id=e.dataset.v72Hud.replace(/^\./,''),mode=RULE[id];let m=mem.get(e);if(!m)mem.set(e,m={});
-      const text=mode==='zone'?(e.querySelector('.zone')?.firstChild?.textContent||''):mode&&mode!=='toujours'?e.textContent:'',show=visible(m,{mode:mode==='zone'?'mots':mode,text,now,peek:full||peek,alert:id==='stats'?fight||low(s):id==='weapon'?fight:false});e.classList.toggle('hud79-off',!show);if(!show)off++;}
+      const text=mode==='zone'?(e.querySelector('.zone')?.firstChild?.textContent||''):mode&&mode!=='toujours'?e.textContent:'',show=visible(m,{mode:mode==='zone'?'mots':mode,text,now,peek:full||peek,alert:id==='stats'?fight||low(s):id==='weapon'?fight:false});const hide=!show||id==='notice'&&!full&&!e.textContent.trim();/* un bandeau de message vide n'a rien à dire */e.classList.toggle('hud79-off',hide);if(hide)off++;}
     menu();}
   let shot=-1e9;X.every(()=>X.wrap('shoot',base=>function(...a){shot=performance.now();return base.apply(this,a);}));
   function set(full){const r=store.get();r.full=!!full;store.set(r);X.persist();sync();}
