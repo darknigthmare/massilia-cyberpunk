@@ -223,7 +223,7 @@ itinéraire). Réaction dominante traduite en comportement natif sur coup de feu
 ou menace : fuite/évacuation/détour/repli → panique native ; abri/fermeture/isolement/protection des
 archives → rejoindre l'entrée de bâtiment réelle la plus proche ; autres → rester sur place.
 Aucun rôle ne devient hostile, aucune unité de police n'est ajoutée. Identité individuelle, voix,
-emploi du temps et inventaire : non construits (fiche Codex « PNJ »).
+emploi du temps : construit au lot 22 pour les passants ordinaires ; inventaire : non construit, par choix (fiche Codex « PNJ »).
 
 **Codex.** Pages « Personnages » (portraits `portrait-<slug>.webp`, cellule et approximation,
 relation, mission, service, compagnon) et « PNJ » (table des 36 rôles), section de canon.
@@ -700,6 +700,15 @@ Extension `game/tools/v79_landmarks.py` (`game/src/v79/landmarks-runtime.js`). D
 - **Codex** : page « Lieux » (cellule, bâtiment recouvert, zone, opérations).
 - **Lieux réels** : Options › « Afficher les lieux réels » retire toutes les surcouches et rétablit les bâtiments. Le choix est un booléen `state.settings.showRealPlaces` (absent d’une ancienne sauvegarde : fiction affichée) ; l’API d’options de la bible n’accepte que ses quatre clés.
 - **Non fait** : la carte M ne marque pas les lieux (son repère d’affichage n’est pas exposé par la v0.62 gelée). Façades, fenêtres et enseignes sont des interprétations ; elles ne décrivent aucun bâtiment réel.
+
+## Monde ouvert (v0.79, lot 22)
+
+- **Ciel** : aires de pose fictives (sol et toits à échelle), navette pilotable ou automatique, couloirs autorisés de 45 à 135 m, trafic aérien. La navette relie des cellules connectées ; elle ne survole pas les communes hors campagne.
+- **Route** : sens de braquage corrigé, son du moteur, radio, conduite assistée, tableau de bord.
+- **Combat** : coup non létal, filet, leurre, charge IEM et brume lancés, cadence de tir, glissade, se pencher.
+- **Passants** : métier, quartier, horaires, besoin, mémoire et réactions ; huit scènes de rue. Le domicile est un quartier annoncé, pas un logement où l'on peut les suivre.
+- **Confort** : commandes réaffectables, bascules, marche automatique, roue d'équipement, taille des textes, réticule.
+- **Non fait** : inventaire des passants (choix : les civils ne sont pas une source de butin), escouade commandée, montures ou véhicules lourds pilotés hors route.
 
 ## Sources
 

@@ -20,7 +20,7 @@ const ROWS=[
   ['Hikari','enseignes',24,n(H.SIGNS)],['Hikari','quêtes de la bible couvertes',32,H.BIBLE_QUEST_IDS.filter(i=>H.QUESTS.some(k=>k.codes.includes(i))).length],['Hikari','bornes d’arcade jouables',80,n(R.PLAYABLE)]
 ];
 /* Prévu par la bible et absent du code : tenu à la main, retiré quand c'est fait. */
-const MISSING=['33 portraits propres aux clients de contrat (demandes prêtes ; 30 clients ont un portrait existant)','Voix enregistrées (une voix de synthèse locale est proposée)','Partie humaine complète','Mesure sur une vraie carte graphique (outil prêt dans le menu Pause)'];
+const MISSING=['Escouade commandée (un seul compagnon suit, sans combattre, par choix)','Logement où suivre un passant ordinaire','33 portraits propres aux clients de contrat (demandes prêtes ; 30 clients ont un portrait existant)','Voix enregistrées (une voix de synthèse locale est proposée)','Partie humaine complète','Mesure sur une vraie carte graphique (outil prêt dans le menu Pause)'];
 const by={};for(const [d,,t,v] of ROWS){const o=by[d]??={target:0,done:0};o.target+=t;o.done+=Math.min(t,v);}
 const all=ROWS.reduce((a,r)=>[a[0]+Math.min(1,r[3]/r[2]),a[1]+1],[0,0]),spaces=X.SPACES.size,lines=fs.readdirSync(SRC).filter(f=>f.endsWith('.js')).reduce((a,f)=>a+fs.statSync(SRC+f).size,0);
 const out={percent:Math.round(all[0]/all[1]*1000)/10,domains:by,rows:ROWS,spaces,arcade:n(R.PLAYABLE),sourcesMB:+(lines/1e6).toFixed(2),missing:MISSING};

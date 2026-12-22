@@ -54,7 +54,7 @@ class BuildInputsTest(unittest.TestCase):
                           'combat-runtime', 'garage-runtime', 'bonds-scenes', 'bonds-runtime', 'places-runtime',
                           'venue-engine', 'venue-rooms', 'venue-look', 'venue-wear', 'venue-runtime',
                           'spaces-runtime', 'spaces-kit', 'deep-core', 'deep-rooms', 'deep-runtime', 'mega-data', 'mega-rooms', 'mega-runtime', 'home-runtime',
-                          'base-runtime', 'play-core', 'play-runtime', 'work-data', 'work-runtime', 'civic-runtime', 'score-runtime', 'move-runtime', 'street-runtime', 'outdoor-runtime', 'hud-runtime', 'voice-runtime', 'bench-runtime',
+                          'base-runtime', 'play-core', 'play-runtime', 'work-data', 'work-runtime', 'civic-runtime', 'score-runtime', 'move-runtime', 'street-runtime', 'outdoor-runtime', 'hud-runtime', 'voice-runtime', 'bench-runtime', 'air-runtime', 'kit-runtime', 'folk-runtime', 'ride-runtime', 'ease-runtime',
                           'world-runtime', 'audio-runtime', 'perf-runtime',
                           'city-sky', 'city-mesh', 'city-water', 'city-models', 'city-moves', 'city-life', 'city-engine', 'city-runtime', 'i18n-runtime', 'i18n-en-core',
                           'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue', 'i18n-en-city', 'spaces-i18n'])

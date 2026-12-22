@@ -292,6 +292,19 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - Rendu de secours : l'arme native était dessinée à 19 cm de l'œil, à gauche, et cachait un quart de l'écran. Mêmes pièces, à droite et plus petites (`held` dans `combat-runtime`). Visée et tir inchangés.
 - Validation : `node --test game/tests/v79/tools_player.test.cjs` et les étapes du lot 21 de `browser_life.cjs`.
 
+### Lot 22 — monde ouvert
+
+Inspiration prise au niveau des principes (plusieurs approches, corps augmenté, foule qui réagit) ; aucun nom, personnage ni texte d'un autre jeu.
+
+- `air-runtime` : la carte réelle n'avait ni aire de pose ni trafic aérien. Chaque cellule reçoit au plus une aire au sol et une aire sur un toit plat déjà équipé d'une échelle ; ce sont des ouvrages **fictifs**. Navette en libre-service (40 crédits), vol à inertie, prise au vent, choc contre les bâtiments d'après leur hauteur (estimée quand la source ne la donne pas), couloir autorisé entre 45 et 135 m au-dessus du sol, avertissement puis petite alerte en vol bas. Passage de cellule en vol, pilote automatique vers huit destinations (`F`), sortie sur le toit. Trafic décoratif sur des lignes fixes de la ville. État : `state.flags.air79` (vols, distance).
+- **Correction** : au volant comme en vol, `D` tournait à gauche. Les commandes du joueur sont remises à l'endroit (`ride-runtime`, `air-runtime`) ; la conduite des autres véhicules est inchangée.
+- `ride-runtime` : moteur, vent, pneus et rotors synthétisés ; cinq stations de radio originales, dont un journal lié à l'état de la partie ; conduite assistée (voie, distance, feux) qui rend la main à la première commande ; tableau de bord (`F`), réparation d'urgence, fumée sous 35 % de châssis. État : `state.flags.ride79`.
+- `kit-runtime` : `F` bref frappe sans tuer, `F` maintenu (ou bouton du milieu) lance un engin : charge IEM et brume (mêmes consommables que `F1–F4`), leurre sonore, filet de contention. La brume coupe la vue des deux côtés, pas les balles. `9` : tir continu, rafale ou coup par coup. Course puis `C` : glissade. Accroupi en visant : se pencher. État : `state.flags.kit79`.
+- `folk-runtime` : identité stable, métier, quartier, horaires et besoin de chaque passant ordinaire ; pauses, gestes de métier, conversations à deux ; rue proche plus peuplée le jour que la nuit, apparitions hors du champ de vision ; réactions à une arme, une bousculade, un véhicule, un klaxon, une blessure, une alerte ; mémoire de 120 personnes. Huit scènes de rue, deux par cellule et par demi-journée, gains bornés. Aucun vol sur les passants, aucune prise de contrôle : une annonce publique conseille. État : `state.flags.folk79`.
+- `ease-runtime` : 22 commandes réaffectables avec échange automatique, course et visée maintenues ou basculées, marche automatique (`0`), roue d'équipement (`X` maintenu), taille des textes, réticule. État : `state.flags.ease79`.
+- Limites : sons non écoutés par un humain, équilibrage non joué, fluidité avec la rue peuplée non mesurée sur un vrai GPU.
+- Validation : `node --test game/tests/v79/openworld.test.cjs` et `node game/tests/v79/browser_openworld.cjs`.
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.

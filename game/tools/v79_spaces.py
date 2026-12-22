@@ -9,7 +9,8 @@ from build_v68 import replace_once
 MODULES = ('spaces-runtime', 'spaces-kit', 'deep-core', 'deep-rooms', 'deep-runtime',
            'mega-data', 'mega-rooms', 'mega-runtime', 'home-runtime',
            'base-runtime', 'play-core', 'play-runtime', 'work-data', 'work-runtime', 'civic-runtime', 'score-runtime', 'move-runtime',
-           'street-runtime', 'outdoor-runtime', 'hud-runtime', 'voice-runtime', 'bench-runtime')
+           'street-runtime', 'outdoor-runtime', 'hud-runtime', 'voice-runtime', 'bench-runtime',
+           'air-runtime', 'kit-runtime', 'folk-runtime', 'ride-runtime', 'ease-runtime')
 SCRIPT_IDS = tuple('soma-v79-' + name for name in MODULES)
 OWNERS = ('soma-v79-places', 'soma-v79-venue-engine', 'soma-v79-venue-runtime')
 ANCHORS = ('function buildFloor(', 'function safePosition(', "zone?.type==='v28-hideout'", '<div class="modal" id="pause">')
