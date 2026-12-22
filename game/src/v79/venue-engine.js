@@ -155,6 +155,8 @@
     }
     return out;
   }
+  /* Même pose, autre modèle : à appeler juste après skinMatrices. Avance la pièce de `shift` (m) vers l'avant, au repos. */
+  function bindMatrices(skel,inverse,out,shift=0){const W=skinMatrices.w;for(let j=0,o=0;j<skel.parents.length;j++,o+=12){const B=Array.from(inverse.subarray(o,o+12));if(shift)for(let r=0;r<3;r++)B[r*4+3]+=B[r*4+2]*shift;const r=mul34(W[j],B);for(let k=0;k<12;k++)out[o+k]=r[k];}return out;}
   function mul34(a,b){const o=new Array(12);for(let r=0;r<3;r++)for(let c=0;c<4;c++)o[r*4+c]=a[r*4]*b[c]+a[r*4+1]*b[4+c]+a[r*4+2]*b[8+c]+(c===3?a[r*4+3]:0);return o;}
 
   /* ---------------- matrices 4x4 (colonnes) ---------------- */
@@ -215,14 +217,34 @@ void main(){int t=int(T.x+.5);vec3 n=normalize(N),v=normalize(cam-P),alb=C;float
  if(em>0.){float fl=T.y<0.?.93+.07*sin(time*(37.+T.y)):1.;c+=C*em*fl;}
  o=vec4(min(c,vec3(60.)),1.);}`;
   const SKIN_VS=HEAD+`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in uvec4 aJ;layout(location=4) in vec4 aW;
-uniform mat4 vp;uniform vec4 bones[90];uniform vec3 boxO,boxS;uniform vec4 place;uniform float mirror,size;out vec3 P,N;out vec2 U;
-void main(){vec3 p=boxO+aP*boxS;vec4 r0=vec4(0.),r1=r0,r2=r0;for(int i=0;i<4;i++){int j=int(aJ[i])*3;float w=aW[i];r0+=bones[j]*w;r1+=bones[j+1]*w;r2+=bones[j+2]*w;}
+uniform mat4 vp;uniform vec4 bones[90];uniform vec3 boxO,boxS;uniform vec4 place;uniform float mirror,size;out vec3 P,N,H;out vec2 U;
+void main(){vec3 p=boxO+aP*boxS;H=p;vec4 r0=vec4(0.),r1=r0,r2=r0;for(int i=0;i<4;i++){int j=int(aJ[i])*3;float w=aW[i];r0+=bones[j]*w;r1+=bones[j+1]*w;r2+=bones[j+2]*w;}
  vec4 q=vec4(p,1.);p=vec3(dot(r0,q),dot(r1,q),dot(r2,q))*size;vec3 n=vec3(dot(r0.xyz,aN),dot(r1.xyz,aN),dot(r2.xyz,aN));
  float c=cos(place.w),s=sin(place.w);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+place.xyz;N=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);P=p;U=aU;p.y*=mirror;gl_Position=vp*vec4(p,1.);}`;
-  const PROP_VS=HEAD+`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in vec4 aI;layout(location=4) in vec3 aS;uniform mat4 vp;uniform vec3 boxO,boxS;uniform float mirror;out vec3 P,N;out vec2 U;
-void main(){vec3 p=(boxO+aP*boxS)*aS.x;float c=cos(aI.w),s=sin(aI.w),a=cos(aS.y),b=sin(aS.y);p.yz=vec2(a*p.y-b*p.z,b*p.y+a*p.z);vec3 n=vec3(aN.x,a*aN.y-b*aN.z,b*aN.y+a*aN.z);P=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x)+aI.xyz;N=vec3(c*n.x+s*n.z,n.y,c*n.z-s*n.x);U=aU;vec3 q=P;q.y*=mirror;gl_Position=vp*vec4(q,1.);}`;
-  const SKIN_FS=HEAD+`in vec3 P,N;in vec2 U;out vec4 o;`+VOLUME+LIGHTING+`uniform sampler2D base,nrm;uniform float simple,glow;
-void main(){vec3 n=normalize(N),v=normalize(cam-P);if(!gl_FrontFacing)n=-n;vec3 a=pow(texture(base,U).rgb,vec3(2.2));vec4 m=texture(nrm,U);float ro=.62,me=0.;
+  const PROP_VS=HEAD+`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in vec4 aI;layout(location=4) in vec3 aS;uniform mat4 vp;uniform vec3 boxO,boxS;uniform float mirror;out vec3 P,N,H;out vec2 U;
+void main(){vec3 p=(boxO+aP*boxS)*aS.x;H=p;float c=cos(aI.w),s=sin(aI.w),a=cos(aS.y),b=sin(aS.y);p.yz=vec2(a*p.y-b*p.z,b*p.y+a*p.z);vec3 n=vec3(aN.x,a*aN.y-b*aN.z,b*aN.y+a*aN.z);P=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x)+aI.xyz;N=vec3(c*n.x+s*n.z,n.y,c*n.z-s*n.x);U=aU;vec3 q=P;q.y*=mirror;gl_Position=vp*vec4(q,1.);}`;
+  const SKIN_FS=HEAD+`in vec3 P,N,H;in vec2 U;out vec4 o;`+VOLUME+LIGHTING+`uniform sampler2D base,nrm,mask;uniform float simple,glow,dress;uniform vec4 tint[4],dye[2],dyeP,hairO,weave,weaveC;uniform vec3 tref[4];
+/* Coloration : racine tint[1], pointes dye[0], mèches dye[1]. dyeP = début et fin du dégradé, technique, racine ombrée. */
+vec3 dyed(){float t=(hairO.y-H.y)*hairO.w;vec2 h=H.xz-hairO.xz;float a=atan(h.x,h.y),j=vn(vec2(a*11.,t*1.5))-.5,k=dyeP.z,w=0.;
+ vec3 c=mix(tint[1].rgb,dye[0].rgb,smoothstep(dyeP.x,dyeP.y,t+j*.16)*dye[0].a);
+ if(k>.5&&k<1.5)w=smoothstep(.56,.64,vn(vec2(a*5.2+7.,t*.35)));                       // mèches larges
+ else if(k<2.5&&k>1.5)w=smoothstep(.45,.75,vn(vec2(a*21.,t*.5)))*.75;                  // mèches fines
+ else if(k<3.5&&k>2.5)w=smoothstep(.012,.0,abs(abs(h.x)-.066)-.016+j*.008)*smoothstep(-.01,.03,h.y); // mèches de visage
+ else if(k<4.5&&k>3.5)w=smoothstep(-.004,.004,h.x+j*.004);                             // bicolore
+ else if(k<5.5&&k>4.5)w=smoothstep(.0,.05,t+j*.06-.3)*smoothstep(.0,.05,.46-t-j*.06);   // halo
+ c=mix(c,dye[1].rgb,w*dye[1].a);return c*mix(1.,.45+.55*smoothstep(.02,.24,t+j*.08),dyeP.w);}
+/* Tissu principal : dégradé vers l'ourlet, carreaux, rayures ou pois, dans l'espace de la pose de repos. */
+vec3 woven(vec3 b){if(weave.x<.5)return b;if(weave.x<1.5)return mix(b,weaveC.rgb,smoothstep(weave.y,weave.z,H.y)*weaveC.a);
+ vec3 n=abs(cross(dFdx(H),dFdy(H)));vec2 q=(n.z>=n.x?H.xy:H.zy)*weave.y,f=fwidth(H.xy)*weave.y;float e=clamp(length(f)*1.4,.02,.5),w;vec2 g=abs(fract(q)-.5);
+ if(weave.x<2.5){vec2 s=smoothstep(.17+e,.17-e,g)*.5+smoothstep(.02+e,.02,abs(g-.36))*.4;w=(s.x+s.y)*.8;}
+ else if(weave.x<3.5)w=smoothstep(.2+e,.2-e,g.x);
+ else w=smoothstep(.2+e,.2-e,length(g));
+ return mix(b,weaveC.rgb,w*weaveC.a*smoothstep(weave.z,weave.z+.06,H.y)*(1.-smoothstep(.25,.6,length(f))));}
+float lu(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+vec3 calmed(vec3 c){float l=lu(c);return max(mix(vec3(l),c,mix(.8,1.45,smoothstep(.3,.65,l))),vec3(0.))*mix(.74,.62,smoothstep(.3,.65,l));} // sous les néons, une teinte pleine vire au fluo
+vec3 recolor(vec3 a,int i,vec3 to,float w){float R=max(lu(tref[i]),.0015),r=lu(a)/R;float k=pow(clamp(r,.03,9.),R<.03?.55:.8);k=k>1.?1.+(k-1.)/(1.+(k-1.)*2.2):k;return mix(a,min(to*k,vec3(.66)),clamp(w*tint[i].a,0.,1.)*.94);}
+void main(){vec3 n=normalize(N),v=normalize(cam-P);if(!gl_FrontFacing)n=-n;vec3 a=pow(texture(base,U).rgb,vec3(2.2));vec4 m=texture(nrm,U);
+ if(dress>.5){vec2 q=vec2(clamp(U.x,.002,.998)*.5,U.y);vec3 w=texture(mask,q).rgb;float w2=texture(mask,q+vec2(.5,0.)).r;a=recolor(a,2,calmed(woven(tint[2].rgb)),w.b);a=recolor(a,3,calmed(tint[3].rgb),w2);if(w.g>.01)a=recolor(a,1,dyed()*.8,w.g);a=mix(a,a*tint[0].rgb/max(tref[0],vec3(.004)),w.r*tint[0].a);}float ro=.62,me=0.;
  if(simple<.5){vec3 t=vec3(m.xy*2.-1.,0.);t.z=sqrt(max(1.-dot(t.xy,t.xy),.05));vec3 dx=dFdx(P),dy=dFdy(P);vec2 ux=dFdx(U),uy=dFdy(U);vec3 p2=cross(dy,n),p1=cross(n,dx),T=p2*ux.x+p1*uy.x,B=p2*ux.y+p1*uy.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));n=normalize(T*k*t.x-B*k*t.y+n*t.z);ro=clamp(m.b,.18,1.);me=0.;}
  vec3 F=fluence(P+n*.5),c=lit(P,n,v,a,ro,me,1.,.4);float rim=pow(1.-max(dot(n,v),0.),3.);c+=a*F*(.45+.75*max(dot(n,normalize(v+vec3(0.,.55,0.))),0.));c+=F*rim*.5*(.4+a);c+=a*glow;float L=max(c.r,max(c.g,c.b));c*=L>.55?(.55+(L-.55)/(1.+(L-.55)*1.5))/L:1.;o=vec4(c,1.);}`; // les tissus clairs gardent leur matière sous les néons
   const DEPTH_FS=HEAD+'out vec4 o;void main(){o=vec4(1.);}';
@@ -315,7 +337,7 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
       room.mesh=room.glass=room.volume=null;captureEnv();
     }
     function clearRoom(){if(!room)return;for(const o of [room.s,room.gl,...Object.values(room.parts)])if(o){drop('vao',o.vao);drop('buf',o.buf);}room.vol.forEach(t=>drop('tex',t));drop('tex',room.art?.t);drop('tex',room.screens?.t);if(env){drop('tex',env.t);env=null;}room=null;}
-    function common(extra){return {volO:room.origin,volS:room.size,shR:0,shG:1,shB:2,env:3,shadowMap:4,art:5,screens:6,refl:7,base:8,nrm:9,...extra};}
+    function common(extra){return {volO:room.origin,volS:room.size,shR:0,shG:1,shB:2,env:3,shadowMap:4,art:5,screens:6,refl:7,base:8,nrm:9,mask:12,dress:0,...extra};}
     function bindRoom(){room.vol.forEach((t,i)=>bindTex(i,g.TEXTURE_3D,t));bindTex(3,g.TEXTURE_CUBE_MAP,env?.t||null);bindTex(4,g.TEXTURE_2D,shadow?.t||null);bindTex(5,g.TEXTURE_2D_ARRAY,room.art.t);bindTex(6,g.TEXTURE_2D_ARRAY,room.screens.t);}
     let blackCube=null;
     function captureEnv(){
@@ -348,9 +370,9 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
     /* Pièces mobiles (pinces, boule à facettes) : maillages statiques déplacés par un uniforme. */
     function drawMovers(f){for(const o of f.movers||[]){const m=room.parts[o.part];if(!m)continue;set(P.room,'obj',o.at);g.bindVertexArray(m.vao);g.drawArrays(g.TRIANGLES,0,m.count);stats.draws++;}set(P.room,'obj',[0,0,0,0]);}
     function drawSkins(pr,list,vals,lodBias=0){if(!list.length)return;use(pr,vals);
-      for(const c of list){const m=c.model;g.uniform4fv(pr.u.bones.l,c.bones);set(pr,'boxO',m.boxO);set(pr,'boxS',m.boxS);set(pr,'place',c.place);set(pr,'size',c.size||1);set(pr,'glow',c.glow||0);
-        if(pr===P.skin){bindTex(8,g.TEXTURE_2D,m.tx[0]);bindTex(9,g.TEXTURE_2D,m.tx[1]);}
-        const l=m.lods[Math.min(m.lods.length-1,(c.lod||0)+lodBias)];g.bindVertexArray(m.vao);g.drawElements(g.TRIANGLES,l[1],g.UNSIGNED_SHORT,l[0]*2);stats.draws++;stats.triangles+=l[1]/3;}}
+      for(const c of list)for(const q of c.pieces?.[Math.min(2,(c.lod||0)+lodBias)]||[{model:c.model,bones:c.bones}]){const m=q.model;g.uniform4fv(pr.u.bones.l,q.bones);set(pr,'boxO',m.boxO);set(pr,'boxS',m.boxS);set(pr,'place',c.place);set(pr,'size',c.size||1);set(pr,'glow',q.glow||c.glow||0);
+        if(pr===P.skin){bindTex(8,g.TEXTURE_2D,m.tx[0]);bindTex(9,g.TEXTURE_2D,m.tx[1]);const t=q.tint&&m.tx[2];set(pr,'dress',t?1:0);if(t){bindTex(12,g.TEXTURE_2D,m.tx[2]);g.uniform4fv(pr.u.tint.l,q.tint);g.uniform3fv(pr.u.tref.l,q.ref);g.uniform4fv(pr.u.dye.l,q.dye);for(const k of ['dyeP','hairO','weave','weaveC'])g.uniform4fv(pr.u[k].l,q[k]);}}
+        const l=q.range||m.lods[Math.min(m.lods.length-1,(c.lod||0)+lodBias)];g.bindVertexArray(m.vao);g.drawElements(g.TRIANGLES,l[1],g.UNSIGNED_SHORT,l[0]*2);stats.draws++;stats.triangles+=l[1]/3;}}
     const quad=(pr,to,vals)=>{g.bindFramebuffer(g.FRAMEBUFFER,to?to.f:null);g.viewport(0,0,to?to.w:g.canvas.width,to?to.h:g.canvas.height);use(pr,vals);g.drawArrays(g.TRIANGLES,0,3);stats.draws++;};
     /* f : {eye,dir,fov,time,skins,sparks,exposure,fade,calm,contrast} */
     function render(f){
@@ -364,7 +386,7 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
         g.bindFramebuffer(g.FRAMEBUFFER,shadow.f);g.viewport(0,0,shadow.w,shadow.h);g.clear(g.DEPTH_BUFFER_BIT);drawSkins(P.cast,skins,{vp:sVP,mirror:1},1);}
       bindRoom();const lightVals=common({...all,shadowVP:sVP,shadowOn:shadow?1:0});
       // reflet du sol : la salle retournée sous y = 0
-      bindTex(7,g.TEXTURE_2D,null);g.bindFramebuffer(g.FRAMEBUFFER,T.refl.f);g.viewport(0,0,T.refl.w,T.refl.h);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+      bindTex(12,g.TEXTURE_2D,null);bindTex(7,g.TEXTURE_2D,null);g.bindFramebuffer(g.FRAMEBUFFER,T.refl.f);g.viewport(0,0,T.refl.w,T.refl.h);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
       use(P.room,{...lightVals,vp,mirror:-1,simple:1,res:[T.refl.w,T.refl.h]});g.bindVertexArray(room.s.vao);g.drawArrays(g.TRIANGLES,0,room.s.count);stats.draws++;drawMovers(f);
       drawSkins(P.skin,skins.filter(s=>s.near),{...lightVals,vp,mirror:-1,simple:1},1);
       bindTex(7,g.TEXTURE_2D,T.refl.t);g.generateMipmap(g.TEXTURE_2D);
@@ -396,7 +418,7 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
     function dispose(){freeTargets();clearRoom();for(const k of Object.keys(owned))for(const x of [...owned[k]])drop(k,x);programs.forEach(p=>g.deleteProgram(p));}
     return {setQuality,setRoom,clearRoom,freeTargets,texArray,putLayer,mipLayer,dropArray:a=>drop('tex',a?.t),uploadModel,propBatch,freeBatch,render,restore,dispose,stats,get room(){return room;},live:()=>Object.fromEntries(Object.entries(owned).map(([k,s])=>[k,s.size]))};
   }
-  const API=Object.freeze({version:'0.79.0',STRIDE,MAT,QUALITY,Mesh,bake,bakeSteps,segmentHits,parseModel,samplePose,blendPose,skinMatrices,M,create});
+  const API=Object.freeze({version:'0.79.0',STRIDE,MAT,QUALITY,Mesh,bake,bakeSteps,segmentHits,parseModel,samplePose,blendPose,skinMatrices,bindMatrices,M,create});
   root.__SOMA_VENUE79_ENGINE__=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

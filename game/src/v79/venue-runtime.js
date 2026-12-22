@@ -5,7 +5,7 @@
  * Clients et équipe : personnages adultes fictifs, d'après les planches de mode du projet. */
 (function(root){
   'use strict';
-  const node=typeof module!=='undefined'&&module.exports,EN=root.__SOMA_VENUE79_ENGINE__||(node?require('./venue-engine.js'):null),RM=root.__SOMA_VENUE79_ROOMS__||(node?require('./venue-rooms.js'):null);
+  const node=typeof module!=='undefined'&&module.exports,EN=root.__SOMA_VENUE79_ENGINE__||(node?require('./venue-engine.js'):null),RM=root.__SOMA_VENUE79_ROOMS__||(node?require('./venue-rooms.js'):null),LK=root.__SOMA_VENUE79_LOOK__||(node?require('./venue-look.js'):null),WR=root.__SOMA_VENUE79_WEAR__||(node?require('./venue-wear.js'):null);
   const FLAG='venue79',MODELS='art/models/',ART='art/illustrations/',ROOMS=Object.freeze(['arcade','capture']);
   const QUALITIES=Object.freeze(['auto','haute','moyenne','basse','native']);
   const LABEL=Object.freeze({auto:'Automatique',haute:'Haute',moyenne:'Moyenne',basse:'Basse',native:'Rendu d’origine'});
@@ -35,6 +35,9 @@
       lines:['Le tram brodé avance d’un point chaque nuit. Dans un an, il arrivera à l’épaule.','Au Passage Hikari, on répare avant d’acheter. Même les capsules vides reviennent à l’atelier.'],tip:['navette-scoop','Navette Scoop aime les petites pelletées régulières.']}
   ].map(c=>Object.freeze(c)));
   const STAFF=Object.freeze({arcade:{model:'yuki',clips:['idle','talk2','look','sway']},capture:{model:'emi',clips:['idle2','talk','wave','look']}});
+  /* Visiteurs de passage : [x, z, lacet]. Corps, visage, coiffure et teintes composés par la garde-robe ; ils changent chaque jour de jeu. */
+  const CROWD=Object.freeze({arcade:[[-10.5,-8,1.57],[-9.1,-7.8,-1.6],[8,-8.2,1.5],[9.4,-8,-1.6],[-15,9,1.57],[-9.1,9.2,-1.6]],
+    capture:[[-6,-7,1.57],[-4.6,-6.8,-1.6],[7,-7.4,1.5],[8.4,-7.2,-1.6],[-2.6,9,1.57],[-1.2,9.2,-1.6]]});
   const BY=Object.freeze(Object.fromEntries(CAST.map(c=>[c.id,c])));
   const guests=room=>CAST.filter(c=>c.room===room).map(c=>{const p=c.walk?c.walk[0]:[c.x,c.z];return {id:'venue79-'+c.id,places79Guest:c.id,name:c.name,role:c.role,x:p[0],z:p[1]};});
   function normalize(raw){return {v:1,quality:QUALITIES.includes(raw?.quality)?raw.quality:'auto'};}
@@ -52,7 +55,7 @@
   const LADDER=Object.freeze([['basse',.5],['basse',.75],['basse',1],['moyenne',.85],['moyenne',1],['haute',1]].map(Object.freeze));
   function adapt(step,ms,hold){if(ms>30&&step>0)return {step:step-1,hold:hold+(step>=3?2:1)};if(ms<14.5&&step<LADDER.length-1&&hold<=0)return {step:step+1,hold:0};return {step,hold:Math.max(0,hold-.25)};}
 
-  const API={version:'0.79.0',FLAG,ROOMS,QUALITIES,LABEL,CAST,STAFF,LADDER,guests,normalize,stepWalker,adapt,turn};
+  const API={version:'0.79.0',FLAG,ROOMS,QUALITIES,LABEL,CAST,STAFF,CROWD,LADDER,guests,normalize,stepWalker,adapt,turn};
   if(node){module.exports=API;return;}
   root.__SOMA_VENUE79__=API;
 
@@ -79,7 +82,7 @@
   const progress=v=>{const b=document.querySelector('#venue79-load b');if(b)b.style.width=Math.round(v*100)+'%';};
   async function model(name,skinned){
     if(R.models.has(name))return R.models.get(name);
-    const p=(async()=>{const [buf,...im]=await Promise.all([fetch(MODELS+name+'.s79').then(r=>{if(!r.ok)throw Error('modèle absent : '+name);return r.arrayBuffer();}),loadImage(MODELS+name+'-base.webp'),...(skinned?[loadImage(MODELS+name+'-detail.webp')]:[])]);
+    const p=(async()=>{const [buf,...im]=await Promise.all([fetch(MODELS+name+'.s79').then(r=>{if(!r.ok)throw Error('modèle absent : '+name);return r.arrayBuffer();}),loadImage(MODELS+name+'-base.webp'),...(skinned?[loadImage(MODELS+name+'-detail.webp'),loadImage(MODELS+name+'-mask.webp').then(im=>{const c=document.createElement('canvas');c.width=1024;c.height=512;c.getContext('2d').drawImage(im,0,0,1024,512);return c;}).catch(e=>{err(e);return null;})]:[])]);
       const m=EN.parseModel(buf);return {m,im};})();
     R.models.set(name,p);p.catch(()=>R.models.delete(name));return p;
   }
@@ -97,10 +100,12 @@
       for(const [i,im] of images.entries()){if(im instanceof HTMLCanvasElement)E.putLayer(art,i,im);else{x.fillStyle='#14202a';x.fillRect(0,0,W,H);if(im)x.drawImage(im,0,0,W,H);E.putLayer(art,i,c);}if(i%6===5){E.restore(G('renderer').vao);await slow();if(!live()){E.dropArray(art);E.dropArray(scr);return;}}}
       E.mipLayer(art);R.screens=room.screens.map((id,i)=>makeScreen(id,i,plan,images[room.art.indexOf('borne-'+id)]));for(const s of R.screens){poster(s);E.putLayer(scr,s.layer,s.canvas);}
       E.setRoom({...room,volume:r.value,screens:scr,art});
-      R.uploaded=[];const up=(q,name)=>{if(!q)return null;const u=E.uploadModel(q.m,q.im);u.skel={parents:q.m.parents,offsets:q.m.data.offsets,inverse:q.m.data.inverse,hips:q.m.hips,head:q.m.head,hipHeight:q.m.hipHeight};u.name=name;R.uploaded.push(u);return u;};
+      R.uploaded=[];const up=(q,name)=>{if(!q)return null;const u=E.uploadModel(q.m,q.im.filter(Boolean));if(q.m.parts){hairFrame(u,q.m);u.marks=WR.measure(q.m);}Object.assign(u,{parts:q.m.parts,cap:q.m.cap,capFront:q.m.capFront,neck:q.m.neck,look:q.m.look,front:q.m.front});u.skel={parents:q.m.parents,offsets:q.m.data.offsets,inverse:q.m.data.inverse,hips:q.m.hips,head:q.m.head,hipHeight:q.m.hipHeight};u.name=name;R.uploaded.push(u);return u;};
       R.batches=Object.keys(room.props).map((n,i)=>{const u=up(toy[i],n);return u&&E.propBatch(u,room.props[n]);}).filter(Boolean);
-      const st=plan.staff[0],mk=(q,name,o)=>{const u=up(q,name);return u&&{...o,model:u,clip:clip,t:Math.random()*9,cur:o.clips[0],prev:null,mix:1,left:4+Math.random()*6,look:0,bones:new Float32Array(u.skel.parents.length*12),pose:null,pose2:null};};
-      R.people=[mk(folk[0],STAFF[kind].model,{actor:`places79-staff-${kind}-0`,x:st.x,z:st.z,yaw:Math.PI,clips:STAFF[kind].clips,staff:true}),...cast.map((q,i)=>mk(folk[i+1],q.id,{actor:'venue79-'+q.id,def:q,x:q.walk?q.walk[0][0]:q.x,z:q.walk?q.walk[0][1]:q.z,yaw:q.yaw||0,home:q.yaw||0,clips:q.clips,leg:1,wait:2}))].filter(Boolean);
+      const have={};[STAFF[kind].model,...cast.map(c=>c.id)].forEach((n,i)=>{const u=up(folk[i],n);if(u)have[n]=u;});R.have=have;
+      const st=plan.staff[0],mk=(q,name,o)=>{const u=have[name];return u&&{...o,model:u,clip:clip,t:Math.random()*9,cur:o.clips[0],prev:null,mix:1,left:4+Math.random()*6,look:0,pose:null,pose2:null};};
+      R.people=[mk(folk[0],STAFF[kind].model,{actor:`places79-staff-${kind}-0`,x:st.x,z:st.z,yaw:Math.PI,clips:STAFF[kind].clips,staff:true}),...cast.map((q,i)=>mk(folk[i+1],q.id,{actor:'venue79-'+q.id,def:q,x:q.walk?q.walk[0][0]:q.x,z:q.walk?q.walk[0][1]:q.z,yaw:q.yaw||0,home:q.yaw||0,clips:q.clips,leg:1,wait:2})),...LK.crowd(`${kind}/${day()}`,CROWD[kind].length,Object.keys(have)).map((w,i)=>{const [x,z,yaw]=CROWD[kind][i];return mk(true,w.body,{actor:`venue79-visiteur-${i}`,crowd:i+1,wear:w,x,z,yaw,home:yaw,clips:[['idle','look','talk2'],['talk','idle2','sway'],['phone','idle','look'],['clap','sway','idle']][i%4]});})].filter(Boolean);
+      for(const p of R.people)dress(p,p.wear||(p.staff?LK.signature(p.model.name):LK.outfit(p.def.id,R.wear.get(p.def.id)??day(),Object.keys(have))));
       E.restore(G('renderer').vao);R.kind=kind;R.roomData={movers:room.movers,emitters:room.emitters,size:room.size};R.zone=soma().zone;R.ready=true;R.failed=null;R.frames=[];R.last=0;progress(1);
       const el=document.getElementById('venue79-load');if(el){el.style.opacity=0;setTimeout(()=>overlay(null),500);}sound.enter(kind,plan);
     }catch(e){err(e);R.failed=kind;leaveGpu();R.engine?.restore(G('renderer')?.vao);overlay(null);}
@@ -130,10 +135,38 @@
     }catch(e){err('écran '+s.id+' : '+(e?.message||e));s.bad=true;stopDemo(s);s.mode='poster';poster(s);}
   }
 
-  /* ---- personnages ---- */
+  /* ---- garde-robe ---- */
+  /* Repère de coloration : position de la tête au repos, sommet et longueur de la coiffure. */
+  function hairFrame(u,m){
+    const o=m.head*12,I=m.data.inverse,at=[0,1,2].map(c=>-(I[o+c]*I[o+3]+I[o+4+c]*I[o+7]+I[o+8+c]*I[o+11])),[s,n]=m.parts.at(-1)[2],Y=[];
+    for(let i=s;i<s+n;i+=3)Y.push(m.boxO[1]+m.data.pos[m.data.index[i]*4+1]/65535*m.boxS[1]);Y.sort((a,b)=>a-b);
+    const hi=Y[Math.floor(Y.length*.985)]??at[1]+.2,lo=Y[Math.floor(Y.length*.02)]??at[1];Object.assign(u,{headAt:at,hairTop:hi-at[1],hairLength:Math.max(.12,hi-lo)});
+  }
+  const day=()=>Math.max(0,(Number(S()?.day)||1)-1);R.wear=new Map();
+  function dress(p,look){
+    const usable=id=>R.have[id]?.look&&R.have[id].tx.length>2;p.wear=look;p.model=R.have[look.body]||p.model;for(const u of p.extras||[]){u.free();R.uploaded=R.uploaded.filter(q=>q!==u);}p.extras=null;
+    if(![look.body,look.face,look.hair].every(usable)){p.bones=new Float32Array(p.model.skel.parents.length*12);p.pieces=null;p.kits=null;return;} // masque absent : tenue d'origine
+    const kits=p.kits=new Map(),n=p.model.skel.parents.length*12;
+    p.pieces=[0,1,2].map(lod=>LK.pieces(look,id=>R.have[id],lod).map(q=>{const key=q.id+'/'+(q.shift||0),kit=kits.get(key)||{model:R.have[q.id],shift:q.shift||0,bones:new Float32Array(n)};kits.set(key,kit);
+      const t=new Float32Array(16),f=new Float32Array(12);['skin','hair','a','b'].forEach((k,i)=>{f.set(q.tint.ref[k],i*3);if(q.tint[k]){t.set(q.tint[k],i*4);t[i*4+3]=1;}});
+      const own=kit.model,H=R.have[look.hair],top=own.headAt[1]+H.hairTop,D=LK.dyeParams(look.dye),four=(c,k=1)=>c?[...c,k]:[0,0,0,0],w=look.color?.[3],ht=own.boxS[1];
+      return {model:own,bones:kit.bones,range:q.range,tint:t,ref:f,dye:new Float32Array([...four(D.tip),...four(D.streak)]),dyeP:new Float32Array(D.p),hairO:new Float32Array([own.headAt[0],top,own.headAt[2]-(q.shift||0),1/H.hairLength]),
+        weave:new Float32Array(w==='dégradé'?[1,ht*.56,ht*.2,0]:w?[LK.WEAVES[w],{carreaux:11,rayures:24,pois:17}[w],ht*.2,0]:[0,0,0,0]),weaveC:new Float32Array(w?four(LK.linear(look.color[4]),w==='dégradé'?.9:.8):[0,0,0,0])};}));
+    p.bones=kits.get(look.body+'/0').bones;
+    const V=R.have[look.face],H=R.have[look.hair],B=R.have[look.body];
+    for(const e of look.extras||[])try{
+      const K=WR.KINDS[e.kind],own=K.on==='body'?B:V,key=own.name+'/0',kit=kits.get(key)||{model:own,shift:0,bones:new Float32Array(n)},hm={...H.marks,front:(x,y)=>H.marks.front(x,y)+V.front-H.front};kits.set(key,kit);
+      const u=R.engine.uploadModel(WR.build(e.kind,V.marks,hm,B.marks),[swatch(e.colors),swatch(K.glow?['#8080ff']:['#8080b0'])]);R.uploaded.push(u);(p.extras??=[]).push(u);
+      for(const l of [0,1])p.pieces[l].push({model:u,bones:kit.bones,glow:K.glow||0});
+    }catch(x){err(x);}
+  }
+  /* Palette d'accessoire : quatre cases unies, lues au centre. */
+  function swatch(colors){const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');for(let i=0;i<4;i++){g.fillStyle=colors[i%colors.length];g.fillRect(i*16,0,16,16);}return c;}
+  function changeLook(id){const p=R.people.find(q=>q.def?.id===id);if(!p)return null;const n=((R.wear.get(id)??day())+1)%60;R.wear.set(id,n);dress(p,LK.outfit(id,n,Object.keys(R.have)));burst(p.x,1.2,p.z,24);return p.wear;}
   function updatePeople(dt,cam){
+    const crowd=R.engine.stats&&setting()==='basse'?2:R.step<3&&setting()==='auto'?2:99;
     const zone=soma().zone,skins=[];
-    for(const p of R.people){
+    for(const p of R.people){if(p.crowd>crowd)continue;
       const a=zone.actors?.find(q=>q.id===p.actor),talk=R.talk===p.actor&&!!G('activeDialogue'),d=Math.hypot(cam.x-p.x,cam.z-p.z);p.talk=talk;
       if(p.def?.walk){stepWalker(p,p.def.walk,dt,cam);}
       else{const face=talk||d<2.4,want=face?Math.atan2(cam.x-p.x,cam.z-p.z):p.staff?Math.PI:p.home;p.yaw=turn(p.yaw,want,dt*(face?3.5:1.2));}
@@ -146,8 +179,8 @@
       const n=p.model.skel.parents.length;p.pose=EN.samplePose(p.clip[p.cur],p.t,n,p.pose||undefined);
       if(p.mix<1&&p.prev){p.prevT+=dt;p.pose2=EN.samplePose(p.clip[p.prev],p.prevT,n,p.pose2||undefined);const s=p.mix*p.mix*(3-2*p.mix);EN.blendPose(p.pose,p.pose2,1-s);}
       let look=0;if(d<4.5){let q=Math.atan2(cam.x-p.x,cam.z-p.z)-p.yaw;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<1.7)look=Math.max(-.85,Math.min(.85,q));}p.look+=(look-p.look)*Math.min(1,dt*4);
-      EN.skinMatrices(p.model.skel,p.pose,p.bones,p.look);
-      skins.push({model:p.model,bones:p.bones,place:[p.x,0,p.z,p.yaw],lod:d<6?0:d<13?1:2,near:d<9,size:1});
+      EN.skinMatrices(p.model.skel,p.pose,p.bones,p.look);if(p.kits)for(const k of p.kits.values())if(k.bones!==p.bones)EN.bindMatrices(p.model.skel,k.model.skel.inverse,k.bones,k.shift);
+      skins.push({model:p.model,bones:p.bones,pieces:p.pieces,place:[p.x,0,p.z,p.yaw],lod:d<6?0:d<13?1:2,near:d<9,size:1});
     }
     return skins;
   }
@@ -248,11 +281,13 @@
   })();
 
   /* ---- dialogues des clients ---- */
+  const STYLE=['Une minute, je change. Voilà : même tête, autre humeur.','Le Passage Hikari prête ses portants. Dites-moi si la couleur tient sous les néons.','Bonne idée. On ne vient pas ici pour se ressembler deux jours de suite.'];API.STYLE=STYLE;API.changeLook=changeLook;API.dressed=()=>R.people.map(p=>({id:p.actor,...p.wear}));
+  API.wear=(actor,look)=>{const p=R.people.find(q=>q.actor===actor);if(p)dress(p,look);return !!p;};
   API.talk=n=>{const c=BY[n?.places79Guest];if(!c)return false;R.talk=n.id;const P=places(),A=arcade(),tip=A?.get?.(c.tip[0]);
-    const say=k=>P.dialogue(c.name,[k==='tip'?c.tip[1]:c.lines[k]],[
+    const say=k=>P.dialogue(c.name,[k==='tip'?c.tip[1]:k==='style'?STYLE[c.id.length%STYLE.length]:c.lines[k]],[
       ...(k===1?[]:[{label:'Parler de sa tenue',action:()=>setTimeout(()=>{R.talk=n.id;say(1);},0)}]),
       ...(k==='tip'||!tip?[]:[{label:`Demander un conseil — ${tip.title}`,action:()=>setTimeout(()=>{R.talk=n.id;say('tip');},0)}]),
-      ...(k==='tip'&&tip?[{label:`Jouer à ${tip.title}`,tone:'borne',action:()=>setTimeout(()=>P.openCabinet(tip.id),0)}]:[]),{label:'Au revoir'}],c.role,'client de la salle',[{img:'mode-'+c.id,alt:c.name,round:true}]);
+      ...(k==='tip'&&tip?[{label:`Jouer à ${tip.title}`,tone:'borne',action:()=>setTimeout(()=>P.openCabinet(tip.id),0)}]:[]),{label:'Proposer un autre style',action:()=>setTimeout(()=>{R.talk=n.id;changeLook(c.id);say('style');},0)},{label:'Au revoir'}],c.role,'client de la salle',[{img:'mode-'+c.id,alt:c.name,round:true}]);
     say(0);return true;};
   API.staffTalk=id=>{R.talk=id;};
   API.setQuality=setQuality;API.burst=burst;

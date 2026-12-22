@@ -5,7 +5,10 @@
   const I=root.__SOMA_I18N79__;if(!I)return;
   const dict={
     'Automatique':'Automatic','Haute':'High','Moyenne':'Medium','Basse':'Low','Rendu d’origine':'Original renderer','Rendu des salles d’arcade':'Arcade venue rendering',
-    'Ouverture de la salle…':'Opening the venue…','client de la salle':'venue guest','Parler de sa tenue':'Talk about the outfit','Au revoir':'Goodbye',
+    'Ouverture de la salle…':'Opening the venue…','client de la salle':'venue guest','Parler de sa tenue':'Talk about the outfit','Au revoir':'Goodbye','Proposer un autre style':'Suggest another style',
+    'Une minute, je change. Voilà : même tête, autre humeur.':'Give me a minute to change. There: same head, different mood.',
+    'Le Passage Hikari prête ses portants. Dites-moi si la couleur tient sous les néons.':'Passage Hikari lends out its racks. Tell me whether the colour holds up under the neon.',
+    'Bonne idée. On ne vient pas ici pour se ressembler deux jours de suite.':'Good idea. Nobody comes here to look the same two days running.',
     'dentellière, gothic lolita':'lace maker, gothic lolita','couturière, punk lolita':'dressmaker, punk lolita','collection de badges, style decora':'badge collector, decora style',
     'chant et lumière, visual kei':'voice and light, visual kei','réglage de prothèses, cyber goth':'prosthetics tuning, cyber goth','photographe, jirai kei':'photographer, jirai kei',
     'pâtissière, sweet lolita':'pastry chef, sweet lolita','illustratrice, fairy kei':'illustrator, fairy kei','coiffeuse, gyaru':'hairdresser, gyaru','tailleur, style ouji':'tailor, ouji style',

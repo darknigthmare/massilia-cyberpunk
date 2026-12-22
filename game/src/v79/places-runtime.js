@@ -451,7 +451,7 @@
     const host=document.getElementById('dialogueChoices');if(!host||!art?.length)return;
     const el=document.createElement('div');el.id='v79-places-card';
     el.style.cssText='display:flex;gap:10px;align-items:center;margin:6px 0 10px;padding:8px;border-left:3px solid #e7ba74;background:#120e06cc';
-    el.innerHTML=art.map(a=>`<img alt="${esc(a.alt||'')}" src="${ART}${esc(a.img)}.webp" style="${a.round?'width:76px;height:76px;border-radius:50%':'width:132px;height:88px'};object-fit:cover;border:1px solid #e7ba74">`).join('');
+    el.innerHTML=art.map(a=>`<img alt="${esc(a.alt||'')}" src="${ART}${esc(a.img)}.webp" style="${a.round?'width:84px;height:84px;border-radius:50%;object-position:50% 0;'+(a.img.startsWith('mode-')?'object-view-box:inset(3% 28% 55% 28%)':''):'width:132px;height:88px'};object-fit:cover;border:1px solid #e7ba74">`).join('');
     for(const img of el.querySelectorAll('img'))img.onerror=()=>img.remove();
     host.before(el);R.cardChoice=host.firstElementChild;
   }

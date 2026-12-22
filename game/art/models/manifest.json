@@ -2,7 +2,7 @@
  "schema": "soma/models/79/1",
  "generated": true,
  "interpretation": true,
- "note": "Personnages adultes fictifs d'après les planches de mode du projet (mode-*, portraits) et quatre peluches originales ; volumes, squelettes et animations générés par IA (Meshy), simplifiés localement.",
+ "note": "Personnages adultes fictifs d'après les planches de mode du projet (mode-*, portraits) et quatre peluches originales ; volumes, squelettes et animations générés par IA (Meshy), simplifiés localement. Chaque personnage est découpé en corps, visage et coiffure interchangeables ; masques de teinte (peau, cheveux, deux tissus) calculés localement.",
  "files": {
   "clips.s79": {
    "bytes": 297504,
@@ -16,9 +16,13 @@
    "bytes": 318098,
    "sha256": "d4fd5d56789aa599bc2ec1b8e609a051d89034df8343fc656d24d87680ec3085"
   },
+  "cyber-goth-mask.webp": {
+   "bytes": 180922,
+   "sha256": "91eae4d69b987fb62a1758a3438106e9bb730ede641a743e9a9ffadc318a7574"
+  },
   "cyber-goth.s79": {
-   "bytes": 609004,
-   "sha256": "35fa3837db15a0ec6543d52201c6572a5422448df66bffba3e8e64a90eab0d30"
+   "bytes": 630116,
+   "sha256": "dde642e783348aade06cb08fd4306cff51c8ce838b1b3a7957a2b85c3c38afc1"
   },
   "decora-base.webp": {
    "bytes": 866678,
@@ -28,9 +32,13 @@
    "bytes": 409644,
    "sha256": "823bfacc0567f1dbcd6cc8fe816d4cc78129baabb53f5f6af461c56b01911112"
   },
+  "decora-mask.webp": {
+   "bytes": 324216,
+   "sha256": "de503488780f3024e9b82fb92cd9b769af50654ff0f7e8be26709cd97c5d8e89"
+  },
   "decora.s79": {
-   "bytes": 643448,
-   "sha256": "0377f1590b74abc1e000d4727441ad6eed6f207e812f2ca5c24617495ec5835c"
+   "bytes": 664556,
+   "sha256": "e02857f86e06089770b1164a62c448483e1660f38a03804538d29c724f93ff13"
   },
   "emi-base.webp": {
    "bytes": 393226,
@@ -40,9 +48,13 @@
    "bytes": 242010,
    "sha256": "ad0adcf680b925ae6edfc917e764b46b405e997d419ea5a758fd7ce354401eb8"
   },
+  "emi-mask.webp": {
+   "bytes": 188822,
+   "sha256": "5f4bc9c7d0a417a63e94c27ff3b966002a977f14740a3b3131744b5d6c90a0b8"
+  },
   "emi.s79": {
-   "bytes": 554196,
-   "sha256": "a7d7beac38b9c1d944a7f117d01354a3e9036c050e364cc3fdbfaaeafc3d874a"
+   "bytes": 575308,
+   "sha256": "00f819dfb9ae1544b82afc00cbb5dd165728c515f2a3a50d04c4920faa5adf5c"
   },
   "fairy-kei-base.webp": {
    "bytes": 577688,
@@ -52,9 +64,13 @@
    "bytes": 389788,
    "sha256": "51723369ace6db93847358731968956e4148e46fb2964eebce79c133aac0db0d"
   },
+  "fairy-kei-mask.webp": {
+   "bytes": 285702,
+   "sha256": "e1e3d3c1cf56b2c30e1731d82df499c6b16ed7176a9d782074a523d441cfbeac"
+  },
   "fairy-kei.s79": {
-   "bytes": 637796,
-   "sha256": "205ed160586b8a0a82d26fcd315a8ad690a4d42132b06d61a96e36511379506c"
+   "bytes": 658908,
+   "sha256": "584463677d67f03f6d906072d344e0d1c01a6a8d2e6df8e79e0e4e48775b6e86"
   },
   "gothic-lolita-base.webp": {
    "bytes": 600842,
@@ -64,9 +80,13 @@
    "bytes": 330836,
    "sha256": "b32dd2d4d395ab93b477f00f2e49b6c9950d53355a0d75c54de8120b860ded0e"
   },
+  "gothic-lolita-mask.webp": {
+   "bytes": 250492,
+   "sha256": "04653dc9d89de4bf1701a4145ced84ec278d7baf8973813698172a4b53e76a40"
+  },
   "gothic-lolita.s79": {
-   "bytes": 601248,
-   "sha256": "58f682836e117e655ce637af943c697bb845b6fd19d3a84da2b3331305fbec8e"
+   "bytes": 622360,
+   "sha256": "3585f8a96cf929d29b37960fae2be639ea2616e11b812b9c7eba80620cfe1dd6"
   },
   "gyaru-base.webp": {
    "bytes": 587416,
@@ -76,9 +96,13 @@
    "bytes": 474080,
    "sha256": "41cc17d11d2299e92d3f799e50787daaf377a00a840c464fe50f1a208fcf5dee"
   },
+  "gyaru-mask.webp": {
+   "bytes": 274204,
+   "sha256": "df19a7d5e7b5e9faf4bc14d9e5376d1204387cccd99134efbb3742edc0372760"
+  },
   "gyaru.s79": {
-   "bytes": 699824,
-   "sha256": "60a49d4fa78c3624cb75ce651046d7842cb86e3fc8a8426ed528f4424fedc6bf"
+   "bytes": 720936,
+   "sha256": "13f2b4b7deccfc3b12b4a1c41016a58dd7dbdf88b58308b39be3b223eb5ae3c9"
   },
   "jirai-kei-base.webp": {
    "bytes": 547166,
@@ -88,9 +112,13 @@
    "bytes": 386378,
    "sha256": "55d5bf79823ba537abe50cb27f27dfee6db4f9672ac4c5675e6b5d0a767566b9"
   },
+  "jirai-kei-mask.webp": {
+   "bytes": 262688,
+   "sha256": "da065a7d4d49b3e1c82fff99757c6e6185b2938f6485171323b751d449b5c89f"
+  },
   "jirai-kei.s79": {
-   "bytes": 639292,
-   "sha256": "3904e2e293e3d35308098acf2aa8324ee066bea264cc27fd14aa29db78cca97e"
+   "bytes": 660404,
+   "sha256": "91c30b165127a7db7979d7f85f94474e24e1ce1cd37db80666de4df8de5c9a74"
   },
   "kimono-futuriste-base.webp": {
    "bytes": 616656,
@@ -100,9 +128,13 @@
    "bytes": 214140,
    "sha256": "976de95ea257dcf51306a8d51377b5ffe1c582cf672167ec9e461ed69d4151dc"
   },
+  "kimono-futuriste-mask.webp": {
+   "bytes": 249022,
+   "sha256": "8bfafb8cc1f08ddcd8eee5ee24c8549bfc5b44f2366097ea032276eba47bad92"
+  },
   "kimono-futuriste.s79": {
-   "bytes": 566728,
-   "sha256": "fd9eadea6f536c3220ee300512c5d3b5500ed991f78c708acffd2d6685da06fb"
+   "bytes": 587840,
+   "sha256": "8c655d8706944e939d3165178fd84aa602bbe058aee08af0195734d0c2758f33"
   },
   "ouji-base.webp": {
    "bytes": 704356,
@@ -112,9 +144,13 @@
    "bytes": 260850,
    "sha256": "49afc370489c06cba74fc67c39b7025f9d9e918476909c02ccc8a275e38f5ad8"
   },
+  "ouji-mask.webp": {
+   "bytes": 234610,
+   "sha256": "338b475e60aac8dd3ed3cca05066443032be3df9cbfbfc29f5f380b00d8d6973"
+  },
   "ouji.s79": {
-   "bytes": 580136,
-   "sha256": "8321fb5a4287a4f2edef6a5825e779a3998b0ff1845748c2c1a5fbc21201bfeb"
+   "bytes": 601248,
+   "sha256": "f1165c7c512cfb8d04b1128ec1366e6a6b46d191c63c39c3981d060b49a7c7bc"
   },
   "peluche-chat-base.webp": {
    "bytes": 15000,
@@ -156,9 +192,13 @@
    "bytes": 440548,
    "sha256": "a455e5f4e23edae70939ec40758d2465dac36dfbba6a439af6f86380ed094549"
   },
+  "punk-lolita-mask.webp": {
+   "bytes": 194492,
+   "sha256": "1e5360d776b4024d60d17c9d3d3d84367be0702a584450b94e5499e1a2b39b5b"
+  },
   "punk-lolita.s79": {
-   "bytes": 649880,
-   "sha256": "47acf602c6d0a9f6df40047dc6487783c1e73c02e7bf555a7922a4258d8cf2eb"
+   "bytes": 670988,
+   "sha256": "331cda9faeea71a0ca54843c690eb6b0ceeed57150f1033ba872c1a9c1525548"
   },
   "sweet-lolita-base.webp": {
    "bytes": 777614,
@@ -168,9 +208,13 @@
    "bytes": 315212,
    "sha256": "0c32cfca079f1ad40906be7ce270d88cb3d3ac92e35600e6bda07038caf64a3f"
   },
+  "sweet-lolita-mask.webp": {
+   "bytes": 198170,
+   "sha256": "9f79942df489923b7687a42fdc55674856ea753fca3f810e8909b65bf227fc56"
+  },
   "sweet-lolita.s79": {
-   "bytes": 609652,
-   "sha256": "97da352f2874dabb4b4f02f54e72f9a2d42b568cbc462042bd61ee19daf94e72"
+   "bytes": 630764,
+   "sha256": "d759f303639ba7bd05094c17cbd6b36fa44c936bbe5fe2466a1f3f59fac5a3bb"
   },
   "visual-kei-base.webp": {
    "bytes": 758772,
@@ -180,9 +224,13 @@
    "bytes": 356946,
    "sha256": "2df6dbd9d1cc1717005ed83801a62177abe92f193bbd1c08e472f596385d21fd"
   },
+  "visual-kei-mask.webp": {
+   "bytes": 269942,
+   "sha256": "26032a82fd019367fee0f08d8e75465a60a9d0e0a96eda30f1111c8dbcd4bb49"
+  },
   "visual-kei.s79": {
-   "bytes": 647976,
-   "sha256": "04c070ac82eeecad61ad65b7fd7fc4af21310f49fa20cf648ea3d230e3a4c094"
+   "bytes": 669088,
+   "sha256": "467122526ffc5d967657f83ac3851df9aafb20c116e7dc82662da6001e94aba2"
   },
   "yuki-base.webp": {
    "bytes": 435038,
@@ -192,9 +240,13 @@
    "bytes": 230722,
    "sha256": "897976526432fe2fa8c0d764f8f9ee4ae819ccb121136052e667d73a791f9e9b"
   },
+  "yuki-mask.webp": {
+   "bytes": 201352,
+   "sha256": "db7bf42612b08cb76191aa8bcbfedab87db6c21ed515ead86e3aa594c511b380"
+  },
   "yuki.s79": {
-   "bytes": 543664,
-   "sha256": "d1bdf3421eab198be6467a6d3963cd5a10198986f1bd9536715474003fc2ff5f"
+   "bytes": 564776,
+   "sha256": "a249848c33042f2c99a3067dc394e72a20f6af66cf465b1dca7e22156b7a6d4c"
   }
  }
 }

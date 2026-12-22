@@ -7,7 +7,7 @@ draws. Models are read from ``art/models`` (listed with their digests in ``art/m
 state is the chosen quality, ``state.flags.venue79``; no storage key, no save domain."""
 from build_v68 import replace_once
 
-MODULES = ('venue-engine', 'venue-rooms', 'venue-runtime')
+MODULES = ('venue-engine', 'venue-rooms', 'venue-look', 'venue-wear', 'venue-runtime')
 SCRIPT_IDS = tuple('soma-v79-' + name for name in MODULES)
 OWNERS = ('soma-v79-places', 'soma-v79-arcade')
 ANCHORS = ('renderer.drawSigns', 'function currentFovRadians(', '<div class="modal" id="pause">')

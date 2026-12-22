@@ -52,7 +52,7 @@ class BuildInputsTest(unittest.TestCase):
                           'arcade-table', 'arcade-sport', 'arcade-sim', 'arcade-leisure', 'arcade-gacha', 'arcade-fx', 'arcade-runtime', 'hikari-runtime',
                           'arsenal-runtime', 'operations-runtime', 'people-runtime', 'workshop-runtime',
                           'combat-runtime', 'garage-runtime', 'bonds-scenes', 'bonds-runtime', 'places-runtime',
-                          'venue-engine', 'venue-rooms', 'venue-runtime',
+                          'venue-engine', 'venue-rooms', 'venue-look', 'venue-wear', 'venue-runtime',
                           'world-runtime', 'audio-runtime', 'perf-runtime', 'i18n-runtime', 'i18n-en-core',
                           'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
