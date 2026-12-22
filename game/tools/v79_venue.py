@@ -10,7 +10,7 @@ from build_v68 import replace_once
 MODULES = ('venue-engine', 'venue-rooms', 'venue-runtime')
 SCRIPT_IDS = tuple('soma-v79-' + name for name in MODULES)
 OWNERS = ('soma-v79-places', 'soma-v79-arcade')
-ANCHORS = ('drawSigns(', 'function currentFovRadians(', '<div class="modal" id="pause">')
+ANCHORS = ('renderer.drawSigns', 'function currentFovRadians(', '<div class="modal" id="pause">')
 
 
 def patch_html(html, scripts):
