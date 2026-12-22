@@ -5,7 +5,7 @@
  * État : `state.flags.city79` (qualité choisie). Aucun domaine de sauvegarde, aucune clé de stockage. */
 (function(root){
   'use strict';
-  const node=typeof module!=='undefined'&&module.exports,Sky=root.__SOMA_CITY79_SKY__||(node?require('./city-sky.js'):null),Mesh=root.__SOMA_CITY79_MESH__||(node?require('./city-mesh.js'):null),Engine=root.__SOMA_CITY79_ENGINE__||(node?require('./city-engine.js'):null);
+  const node=typeof module!=='undefined'&&module.exports,Sky=root.__SOMA_CITY79_SKY__||(node?require('./city-sky.js'):null),Mesh=root.__SOMA_CITY79_MESH__||(node?require('./city-mesh.js'):null),Water=root.__SOMA_CITY79_WATER__||(node?require('./city-water.js'):null),Models=root.__SOMA_CITY79_MODELS__||(node?require('./city-models.js'):null),EN=root.__SOMA_VENUE79_ENGINE__||(node?require('./venue-engine.js'):null),Engine=root.__SOMA_CITY79_ENGINE__||(node?require('./city-engine.js'):null);
   const FLAG='city79',QUALITIES=Object.freeze(['auto','native','basse','moyenne','haute']),LABEL=Object.freeze({auto:'Automatique',native:'Rendu d’origine',basse:'Basse',moyenne:'Moyenne',haute:'Haute'});
   const LADDER=Object.freeze([['native',1],['basse',.65],['basse',.85],['basse',1],['moyenne',.8],['moyenne',1],['haute',1]].map(Object.freeze)),CELL=250;
   const normalize=raw=>({v:1,quality:QUALITIES.includes(raw?.quality)?raw.quality:'auto'});
@@ -17,12 +17,7 @@
   /* Volumes éloignés d'un enregistrement OSM ; `h` fournit hauteur, altitude de base et couleurs déjà employées par le jeu. */
   function farItems(record,h,ox,oz){const out=[];for(const f of record.featureCollection?.features||[]){const p=f.properties||{};if(p['soma:layer']!=='buildings'||!Array.isArray(p['soma:mesh53']))continue;const b=h(p,p.canonical_id||f.id);if(!b)continue;const q=v=>[v[0]-ox,oz-v[1]];
       for(const m of p['soma:mesh53'])if(m.areaM2>=12)out.push({...b,area:m.areaM2,walls:b.open?[]:m.wallsL93.map(w=>w.map(q)),roof:m.trianglesL93.map(t=>t.map(q))});}return out;}
-  /* Mer : seulement là où le relief source vaut le niveau zéro, prolongée au large sur le seul bord ouest. */
-  function seaQuads(g,reach=9000){const {cols,rows,step,heights}=g,low=(r,c)=>{const v=heights[r*cols+c];return Number.isFinite(v)&&v<=.35;},out=[],quad=(x0,z0,x1,z1)=>{for(const [x,z] of [[x0,z0],[x0,z1],[x1,z1],[x0,z0],[x1,z1],[x1,z0]])out.push(g.x+x,.02,g.z+z,0,1,0);};
-    for(let r=0;r<rows-1;r++){let from=-1;for(let c=0;c<cols;c++){const s=c<cols-1&&(low(r,c)||low(r+1,c)||low(r,c+1)||low(r+1,c+1));if(s&&from<0)from=c;if(!s&&from>=0){quad(from*step,r*step,c*step,(r+1)*step);from=-1;}}if(low(r,0)&&low(r+1,0))quad(-reach,r*step,0,(r+1)*step);}
-    return out;}
-
-  const API={version:'0.79.0',FLAG,QUALITIES,LABEL,LADDER,normalize,adapt,nativeFog,displayTone,farItems,seaQuads};
+  const API={version:'0.79.0',FLAG,QUALITIES,LABEL,LADDER,normalize,adapt,nativeFog,displayTone,farItems};
   if(node){module.exports=API;return;}
   root.__SOMA_CITY79__=API;
 
@@ -40,7 +35,7 @@
   /* Bascule natif ⇄ moteur : le tampon composite natif (jusqu'à 80 Mo) n'existe que quand il sert. */
   function sync(force){const on=active();if(on===R.on&&!force)return;R.on=on;document.body.classList.toggle('city79',on);const z=soma()?.zone;
     if(on){R.engine.setQuality(plan()[0]);if(real(z))recompose();}
-    else{if(plan()[0]==='native'||R.failed){stopJobs();R.engine?.sleep(true);R.packed.clear();R.lights.clear();R.far={todo:null,done:0,buildings:0,revision:null};R.grid={G:null,key:'',at:null,job:null};}else R.engine?.sleep(false);if(real(z)&&z.static)recompose();}
+    else{if(plan()[0]==='native'||R.failed){stopJobs();dropModels();R.engine?.sleep(true);R.packed.clear();R.lights.clear();R.far={todo:null,done:0,buildings:0,revision:null};R.grid={G:null,key:'',at:null,job:null};}else R.engine?.sleep(false);if(real(z)&&z.static)recompose();}
     PERF()?.gate?.invalidate?.();}
   function recompose(){try{PERF().cache.clear();root.__SOMA_V54__?.refreshScene(true);}catch(e){err(e);}}
   function stopJobs(){R.job=null;R.grid.job=null;}
@@ -70,9 +65,44 @@
   function heights(z){const C50=root.__SOMA_V50_CORE__,K=root.__SOMA_ARCH68_CORE__,F=root.__SOMA_FIDELITY59__,FC=root.__SOMA_FIDELITY59_CORE__,T=TERR(),look=root.__SOMA_MATERIAL70_CORE__?.appearance||K.appearance;
     return (p,id)=>{try{const ref=F?.heightReference(p,id,z),dim=K.roofDimensions(p,FC.dimension(p,C50.buildingHeight(p,id),ref));if(!dim.valid)return null;const datum=T.buildingDatum(z,p,id);if(!datum)return null;const m=look(p,C50.stableHash(id));return {base:datum.base,height:dim.height,floor:dim.minHeight,open:dim.openStructure,wall:m.wall,tile:m.roof};}catch(e){err(e);return null;}};}
   function farWork(z,end){const F=R.far,T=TERR(),grid=T?.grid;if(!grid)return;const rev=T.v69?.revision??grid;
-    if(F.revision!==rev){F.revision=rev;const o=origin(),base={cols:grid.cols,rows:grid.rows,step:grid.step,heights:grid.heights,mask:grid.mask,x:grid.x0-o[0],z:o[1]-grid.n0},t=Mesh.terrain(base);R.engine.setTerrain({...base,...t,sea:seaQuads(base)});F.done=0;F.buildings=0;F.todo=[...V52().zones().values()].filter(real);return;}
+    if(F.revision!==rev){F.revision=rev;const o=origin(),base={cols:grid.cols,rows:grid.rows,step:grid.step,heights:grid.heights,mask:grid.mask,x:grid.x0-o[0],z:o[1]-grid.n0},t=Mesh.terrain(base);R.engine.setTerrain({...base,...t,water:Water.field(base)});F.done=0;F.buildings=0;F.todo=[...V52().zones().values()].filter(real);return;}
     if(!F.todo?.length)return;const d=q=>Math.hypot(q.v52GridX-z.v52GridX,q.v52GridY-z.v52GridY);let k=0;for(let i=1;i<F.todo.length;i++)if(d(F.todo[i])<d(F.todo[k]))k=i;const q=F.todo.splice(k,1)[0],t=performance.now(),o=origin();
     const p=Mesh.farCell(farItems(q.v50Record,heights(q),o[0],o[1]));R.engine.addFar(q.v52CellId,p);F.done++;F.buildings+=p.buildings;const ms=performance.now()-t;R.ms.far+=ms;R.ms.farMax=Math.max(R.ms.farMax||0,ms);}
+
+  /* ---- modèles : chargés une fois, versés un par image ; le rendu natif des objets reste en place tant qu'ils manquent ---- */
+  const FILES='art/models/',X={stage:null,packs:{},heads:new Map(),clips:null,queue:[],asked:false,token:0,failed:null,at:0,drawn:0,hooked:false};
+  const picture=src=>new Promise((ok,ko)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>ko(Error('image absente : '+src));i.src=src;}),binary=n=>fetch(FILES+n+'.s79').then(q=>{if(!q.ok)throw Error('modèle absent : '+n);return q.arrayBuffer();}).then(b=>EN.parseModel(b));
+  const shrink=(im,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return c;};
+  function dropModels(){X.token++;X.stage=null;X.packs={};X.heads=new Map();X.clips=null;X.queue=[];X.asked=false;X.done=false;X.failed=null;}
+  async function askModels(){X.asked=true;const token=++X.token,live=()=>X.token===token,small=plan()[0]==='basse';
+    try{
+      for(const n of Models.PACKS){const m=await binary('city-'+n);if(!live())return;X.queue.push(()=>{R.engine.addPack(n,m);const {data,...head}=m;if(n==='people')for(const k in head.rigs){const q=head.rigs[k];q.inverse=Float32Array.from(q.inverse);q.offsets=Float32Array.from(q.offsets);}X.packs[n]=head;});}
+      const c=await binary('clips');if(!live())return;const o={};for(const [k,q] of Object.entries(c.clips))o[k]={...q,q:c.data['q_'+k],p:c.data['p_'+k],length:(q.frames-1)/q.fps};X.queue.push(()=>{X.clips=o;X.stage=Models.stage({packs:X.packs,clips:o,heads:X.heads});});
+      for(const id of Models.cast('jour '+(S()?.day||1),small?4:7)){const [m,base,detail,mask]=await Promise.all([binary(id),picture(FILES+id+'-base.webp'),picture(FILES+id+'-detail.webp'),picture(FILES+id+'-mask.webp')]);if(!live())return;const e=small?512:1024;
+        X.queue.push(()=>{R.engine.addPerson(id,m,[shrink(base,e,e),shrink(detail,512,512),shrink(mask,1024,512)]);X.heads.set(id,Models.headOf(m));});}
+      X.queue.push(()=>{X.done=true;});
+    }catch(e){err(e);if(live())X.failed=String(e?.message||e);}
+  }
+  function modelWork(){if(!X.asked&&!X.failed)askModels();const f=X.queue.shift();if(f)try{f();}catch(e){err(e);X.failed=String(e?.message||e);X.stage=null;X.queue=[];}}
+  const has=k=>R.on&&X.stage&&!X.failed&&!!X.packs[k]&&(k!=='people'||X.heads.size>2);
+  const SEA=.02; // m NGF : altitude sous laquelle le relief source, plat, est le plan d'eau
+  function hookModels(){if(X.hooked)return;X.hooked=true;
+    const T=TERR(),limit=(k,d)=>{const v=G('visualLimit')?.(k);return Number.isFinite(v)?v:d;},cam=()=>G('camera'),off=(x,z)=>Math.hypot(x-cam().x,z-cam().z),level=(x,z)=>T.activeFor(soma().zone)?T.ground(soma().zone,x,z):0;
+    const wrapGeo=(name,own)=>{const base=root[name];if(typeof base!=='function')return;root[name]=function(...a){try{if(own(...a))return;}catch(e){err(e);}return base.apply(this,a);};};
+    const accent=()=>G('D')?.[soma().zone.district]?.cAccent||[.3,.8,.8],mark=(g,n,f)=>T.pointObject(soma().zone,g,n.x,n.z,f);
+    const dynamic=root.dynamicGeo;root.dynamicGeo=function(...a){if(R.on&&X.stage){const now=performance.now(),c=G('v44RenderCamera')||cam();X.stage.begin({dt:G('paused')===true?0:(now-X.at)/1000,eye:[c.x,c.y,c.z],night:R.light?.night||0,calm:calm()});X.at=now;}return dynamic.apply(this,a);};
+    wrapGeo('actorGeo',(g,n)=>{if(!has('people')||!n)return false;const d=off(n.x,n.z);if(d>(n.name||n.characterId||n.police?170:limit('actor',92)))return true;const y=level(n.x,n.z);if(y===null)return true;
+      const talk=!!G('activeDialogue')&&d<3.2;const sea=y<=SEA;if(!X.stage.person(n,sea?y+X.stage.afloat(n.id,n.x,n.z,y,n.heading||0):y,{talk,afloat:sea}))return false;
+      if(n.characterId)mark(g,n,()=>{g.box(n.x,2.32,n.z,.32,.06,.06,accent());g.box(n.x,2.18,n.z,.06,.32,.06,accent());});if(n.panic>0)mark(g,n,()=>g.box(n.x,2.2,n.z,.08,.4,.08,[1,.2,.15]));return true;});
+    wrapGeo('vehicleGeo',(g,v)=>{if(!has('vehicles')||!v)return false;const own=v.id===S().driving,now=G('v44CurrentVehicle')?.()===v;if(!own&&!now&&!v.dispatch&&off(v.x,v.z)>limit('vehicle',155)*1.3)return true;
+      const land=T.activeFor(soma().zone)&&!Models.OFFROAD.has(v.kind)&&!G('isFlyingVehicleKind')?.(v.kind),pose=land?T.poseVehicle(v):null;if(land&&!pose)return true;const deck=pose&&pose.height<=SEA?{...pose,height:pose.height+X.stage.afloat(v.id,v.x,v.z,pose.height,v.heading||0,2.3)}:pose;return X.stage.vehicle(v,deck,{driven:own||now});});
+    wrapGeo('robotGeo',(g,q)=>{if(!has('creatures')||!q||q.v26BossId||root.__SOMA_VISUALS37__?.handles?.(q)||q.v32Enemy&&!has('people'))return false;if(!q.hostile&&!q.dispatch&&off(q.x,q.z)>limit('robot',105))return true;const y=level(q.x,q.z);if(y===null)return true;const lift=y<=SEA&&q.kind!=='policeDrone'&&q.v32Role!=='drone'?X.stage.afloat(q.id,q.x,q.z,y,q.heading||0,1.15):0;if(!X.stage.robot(q,y+lift))return false;
+      if(q.v32Enemy&&(q.v32Elite||q.v32Role==='boss'))mark(g,q,()=>g.cyl(q.x,2.3,q.z,.42,.04,[1.3,.4,.12],18));return true;});
+    wrapGeo('animalGeo',(g,a)=>{if(!has('creatures')||!a)return false;if(off(a.x,a.z)>limit('animal',68))return true;const y=level(a.x,a.z);return y===null||X.stage.animal(a,y<=SEA&&a.kind!=='gull'?y+X.stage.afloat(a.id,a.x,a.z,y,a.heading||0,.7):y);});
+    wrapGeo('weaponGeo',g=>{if(!has('weapons'))return false;const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{recoil:Number(G('recoil'))||0,muzzle,color:w.c||w.col});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
+    // Les deux barres claires posées devant les phares par la vue extérieure font double emploi avec les optiques du modèle.
+    const object=T.vehicleObject;if(typeof object==='function')T.vehicleObject=function(g,v,fn){return has('vehicles')?true:object.call(this,g,v,fn);};
+  }
 
   /* ---- image ---- */
   function render(cam,dyn){
@@ -82,9 +112,11 @@
     if(!fresh(z)&&!R.packed.has(z.v52CellId))packNow(z);
     const ring=near(z),cells=ring.filter(q=>R.packed.has(q.v52CellId)).map(q=>({id:q.v52CellId,x:(q.v52GridX-z.v52GridX)*CELL,z:(q.v52GridY-z.v52GridY)*CELL})),cp=Math.cos(cam.pitch),g=R.grid.at||[z.v52GridX,z.v52GridY];
     const N=Sky.LIGHT,ok=R.engine.render({eye:[cam.x,cam.y,cam.z],dir:[Math.sin(cam.yaw)*cp,Math.sin(cam.pitch),Math.cos(cam.yaw)*cp],fov:G('currentFovRadians')(),time:R.time,dt,light:L,wx:R.wx,turb:Math.min(9,1+14000/R.wx.vis),flash,snap,cells,farSkip:new Set(cells.map(c=>c.id)),farOff:[-z.v52GridX*CELL,-z.v52GridY*CELL],anchor:[z.v52GridX*CELL,z.v52GridY*CELL],gridOff:[(g[0]-z.v52GridX)*CELL,(g[1]-z.v52GridY)*CELL],
-      dynamic:dyn?.v||[],scale:plan()[1],calm:calm(),contrast:!!s.settings?.highContrast,nit:[N.fenetre,N.neon,N.enseigne,N.phare],cloudKey:1,cloudUnder:[1.2,.72,.95].map(v=>v*L.halo*.02),cloudTiles:calm()?1:2,epoch:R.epoch,hazeH:id==='fog'?70:420});
-    R.engine.restore(G('renderer').vao);work(z,R.shown<4?1:3);R.shown++;return ok;
+      dynamic:dyn?.v||[],scale:plan()[1],calm:calm(),contrast:!!s.settings?.highContrast,nit:[N.fenetre,N.neon,N.enseigne,N.phare],cloudKey:1,cloudUnder:[1.2,.72,.95].map(v=>v*L.halo*.02),cloudTiles:calm()?1:2,epoch:R.epoch,wakes:wakes(z),hazeH:id==='fog'?70:420,models:X.stage?X.stage.take():null});
+    R.engine.restore(G('renderer').vao);work(z,R.shown<4?1:3);modelWork();R.shown++;return ok;
   }
+  const BOATS=new Set(['boat','tug','ferry']);
+  const wakes=z=>(z.vehicles||[]).filter(v=>BOATS.has(v.kind)&&Math.abs(v.speed||0)>.6).slice(0,6).map(v=>[v.x,v.z,v.heading||0,Math.abs(v.speed)]);
   function measure(ms){const f=R.frames;f.push(ms);if(f.length<60)return;f.sort((a,b)=>a-b);R.median=f[30];R.frames=[];if(setting()!=='auto'||document.hidden)return;const n=adapt(R.step,R.median,R.hold);R.hold=n.hold;if(n.step!==R.step){R.step=n.step;sync(true);}}
   const STOP={};
   function install(){
@@ -105,6 +137,7 @@
     r.gl.canvas.addEventListener('webglcontextlost',()=>{R.failed='contexte WebGL perdu';});
     // Le ciel de jour est clair : les textes du HUD posés sans cadre restent lisibles.
     const css=document.createElement('style');css.textContent='body.city79 #v72-hud-layout{text-shadow:0 0 3px #02070b,0 1px 2px #02070b}body.city79 #v72-hud-layout .topbar .zone{background:rgba(2,7,11,.62);padding:4px 8px;color:#d9f5f2}';document.head.append(css);
+    try{hookModels();}catch(e){err(e);}
     R.installed=true;return true;
   }
   function syncOption(){const actions=document.querySelector('#pause .actions');if(!actions)return;let el=document.getElementById('city79-quality');
@@ -123,12 +156,13 @@
   function tick(){if(!R.installed&&!install())return;syncOption();try{sound();}catch(e){err(e);}}
   API.setQuality=setQuality;
   /* Termine d'un coup le travail étalé (captures et tests) ; le jeu n'en a pas besoin. */
-  API.settle=(max=400)=>{const z=soma()?.zone;if(!R.on||!real(z))return false;R.state=null;for(let i=0;i<max;i++){work(z,50);if(!R.job&&!R.grid.job&&R.grid.at&&!R.far.todo?.length&&near(z).every(fresh))return true;}return false;};
+  API.settle=(max=400)=>{const z=soma()?.zone;if(!R.on||!real(z))return false;R.state=null;for(let i=0;i<max;i++){work(z,50);modelWork();if(!R.job&&!R.grid.job&&R.grid.at&&!R.far.todo?.length&&near(z).every(fresh))return true;}return false;};
+  API.models=()=>X.stage; // lecture seule : essais et captures
   /* Contrôle du LOD : hauteurs du volume éloigné comparées aux emprises réellement construites de la cellule courante. */
   API.lodCheck=()=>{const z=soma()?.zone;if(!real(z))return null;const h=heights(z),built=new Map((z.v50Footprints||[]).map(f=>[f.sourceId,f]));let compared=0,max=0,absent=0;
     for(const f of z.v50Record.featureCollection.features){const p=f.properties||{},b=built.get(p.canonical_id||f.id);if(p['soma:layer']!=='buildings'||!b)continue;const q=h(p,p.canonical_id||f.id);if(!q){absent++;continue;}compared++;max=Math.max(max,Math.abs(q.height-b.height));}
     return {cell:z.v52CellId,compared,absent,maxHeightErrorM:max};};
   API.status=()=>({installed:R.installed,on:R.on,quality:setting(),plan:plan(),software:R.soft,gpu:R.gpu||null,median:R.median,frames:R.shown,failed:R.failed,errors:R.errors.slice(),weather:R.wx&&{...R.wx},light:R.light&&{hour:R.light.hour,sun:R.light.sunElevation,direct:R.light.direct,sky:R.light.sky,halo:R.light.halo,ev:R.light.ev,night:R.light.night,isSun:R.light.isSun},
-    cells:R.engine?.cellIds()||[],far:{done:R.far.done,left:R.far.todo?.length??null,buildings:R.far.buildings},grid:!!R.grid.at&&!R.grid.job,ms:{...R.ms},sound:{on:A.ctx?.state==='running',strikes:A.strikes},avoidedBytes:R.avoided,skippedComposites:R.skipped,stats:R.engine?{...R.engine.stats}:null,live:R.engine?.live()||null});
+    cells:R.engine?.cellIds()||[],far:{done:R.far.done,left:R.far.todo?.length??null,buildings:R.far.buildings},grid:!!R.grid.at&&!R.grid.job,ms:{...R.ms},models:{ready:!!X.stage&&!!X.done,failed:X.failed,packs:Object.keys(X.packs),heads:[...X.heads.keys()],waiting:X.queue.length,tracked:X.stage?.size||0},sound:{on:A.ctx?.state==='running',strikes:A.strikes},avoidedBytes:R.avoided,skippedComposites:R.skipped,stats:R.engine?{...R.engine.stats}:null,live:R.engine?.live()||null});
   setInterval(()=>{try{tick();}catch(e){err(e);R.failed=String(e?.message||e);R.installed=true;}},200);
 })(typeof window!=='undefined'?window:globalThis);

@@ -54,7 +54,7 @@ class BuildInputsTest(unittest.TestCase):
                           'combat-runtime', 'garage-runtime', 'bonds-scenes', 'bonds-runtime', 'places-runtime',
                           'venue-engine', 'venue-rooms', 'venue-look', 'venue-wear', 'venue-runtime',
                           'world-runtime', 'audio-runtime', 'perf-runtime',
-                          'city-sky', 'city-mesh', 'city-engine', 'city-runtime', 'i18n-runtime', 'i18n-en-core',
+                          'city-sky', 'city-mesh', 'city-water', 'city-models', 'city-engine', 'city-runtime', 'i18n-runtime', 'i18n-en-core',
                           'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue', 'i18n-en-city'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
 
@@ -70,7 +70,7 @@ class BuildInputsTest(unittest.TestCase):
         found = {path.name for path in (GAME / 'art/models').iterdir()} - {'manifest.json'}
         self.assertEqual(set(listed), found)
         self.assertEqual(report['count'], len(found))
-        self.assertLess(report['bytes'], 40 * 1024 * 1024)
+        self.assertLess(report['bytes'], 48 * 1024 * 1024)  # 24 Mo de personnages, 19 Mo de modèles de ville
 
     def test_outputs_cannot_overwrite_sources(self):
         for target in ('build_v78.py', 'SOMA_MASSILIA_URBAIN_v0_78.html', 'src/v79/codex-runtime.js'):

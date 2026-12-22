@@ -223,19 +223,27 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - Limites : aucune mesure sur une vraie carte graphique ; vêtements sans simulation de tissu ; éclairage des salles fixe hors néons animés.
 - Validation : `node --test game/tests/v79/venue.test.cjs game/tests/v79/venue_look.test.cjs`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_venue.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
 
-## Rendu de la ville réelle (`v79_city`, lot 17)
+## Rendu de la ville réelle (`v79_city`, lots 17 et 18)
 
-- Moteur WebGL 2 dédié aux 168 cellules réelles. Le cyberespace et les intérieurs gardent leur rendu. Modules : `city-sky` (astronomie, météo, photométrie), `city-mesh` (géométrie, LOD, grille de lumière), `city-engine` (passes de rendu), `city-runtime` (branchement sur le jeu).
+- Moteur WebGL 2 dédié aux 168 cellules réelles. Le cyberespace et les intérieurs gardent leur rendu. Modules : `city-sky` (astronomie, météo, photométrie), `city-mesh` (géométrie, LOD, grille de lumière), `city-water` (mer), `city-models` (habitants, véhicules, robots, animaux, armes), `city-engine` (passes de rendu), `city-runtime` (branchement sur le jeu).
 - **Ciel** : diffusion atmosphérique (Rayleigh, Mie, ozone), soleil calculé pour la latitude de Marseille à une date fixe (déclinaison 9°), lune, étoiles, crépuscules. L’heure vient de `state.time`.
 - **Nuages volumétriques** : densité 3D parcourue par rayon, éclairée par le soleil et par la ville la nuit. Une même couverture donne la forme des nuages, leur ombre au sol et la couleur du ciel ; ils dérivent avec le vent.
 - **Météo** : les six temps du jeu (`clear`, `rain`, `fog`, `mistral`, `storm`, `smog`) fixent couverture, visibilité, vent, pluie et teinte. La transition dure environ trente secondes ; le sol se mouille, reflète, puis sèche selon le vent et le soleil. Éclairs espacés d’au moins quelques secondes, coupés par « Réduire les mouvements ». Pluie, vent et tonnerre synthétisés.
 - **Lumière en unités réelles** : lux et cd/m². Soleil de midi ≈ 89 000 lx, ciel ≈ 15 000 lx, fenêtre 46 cd/m², exposition automatique en EV. Ombres en deux cascades, occlusion, brume éclairée, reflets d’écran, halo. Les fenêtres et néons existants éclairent les rues par une grille de lumière. Ce n’est pas Lumen, qui appartient à un autre moteur : pas de rebond calculé en temps réel.
 - **Streaming** : un tampon GPU par cellule, préparé par petites tranches et libéré au-delà de deux cellules. Le tampon unique natif (cellule + 8 voisines) n’est plus reconstruit à chaque passage.
 - **LOD** : blocs de 42 m, petits triangles omis à 95 et 330 m, blocs hors champ ignorés. Au loin, les 168 cellules s’affichent en volumes simples tirés des emprises OSM et des hauteurs déjà calculées par le jeu, sur le relief IGN embarqué ; un nœud sans donnée reste un trou.
+- **Mer** (lot 18) : houle et clapot calculés d’après le vent de la météo, plus calmes près des quais, plus forts au large. Reflet du ciel et des nuages, éclat du soleil et de la lune, écume, sillages, impacts de pluie, couleur selon la distance à la rive. En qualité moyenne et haute, les façades, lumières et bateaux visibles à l’écran s’y reflètent. Le maillage se resserre près de la caméra.
+  - Emplacement de l’eau : plans d’eau OSM, et relief source plat au niveau zéro. Aucune profondeur n’est connue ni inventée : la couleur dépend de la distance à la rive, pas d’une bathymétrie.
+  - Le jeu place parfois des personnages sur l’eau ; une barque fictive les porte. Elle n’a ni collision ni effet de jeu.
+- **Modèles sculptés** (lot 18) : 4 paquets dans `art/models/city-*.s79`, trois niveaux de détail, produits par `tools/v79_sculpt.cjs` à partir de formes mathématiques. Aucun service payant, aucune IA générative pour ces paquets.
+  - **Habitants** : 20 tenues composées de pièces séparées (hauts, bas, chaussures, sacs, accessoires), couleurs accordées, 12 carnations. Les têtes et coiffures reprennent les personnages déjà présents dans `art/models`. Même identité, même apparence.
+  - **Véhicules** (39 modèles fictifs) : vitres, jantes, phares éclairant la route la nuit, gyrophares, conducteurs sur les motos. **Robots, animaux, armes** : modèles articulés ; l’arme tenue suit les mains.
+  - Les positions, tailles de collision, visées et dégâts restent ceux du jeu. Marqueurs de personnage, barre de panique et halo d’élite sont conservés. Si un paquet manque ou échoue, le modèle d’origine s’affiche.
+  - Refaire un paquet : `node tools/v79_sculpt.cjs <people|vehicles|creatures|weapons>` (met à jour `manifest.json`).
 - **Qualité** : menu Pause › « Rendu de la ville » : automatique, haute, moyenne, basse, rendu d’origine. L’automatique suit le temps de trame ; sur un rendu logiciel, ou après une erreur, le rendu natif reprend la main. État : `state.flags.city79`. API de test : `window.__SOMA_CITY79__` (`status`, `setQuality`, `settle`, `lodCheck`).
 - Mise en scène, pas relevé : date solaire fixe, clarté de la lune renforcée, halo urbain, forme des nuages, luminance des fenêtres, textures de façade.
-- Limites : aucune mesure sur une vraie carte graphique. La construction d’une cellule voisine reste faite par le jeu d’origine sur le fil principal et peut encore provoquer un à-coup. Personnages, véhicules et mobilier gardent leurs modèles simples. Volumes lointains à toit plat, sans ouvertures réelles.
-- Validation : `node --test game/tests/v79/city.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_city_patch.py`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_city.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+- Limites : aucune mesure sur une vraie carte graphique. La construction d’une cellule voisine reste faite par le jeu d’origine sur le fil principal et peut encore provoquer un à-coup. Le mobilier urbain garde ses modèles simples. Vêtements sans simulation de tissu : un pan ample peut se plier sèchement quand le bras se lève. Volumes lointains à toit plat, sans ouvertures réelles.
+- Validation : `node --test game/tests/v79/city.test.cjs game/tests/v79/city_models.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_city_patch.py`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_city.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
 
 ## Intérieurs, points d’entrée, prise en main (`v79_places`)
 

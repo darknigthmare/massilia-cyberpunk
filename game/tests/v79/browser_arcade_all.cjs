@@ -92,10 +92,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
         await click('quit');
       }else if(mid.screen==='results'){row.result=(await inspect()).lastResult;await click('quit');}
       else{
-        await page.keyboard.press('Escape');await waitScreen('pause',5000);
+        // La démonstration peut finir entre la lecture et l'appui : l'écran de résultats remplace alors la pause, et Échap ferme la borne.
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(()=>!window.__SOMA_ARCADE79__.isOpen()||window.__SOMA_ARCADE79__.inspect().screen==='pause',null,{timeout:5000});
+        if(!await page.evaluate(()=>window.__SOMA_ARCADE79__.isOpen())){row.endedBeforePause=await page.evaluate(()=>window.__arcadeClosed);assert(demo&&row.endedBeforePause,e.engine+' only a finished demo closes on Escape');row.frozen=null;}
+        else{
         const p1=(await inspect()).game;await sleep(700);const p2=(await inspect()).game;
         row.frozen=JSON.stringify(p1)===JSON.stringify(p2);assert(row.frozen||rhythm,e.engine+' frozen in pause');
-        await click('quit');
+        await click('quit');}
       }
       await page.waitForFunction(()=>!window.__SOMA_ARCADE79__.isOpen()&&window.__arcadeClosed);
       const after=await pose();

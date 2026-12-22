@@ -11,11 +11,13 @@
   const MAT=Object.freeze({divers:0,mur:1,vitre:2,fenetre:3,neon:4,sol:5,chaussee:6,eau:7,toit:8,vegetal:9,acteur:12});
   const LOD=Object.freeze({small:95,medium:330}); // m : au-delà, triangles < 0,5 m puis < 2,5 m omis
 
-  function classify(r,g,b,ny,layer,area,quad){
+  /* `top` : altitude la plus haute du triangle. Le relief source est plat au niveau zéro sur l'eau : sans plan d'eau natif, ces mailles de sol sont donc la mer. */
+  function classify(r,g,b,ny,layer,area,quad,top=1e9){
+    if(!layer&&ny>.998&&top<=.02&&area>4)return MAT.eau;
     const m=Math.max(r,g,b);if(m>=1.25)return quad&&area>.12&&Math.abs(ny)<.3?MAT.fenetre:MAT.neon;
     if(layer>0||ny>.72){
       if(b>r*1.9&&b>g*.95&&m<.6&&area>4)return MAT.eau;if(g>r*1.12&&g>b*1.12)return MAT.vegetal;
-      if(layer>0)return m<.27?MAT.chaussee:MAT.sol;return area>1.2?(r>b*1.04?MAT.toit:MAT.sol):MAT.divers;}
+      if(layer>0)return m<.27?MAT.chaussee:MAT.sol;return area>1.2?(r>b*1.04&&g>=b*.98?MAT.toit:MAT.sol):MAT.divers;}
     if(Math.abs(ny)<.3){if(m<.12&&area>.1&&area<9&&b>r)return MAT.vitre;if(area>2.2)return MAT.mur;}
     if(ny>.2&&area>3)return MAT.toit;return MAT.divers;
   }
@@ -37,7 +39,7 @@
       let area=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2,quad=false;
       if(t+1<tris){const q=o+27;quad=a[q]===a[o]&&a[q+1]===a[o+1]&&a[q+2]===a[o+2]&&a[q+9]===a[o+18]&&a[q+10]===a[o+19]&&a[q+11]===a[o+20]&&a[q+4]===a[o+4]&&a[q+6]===a[o+6]&&a[q+7]===a[o+7]&&a[q+8]===a[o+8];}
       if(quad)area*=2;
-      const mat=classify(a[o+6],a[o+7],a[o+8],ny,layer,area,quad),size=Math.sqrt(area),bucket=mat===MAT.neon||layer?0:size>=2.5?0:size>=.5?1:2;
+      const mat=classify(a[o+6],a[o+7],a[o+8],ny,layer,area,quad,Math.max(a[o+1],a[o+10],a[o+19])),size=Math.sqrt(area),bucket=mat===MAT.neon||layer?0:size>=2.5?0:size>=.5?1:2;
       const cx=(a[o]+a[o+18])/2,cy=(a[o+1]+a[o+19])/2,cz=(a[o+2]+a[o+20])/2,ix=Math.max(0,Math.min(nx-1,Math.floor((cx+w/2+4)/TILE))),iz=Math.max(0,Math.min(nz-1,Math.floor((cz+h/2+4)/TILE))),c=iz*nx+ix,k=c*BUCKETS+bucket;
       const n=quad?4:3;let w1=0,h1=0,flip=false;
       if(quad){quads++;w1=Math.hypot(ux,uy,uz);h1=Math.hypot(a[o+18]-a[o+9],a[o+19]-a[o+10],a[o+20]-a[o+11]);flip=Math.abs(ny)<.3&&a[o+1]>a[o+19];}

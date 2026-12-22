@@ -223,8 +223,8 @@ void main(){vec3 p=boxO+aP*boxS;H=p;vec4 r0=vec4(0.),r1=r0,r2=r0;for(int i=0;i<4
  float c=cos(place.w),s=sin(place.w);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+place.xyz;N=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);P=p;U=aU;p.y*=mirror;gl_Position=vp*vec4(p,1.);}`;
   const PROP_VS=HEAD+`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in vec4 aI;layout(location=4) in vec3 aS;uniform mat4 vp;uniform vec3 boxO,boxS;uniform float mirror;out vec3 P,N,H;out vec2 U;
 void main(){vec3 p=(boxO+aP*boxS)*aS.x;H=p;float c=cos(aI.w),s=sin(aI.w),a=cos(aS.y),b=sin(aS.y);p.yz=vec2(a*p.y-b*p.z,b*p.y+a*p.z);vec3 n=vec3(aN.x,a*aN.y-b*aN.z,b*aN.y+a*aN.z);P=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x)+aI.xyz;N=vec3(c*n.x+s*n.z,n.y,c*n.z-s*n.x);U=aU;vec3 q=P;q.y*=mirror;gl_Position=vp*vec4(q,1.);}`;
-  const SKIN_FS=HEAD+`in vec3 P,N,H;in vec2 U;out vec4 o;`+VOLUME+LIGHTING+`uniform sampler2D base,nrm,mask;uniform float simple,glow,dress;uniform vec4 tint[4],dye[2],dyeP,hairO,weave,weaveC;uniform vec3 tref[4];
-/* Coloration : racine tint[1], pointes dye[0], mèches dye[1]. dyeP = début et fin du dégradé, technique, racine ombrée. */
+  /* Teintures et tissus : partagés avec la ville. Entrées : H (pose de repos), tint, dye, dyeP, hairO, weave, weaveC, tref, vn(). */
+  const DRESS=`/* Coloration : racine tint[1], pointes dye[0], mèches dye[1]. dyeP = début et fin du dégradé, technique, racine ombrée. */
 vec3 dyed(){float t=(hairO.y-H.y)*hairO.w;vec2 h=H.xz-hairO.xz;float a=atan(h.x,h.y),j=vn(vec2(a*11.,t*1.5))-.5,k=dyeP.z,w=0.;
  vec3 c=mix(tint[1].rgb,dye[0].rgb,smoothstep(dyeP.x,dyeP.y,t+j*.16)*dye[0].a);
  if(k>.5&&k<1.5)w=smoothstep(.56,.64,vn(vec2(a*5.2+7.,t*.35)));                       // mèches larges
@@ -243,7 +243,9 @@ vec3 woven(vec3 b){if(weave.x<.5)return b;if(weave.x<1.5)return mix(b,weaveC.rgb
 float lu(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 vec3 calmed(vec3 c){float l=lu(c);return max(mix(vec3(l),c,mix(.8,1.45,smoothstep(.3,.65,l))),vec3(0.))*mix(.74,.62,smoothstep(.3,.65,l));} // sous les néons, une teinte pleine vire au fluo
 vec3 recolor(vec3 a,int i,vec3 to,float w){float R=max(lu(tref[i]),.0015),r=lu(a)/R;float k=pow(clamp(r,.03,9.),R<.03?.55:.8);k=k>1.?1.+(k-1.)/(1.+(k-1.)*2.2):k;return mix(a,min(to*k,vec3(.66)),clamp(w*tint[i].a,0.,1.)*.94);}
-void main(){vec3 n=normalize(N),v=normalize(cam-P);if(!gl_FrontFacing)n=-n;vec3 a=pow(texture(base,U).rgb,vec3(2.2));vec4 m=texture(nrm,U);
+`;
+  const SKIN_FS=HEAD+`in vec3 P,N,H;in vec2 U;out vec4 o;`+VOLUME+LIGHTING+`uniform sampler2D base,nrm,mask;uniform float simple,glow,dress;uniform vec4 tint[4],dye[2],dyeP,hairO,weave,weaveC;uniform vec3 tref[4];
+`+DRESS+`void main(){vec3 n=normalize(N),v=normalize(cam-P);if(!gl_FrontFacing)n=-n;vec3 a=pow(texture(base,U).rgb,vec3(2.2));vec4 m=texture(nrm,U);
  if(dress>.5){vec2 q=vec2(clamp(U.x,.002,.998)*.5,U.y);vec3 w=texture(mask,q).rgb;float w2=texture(mask,q+vec2(.5,0.)).r;a=recolor(a,2,calmed(woven(tint[2].rgb)),w.b);a=recolor(a,3,calmed(tint[3].rgb),w2);if(w.g>.01)a=recolor(a,1,dyed()*.8,w.g);a=mix(a,a*tint[0].rgb/max(tref[0],vec3(.004)),w.r*tint[0].a);}float ro=.62,me=0.;
  if(simple<.5){vec3 t=vec3(m.xy*2.-1.,0.);t.z=sqrt(max(1.-dot(t.xy,t.xy),.05));vec3 dx=dFdx(P),dy=dFdy(P);vec2 ux=dFdx(U),uy=dFdy(U);vec3 p2=cross(dy,n),p1=cross(n,dx),T=p2*ux.x+p1*uy.x,B=p2*ux.y+p1*uy.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));n=normalize(T*k*t.x-B*k*t.y+n*t.z);ro=clamp(m.b,.18,1.);me=0.;}
  vec3 F=fluence(P+n*.5),c=lit(P,n,v,a,ro,me,1.,.4);float rim=pow(1.-max(dot(n,v),0.),3.);c+=a*F*(.45+.75*max(dot(n,normalize(v+vec3(0.,.55,0.))),0.));c+=F*rim*.5*(.4+a);c+=a*glow;float L=max(c.r,max(c.g,c.b));c*=L>.55?(.55+(L-.55)/(1.+(L-.55)*1.5))/L:1.;o=vec4(c,1.);}`; // les tissus clairs gardent leur matière sous les néons
@@ -418,7 +420,7 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
     function dispose(){freeTargets();clearRoom();for(const k of Object.keys(owned))for(const x of [...owned[k]])drop(k,x);programs.forEach(p=>g.deleteProgram(p));}
     return {setQuality,setRoom,clearRoom,freeTargets,texArray,putLayer,mipLayer,dropArray:a=>drop('tex',a?.t),uploadModel,propBatch,freeBatch,render,restore,dispose,stats,get room(){return room;},live:()=>Object.fromEntries(Object.entries(owned).map(([k,s])=>[k,s.size]))};
   }
-  const API=Object.freeze({version:'0.79.0',STRIDE,MAT,QUALITY,Mesh,bake,bakeSteps,segmentHits,parseModel,samplePose,blendPose,skinMatrices,bindMatrices,M,create});
+  const API=Object.freeze({version:'0.79.0',STRIDE,MAT,QUALITY,Mesh,bake,bakeSteps,segmentHits,parseModel,samplePose,blendPose,skinMatrices,bindMatrices,DRESS,M,create});
   root.__SOMA_VENUE79_ENGINE__=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

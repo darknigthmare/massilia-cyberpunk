@@ -1,7 +1,7 @@
 'use strict';
 // Pure parts of the city renderer: photometry, weather, mesh packing, level of detail, distant city, light grid, choices.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const D='../../src/v79/',Sky=require(D+'city-sky.js'),Mesh=require(D+'city-mesh.js'),Engine=require(D+'city-engine.js'),City=require(D+'city-runtime.js');
+const D='../../src/v79/',Sky=require(D+'city-sky.js'),Mesh=require(D+'city-mesh.js'),Engine=require(D+'city-engine.js'),City=require(D+'city-runtime.js'),Water=require(D+'city-water.js');
 const near=(a,b,e)=>assert(Math.abs(a-b)<=e,`${a} != ${b} ±${e}`);
 
 test('sun: rises east, culminates south at the latitude of Marseille, sets west',()=>{
@@ -59,8 +59,8 @@ test('distant city: OSM footprint and game height, largest first; unusable recor
 });
 test('terrain and sea: source nodes unchanged, holes stay holes, sea only at the zero level',()=>{
   const g={cols:3,rows:3,step:25,x:0,z:0,heights:[-.2,5,6,-.2,7,8,9,9,9],mask:[1,1,1,1,1,1,1,1,0]},t=Mesh.terrain(g);assert.equal(t.holes,1);assert.equal(t.index.length,21);for(let i=0;i<8;i++)near(t.vertices[i*6+1],g.heights[i],1e-6);
-  const q=City.seaQuads(g,100);assert.equal(q.length%18,0);let max=-1e9;for(let i=0;i<q.length;i+=6)max=Math.max(max,q[i]);assert.equal(max,25,'no sea on dry nodes');
-  assert.equal(City.seaQuads({...g,heights:g.heights.map(()=>4)}).length,0);
+  const f=Water.field(g),q=Water.nodes(f,[0,2,0],{min:5});assert(q.length>0&&q.length%3===0);
+  const dry=Water.field({...g,heights:g.heights.map(()=>4)});assert.equal(dry.wet,0);assert.equal(Water.nodes(dry,[0,2,0]).length,0,'no sea on dry land');
 });
 test('light grid: energy near the source, on its lit side, none out of reach',()=>{
   const G=Mesh.splat(Mesh.grid(32,4),[{x:0,y:3,z:0,nx:0,nz:1,area:2,rgb:[1.8,.78,.3],neon:false}]),at=(x,z)=>G.data[(Math.round((z+64)/4-.5)*32+Math.round((x+64)/4-.5))*4];
@@ -72,7 +72,12 @@ test('quality: normalised flag, adaptive ladder steps down, never comes back fro
   for(const [q] of City.LADDER)assert(q==='native'||Engine.QUALITY[q]);
 });
 test('contracts: no storage, no save domain, no parent anchor, no gameplay write',()=>{
-  for(const n of ['city-sky','city-mesh','city-engine','city-runtime']){const s=fs.readFileSync(path.join(__dirname,D,n+'.js'),'utf8');assert(!/localStorage|sessionStorage|indexedDB|<\/script/i.test(s));assert(s.length<2097152);
+  for(const n of ['city-sky','city-mesh','city-water','city-models','city-engine','city-runtime']){const s=fs.readFileSync(path.join(__dirname,D,n+'.js'),'utf8');assert(!/localStorage|sessionStorage|indexedDB|<\/script/i.test(s));assert(s.length<2097152);
     for(const a of ['function interact(','function nearest(','function announce(','function integrateVehicle(','id="pause"','global.__SOMA_V53_CORE__=api','const V29_DATA='])assert(!s.includes(a),a);
     assert(!/state\.(time|weather|hp|money|credits)\s*[-+*]?=[^=]/.test(s),n);}
+});
+test('flat source relief at level zero is the sea; roads, quays and slopes are not',()=>{
+  const c=(ny,layer,area,top)=>Mesh.classify(.17,.11,.16,ny,layer,area,true,top);
+  assert.equal(c(1,0,300,-.1),Mesh.MAT.eau);assert.notEqual(c(1,0,300,.4),Mesh.MAT.eau);assert.notEqual(c(1,3,300,-.1),Mesh.MAT.eau);assert.notEqual(c(.95,0,300,-.1),Mesh.MAT.eau);
+  assert.notEqual(Mesh.classify(.17,.11,.16,1,0,300,true),Mesh.MAT.eau);
 });

@@ -180,15 +180,18 @@ def illustration_report():
 
 
 def model_report():
-    """AI-generated characters, plush toys and clips of the arcade venues, checked against their manifest."""
-    files = json.loads(source_path('art/models/manifest.json').read_text(encoding='utf-8'))['files']
+    """Characters, plush toys and clips (AI-generated) and city models (sculpted locally), checked against the manifest."""
+    manifest = json.loads(source_path('art/models/manifest.json').read_text(encoding='utf-8'))
+    files, local = manifest['files'], manifest.get('sculpted', {}).get('files', [])
+    if not set(local) <= set(files):
+        raise ValueError('Modèle sculpté absent du manifeste.')
     for name, entry in files.items():
         if not re.fullmatch(r'[a-z0-9-]+\.(?:s79|webp)', name):
             raise ValueError('Entrée de modèle invalide : ' + name)
         if fingerprint(source_path('art/models/' + name)) != entry:
             raise ValueError('Modèle différent de son manifeste : ' + name)
     return {'count': len(files), 'bytes': sum(entry['bytes'] for entry in files.values()),
-            'generated': True, 'interpretation': True}
+            'generated': len(files) - len(local), 'sculptedLocally': len(local), 'interpretation': True}
 
 
 def require_unchanged(before, after, label='reconstruction 0.79'):
@@ -210,8 +213,10 @@ def build_release():
               'sourceGeometryUnchanged': True, 'sourceAssetsUnchanged': True,
               'renderingModified': True, 'renderedGeometryByteIdenticalToParent': True,
               'illustrations': illustration_report(), 'models': model_report(),
-              'renderingChanges': ['Moteur dédié aux deux intérieurs fictifs d’arcade ; rendu natif partout ailleurs'],
-              'campaignGeographicRenderingModified': False,
+              'renderingChanges': ['Moteur dédié aux deux intérieurs fictifs d’arcade',
+                                   'Moteur de la ville réelle : ciel, météo, mer, lumière, niveaux de détail',
+                                   'Modèles sculptés localement pour habitants, véhicules, robots, animaux et armes'],
+              'campaignGeographicRenderingModified': True,
               'newGeographicCells': 0,
               'geographicWorld': parent_report['geographicWorld'],
               'worldManifestSHA256': parent_report['worldManifestSHA256'],
