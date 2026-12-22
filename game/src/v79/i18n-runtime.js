@@ -14,7 +14,7 @@
   function register(lang,dict,rules){
     if(!exact[lang])return 0;let n=0;
     for(const [k,v] of Object.entries(dict||{}))if(typeof v==='string'&&v&&k!==v){exact[lang].set(k,v);n++;}
-    for(const r of rules||[]){if(!Array.isArray(r)||typeof r[1]!=='string')continue;
+    for(const r of rules||[]){if(!Array.isArray(r)||!['string','function'].includes(typeof r[1]))continue;
       try{patterns[lang].push([r[0] instanceof RegExp?r[0]:new RegExp(r[0]),r[1]]);n++;}catch{}}
     return n;
   }

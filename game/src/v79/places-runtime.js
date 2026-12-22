@@ -982,6 +982,8 @@
     actStatus,currentAct,actTarget,actLines,isNewContinuity,guideStart,guideSkip,guideStepDone,guideAdvance,guideText,objectiveText,canonSection,hash,
     record:()=>rec(),enter,leave,door:id=>{const o=soma()?.zone?.interactables?.find(x=>x.type==='places79Door'&&x.interior===id);return o?{id:o.id,x:o.x,z:o.z,label:o.label,source:o.source}:null;},
     points:()=>(soma()?.zone?.interactables||[]).filter(o=>String(o.type||'').startsWith('places79')||o.places79).map(o=>({id:o.id,type:o.type,x:o.x,z:o.z,label:o.label,service:o.service||null,act:o.act||null})),
+    /* Outils partagés avec le registre des lieux ajoutés (spaces-runtime.js). */
+    kit:{isRealZone,realZoneOf,facadeEntries,freeNear,placeCamera,landmarkInfo,ring:CONFIG.doorRing,ringWide:CONFIG.doorRingWide},route,
     dialogue:show,prizeCount:()=>prizeRows().count,service:serviceDialogue,heal,drink,payDebt,rumours,openBench,openWardrobe,openCabinet,
     acts:()=>{const F=actFacts();return ACTS.map(a=>({...a,title:T.acts[a.n].title,...actStatus(a.n,F),target:actTarget(a.n,F)}));},
     current:()=>currentAct(actFacts()),act:actDialogue,dive,skipGuide,objective:()=>R.objective,

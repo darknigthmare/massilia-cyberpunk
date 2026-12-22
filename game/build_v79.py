@@ -23,7 +23,7 @@ EXTENSIONS = ('tools.v79_codex', 'tools.v79_cyberspace', 'tools.v79_factions', '
               'tools.v79_bible', 'tools.v79_netrun', 'tools.v79_soma', 'tools.v79_act4',
               'tools.v79_landmarks', 'tools.v79_arcade', 'tools.v79_hikari',
               'tools.v79_arsenal', 'tools.v79_operations', 'tools.v79_people', 'tools.v79_workshop',
-              'tools.v79_combat', 'tools.v79_garage', 'tools.v79_bonds', 'tools.v79_places', 'tools.v79_venue',
+              'tools.v79_combat', 'tools.v79_garage', 'tools.v79_bonds', 'tools.v79_places', 'tools.v79_venue', 'tools.v79_spaces',
               'tools.v79_world', 'tools.v79_audio', 'tools.v79_perf',
               'tools.v79_city', 'tools.v79_i18n')
 FROZEN_PARENT_SOURCES = {

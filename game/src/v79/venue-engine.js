@@ -249,6 +249,19 @@ vec3 recolor(vec3 a,int i,vec3 to,float w){float R=max(lu(tref[i]),.0015),r=lu(a
  if(dress>.5){vec2 q=vec2(clamp(U.x,.002,.998)*.5,U.y);vec3 w=texture(mask,q).rgb;float w2=texture(mask,q+vec2(.5,0.)).r;a=recolor(a,2,calmed(woven(tint[2].rgb)),w.b);a=recolor(a,3,calmed(tint[3].rgb),w2);if(w.g>.01)a=recolor(a,1,dyed()*.8,w.g);a=mix(a,a*tint[0].rgb/max(tref[0],vec3(.004)),w.r*tint[0].a);}float ro=.62,me=0.;
  if(simple<.5){vec3 t=vec3(m.xy*2.-1.,0.);t.z=sqrt(max(1.-dot(t.xy,t.xy),.05));vec3 dx=dFdx(P),dy=dFdy(P);vec2 ux=dFdx(U),uy=dFdy(U);vec3 p2=cross(dy,n),p1=cross(n,dx),T=p2*ux.x+p1*uy.x,B=p2*ux.y+p1*uy.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));n=normalize(T*k*t.x-B*k*t.y+n*t.z);ro=clamp(m.b,.18,1.);me=0.;}
  vec3 F=fluence(P+n*.5),c=lit(P,n,v,a,ro,me,1.,.4);float rim=pow(1.-max(dot(n,v),0.),3.);c+=a*F*(.45+.75*max(dot(n,normalize(v+vec3(0.,.55,0.))),0.));c+=F*rim*.5*(.4+a);c+=a*glow;float L=max(c.r,max(c.g,c.b));c*=L>.55?(.55+(L-.55)/(1.+(L-.55)*1.5))/L:1.;o=vec4(c,1.);}`; // les tissus clairs gardent leur matière sous les néons
+  /* Modèles sculptés de la ville (habitants, robots, véhicules) : mêmes pièces que city-models, éclairées par la salle. */
+  const RIG_VS=HEAD+`layout(location=0) in vec3 aP;layout(location=1) in vec2 aS;layout(location=2) in vec3 aN;layout(location=3) in vec3 aJ;uniform mat4 vp;uniform vec3 boxO,boxS;uniform vec4 bones[72],root[3];uniform float mirror;out vec3 P,N,H;out float ao;flat out int slot;
+void main(){vec3 p=boxO+aP*boxS;H=p;slot=int(aS.x+.5);ao=aS.y/255.;int a=int(aJ.x+.5)*3,b=int(aJ.y+.5)*3;float w=aJ.z/255.;vec4 r0=mix(bones[b],bones[a],w),r1=mix(bones[b+1],bones[a+1],w),r2=mix(bones[b+2],bones[a+2],w),q=vec4(p,1.);
+ q=vec4(dot(r0,q),dot(r1,q),dot(r2,q),1.);P=vec3(dot(root[0],q),dot(root[1],q),dot(root[2],q));
+ mat3 A=mat3(r0.x,r1.x,r2.x,r0.y,r1.y,r2.y,r0.z,r1.z,r2.z),B=mat3(root[0].x,root[1].x,root[2].x,root[0].y,root[1].y,root[2].y,root[0].z,root[1].z,root[2].z);A=B*A;N=mat3(cross(A[1],A[2]),cross(A[2],A[0]),cross(A[0],A[1]))*aN;p=P;p.y*=mirror;gl_Position=vp*vec4(p,1.);}`;
+  const RIG_FS=HEAD+`in vec3 P,N,H;in float ao;flat in int slot;out vec4 o;`+VOLUME+LIGHTING+`uniform vec4 pal[24],lamps;uniform float cut,fade;
+void main(){if(cut>.5&&(slot==17||slot==18||slot==19))discard;if(fade>0.&&h21(gl_FragCoord.xy+fract(time)*7.)>fade)discard;vec3 n=normalize(N),v=normalize(cam-P);if(dot(n,v)<0.&&!gl_FrontFacing)n=-n;vec4 q=pal[slot];vec3 c=q.rgb,e=vec3(0.);float ro=.6,me=0.,wr=0.,sh=0.;
+ if(slot<=1){ro=.3;if(q.w<.5)me=.25;if(q.w>1.5){ro=.9;sh=.6;c*=.7+.6*vn(H.xy*60.+H.z*30.);}}else if(slot==2||slot==11){ro=.6;}else if(slot==3||slot==23){c*=.5;ro=.05;}else if(slot==4||slot==6||slot==14){me=1.;ro=.26;}else if(slot==5||slot==20){ro=.88;}
+ else if(slot==7)e=c*6.*lamps.x;else if(slot==8)e=c*3.*lamps.y;else if(slot==9)e=c*5.*lamps.z;else if(slot==10)e=c*4.*lamps.w;else if(slot==12){ro=.3;e=c*2.6;}
+ else if(slot==15){ro=.5;c*=.55+.8*vn(H.xy*vec2(20.,4.));}else if(slot==16){ro=.46;wr=.4;}
+ else if(slot==17||slot==18){float t=q.w;ro=.86;sh=.5;wr=.1;if(t>9.)e=c*1.6;else if(t>3.5)c*=mix(.62,1.,step(.5,fract(H.x*11.)))*mix(.7,1.,step(.5,fract(H.y*11.)));else if(t>2.5)c*=mix(.62,1.,step(.4,fract(H.x*26.)));else c*=.86+.22*vn((H.xy+H.zz)*170.);}
+ else if(slot==19){ro=.42;c*=.8+.4*vn(H.xy*40.);}else if(slot==21){ro=.42;sh=.4;c*=.5+.9*vn(vec2(H.x+H.z,H.y*.2)*90.);}else if(slot==22)ro=.08;
+ vec3 l=lit(P,n,v,c,ro,me,.35+.65*ao*ao,wr);if(sh>0.)l+=c*fluence(P+n*.3)*pow(1.-max(dot(n,v),0.),3.)*sh;o=vec4(min(l+e,vec3(60.)),1.);}`;
   const DEPTH_FS=HEAD+'out vec4 o;void main(){o=vec4(1.);}';
   const GLASS_FS=HEAD+`in vec3 P,N,C,R;in vec2 U;flat in vec2 T;out vec4 o;`+VOLUME+LIGHTING+`void main(){vec3 n=normalize(N),v=normalize(cam-P);if(dot(n,v)<0.)n=-n;float nv=max(dot(n,v),0.),f=.035+.6*pow(1.-nv,5.);vec3 e=envAt(P,reflect(-v,n),.04);float sm=vn(P.xy*3.+P.z*3.);o=vec4(e*f*(.8+.4*sm)+C*fluence(P)*.03+C*R.z,f*.35+.015);}`;
   const QUAD_VS=HEAD+'out vec2 U;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);U=p;gl_Position=vec4(p*2.-1.,0.,1.);}';
@@ -293,7 +306,7 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
       if(T===g.FLOAT)g.uniform1f(q.l,v);else if(T===g.FLOAT_VEC2)g.uniform2fv(q.l,v);else if(T===g.FLOAT_VEC3)g.uniform3fv(q.l,v);else if(T===g.FLOAT_VEC4)g.uniform4fv(q.l,v);
       else if(T===g.FLOAT_MAT4)g.uniformMatrix4fv(q.l,false,v);else if(T===g.INT||SAMPLERS.has(T))g.uniform1i(q.l,v);}
     const bindTex=(unit,target,t)=>{g.activeTexture(g.TEXTURE0+unit);g.bindTexture(target,t);};
-    const P={room:program(STATIC_VS,STATIC_FS),glass:program(STATIC_VS,GLASS_FS),skin:program(SKIN_VS,SKIN_FS),cast:program(SKIN_VS,DEPTH_FS),prop:program(PROP_VS,SKIN_FS),ssao:program(QUAD_VS,SSAO_FS),fog:program(QUAD_VS,FOG_FS),
+    const P={room:program(STATIC_VS,STATIC_FS),glass:program(STATIC_VS,GLASS_FS),skin:program(SKIN_VS,SKIN_FS),cast:program(SKIN_VS,DEPTH_FS),prop:program(PROP_VS,SKIN_FS),rig:program(RIG_VS,RIG_FS),rigcast:program(RIG_VS,DEPTH_FS),ssao:program(QUAD_VS,SSAO_FS),fog:program(QUAD_VS,FOG_FS),
       blur:program(QUAD_VS,BLUR_FS),down:program(QUAD_VS,DOWN_FS),up:program(QUAD_VS,UP_FS),final:program(QUAD_VS,FINAL_FS),dust:program(DUST_VS,DUST_FS),spark:program(SPARK_VS,SPARK_FS)};
     const keep=(set,x)=>{owned[set].add(x);return x;},emptyVao=keep('vao',g.createVertexArray());
     const drop=(set,x)=>{if(!x||!owned[set].delete(x))return;({tex:()=>g.deleteTexture(x),buf:()=>g.deleteBuffer(x),vao:()=>g.deleteVertexArray(x),fbo:()=>g.deleteFramebuffer(x),rb:()=>g.deleteRenderbuffer(x)})[set]();};
@@ -369,6 +382,14 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
       g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,model.bufs.at(-1));g.bindVertexArray(null);return {vao,ib,model,count:list.length};}
     const freeBatch=b=>{if(b){drop('vao',b.vao);drop('buf',b.ib);}};
     function drawProps(list,vals){if(!list?.length)return;use(P.prop,vals);for(const b of list){const m=b.model;set(P.prop,'boxO',m.boxO);set(P.prop,'boxS',m.boxS);bindTex(8,g.TEXTURE_2D,m.tx[0]);bindTex(9,g.TEXTURE_2D,m.tx[1]||m.tx[0]);const l=m.lods.at(-1);g.bindVertexArray(b.vao);g.drawElementsInstanced(g.TRIANGLES,l[1],g.UNSIGNED_SHORT,l[0]*2,b.count);stats.draws++;stats.triangles+=l[1]/3*b.count;}}
+    /* ---- modèles de la ville : un tampon par lot, un tableau d'attributs par maillage ---- */
+    const packs=new Map(),rootB=new Float32Array(12);
+    function addPack(name,m){removePack(name);const vb=keep('buf',g.createBuffer()),ib=keep('buf',g.createBuffer());g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,m.data.v,g.STATIC_DRAW);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,m.data.i,g.STATIC_DRAW);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,null);packs.set(name,{vb,ib,meshes:m.meshes,vao:new Map()});}
+    function removePack(name){const p=packs.get(name);if(!p)return;for(const v of p.vao.values())drop('vao',v);drop('buf',p.vb);drop('buf',p.ib);packs.delete(name);}
+    function packVao(p,name){let v=p.vao.get(name);if(v)return v;const o=p.meshes[name].v[0]*16;v=keep('vao',g.createVertexArray());g.bindVertexArray(v);g.bindBuffer(g.ARRAY_BUFFER,p.vb);for(const [i,n,t,nr,at] of [[0,3,g.UNSIGNED_SHORT,true,0],[1,2,g.UNSIGNED_BYTE,false,6],[2,3,g.BYTE,true,8],[3,3,g.UNSIGNED_BYTE,false,11]]){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,t,nr,16,o+at);}g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,p.ib);p.vao.set(name,v);return v;}
+    function drawRigs(pr,list,vals,bias=0){if(!list?.length)return;use(pr,vals);const u=pr.u,v4=(k,a)=>u[k]&&g.uniform4fv(u[k].l,a);
+      for(const q of list){const p=packs.get(q.pack),m=p?.meshes[q.name];if(!m||(bias&&q.ghost))continue;const l=m.lods[Math.min(m.lods.length-1,q.lod+bias)];g.bindVertexArray(packVao(p,q.name));set(pr,'boxO',m.o);set(pr,'boxS',m.s);v4('bones',q.bones);rootB.set(q.root);v4('root',rootB);
+        if(pr===P.rig){v4('pal',q.pal);set(pr,'lamps',q.lamps||[0,0,0,0]);set(pr,'cut',q.cut?1:0);set(pr,'fade',q.fade||0);}g.drawElements(g.TRIANGLES,l[1],g.UNSIGNED_SHORT,(m.i[0]+l[0])*2);stats.draws++;stats.triangles+=l[1]/3;}}
     /* Pièces mobiles (pinces, boule à facettes) : maillages statiques déplacés par un uniforme. */
     function drawMovers(f){for(const o of f.movers||[]){const m=room.parts[o.part];if(!m)continue;set(P.room,'obj',o.at);g.bindVertexArray(m.vao);g.drawArrays(g.TRIANGLES,0,m.count);stats.draws++;}set(P.room,'obj',[0,0,0,0]);}
     function drawSkins(pr,list,vals,lodBias=0){if(!list.length)return;use(pr,vals);
@@ -385,16 +406,17 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
       g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.depthMask(true);g.depthFunc(g.LEQUAL);g.disable(g.CULL_FACE);g.colorMask(true,true,true,true);g.disable(g.SCISSOR_TEST);g.disable(g.STENCIL_TEST);
       let sVP=new Float32Array(16);
       if(shadow){bindTex(4,g.TEXTURE_2D,null);const c=[f.eye[0]+f.dir[0]*5,0,f.eye[2]+f.dir[2]*5],d=norm([.24,-1,.16]);sVP=M.mul(M.ortho(20,20,.1,20),M.look([c[0]-d[0]*10,c[1]-d[1]*10,c[2]-d[2]*10],d,[0,0,1]));
-        g.bindFramebuffer(g.FRAMEBUFFER,shadow.f);g.viewport(0,0,shadow.w,shadow.h);g.clear(g.DEPTH_BUFFER_BIT);drawSkins(P.cast,skins,{vp:sVP,mirror:1},1);}
+        g.bindFramebuffer(g.FRAMEBUFFER,shadow.f);g.viewport(0,0,shadow.w,shadow.h);g.clear(g.DEPTH_BUFFER_BIT);drawSkins(P.cast,skins,{vp:sVP,mirror:1},1);drawRigs(P.rigcast,f.rigs,{vp:sVP,mirror:1},1);}
       bindRoom();const lightVals=common({...all,shadowVP:sVP,shadowOn:shadow?1:0});
       // reflet du sol : la salle retournée sous y = 0
       bindTex(12,g.TEXTURE_2D,null);bindTex(7,g.TEXTURE_2D,null);g.bindFramebuffer(g.FRAMEBUFFER,T.refl.f);g.viewport(0,0,T.refl.w,T.refl.h);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
       use(P.room,{...lightVals,vp,mirror:-1,simple:1,res:[T.refl.w,T.refl.h]});g.bindVertexArray(room.s.vao);g.drawArrays(g.TRIANGLES,0,room.s.count);stats.draws++;drawMovers(f);
       drawSkins(P.skin,skins.filter(s=>s.near),{...lightVals,vp,mirror:-1,simple:1},1);
+      drawRigs(P.rig,f.rigs,{...lightVals,vp,mirror:-1},1);
       bindTex(7,g.TEXTURE_2D,T.refl.t);g.generateMipmap(g.TEXTURE_2D);
       const main=T.main||T.res;g.bindFramebuffer(g.FRAMEBUFFER,main.f);g.viewport(0,0,T.w,T.h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
       use(P.room,{...lightVals,vp,mirror:1,simple:0,res:[T.w,T.h]});g.bindVertexArray(room.s.vao);g.drawArrays(g.TRIANGLES,0,room.s.count);stats.draws++;stats.triangles+=room.s.count/3;drawMovers(f);drawProps(f.props,{...lightVals,vp,mirror:1,simple:1,glow:0});
-      drawSkins(P.skin,skins,{...lightVals,vp,mirror:1,simple:0});
+      drawSkins(P.skin,skins,{...lightVals,vp,mirror:1,simple:0});drawRigs(P.rig,f.rigs,{...lightVals,vp,mirror:1});
       g.enable(g.BLEND);g.depthMask(false);
       if(room.gl){g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);use(P.glass,{...lightVals,vp,mirror:1});g.bindVertexArray(room.gl.vao);g.drawArrays(g.TRIANGLES,0,room.gl.count);stats.draws++;}
       g.blendFunc(g.ONE,g.ONE);drawDust(vp,f);drawSparks(vp,f);g.disable(g.BLEND);g.depthMask(true);
@@ -418,7 +440,7 @@ void main(){vec2 d=U-.5;float r2=dot(d,d),ca=calm>.5?0.:r2*.0045;vec3 c=vec3(tex
     function restore(nativeVao){for(let i=15;i>=0;i--){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,null);g.bindTexture(g.TEXTURE_2D_ARRAY,null);g.bindTexture(g.TEXTURE_3D,null);g.bindTexture(g.TEXTURE_CUBE_MAP,null);}
       g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindRenderbuffer(g.RENDERBUFFER,null);g.viewport(0,0,g.canvas.width,g.canvas.height);g.enable(g.DEPTH_TEST);g.depthFunc(g.LESS);g.depthMask(true);g.disable(g.BLEND);g.enable(g.CULL_FACE);g.cullFace(g.BACK);g.bindVertexArray(nativeVao||null);}
     function dispose(){freeTargets();clearRoom();for(const k of Object.keys(owned))for(const x of [...owned[k]])drop(k,x);programs.forEach(p=>g.deleteProgram(p));}
-    return {setQuality,setRoom,clearRoom,freeTargets,texArray,putLayer,mipLayer,dropArray:a=>drop('tex',a?.t),uploadModel,propBatch,freeBatch,render,restore,dispose,stats,get room(){return room;},live:()=>Object.fromEntries(Object.entries(owned).map(([k,s])=>[k,s.size]))};
+    return {setQuality,addPack,removePack,setRoom,clearRoom,freeTargets,texArray,putLayer,mipLayer,dropArray:a=>drop('tex',a?.t),uploadModel,propBatch,freeBatch,render,restore,dispose,stats,get room(){return room;},live:()=>Object.fromEntries(Object.entries(owned).map(([k,s])=>[k,s.size]))};
   }
   const API=Object.freeze({version:'0.79.0',STRIDE,MAT,QUALITY,Mesh,bake,bakeSteps,segmentHits,parseModel,samplePose,blendPose,skinMatrices,bindMatrices,DRESS,M,create});
   root.__SOMA_VENUE79_ENGINE__=API;

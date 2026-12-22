@@ -53,9 +53,10 @@ class BuildInputsTest(unittest.TestCase):
                           'arsenal-runtime', 'operations-runtime', 'people-runtime', 'workshop-runtime',
                           'combat-runtime', 'garage-runtime', 'bonds-scenes', 'bonds-runtime', 'places-runtime',
                           'venue-engine', 'venue-rooms', 'venue-look', 'venue-wear', 'venue-runtime',
+                          'spaces-runtime', 'spaces-kit', 'deep-core', 'deep-rooms', 'deep-runtime', 'mega-data', 'mega-rooms', 'mega-runtime', 'home-runtime',
                           'world-runtime', 'audio-runtime', 'perf-runtime',
                           'city-sky', 'city-mesh', 'city-water', 'city-models', 'city-moves', 'city-life', 'city-engine', 'city-runtime', 'i18n-runtime', 'i18n-en-core',
-                          'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue', 'i18n-en-city'])
+                          'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue', 'i18n-en-city', 'spaces-i18n'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
 
     def test_illustrations_match_manifest(self):
