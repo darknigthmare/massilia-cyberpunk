@@ -58,6 +58,8 @@ def publish() -> dict:
     shutil.copytree(GAME / "data", OUT / "data", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     # Generated in-lore illustrations used by the codex, loading screen and posters.
     shutil.copytree(GAME / "art/illustrations", OUT / "art/illustrations")
+    # Characters, plush toys and clips of the two arcade venues.
+    shutil.copytree(GAME / "art/models", OUT / "art/models")
 
     files = []
     for path in sorted(OUT.rglob("*")):

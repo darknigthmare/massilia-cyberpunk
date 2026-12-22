@@ -82,7 +82,8 @@ test('room layouts: exit and spawn in bounds, every point reachable, services de
   }
   const home=P.layout(P.INTERIORS.find(d=>d.id==='appartement'));
   assert.deepEqual(home.points.filter(p=>p.type.startsWith('v28')).map(p=>p.type),['v28Bed','v28Stash'],'native bed and chest');
-  assert.equal(P.layout(P.INTERIORS.find(d=>d.id==='arcade')).points.filter(p=>p.type==='places79Cabinet').length,4);
+  const hall=P.layout(P.INTERIORS.find(d=>d.id==='arcade')).points.filter(p=>p.type==='places79Cabinet');assert.equal(hall.length,28);assert.equal(new Set(hall.map(p=>p.arcadeId)).size,28);
+  for(const [i,a] of hall.entries()){assert(AR.get(a.arcadeId)?.playable,a.arcadeId);for(const b of hall.slice(i+1))assert(Math.hypot(a.x-b.x,a.z-b.z)>=1.8,`${a.key} / ${b.key}`);}
 });
 
 test('services: heal, drink once per game day, debt instalment — refusals keep everything unchanged',()=>{

@@ -49,11 +49,12 @@ class BuildInputsTest(unittest.TestCase):
         self.assertEqual(snapshot['modules79'], ['codex-runtime', 'cyberspace-runtime', 'factions-runtime', 'billboards-runtime',
                           'bible-runtime', 'netrun-runtime', 'soma-runtime', 'act4-runtime', 'landmarks-runtime',
                           'arcade-rhythm', 'arcade-games', 'arcade-rail', 'arcade-retro', 'arcade-prize', 'arcade-cards2',
-                          'arcade-table', 'arcade-sport', 'arcade-sim', 'arcade-leisure', 'arcade-gacha', 'arcade-runtime', 'hikari-runtime',
+                          'arcade-table', 'arcade-sport', 'arcade-sim', 'arcade-leisure', 'arcade-gacha', 'arcade-fx', 'arcade-runtime', 'hikari-runtime',
                           'arsenal-runtime', 'operations-runtime', 'people-runtime', 'workshop-runtime',
                           'combat-runtime', 'garage-runtime', 'bonds-scenes', 'bonds-runtime', 'places-runtime',
+                          'venue-engine', 'venue-rooms', 'venue-runtime',
                           'world-runtime', 'audio-runtime', 'perf-runtime', 'i18n-runtime', 'i18n-en-core',
-                          'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places'])
+                          'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
 
     def test_illustrations_match_manifest(self):
@@ -61,6 +62,14 @@ class BuildInputsTest(unittest.TestCase):
         manifest = json.loads((GAME / 'art/illustrations/manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(report['count'], len(manifest))
         self.assertTrue(report['interpretation'])
+
+    def test_models_match_manifest(self):
+        report = B79.model_report()
+        listed = json.loads((GAME / 'art/models/manifest.json').read_text(encoding='utf-8'))['files']
+        found = {path.name for path in (GAME / 'art/models').iterdir()} - {'manifest.json'}
+        self.assertEqual(set(listed), found)
+        self.assertEqual(report['count'], len(found))
+        self.assertLess(report['bytes'], 40 * 1024 * 1024)
 
     def test_outputs_cannot_overwrite_sources(self):
         for target in ('build_v78.py', 'SOMA_MASSILIA_URBAIN_v0_78.html', 'src/v79/codex-runtime.js'):

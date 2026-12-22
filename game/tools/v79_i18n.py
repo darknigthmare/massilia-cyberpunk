@@ -6,7 +6,7 @@ and DOM text) from the dictionaries below; the chosen language is one field of t
 from build_v68 import replace_once
 
 DICTIONARIES = ('i18n-en-core', 'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world',
-                'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places')
+                'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue')
 MODULES = ('i18n-runtime',) + DICTIONARIES
 SCRIPT_ID = 'soma-v79-i18n'
 ANCHORS = ('id="pause"',)

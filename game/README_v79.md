@@ -203,10 +203,23 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - État : `state.flags.bonds79`. Page Codex « Liens ». Textes des scènes : `src/v79/bonds-scenes.js`. Ajouts additifs à `people-runtime.js` : `setPresence`, `addChoices`, `card`. Détails et limites : `docs/BIBLE_JEU.md` §18.
 - Validation : `node --test game/tests/v79/bonds.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_bonds_patch.py`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_bonds.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
 
+## Rendu des salles d’arcade (`v79_venue`, lot 16)
+
+- Moteur WebGL 2 dédié à la Salle des Bornes du Quai et à l’étage capture ; le reste du jeu garde le rendu natif. Volume de lumière calculé à l’ouverture (ombres des meubles, rebond diffus), matériaux, reflets de sol en espace écran, halo, brume légère, particules, vitrines transparentes.
+- `venue-engine` (moteur), `venue-rooms` (géométrie des salles, à partir du même plan que les collisions), `venue-runtime` (cycle de vie, clients, écrans, son).
+- **Clients** : 11 adultes fictifs habillés d’après les planches `mode-*` (gothic, sweet et punk lolita, jirai kei, decora, fairy kei, visual kei, cyber goth, gyaru, ouji, kimono augmenté), plus Emi et Yuki au comptoir. Touche E : ils parlent de leur tenue, donnent un conseil sur une borne et peuvent la lancer. Deux se promènent et s’arrêtent devant le joueur.
+- **Écrans** : les bornes proches affichent une vraie partie de démonstration ; celles sans pilote (rythme surtout) une affiche animée. **Son** : synthèse spatialisée, une boucle par borne proche, foule, pas selon le sol, fanfare de victoire. Aucun fichier audio.
+- **Jeux** (`arcade-fx`) : volume et ombres sur les formes, décor tiré de l’illustration de la borne, halo, particules, secousses. Rien ne change aux règles. « Réduire les mouvements » et « contraste élevé » sont respectés.
+- **Qualité** : menu Pause › « Rendu des salles d’arcade » : automatique, haute, moyenne, basse, rendu d’origine. L’automatique suit le temps de trame. Une erreur du moteur rend la main au rendu natif. État : `state.flags.venue79`. API de test : `window.__SOMA_VENUE79__`.
+- Modèles : `art/models/` (13 personnages, 4 peluches, animations ; environ 20 Mo), générés par IA (Meshy) puis simplifiés localement ; empreintes dans `manifest.json`.
+- Limites : aucune mesure sur une vraie carte graphique ; vêtements sans simulation de tissu ; éclairage des salles fixe hors néons animés.
+- Validation : `node --test game/tests/v79/venue.test.cjs`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_venue.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
 ## Intérieurs, points d’entrée, prise en main (`v79_places`)
 
 - Sept intérieurs fictifs (clinique, bar, atelier, chambre du Revenant, salle d’arcade, bureau, étage capture) s’ouvrent depuis une porte posée sur un bâtiment réel et ramènent à l’endroit exact de l’entrée. Ils branchent des services existants (soins, comptoir, rumeurs, établis de l’atelier, repos et coffre de planque, garde-robe, bornes d’arcade, échéance de dette) et ne décrivent pas le bâtiment réel.
 - **Circuit 16 — étage capture** (lot 15, cellule `V52-MC-E02-S03`, 10 h – 00 h) : salle à parcourir à pied, avec 23 points de jeu sur 23 meubles. Six pinces vitrées aux peluches visibles, une pince géante au centre, un mur de 8 colonnes de gacha (chacune ouvre sa série), 4 machines d’adresse, 4 machines en îlot et un comptoir des lots. L’étagère du comptoir montre une peluche par lot gagné (24 au plus).
+- **Salle des Bornes du Quai** (lot 16) : 44 × 30 m, 28 bornes sur 28 meubles : meubles droits, scène de danse, tambours, courses, flipper, baby-foot, cabine photo, karaoké. Elle n’en avait que 4.
 - Correction (lot 15) : le placement natif refusait en silence une partie des meubles des intérieurs, d’où des écrans flottants sans borne à la Salle des Bornes du Quai. Les meubles sont maintenant posés, avec leur collision.
 - Chaque acte a un point d’entrée dans une cellule réelle, objectif suivi de l’acte courant, qui mène à sa séquence (plongée dans le cyberespace pour les actes I–IV) et rend la position au retour.
 - Une prise en main en six objectifs se lance sur une nouvelle partie et se passe depuis le menu Pause.

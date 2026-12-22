@@ -23,7 +23,7 @@ EXTENSIONS = ('tools.v79_codex', 'tools.v79_cyberspace', 'tools.v79_factions', '
               'tools.v79_bible', 'tools.v79_netrun', 'tools.v79_soma', 'tools.v79_act4',
               'tools.v79_landmarks', 'tools.v79_arcade', 'tools.v79_hikari',
               'tools.v79_arsenal', 'tools.v79_operations', 'tools.v79_people', 'tools.v79_workshop',
-              'tools.v79_combat', 'tools.v79_garage', 'tools.v79_bonds', 'tools.v79_places',
+              'tools.v79_combat', 'tools.v79_garage', 'tools.v79_bonds', 'tools.v79_places', 'tools.v79_venue',
               'tools.v79_world', 'tools.v79_audio', 'tools.v79_perf', 'tools.v79_i18n')
 FROZEN_PARENT_SOURCES = {
     **B78.FROZEN_PARENT_SOURCES,
@@ -42,7 +42,7 @@ FROZEN_PARENT_SOURCES = {
 }
 V79_TOOLS = ('build_v79.py', 'tools/build_metropole_viewer_v79.py', 'tools/serve_v79.py', 'tools/launch_cache_v79.py',
              *(name.replace('.', '/') + '.py' for name in EXTENSIONS))
-SOURCE_DATA = ('art/prompts.json', 'art/illustrations/manifest.json')
+SOURCE_DATA = ('art/prompts.json', 'art/illustrations/manifest.json', 'art/models/manifest.json')
 ORIGINAL_ROOT_FILES = frozenset({
     'LANCER_JEU.cmd', 'MANIFEST_v67.json', 'README.md', 'README_v67.md',
     'RECONSTRUIRE_JEU.cmd', 'SOMA_MASSILIA_AUDIT_COMPLET_v0_67.md',
@@ -178,6 +178,18 @@ def illustration_report():
             'kinds': sorted({entry['kind'] for entry in manifest.values()})}
 
 
+def model_report():
+    """AI-generated characters, plush toys and clips of the arcade venues, checked against their manifest."""
+    files = json.loads(source_path('art/models/manifest.json').read_text(encoding='utf-8'))['files']
+    for name, entry in files.items():
+        if not re.fullmatch(r'[a-z0-9-]+\.(?:s79|webp)', name):
+            raise ValueError('Entrée de modèle invalide : ' + name)
+        if fingerprint(source_path('art/models/' + name)) != entry:
+            raise ValueError('Modèle différent de son manifeste : ' + name)
+    return {'count': len(files), 'bytes': sum(entry['bytes'] for entry in files.values()),
+            'generated': True, 'interpretation': True}
+
+
 def require_unchanged(before, after, label='reconstruction 0.79'):
     if before != after:
         changed = [key for key in sorted(set(before) | set(after)) if before.get(key) != after.get(key)]
@@ -195,9 +207,9 @@ def build_release():
               'parentVersion': '0.78.0', 'parentSHA256': PARENT_SHA256,
               'originalFilesVerified': parent_report['originalFilesVerified'],
               'sourceGeometryUnchanged': True, 'sourceAssetsUnchanged': True,
-              'renderingModified': False, 'renderedGeometryByteIdenticalToParent': True,
-              'illustrations': illustration_report(),
-              'renderingChanges': [],
+              'renderingModified': True, 'renderedGeometryByteIdenticalToParent': True,
+              'illustrations': illustration_report(), 'models': model_report(),
+              'renderingChanges': ['Moteur dédié aux deux intérieurs fictifs d’arcade ; rendu natif partout ailleurs'],
               'campaignGeographicRenderingModified': False,
               'newGeographicCells': 0,
               'geographicWorld': parent_report['geographicWorld'],

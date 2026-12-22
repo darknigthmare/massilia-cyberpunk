@@ -133,7 +133,7 @@
      w:26,h:20,hours:null,type:'v28-hideout',bench:null,accent:[.35,.85,.82],
      desc:'Habitation du Revenant à Station Zéro : repos, coffre, garde-robe, terminal des actes, étagère des souvenirs.'},
     {id:'arcade',kind:'arcade',name:'Salle des Bornes du Quai',cell:'V52-MC-42',landmark:null,district:'port',
-     w:30,h:22,hours:[10,24],type:'geo-interior',bench:null,accent:[.87,.36,.64],
+     w:44,h:30,hours:[10,24],type:'geo-interior',bench:null,accent:[.87,.36,.64],
      desc:'Salle d’arcade : les bornes jouables du catalogue v79, originales, sans mise ni gain d’argent.'},
     {id:'bureau',kind:'bureau',name:'Permanence de la Chambre Civique',cell:'V52-MC-W01-S03',landmark:'chambre-recours',district:'couronne',
      w:26,h:20,hours:[8,19],type:'geo-interior',bench:null,accent:[.91,.73,.45],
@@ -219,8 +219,22 @@
     gourmandises:'Gourmandises',monuments:'Marseille miniature',bornes:'Mini bornes'});
   const CAPTURE=Object.freeze({north:['gabian-catch','hikari-claw','bridge-drop','ring-lift','coupe-ficelle','panisse-catcher'],
     east:['push-parade','ticket-lab','stack-light','lucky-route'],island:['navette-scoop','capsule-hikari','mini-mecha-capsule','memory-capsule']});
+  /* Encombrement au sol par famille de machine : largeur, profondeur, hauteur (face vers le joueur). */
+  const FOOTPRINT=Object.freeze({upright:[1.1,1.1,2.15],drum:[2,1.6,2.5],stage:[3.2,3,3],racer:[1.4,2.6,2],pod:[2.4,2.6,2.6],pinball:[1,1.9,2.1],booth:[2.6,2,2.6],table:[1.5,2.4,1],
+    claw:[3,2.2,2.6],giant:[5.6,4,3.3],capsule:[2.4,2,2.3],gacha:[1.7,1.1,2.5],pusher:[2.4,1.8,2.6]});
+  /* Salle des Bornes : [borne, famille, x, z, orientation en quarts de tour (0 = vers le sud, 1 = est, 2 = nord, 3 = ouest)]. */
+  const HALL=Object.freeze([
+    ['neon-blocks','upright',-19,-13.4,0],['euromed-zero','upright',-17,-13.4,0],['port-defender','upright',-15,-13.4,0],['gabian-squadron','upright',-13,-13.4,0],
+    ['doko-mistral','drum',-8.6,-13.1,0],['riff-forge','upright',-5,-13.4,0],['step-phocee','stage',0,-12.6,0],['orbit-beat','upright',5,-13.4,0],['tambours-du-mistral','drum',8.6,-13.1,0],
+    ['pixel-darse','upright',13,-13.4,0],['le-panier-vertical','upright',15,-13.4,0],['calanque-dive','upright',17,-13.4,0],['if-spectral','upright',19,-13.4,0],
+    ['mistral-drift','racer',-20,-8,1],['circuit-null','racer',-20,-5.6,1],['mistral-pursuit','racer',-20,-3.2,1],['darse-skiff-gp','racer',-20,-.8,1],
+    ['mecha-horizon','pod',19.8,-8,3],['purikura-prisma','booth',20,-3.8,3],['karaoke-hikari','booth',20,.2,3],
+    ['memory-maze','upright',-9,-2.4,0],['neree-rescue','upright',-7,-2.4,0],['pulse-canvas','upright',-5,-2.4,0],
+    ['prism-touch','upright',-9,-3.7,2],['key-cascade','upright',-7,-3.7,2],['drum-darse','upright',-5,-3.7,2],
+    ['flipper-bonne-mere','pinball',6,-3,0],['baby-foot-holo','table',10.4,-3,0]].map(Object.freeze));
   function layout(def,shelf=0){
-    const w=def.w,h=def.h,N=-h/2,S=h/2,solids=[],deco=[],points=[],staff=[],balls=[];
+    const w=def.w,h=def.h,N=-h/2,S=h/2,solids=[],deco=[],points=[],staff=[],balls=[],machines=[];
+    const machine=(id,kind,x,z,q,serie)=>machines.push({id,kind,x,z,face:q*Math.PI/2,size:FOOTPRINT[kind],...(serie?{serie}:{})});
     const solid=(x,z,sw,sh,sd,tone='metal',tag='prop')=>solids.push({x,z,w:sw,h:sh,d:sd,tone,tag});
     const dec=(x,y,z,sw,sh,sd,tone='accent')=>deco.push({x,y,z,w:sw,h:sh,d:sd,tone});
     const point=(key,type,x,z,label,extra)=>points.push({key,type,x,z,label,...(extra||{})});
@@ -260,10 +274,12 @@
       point('terminal','places79Service',0,N+4,T.terminal,{service:'acts'});
       point('shelf','places79Service',-w/2+4.2,3,T.shelf,{service:'shelf'});
     }else if(def.kind==='arcade'){
-      for(const [i,x] of [-9,-3,3,9].entries()){solid(x,N+2.3,2.2,2.3,1.5,'dark','cabinet');dec(x,1.25,N+3.1,1.6,.9,.08,i%2?'glow':'accent');
-        point('cab'+i,'places79Cabinet',x,N+4.6,T.cabinet('…'),{slot:i});}
-      solid(10,4.5,4,1.1,1.4,'metal','counter');for(const x of [-10,-5])solid(x,5,1.4,.5,1.4,'cloth','seat');
-      staff.push({x:10,z:6.4});
+      for(const [i,[id,kind,x,z,q]] of HALL.entries()){const [fw,fd,fh]=FOOTPRINT[kind],side=q%2,sx=[0,1,0,-1][q],sz=[1,0,-1,0][q],reach=fd/2+1.1;machine(id,kind,x,z,q);
+        solid(x,z,side?fd:fw,fh,side?fw:fd,'dark','cabinet');dec(x+sx*fd*.5,1.25,z+sz*fd*.5,side?.08:fw*.7,.8,side?fw*.7:.08,i%2?'glow':'accent');
+        point('m-'+id,'places79Cabinet',x+sx*reach,z+sz*reach,T.cabinet('…'),{arcadeId:id});}
+      solid(12,9.6,6,1.1,1.2,'metal','counter');solid(12,S-1.2,8,2.6,.8,'wood','shelf');
+      for(const [x,z] of [[-15,7],[-15,11],[-9,11]])solid(x,z,3.2,.5,1.2,'cloth','seat');solid(-12,8.8,1.4,.7,1.4,'metal','table');
+      staff.push({x:12,z:11.4});
     }else if(def.kind==='bureau'){
       solid(0,-2.6,7,1.05,1.6,'wood','desk');for(const x of [-9,9])solid(x,N+2.2,5,2.5,.9,'wood','files');
       for(const x of [-9,9])for(let y=.5;y<2.4;y+=.5)dec(x,y,N+2.75,4.4,.06,.06,'accent');
@@ -280,23 +296,23 @@
       for(const [i,id] of CAPTURE.north.entries()){const x=-16+i*6.4,z=N+2.4;vitrine(x,z,3,2.2,2.6,i);
         for(let k=0;k<8;k++)plush(x-1.05+(k%4)*.7,.88,z-.5+(k/4|0)*.85,.25+((k*7+i)%3)*.03,PLUSH[(k+i*2)%7],k+i);
         dec(x,1.95,z,.1,.6,.1,'metal');dec(x,1.85,z,.7,.12,.16,'accent');for(const a of [-1,1])dec(x+a*.32,1.6,z,.09,.3,.12,'light');
-        dec(x,.9,z+1.2,1.4,.12,.3,'glow');point('m-'+id,'places79Cabinet',x,z+2.5,T.cabinet('…'),{arcadeId:id});}
+        machine(id,'claw',x,z,0);dec(x,.9,z+1.2,1.4,.12,.3,'glow');point('m-'+id,'places79Cabinet',x,z+2.5,T.cabinet('…'),{arcadeId:id});}
       // Pince géante au centre de la salle : une seule peluche, plus haute que le joueur.
       // Tapis de couleur par rayon et rampe lumineuse sur le mur du fond.
       for(const [x,z,cw,cd,c] of [[0,N+5,40,3,[.34,.12,.3]],[-w/2+5,0,3.4,17,[.1,.3,.32]],[w/2-5.8,-3,3.4,16,[.36,.26,.1]],[0,-1,9,8,[.2,.14,.34]]])dec(x,0,z,cw,.03,cd,c);
       for(let i=0;i<7;i++)dec(-18+i*6,3.05,N+.7,5.6,.22,.1,i%2?[1.5,1.15,.45]:[.5,1.45,1.4]);
       vitrine(0,-1.5,5.6,4,3.3,1);balls.push({x:.3,y:1.75,z:-1.5,r:.95,c:PLUSH[0]},{x:.3,y:2.75,z:-1.35,r:.55,c:PLUSH[0]});
       dec(.3,2.66,-.78,.26,.14,.3,PLUSH[2]);for(const a of [-1,1]){dec(.3+a*.2,2.85,-.87,.1,.12,.08,'dark');dec(.3+a*.95,1.3,-1.5,.2,1,.8,'metal');}
-      point('m-grand-gabian','places79Cabinet',0,1.7,T.cabinet('…'),{arcadeId:'grand-gabian'});
+      machine('grand-gabian','giant',0,-1.5,0);point('m-grand-gabian','places79Cabinet',0,1.7,T.cabinet('…'),{arcadeId:'grand-gabian'});
       // Mur de gacha : huit colonnes de deux distributeurs, une colonne par série.
-      for(const [i,s] of GACHA.entries()){const x=-w/2+1.7,z=N+7+i*1.9,c=PLUSH[i%7];solid(x,z,1.1,2.5,1.7,'white','gacha');
+      for(const [i,s] of GACHA.entries()){const x=-w/2+1.7,z=N+7+i*1.9,c=PLUSH[i%7];machine('mur-de-gacha','gacha',x,z,1,s);solid(x,z,1.1,2.5,1.7,'white','gacha');
         for(const y of [.35,1.5]){dec(x+.58,y+.32,z,.06,.62,1.4,'dark');dec(x+.6,y,z,.08,.28,1.5,c);dec(x+.68,y+.06,z,.12,.16,.16,'white');
           for(let k=0;k<10;k++)balls.push({x:x+.64,y:y+.43+(k/5|0)*.25,z:z-.52+(k%5)*.26,r:.12,c:PLUSH[(k*3+i)%7]});}
         point('g-'+s,'places79Cabinet',x+2.2,z,T.gacha(GACHA_NAMES[s]),{arcadeId:'mur-de-gacha',options:{serie:s}});}
       dec(-w/2+1.5,2.75,N+13.65,.5,.5,14.6,'glow');
-      for(const [i,id] of CAPTURE.east.entries()){const x=w/2-2.2,z=N+6.5+i*3.7;solid(x,z,1.8,1.1,2.4,'dark','cabinet');dec(x+.6,1.1,z,.5,1.5,2.4,'metal');dec(x+.3,1.35,z,.08,1,2,i%2?'glow':'accent');dec(x-.2,1.1,z,1,.06,1.8,PLUSH[2]);
+      for(const [i,id] of CAPTURE.east.entries()){const x=w/2-2.2,z=N+6.5+i*3.7;machine(id,'pusher',x,z,3);solid(x,z,1.8,1.1,2.4,'dark','cabinet');dec(x+.6,1.1,z,.5,1.5,2.4,'metal');dec(x+.3,1.35,z,.08,1,2,i%2?'glow':'accent');dec(x-.2,1.1,z,1,.06,1.8,PLUSH[2]);
         point('m-'+id,'places79Cabinet',x-2.5,z,T.cabinet('…'),{arcadeId:id});}
-      for(const [i,id] of CAPTURE.island.entries()){const x=[-9.5,9.5,-9.5,9.5][i],z=i<2?-4:3;vitrine(x,z,2.4,2,2.3,i+3);
+      for(const [i,id] of CAPTURE.island.entries()){const x=[-9.5,9.5,-9.5,9.5][i],z=i<2?-4:3;machine(id,'capsule',x,z,0);vitrine(x,z,2.4,2,2.3,i+3);
         for(let k=0;k<12;k++)balls.push({x:x-.8+(k%4)*.52,y:1.02,z:z-.55+(k/4|0)*.52,r:.17,c:PLUSH[(k+i)%7]});
         point('m-'+id,'places79Cabinet',x,z+2.4,T.cabinet('…'),{arcadeId:id});}
       // Comptoir : l'étagère montre autant de peluches que de lots déjà gagnés (vingt-quatre places).
@@ -304,7 +320,7 @@
       for(let i=0;i<Math.min(24,shelf);i++)plush(8.7+(i%8)*.94,.36+(i/8|0)*.75,S-1.85,.16,PLUSH[i%7],i,-1);
       staff.push({x:12,z:11.4});point('prizes','places79Service',12,7.8,T.counterPrizes,{service:'prizes'});
     }
-    return {w,h,spawn:{x:0,z:S-4,yaw:Math.PI},solids,deco,points,staff,balls};
+    return {w,h,spawn:{x:0,z:S-4,yaw:Math.PI},solids,deco,points,staff,balls,machines};
   }
 
   /* ---------------- services (purs) ---------------- */
@@ -502,9 +518,8 @@
     for(const d of L.deco)geo.box(d.x,d.y,d.z,d.w,d.h,d.d,Array.isArray(d.tone)?d.tone:tone[d.tone]||tone.accent);
     for(const b of L.balls)ball(geo,b);
     const safe=(x,zc,r=.45)=>{try{return root.safePosition(z,{x,z:zc},r);}catch{return {x,z:zc};}};
-    const cabs=def.kind==='arcade'?cabinetEntries():[];
     for(const p of L.points){
-      if(p.type==='places79Cabinet'){const e=p.arcadeId?root.__SOMA_ARCADE79__?.get?.(p.arcadeId):cabs[p.slot];if(!e)continue;const q=safe(p.x,p.z);
+      if(p.type==='places79Cabinet'){const e=root.__SOMA_ARCADE79__?.get?.(p.arcadeId);if(!e)continue;const q=safe(p.x,p.z);
         z.interactables.push({id:`places79-${def.id}-${p.key}`,type:p.type,x:q.x,z:q.z,label:p.label&&p.options?p.label:T.cabinet(e.title),arcadeId:e.id,places79:def.id,...(p.options?{arcadeOptions:p.options}:{})});continue;}
       const q=safe(p.x,p.z);
       z.interactables.push({id:p.type.startsWith('v28')?`${p.type==='v28Bed'?'v28-bed':'v28-stash'}-places79`:`places79-${def.id}-${p.key}`,
@@ -514,12 +529,11 @@
     if(st)for(const [i,p] of L.staff.entries()){const q=safe(p.x,p.z);
       z.actors.push({id:`places79-staff-${def.id}-${i}`,places79Staff:def.id,name:st[0],role:st[1],x:q.x,z:q.z,homeX:q.x,homeZ:q.z,targetX:q.x,targetZ:q.z,
         vx:0,vz:0,heading:0,personality:'named',skin:hash(def.id)%6,coat:tone.cloth,adult:true,panic:0,phase:0,nightAnchored:true});}
+    // Clients des salles d'arcade (venue-runtime.js) : même contrat d'acteur que l'équipe.
+    for(const n of root.__SOMA_VENUE79__?.guests?.(def.id)||[])z.actors.push({...n,homeX:n.x,homeZ:n.z,targetX:n.x,targetZ:n.z,
+      vx:0,vz:0,heading:0,personality:'named',skin:hash(n.id)%6,coat:tone.accent,adult:true,panic:0,phase:0,nightAnchored:true});
     root.buildAccessDecks?.(z,geo);root.finishAccess?.(z);
     z.spawn={...L.spawn};z.static=geo.v;z.places79Built=true;return z;
-  }
-  function cabinetEntries(){
-    const A=root.__SOMA_ARCADE79__;if(!A?.PLAYABLE)return [];
-    return A.PLAYABLE.slice(0,4).map(id=>A.get(id)).filter(Boolean);
   }
   function installGlobal(name,make){
     const base=g(name);if(typeof base!=='function'||base.__places79)return base?.__places79===true;
@@ -549,7 +563,8 @@
       try{if(o?.type&&String(o.type).startsWith('places79')){objectHandler(o);return;}}catch(e){err(e);return;}
       return base.call(this,o,...rest);});
     I.npc=installGlobal('npcDialogue',base=>function(n,...rest){
-      try{if(n?.places79Staff){staffDialogue(n.places79Staff);return true;}}catch(e){err(e);return true;}
+      try{if(n?.places79Guest&&root.__SOMA_VENUE79__?.talk(n))return true;
+        if(n?.places79Staff){root.__SOMA_VENUE79__?.staffTalk(n.id);staffDialogue(n.places79Staff);return true;}}catch(e){err(e);return true;}
       return base.call(this,n,...rest);});
     // Les deux rafraîchissements natifs de la ligne d'objectif (HUD et contrats v20) la vident quand rien n'est suivi.
     I.hud=installGlobal('updateHUD',base=>function(...args){
@@ -741,8 +756,8 @@
     if(kind==='shelf'){const r=rec(),F=actFacts(),v=INTERIORS.filter(d=>r.visits[d.id]).map(d=>`${d.name} (${r.visits[d.id]})`),
       a=ACTS.filter(x=>actStatus(x.n,F).complete).map(x=>`Acte ${ROMAN[x.n]}`);
       return show(T.shelf,[T.homeLine,v.length||a.length?T.shelfLine(v.join(', ')||'—',a.join(', ')||'—'):T.shelfEmpty],[{label:T.close}],def.name,mood,art);}
-    if(kind==='arcade')return show(def.name,[T.staffLines.arcade,...cabinetEntries().map(e=>`${e.title} — ${e.genre}`)],
-      [...cabinetEntries().map(e=>choice(T.cabinet(e.title),()=>openCabinet(e.id),'borne')),{label:T.close}],meta,mood,art);
+    if(kind==='arcade'){const hall=HALL.map(m=>root.__SOMA_ARCADE79__?.get?.(m[0])).filter(Boolean);return show(def.name,[T.staffLines.arcade,hall.map(e=>e.title).join(' · ')],
+      [...hall.slice(0,6).map(e=>choice(T.cabinet(e.title),()=>openCabinet(e.id),'borne')),{label:T.close}],meta,mood,art);}
     if(kind==='prizes'){const P=prizeRows();
       return show(def.name,[T.staffLines.capture,T.prizeCount(P.count,P.total),...(P.rows.length?P.rows.map(([m,l])=>T.prizeRow(m,l.join(', '))):[T.prizeNone])],[{label:T.close}],meta,mood,art);}
     return false;
@@ -962,12 +977,12 @@
     document.addEventListener('click',e=>{if(e.target?.closest?.('button'))R.uiAt=nowS();},true);
     setInterval(()=>{try{tick();}catch(e){err(e);}},250);
   }
-  const API={version:VERSION,FLAG,CONFIG,T,INTERIORS,ACTS,GUIDE_STEPS,CAPTURE,GACHA,GACHA_NAMES,ZONE_PREFIX,zoneIdOf,ART,STAFF_ART,interiorArt,actArt,
+  const API={version:VERSION,FLAG,CONFIG,T,INTERIORS,ACTS,GUIDE_STEPS,CAPTURE,GACHA,GACHA_NAMES,HALL,FOOTPRINT,ZONE_PREFIX,zoneIdOf,ART,STAFF_ART,interiorArt,actArt,
     fresh,normalize,openAt,hoursText,doorRefusal,enterRecord,leaveRecord,layout,healPlan,drinkPlan,debtPlan,rumoursFor,
     actStatus,currentAct,actTarget,actLines,isNewContinuity,guideStart,guideSkip,guideStepDone,guideAdvance,guideText,objectiveText,canonSection,hash,
     record:()=>rec(),enter,leave,door:id=>{const o=soma()?.zone?.interactables?.find(x=>x.type==='places79Door'&&x.interior===id);return o?{id:o.id,x:o.x,z:o.z,label:o.label,source:o.source}:null;},
     points:()=>(soma()?.zone?.interactables||[]).filter(o=>String(o.type||'').startsWith('places79')||o.places79).map(o=>({id:o.id,type:o.type,x:o.x,z:o.z,label:o.label,service:o.service||null,act:o.act||null})),
-    service:serviceDialogue,heal,drink,payDebt,rumours,openBench,openWardrobe,openCabinet,
+    dialogue:show,prizeCount:()=>prizeRows().count,service:serviceDialogue,heal,drink,payDebt,rumours,openBench,openWardrobe,openCabinet,
     acts:()=>{const F=actFacts();return ACTS.map(a=>({...a,title:T.acts[a.n].title,...actStatus(a.n,F),target:actTarget(a.n,F)}));},
     current:()=>currentAct(actFacts()),act:actDialogue,dive,skipGuide,objective:()=>R.objective,
     guide:()=>({...rec().guide,key:rec().guide.status==='active'?GUIDE_STEPS[rec().guide.step]:null,moved:R.moved}),

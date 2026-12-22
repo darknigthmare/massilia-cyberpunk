@@ -427,9 +427,12 @@ for(let i=2;i<process.argv.length;i+=2){
       await B.enterCell('V52-MC-42');await pb.waitForFunction(()=>window.__SOMA_PLACES79__.door('arcade'),null,{timeout:90000});
       const o=await B.through('arcade','B-02-arcade');
       const cabs=await pb.evaluate(()=>window.__SOMA__.zone.interactables.filter(p=>p.type==='places79Cabinet').map(p=>({id:p.id,label:p.label,arcadeId:p.arcadeId})));
-      assert.equal(cabs.length,4);const playable=await pb.evaluate(()=>window.__SOMA_ARCADE79__.PLAYABLE.slice(0,4));assert.deepEqual(cabs.map(c=>c.arcadeId),playable);
-      assert.equal(await pb.evaluate(()=>window.__SOMA__.zone.colliders.filter(c=>c.tag==='cabinet').length),4,'every cabinet has a body, not only a floating screen');
+      assert.equal(cabs.length,28);const plan=await pb.evaluate(()=>window.__SOMA_PLACES79__.HALL.map(m=>m[0]));assert.deepEqual(cabs.map(c=>c.arcadeId),plan);
+      assert.equal(await pb.evaluate(()=>window.__SOMA__.zone.colliders.filter(c=>c.tag==='cabinet').length),28,'every cabinet has a body, not only a floating screen');
       await pb.evaluate(()=>{const c=window.__SOMA__.camera;c.x=0;c.z=5;c.yaw=Math.PI;c.pitch=-.03;});await pb.waitForTimeout(1500);await B.shot('B-03-arcade-interieur');
+      // Every machine of the hall answers to the real E key from where a player stands, and opens its own game.
+      for(const c of cabs.slice(1)){await B.faceAndPress(c.id,/^Borne — /);await pb.waitForFunction(()=>window.__SOMA_ARCADE79__.isOpen(),null,{timeout:30000});
+        assert.equal(await pb.evaluate(()=>window.__SOMA_ARCADE79__.inspect().id),c.arcadeId);await pb.evaluate(()=>{window.__SOMA_ARCADE79__.close();try{closeModals();}catch{}});await pb.waitForTimeout(150);}
       await B.faceAndPress(cabs[0].id,/^Borne — /);
       await pb.waitForFunction(()=>window.__SOMA_ARCADE79__.isOpen(),null,{timeout:30000});await pb.waitForTimeout(800);await B.shot('B-04-arcade-borne');
       const ins=await pb.evaluate(()=>window.__SOMA_ARCADE79__.inspect());assert.equal(ins.id,cabs[0].arcadeId);
