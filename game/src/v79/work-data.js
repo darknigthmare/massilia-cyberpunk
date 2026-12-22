@@ -113,5 +113,8 @@
       [end(['Publier les plans','Publish the plans'],['Au printemps, onze coques. Aucune n’est pareille.','In spring, eleven hulls. No two alike.'],{rep:['port',6],capacity:1}),end(['Le garder comme bateau de secours','Keep it as a rescue boat'],['Il s’appelle « Quand même ». Il sort par gros temps.','It is called “Even So”. It goes out in heavy weather.'],{maxHealth:4})],1)
   ]);
   const BY=Object.freeze(Object.fromEntries(CONTRACTS.map(q=>[q.id,q])));
-  const API=Object.freeze({version:'0.79.0',CONTRACTS,BY});root.__SOMA_WORK79_DATA__=API;if(node)module.exports=API;
+  /* Visages : portraits de métiers déjà faits, un seul client chacun. Les 33 portraits propres sont décrits dans art/prompts.json
+   * (client-q01…) ; une fois l'image faite, son nom remplace le numéro ici. Sans visage convenable, aucun n'est montré. */
+  const FACE=Object.freeze({Q01:'pnj-02',Q02:'pnj-25',Q03:'pnj-35',Q04:'pnj-19',Q05:'pnj-26',Q06:'pnj-24',Q07:'pnj-13',Q08:'pnj-06',Q09:'pnj-04',Q10:'pnj-36',Q11:'pnj-10',Q12:'pnj-05',Q13:'pnj-08',Q14:'pnj-27',Q15:'pnj-15',Q16:'pnj-03',Q17:'pnj-09',Q18:'pnj-29',Q19:'pnj-01',Q20:'pnj-31',D01:'pnj-33',D02:'pnj-12',D03:'pnj-17',D04:'pnj-28',D05:'pnj-18',D07:'pnj-11',D08:'pnj-21',D09:'pnj-16',D11:'pnj-34',D13:'pnj-14'});
+  const API=Object.freeze({version:'0.79.0',CONTRACTS,BY,FACE});root.__SOMA_WORK79_DATA__=API;if(node)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

@@ -56,7 +56,7 @@
 void main(){vec3 D=vec3(0.);vec2 s=vec2(0.);float dv=0.;for(int i=0;i<${COUNT};i++){vec4 w=wv[i];float n=length(w.xy),K=6.2831853*n/size,q=6.2831853*dot(w.xy,uv)-om[i]*t+w.w,S=sin(q),C=cos(q);vec2 d=w.xy/n;D+=vec3(-d.x*S,C,-d.y*S)*w.z;s-=d*S*w.z*K;dv-=w.z*K*C;}
  a=vec4(D,1.);b=vec4(s,dot(s,s),dv);}`;
   /* Ce qui affleure autour de la caméra, vu de dessus : rouge = quai, coque, rocher ; vert = plan d'eau natif au niveau de la mer. */
-  const TOP_VS=`layout(location=0) in vec3 aP;layout(location=2) in vec4 aC;uniform vec2 off;uniform vec4 box;out float y;flat out float w;void main(){vec2 p=aP.xz+off;y=aP.y;w=floor(aC.a*255./16.+.5)==7.?1.:0.;gl_Position=vec4((p-box.xy)*box.z,clamp((2.5-aP.y)/20.,-1.,1.)*.98,1.);}`;
+  const TOP_VS=`layout(location=0) in vec3 aP;layout(location=2) in vec4 aC;uniform vec2 off;uniform vec4 box;out float y;flat out float w;void main(){vec2 p=aP.xz+off;y=aP.y;w=floor(aC.a*255./16.+.5)==7.?1.:0.;/* le sol plat du jeu, posé sur le relief, affleure de quelques centimètres dans le bassin : le plan d'eau l'emporte sous 0,3 m */gl_Position=vec4((p-box.xy)*box.z,clamp((2.5-(w>.5?max(aP.y,.3):aP.y))/20.,-1.,1.)*.98,1.);}`;
   const TOP_FS=`in float y;flat in float w;out vec4 o;void main(){if(y>2.5)discard;o=vec4(y>.3&&w<.5?1.:0.,w>.5&&y<.3?1.:0.,0.,1.);}`;
   const FIELD=`uniform sampler2D waveA,waveB,waveC,shoreD,nearM;uniform vec4 seaK,nearP;uniform vec2 seaD;uniform vec4 wakes[6];uniform int wakeN;
 vec2 toWind(vec2 v){return vec2(dot(seaD,v),seaD.x*v.y-seaD.y*v.x);}

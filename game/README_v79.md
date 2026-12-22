@@ -276,6 +276,15 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - `performArrest`, `raisePoliceHeat`, `enterZone` et `update` sont enveloppés, jamais remplacés.
 - Détail du contenu et limites : [BIBLE_JEU §22](../docs/BIBLE_JEU.md).
 
+### Lot 20 — corps dehors, rue, visages, écran
+
+- `outdoor-runtime` : échelles de service posées sur des façades réelles (hauteur connue ou estimée, 5 à 22 m ; toit supposé plat), marche sur le toit, descente en corde, reptation (`Maj+C`), nage libre dans les plans d'eau relevés, régate de skiffs au Vieux-Port. Tout passe par `Espace`. Une partie enregistrée reprend toujours au sol. État : `state.flags.outdoor79` (meilleur temps, jour de la prime). La manche visible reprend les papiers d'emprunt, sinon la tenue du torse.
+- `street-runtime` : feux et passages piétons aux carrefours calculés à partir des routes réelles. Les données ne contiennent aucun feu ni passage : ce mobilier est fictif. Les véhicules autonomes s'arrêtent à la ligne, huit passants au plus traversent. Canicule : air qui tremble au loin et voile chaud, sauf mouvements réduits. Aucun état.
+- `hud-runtime` : écran discret par défaut. Un panneau apparaît quand son contenu change, puis s'efface après 6 s. Alertes, objectif et attribution des données restent. `²` tenue montre tout ; le menu Pause rend l'affichage complet. État : `state.flags.hud79`.
+- Clients : 30 des 33 ont un portrait déjà présent (`FACE` dans `work-data`). Les 33 demandes de portraits propres sont dans `art/prompts.json` (`client-…`), non générées.
+- Pendant le chargement du modèle d'arme, le rendu de la ville ne montre plus l'ancien bloc.
+- Validation : `node --test game/tests/v79/outdoor.test.cjs` et les étapes du lot 20 de `browser_life.cjs`.
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.

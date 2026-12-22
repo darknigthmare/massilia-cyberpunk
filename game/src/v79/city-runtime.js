@@ -109,7 +109,7 @@
       if(q.v32Enemy&&(q.v32Elite||q.v32Role==='boss'))mark(g,q,()=>g.cyl(q.x,2.3,q.z,.42,.04,[1.3,.4,.12],18));return true;});
     wrapGeo('animalGeo',(g,a)=>{if(!has('creatures')||!a)return false;if(off(a.x,a.z)>limit('animal',68))return true;const y=level(a.x,a.z);return y===null||X.stage.animal(a,y<=SEA&&a.kind!=='gull'?y+X.stage.afloat(a.id,a.x,a.z,y,a.heading||0,.7):y);});
     const hand=()=>{const v=G('v28VM')||{},a=G('v29Anim')||{};return {ads:v.ads,draw:v.draw,sprint:v.sprint,reload:v.reload,blade:v.blade,inspect:a.inspectDuration?a.inspectLeft/a.inspectDuration:0,casing:a.casing,jammed:!!root.__SOMA_V30__?.getState?.()?.durability?.[G('WEAPONS')?.[S().weapon]?.name]?.jammed,side:G('v28State')?.()?.view?.weaponSide==='left'?-1:1};};
-    wrapGeo('weaponGeo',g=>{if(!has('weapons'))return false;const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{...hand(),recoil:Number(G('recoil'))||0,muzzle,color:w.c||w.col});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
+    wrapGeo('weaponGeo',g=>{/* pendant le chargement du modèle : mains vides plutôt que l'ancien bloc plein écran */if(!has('weapons'))return R.on&&!X.failed;const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{...hand(),recoil:Number(G('recoil'))||0,muzzle,color:w.c||w.col});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
     // Les deux barres claires posées devant les phares par la vue extérieure font double emploi avec les optiques du modèle.
     const object=T.vehicleObject;if(typeof object==='function')T.vehicleObject=function(g,v,fn){return has('vehicles')?true:object.call(this,g,v,fn);};
   }
@@ -122,7 +122,7 @@
     if(!fresh(z)&&!R.packed.has(z.v52CellId))packNow(z);
     const ring=near(z),cells=ring.filter(q=>R.packed.has(q.v52CellId)).map(q=>({id:q.v52CellId,x:(q.v52GridX-z.v52GridX)*CELL,z:(q.v52GridY-z.v52GridY)*CELL})),cp=Math.cos(cam.pitch),g=R.grid.at||[z.v52GridX,z.v52GridY];
     const N=Sky.LIGHT,ok=R.engine.render({eye:[cam.x,cam.y,cam.z],dir:[Math.sin(cam.yaw)*cp,Math.sin(cam.pitch),Math.cos(cam.yaw)*cp],fov:G('currentFovRadians')(),time:R.time,dt,light:L,wx:R.wx,turb:Math.min(9,1+14000/R.wx.vis),flash,snap,cells,farSkip:new Set(cells.map(c=>c.id)),farOff:[-z.v52GridX*CELL,-z.v52GridY*CELL],anchor:[z.v52GridX*CELL,z.v52GridY*CELL],gridOff:[(g[0]-z.v52GridX)*CELL,(g[1]-z.v52GridY)*CELL],
-      dynamic:dyn?.v||[],scale:plan()[1],calm:calm(),contrast:!!s.settings?.highContrast,nit:[N.fenetre,N.neon,N.enseigne,N.phare],cloudKey:1,cloudUnder:[1.2,.72,.95].map(v=>v*L.halo*.02),cloudTiles:calm()?1:2,epoch:R.epoch,wakes:wakes(z),hazeH:id==='fog'?70:420,models:X.stage?X.stage.take():null});
+      dynamic:dyn?.v||[],scale:plan()[1],calm:calm(),heat:root.__SOMA_STREET79__?.heat?.()||0,contrast:!!s.settings?.highContrast,nit:[N.fenetre,N.neon,N.enseigne,N.phare],cloudKey:1,cloudUnder:[1.2,.72,.95].map(v=>v*L.halo*.02),cloudTiles:calm()?1:2,epoch:R.epoch,wakes:wakes(z),hazeH:id==='fog'?70:420,models:X.stage?X.stage.take():null});
     R.engine.restore(G('renderer').vao);work(z,R.shown<4?1:3);modelWork();R.shown++;return ok;
   }
   const BOATS=new Set(['boat','tug','ferry']);
@@ -167,7 +167,7 @@
   API.setQuality=setQuality;API.ownsBeasts=()=>has('beasts');
   /* Termine d'un coup le travail étalé (captures et tests) ; le jeu n'en a pas besoin. */
   API.settle=(max=400)=>{const z=soma()?.zone;if(!R.on||!real(z))return false;R.state=null;for(let i=0;i<max;i++){work(z,50);modelWork();if(!R.job&&!R.grid.job&&R.grid.at&&!R.far.todo?.length&&near(z).every(fresh))return true;}return false;};
-  API.models=()=>X.stage; // lecture seule : essais et captures
+  API.hand=()=>R.on&&X.stage?.hand||null;API.models=()=>X.stage; // lecture seule : essais et captures
   /* Contrôle du LOD : hauteurs du volume éloigné comparées aux emprises réellement construites de la cellule courante. */
   API.lodCheck=()=>{const z=soma()?.zone;if(!real(z))return null;const h=heights(z),built=new Map((z.v50Footprints||[]).map(f=>[f.sourceId,f]));let compared=0,max=0,absent=0;
     for(const f of z.v50Record.featureCollection.features){const p=f.properties||{},b=built.get(p.canonical_id||f.id);if(p['soma:layer']!=='buildings'||!b)continue;const q=h(p,p.canonical_id||f.id);if(!q){absent++;continue;}compared++;max=Math.max(max,Math.abs(q.height-b.height));}

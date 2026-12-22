@@ -5798,6 +5798,303 @@
       "size": "1024x1024",
       "prompt": "Carte d'exposition d'une série de sept figurines de capsules, alignées sur deux rangées (quatre en haut, trois en bas), chacune nettement séparée, dans cet ordre : mini bornes d'arcade originales : tambour, danse, course, pince, flipper, cabine de mecha, borne dorée. Petites figurines en vinyle brillant, fond uni sombre bleu nuit avec léger halo cyan et magenta, vue de face, aucun texte.",
       "style": "Photographie de produit de jouets fictifs et originaux pour un jeu vidéo. Aucun logo, marque, personnage existant, aucun texte, aucune personne réelle."
+    },
+    {
+      "id": "client-q01",
+      "kind": "portrait",
+      "npc": "Mireille Sabran",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Mireille Sabran, pêcheuse de cinquante-huit ans, ciré jaune usé, lunettes de lecture relevées dans des cheveux gris attachés, liasse de reçus dans la poche. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q02",
+      "kind": "portrait",
+      "npc": "Sofiane Aziz",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Sofiane Aziz, homme de trente ans, manteau de laine sombre, prise neurale discrète derrière l'oreille, regard inquiet et doux. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q03",
+      "kind": "portrait",
+      "npc": "Yvette Chabrol",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Yvette Chabrol, femme de soixante-dix ans, ancienne conductrice de tram, casquette de service, badge émaillé, rides rieuses. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q04",
+      "kind": "portrait",
+      "npc": "Noé Tessier",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Noé Tessier, personne de trente-cinq ans au visage androgyne, derme synthétique craquelé sur une joue laissant voir une trame cuivrée, écharpe épaisse. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q05",
+      "kind": "portrait",
+      "npc": "Fatou Reynier",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Fatou Reynier, femme de quarante-cinq ans, ouvrière syndiquée de la Forge, bleu de travail, foulard ambre, lampe frontale. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q06",
+      "kind": "portrait",
+      "npc": "Augustin Brès",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Augustin Brès, homme de soixante-six ans, preneur de son, casque audio ancien autour du cou, pull marin, barbe blanche courte. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q07",
+      "kind": "portrait",
+      "npc": "Bastienne Roux",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Bastienne Roux, avocate de cinquante ans, tailleur froissé, dossiers contre la poitrine, cernes et détermination. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q08",
+      "kind": "portrait",
+      "npc": "Hugo Estève",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Hugo Estève, homme de quarante-deux ans, coursier, genouillères cybernétiques évoquées par des câbles sur les épaules, veste technique, barbe de trois jours. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q09",
+      "kind": "portrait",
+      "npc": "Nour Cazal",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Nour Cazal, femme de vingt-neuf ans, technicienne réseau de quartier, tresses courtes, gilet à poches plein de connecteurs, antenne portative. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q10",
+      "kind": "portrait",
+      "npc": "Tino Galéa",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Tino Galéa, homme de vingt-six ans, pilote amateur, blouson de course cyan et magenta, casque sous le bras, grand sourire. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q11",
+      "kind": "portrait",
+      "npc": "Lise Amoros",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Lise Amoros, femme de trente-huit ans, réparatrice d'oiseaux mécaniques, tablier de cuir, petite plume métallique épinglée au col. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q12",
+      "kind": "portrait",
+      "npc": "Awa Diop-Marin",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Awa Diop-Marin, femme de quarante-huit ans, responsable de refuge, cardigan ocre, trousseau de clés au cou, fatigue bienveillante. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q13",
+      "kind": "portrait",
+      "npc": "Clément Ferrat",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Clément Ferrat, homme de cinquante-cinq ans au visage vieilli trop vite, cheveux blancs, chemise boutonnée jusqu'au col, regard très calme. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q14",
+      "kind": "portrait",
+      "npc": "Sandrine Olmo",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Sandrine Olmo, dockeuse de quarante ans, casque de chantier rayé, lunettes de protection, bras mécanique de levage à l'épaule. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q15",
+      "kind": "portrait",
+      "npc": "Ange Pietri",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Ange Pietri, personne de trente-trois ans, cheveux courts décolorés, veste brodée, collier de diffusion vocale, expression émue. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q16",
+      "kind": "portrait",
+      "npc": "Rodolphe Mazet",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Rodolphe Mazet, gardien de phare de soixante-deux ans, bonnet, visage buriné, lampe-tempête à la lumière ambre. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q17",
+      "kind": "portrait",
+      "npc": "Dr Salma Hadj",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Dr Salma Hadj, médecin de quarante-quatre ans, blouse de terrain à bandes réfléchissantes, stéthoscope numérique, hijab bleu nuit. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q18",
+      "kind": "portrait",
+      "npc": "Camille Orsini",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Camille Orsini, femme de trente-six ans, élégante et désemparée, imperméable gris, badge d'identité au nom effacé. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q19",
+      "kind": "portrait",
+      "npc": "Denis Tavera",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Denis Tavera, grutier de cinquante-trois ans, gilet orange, gants de cuir, moustache, regard levé. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-q20",
+      "kind": "portrait",
+      "npc": "Élodie Garcin",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Élodie Garcin, ingénieure de quarante ans, parka de montagne, tablette protégée, cheveux roux tirés par le vent. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d01",
+      "kind": "portrait",
+      "npc": "Joachim Vella",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Joachim Vella, archiviste du port de soixante ans, gilet de velours, manches retroussées, tampons encreurs à la ceinture. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d02",
+      "kind": "portrait",
+      "npc": "Maître Irène Falque",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Maître Irène Falque, avocate de cinquante-sept ans, robe d'audience contemporaine, broche dorée, regard perçant. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d03",
+      "kind": "portrait",
+      "npc": "Ludo Kern",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Ludo Kern, musicien de trente-quatre ans, veste à revers satinés, bague au pouce, bouche close et yeux moqueurs. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d04",
+      "kind": "portrait",
+      "npc": "Bachir Lemoine",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Bachir Lemoine, mécanicien de quarante-neuf ans, salopette tachée d'huile, oreillettes antibruit, bras croisés. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d05",
+      "kind": "portrait",
+      "npc": "Ondine Pascal",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Ondine Pascal, océanographe de trente-neuf ans, combinaison de plongée entrouverte sur un pull, hydrophone en main, cheveux mouillés. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d06",
+      "kind": "portrait",
+      "npc": "Sœur Thaïs",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Sœur Thaïs, religieuse de cinquante-deux ans, habit sobre et écouteurs de radio, lumière cyan d'un vieux récepteur. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d07",
+      "kind": "portrait",
+      "npc": "Gaspard Nivet",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Gaspard Nivet, homme de trente-sept ans, employé de bureau, cravate dénouée, montre ancienne serrée dans la main. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d08",
+      "kind": "portrait",
+      "npc": "Victorine Séjan",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Victorine Séjan, juriste de quarante-six ans, col roulé noir, lunettes épaisses, stylo rouge à l'oreille, demi-sourire. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d09",
+      "kind": "portrait",
+      "npc": "Kader Santoni",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Kader Santoni, ferrailleur de quarante-trois ans, veste en jean couverte de poussière de rouille, bandana, outil sur l'épaule. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d10",
+      "kind": "portrait",
+      "npc": "Priscille Maury",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Priscille Maury, postière de cinquante ans, uniforme bleu passé, sacoche, colis ficelé contre elle. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d11",
+      "kind": "portrait",
+      "npc": "Firmin Aubanel",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Firmin Aubanel, éleveur d'éoliennes de cinquante-neuf ans, chapeau de feutre, chèche, petite hélice de bois en main. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #59d9d2. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d12",
+      "kind": "portrait",
+      "npc": "Honorine Bez",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Honorine Bez, capitaine de ferry de soixante-huit ans, veste marine, cheveux blancs courts, branche de figuier à la boutonnière. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ff5fb0. Style peinture numérique réaliste et soignée. Aucun texte."
+    },
+    {
+      "id": "client-d13",
+      "kind": "portrait",
+      "npc": "Marius Tolédano",
+      "faction": null,
+      "district": "Contrats du lot 19",
+      "size": "1024x1024",
+      "prompt": "Portrait buste de PNJ pour un jeu vidéo, cadrage carré, regard vers le spectateur : Marius Tolédano, charpentier de marine de soixante-quatre ans, chemise à carreaux, copeaux dans la barbe, crayon à l'oreille. Personne adulte, tenue couvrante. Visage singulier et naturel, peau texturée, défauts crédibles. Fond flou de rue marseillaise en 2197, éclairage d'accent #ffb14d. Style peinture numérique réaliste et soignée. Aucun texte."
     }
   ]
 }

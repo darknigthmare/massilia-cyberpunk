@@ -305,9 +305,9 @@
       const at3=[0,1,2].map(i=>[cam.x,cam.y,cam.z][i]+f[i]*ahead+r[i]*right+u[i]*upK),M=mul(basis(r,u,f,at3),mul(mul(rotX(-re*3.2*(1-ads*.4)+draw*1.05+load*-.32+run*.42+swing*.35+insp*-.12),rotY(-.035*(1-ads)+run*.62-swing*1.1+insp*(.55*Math.sin(look2*TAU)))),rotZ(load*.62+seat*.1+run*.16+insp*.9*Math.sin(look2*TAU)-swing*.7+jam*(.34+Math.sin(S.t*22)*.02*k)+Math.sin(mem.walk*.5)*.012*sw*sway)));
       push('weapons',id,0,M,IDENT,weaponPal(id,o.color||'#5a6a70'),{x:at3,r:1.2,hand:1,flash:o.muzzle>0?1:0});
       if(o.casing>0&&!S.calm&&Z.casing){const c=clamp(o.casing,0,1),q=1-c,p=[0,1,2].map(i=>at3[i]+f[i]*.10+r[i]*(.05+q*.42)*side+u[i]*(.05+q*.34-q*q*.75));push('beasts','casing',0,mul(at(p),mul(mul(rotX(q*19),rotZ(q*13)),[1,0,0,0, 0,1,0,0, 0,0,1,0])),IDENT,propPal('casing',''),{x:p,r:.4,robot:1,ghost:1});}
-      return point(M,m.tip||[0,.02,.3]);}
+      S.hand={p:point(M,[0,-.13,-.075]),side,n:S.n};return point(M,m.tip||[0,.02,.3]);}
     function take(){S.beams.sort((a,b)=>a.at-b.at);return {list:S.list,beams:S.beams.slice(0,6),blobs:S.blobs};}
-    return {begin,vehicle,person,robot,animal,weapon,creature,beast,tram,door,smoke,sparks,afloat,take,look:S.look,reset(){S.state.clear();looks.clear();},get size(){return S.state.size;},get dt(){return S.dt;}};
+    return {begin,vehicle,person,robot,animal,weapon,creature,beast,tram,door,smoke,sparks,afloat,take,look:S.look,get hand(){return S.hand&&S.hand.n===S.n?S.hand:null;},reset(){S.state.clear();looks.clear();},get size(){return S.state.size;},get dt(){return S.dt;}};
   }
   /* Tête prête à l'emploi : squelette, position de la tête au repos, sommet et longueur de la chevelure. Ne garde pas les sommets. */
   function headOf(m){const o=m.head*12,I=m.data.inverse,headAt=[0,1,2].map(c=>-(I[o+c]*I[o+3]+I[o+4+c]*I[o+7]+I[o+8+c]*I[o+11])),[a,n]=m.parts.at(-1)[2],Y=[];for(let i=a;i<a+n;i+=3)Y.push(m.boxO[1]+m.data.pos[m.data.index[i]*4+1]/65535*m.boxS[1]);Y.sort((x,y)=>x-y);const hi=Y[Math.floor(Y.length*.985)]??headAt[1]+.2,lo=Y[Math.floor(Y.length*.02)]??headAt[1],{data,...rest}=m;

@@ -48,7 +48,7 @@
       const done=w.CONTRACTS.filter(q=>wr.end[q.id]!==undefined),y=done.find(q=>wr.day[q.id]===d-1);if(y)post('temoignage',T.m.temoignage(y.name,y.ends[wr.end[y.id]].text));if(done.length&&d%4===0)post('invitation',T.m.invitation(done[Math.floor(R()*done.length)].who),'');}}
   X.every(daily);
   /* ---- canicule ---- */
-  const cool=()=>num(root.__SOMA_BASE79__?.fx?.().cool)>0,burning=()=>{const z=X.soma()?.zone;return !!z?.v52CellId&&hot(X.day(),X.hour())&&num(S()?.weather)<1&&!cool();};let warned=0;
+  const cool=()=>num(root.__SOMA_BASE79__?.fx?.().cool)>0,burning=()=>{const z=X.soma()?.zone;return !!z?.v52CellId&&hot(X.day(),X.hour())&&num(S()?.weather)<1&&!cool();};let warned=0;API.scorching=()=>{const z=X.soma()?.zone;return !!z?.v52CellId&&hot(X.day(),X.hour())&&num(S()?.weather)<1;};
   X.FX.push(()=>burning()?{sprint:-.1}:{});X.every(()=>{if(burning()&&warned!==X.day()&&!X.G('paused')){warned=X.day();X.say(T.hot,4);}});
   /* ---- droit : mandat, interpellation, retenue, audience ---- */
   function watch(){const s=S(),r=rec();if(!r.w&&num(s?.police?.level)>=3&&X.soma()?.zone?.v52CellId){r.w={d:X.day(),n:(s.police.offenses||[]).length||1};put(r);X.say(T.issued,6);}}X.every(watch);

@@ -658,9 +658,10 @@ Extension `game/tools/v79_spaces.py`, dix-sept modules `game/src/v79/{spaces,dee
 ### Limites
 
 - Plusieurs contrats prévus hors du centre (Aubagne, Garlaban, Cassis, La Ciotat, l'Estaque, les Calanques) sont placés au plus près dans la zone où l'on peut marcher ; le jeu l'indique.
-- Les courses se font sur les routes existantes. La course de skiff et la nage libre en mer ne sont pas réalisées ; on ne nage que dans le lieu de plongée.
-- Un obstacle de la ville dont la hauteur n'est pas connue ne se franchit pas. L'escalade de façade n'existe pas.
-- Les papiers d'emprunt n'ont pas de tenue visible. Les personnes des contrats utilisent les silhouettes du catalogue, sans portrait propre.
+- Les courses se font sur les routes existantes. Nage libre et régate de skiffs : lot 20, dans les plans d'eau relevés ; on ne change pas de cellule à la nage.
+- Un obstacle de la ville dont la hauteur n'est pas connue ne se franchit pas. On grimpe aux façades par les échelles de service seulement (lot 20), et l'on redescend par l'échelle ou en corde.
+- Les papiers d'emprunt changent la manche visible du joueur, seule partie de lui que montre la vue. 30 clients sur 33 ont un portrait, repris des portraits de métiers ; Sœur Thaïs, Priscille Maury et Honorine Bez n'en ont pas.
+- Feux, passages piétons, échelles et régate sont fictifs : les données n'en contiennent pas.
 - Le Cortex ne donne pas d'ordres de combat au compagnon : la décision 15 dit qu'il ne combat pas.
 - Rencontres équilibrées avec un joueur simulé (20 à 35 s pour un tir régulier) ; aucune partie humaine.
 
