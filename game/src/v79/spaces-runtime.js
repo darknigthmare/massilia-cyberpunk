@@ -31,13 +31,15 @@
     book:tr('Carnet de la ville','City notebook'),bookLead:tr('Lieux profonds, mégastructures, logement, corps, base, contrats et messages : ce que vous avez ouvert et ce qui reste.','Deep places, megastructures, housing, body, base, contracts and messages: what you have opened and what is left.'),
     close:tr('Fermer','Close'),trace:tr('Tracer l’itinéraire','Set the route'),back:tr('Retour','Back')};
 
-  const SPACES=new Map(),GROUPS=new Map(),PANELS=[],DOORS=[],DAILY=[];
+  const SPACES=new Map(),GROUPS=new Map(),PANELS=[],DOORS=[],DAILY=[],FX=[];
   /* g : { id, use(def,point), scene(def), door(def,door), refuse(def), entered(def), left(def), frame(def,ctx) } */
   const group=g=>{GROUPS.set(g.id,g);return g;};
   /* d : { id, group, name, w, h, type?, district?, indoor } — `scene` vient du groupe. */
   const add=d=>{if(SPACES.has(d.id))throw Error('Lieu en double : '+d.id);SPACES.set(d.id,Object.freeze({type:'geo-interior',district:'station',...d}));return d;};
   /* Porte réelle : { key, space, cell, landmark?, label } */
   const door=d=>{if(!SPACES.has(d.space))throw Error('Porte sans lieu : '+d.space);DOORS.push(Object.freeze(d));return d;};
+  /* Poste de rue, sans lieu derrière : { key, cell, landmark?, label, if?, use, who?:{name,role} }. Avec `who`, une personne s'y tient. */
+  const post=d=>{DOORS.push(Object.freeze({...d,post:true}));return d;};
   const panel=p=>{PANELS.push(p);return p;};
   const zoneIdOf=id=>PREFIX+id;
   const kept=new Map();
@@ -45,7 +47,7 @@
   function scene(id,fresh){const d=SPACES.get(id);if(!d)return null;const g=GROUPS.get(d.group),key=String(g.version?.(d)??''),old=kept.get(id);if(!fresh&&old?.key===key)return old.scene;
     const s=g.scene(d);kept.delete(id);kept.set(id,{key,scene:s});if(kept.size>3)kept.delete(kept.keys().next().value);return s;}
 
-  const API={version:'0.79.0',FLAG,PREFIX,T,EN,RULES,rules,tr,tf,hash,rng,normalize,SPACES,GROUPS,DOORS,PANELS,group,add,door,panel,scene,zoneIdOf};
+  const API={version:'0.79.0',FLAG,PREFIX,T,EN,RULES,rules,tr,tf,hash,rng,normalize,SPACES,GROUPS,DOORS,PANELS,FX,group,add,door,post,panel,scene,zoneIdOf};
   root.__SOMA_SPACES79__=API;if(node){module.exports=API;return;}
 
   /* ================= navigateur ================= */
@@ -80,7 +82,7 @@
     if(installed)return;register();
     wrap('buildZone',base=>function(z,...r){return own(z)?build(z):base.call(this,z,...r);});
     wrap('objectDialogue',base=>function(o,...r){if(o?.spaces79Door){doorTalk(o.spaces79Door);return;}if(o?.type==='spaces79'){const d=own(soma()?.zone);try{if(d)use(d,o.spaces79Point);}catch(e){err(e);}return;}return base.call(this,o,...r);});
-    wrap('npcDialogue',base=>function(n,...r){if(n?.spaces79Actor){const d=own(soma()?.zone);try{if(d)use(d,n.spaces79Actor,n);}catch(e){err(e);}return true;}return base.call(this,n,...r);});
+    wrap('npcDialogue',base=>function(n,...r){if(n?.spaces79Post){doorTalk(n.spaces79Post);return true;}if(n?.spaces79Actor){const d=own(soma()?.zone);try{if(d)use(d,n.spaces79Actor,n);}catch(e){err(e);}return true;}return base.call(this,n,...r);});
     installed=true;
   }
   function use(d,key,actor){
@@ -91,7 +93,7 @@
   const spots=new Map();
   function syncDoors(){
     const z=soma()?.zone,P=places()?.kit;if(!z?.interactables||!z.static||!P||!P.isRealZone(z))return;const cell=z.v52CellId;
-    const want=DOORS.filter(d=>d.cell===cell&&(!d.if||d.if()));if(!want.length)return;
+    const want=DOORS.filter(d=>d.cell===cell&&(!d.if||d.if()));if(!want.length&&!spots.has(z.id))return;
     let c=spots.get(z.id);if(!c||c.static!==z.static){c={static:z.static,at:new Map()};spots.set(z.id,c);}
     const others=z.interactables.filter(o=>!o.spaces79Door).map(o=>({x:o.x,z:o.z}));
     for(const d of want){
@@ -99,18 +101,21 @@
       if(!p){const st=d.landmark&&z.interactables.find(o=>o.type==='v79Landmark'&&o.landmarkId===d.landmark),taken=[...others,...c.at.values()],E=P.facadeEntries(z),near=[...(st?[st]:[]),...E.map((e,i)=>E[(hash(d.key)+i)%E.length])];
         search:for(const [ring,seam] of [[P.ring,true],[P.ringWide,true],[P.ring,false]])for(const e of near){p=P.freeNear(z,e.x,e.z,'space:'+d.key,taken,ring,seam);if(p)break search;}
         if(!p&&z.spawn)p=P.freeNear(z,z.spawn.x,z.spawn.z,'space:'+d.key,taken,P.ringWide,true);if(!p)continue;c.at.set(d.key,p);}
-      const id='spaces79-door-'+d.key,old=z.interactables.find(o=>o.id===id),o={id,type:'spaces79Door',spaces79Door:d.key,x:p.x,z:p.z,label:T.door(d.label||SPACES.get(d.space).name)};
+      const id='spaces79-door-'+d.key,old=z.interactables.find(o=>o.id===id),o={id,type:'spaces79Door',spaces79Door:d.key,x:p.x,z:p.z,label:d.post?d.label:T.door(d.label||SPACES.get(d.space).name)};
+      if(d.who){if(z.actors&&!z.actors.some(a=>a.id===id)){const h=hash(d.key);z.actors.push({id,spaces79Post:d.key,name:d.who.name,role:d.who.role,x:p.x,z:p.z,homeX:p.x,homeZ:p.z,targetX:p.x,targetZ:p.z,vx:0,vz:0,heading:h%6,personality:'named',skin:h%6,coat:[[.5,.3,.34],[.24,.42,.46],[.5,.42,.24],[.34,.34,.5]][h%4],adult:true,panic:0,phase:0,nightAnchored:true});}continue;}
       if(old)Object.assign(old,o);else z.interactables.push(o);}
+    if(z.actors?.some(a=>a.spaces79Post&&!want.some(d=>d.key===a.spaces79Post)))z.actors=z.actors.filter(a=>!a.spaces79Post||want.some(d=>d.key===a.spaces79Post));
     if(z.interactables.some(o=>o.spaces79Door&&!want.some(d=>d.key===o.spaces79Door)))z.interactables=z.interactables.filter(o=>!o.spaces79Door||want.some(d=>d.key===o.spaces79Door));
   }
-  function doorTalk(key){const q=DOORS.find(d=>d.key===key),d=q&&SPACES.get(q.space);if(!d)return false;const g=GROUPS.get(d.group);if(g.door)return g.door(d,q);
+  const spot=key=>{const z=soma()?.zone;return z&&spots.get(z.id)?.at.get(key)||null;};
+  function doorTalk(key){const q=DOORS.find(d=>d.key===key),d=q&&SPACES.get(q.space);if(q?.post)return q.use(q);if(!d)return false;const g=GROUPS.get(d.group);if(g.door)return g.door(d,q);
     return talk(d.name,[d.text||'',T.fiction].filter(Boolean),[choice(T.enter,()=>enter(d.id)),{label:T.outside}],d.kicker||'','',d.art?[{img:d.art,alt:d.name}]:undefined);}
   /* ---- entrer, passer d'un lieu à l'autre, sortir ---- */
-  function enter(id,{spawn=null}={}){
+  function enter(id,{spawn=null,back=null}={}){
     const s=soma(),st=S(),d=SPACES.get(id),z=s?.zone;if(!d||!z||busy)return {ok:false,reason:T.dead};
     if(!(st.health>0)||st.recovery?.pending)return {ok:false,reason:T.dead};if(st.driving){say(T.driving);return {ok:false,reason:T.driving};}
     const g=GROUPS.get(d.group),why=g.refuse?.(d);if(why){say(why,4);return {ok:false,reason:why};}
-    const from=own(z),r=rec();if(!from){const P=places()?.kit,c=s.camera;if(P?.isRealZone(z))r.inside={id,cell:z.v52CellId,x:c.x,z:c.z,yaw:c.yaw};else r.inside={id,cell:d.cell||'V52-MC-14',...normPose({x:0,z:0,yaw:0}),virtual:1};}else if(r.inside)r.inside.id=id;
+    const from=own(z),r=rec();if(!from){const P=places()?.kit,c=s.camera;if(back)r.inside={id,...back};else if(P?.isRealZone(z))r.inside={id,cell:z.v52CellId,x:c.x,z:c.z,yaw:c.yaw};else r.inside={id,cell:d.cell||'V52-MC-14',...normPose({x:0,z:0,yaw:0}),virtual:1};}else if(r.inside)r.inside.id=id;
     busy=true;try{const t=s.world.zones[zoneIdOf(id)]||(s.world.zones[zoneIdOf(id)]=freshZone(d));if(from&&from!==d)GROUPS.get(from.group).left?.(from,id);
       kept.delete(id);t.spaces79Built=false;t.v51Built=false;build(t);const ok=s.enterZone(t.id,null,spawn||undefined);if(ok){write(r);persist();try{root.closeModals?.();}catch{}g.entered?.(d,from);}return {ok:!!ok,zone:t.id};}finally{busy=false;}}
   async function leave(){
@@ -147,7 +152,7 @@
   let lastT=0;
   function frame(){requestAnimationFrame(frame);const now=performance.now()/1000,dt=Math.min(.1,now-lastT);lastT=now;const z=soma()?.zone,d=own(z);if(!d||G('paused')===true||document.hidden)return;try{GROUPS.get(d.group).frame?.(d,{dt,now,camera:soma().camera,zone:z});}catch(e){err(e);}}
   function tick(){install();heal();syncDoors();ui();for(const f of DAILY)try{f();}catch(e){err(e);}}
-  Object.assign(API,{add:d=>{add(d);register();return d;},enter,leave,route,talk,choice,say,persist,err,esc,button,routeButton,card,open,render,refreshPoints,own,G,soma,S,later,every:f=>DAILY.push(f),
+  Object.assign(API,{spot,wrap,add:d=>{add(d);register();return d;},enter,leave,route,talk,choice,say,persist,err,esc,button,routeButton,card,open,render,refreshPoints,own,G,soma,S,later,every:f=>DAILY.push(f),
     current:()=>own(soma()?.zone),day:()=>{const d=S()?.city?.day;return finite(d)&&d>=1?Math.floor(d):1;},hour:()=>Number(S()?.time)||0,
     /* Domaine d'un groupe dans les drapeaux de la sauvegarde existante. */
     store:(flag,norm)=>({get:()=>norm(S()?.flags?.[flag]),set(r){const s=S();if(!s)return;s.flags??={};s.flags[flag]=norm(r);}}),
