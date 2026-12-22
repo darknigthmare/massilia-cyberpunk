@@ -205,7 +205,7 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 
 ## Rendu des salles d’arcade (`v79_venue`, lot 16)
 
-- Moteur WebGL 2 dédié à la Salle des Bornes du Quai et à l’étage capture ; le reste du jeu garde le rendu natif. Volume de lumière calculé à l’ouverture (ombres des meubles, rebond diffus), matériaux, reflets de sol en espace écran, halo, brume légère, particules, vitrines transparentes.
+- Moteur WebGL 2 dédié à la Salle des Bornes du Quai et à l’étage capture ; la ville réelle a le sien (`v79_city`). Volume de lumière calculé à l’ouverture (ombres des meubles, rebond diffus), matériaux, reflets de sol en espace écran, halo, brume légère, particules, vitrines transparentes.
 - `venue-engine` (moteur), `venue-rooms` (géométrie des salles, à partir du même plan que les collisions), `venue-runtime` (cycle de vie, clients, écrans, son).
 - **Clients** : 11 adultes fictifs habillés d’après les planches `mode-*` (gothic, sweet et punk lolita, jirai kei, decora, fairy kei, visual kei, cyber goth, gyaru, ouji, kimono augmenté), plus Emi et Yuki au comptoir. Touche E : ils parlent de leur tenue, donnent un conseil sur une borne et peuvent la lancer. Deux se promènent et s’arrêtent devant le joueur.
 - **Garde-robe modulaire** (`venue-look`, `venue-wear`) : les 13 personnages partagent un squelette et se découpent en corps, visage et coiffure échangeables.
@@ -222,6 +222,20 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - Modèles : `art/models/` (13 personnages, 4 peluches, animations ; environ 24 Mo), générés par IA (Meshy) puis simplifiés localement ; empreintes dans `manifest.json`.
 - Limites : aucune mesure sur une vraie carte graphique ; vêtements sans simulation de tissu ; éclairage des salles fixe hors néons animés.
 - Validation : `node --test game/tests/v79/venue.test.cjs game/tests/v79/venue_look.test.cjs`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_venue.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
+
+## Rendu de la ville réelle (`v79_city`, lot 17)
+
+- Moteur WebGL 2 dédié aux 168 cellules réelles. Le cyberespace et les intérieurs gardent leur rendu. Modules : `city-sky` (astronomie, météo, photométrie), `city-mesh` (géométrie, LOD, grille de lumière), `city-engine` (passes de rendu), `city-runtime` (branchement sur le jeu).
+- **Ciel** : diffusion atmosphérique (Rayleigh, Mie, ozone), soleil calculé pour la latitude de Marseille à une date fixe (déclinaison 9°), lune, étoiles, crépuscules. L’heure vient de `state.time`.
+- **Nuages volumétriques** : densité 3D parcourue par rayon, éclairée par le soleil et par la ville la nuit. Une même couverture donne la forme des nuages, leur ombre au sol et la couleur du ciel ; ils dérivent avec le vent.
+- **Météo** : les six temps du jeu (`clear`, `rain`, `fog`, `mistral`, `storm`, `smog`) fixent couverture, visibilité, vent, pluie et teinte. La transition dure environ trente secondes ; le sol se mouille, reflète, puis sèche selon le vent et le soleil. Éclairs espacés d’au moins quelques secondes, coupés par « Réduire les mouvements ». Pluie, vent et tonnerre synthétisés.
+- **Lumière en unités réelles** : lux et cd/m². Soleil de midi ≈ 89 000 lx, ciel ≈ 15 000 lx, fenêtre 46 cd/m², exposition automatique en EV. Ombres en deux cascades, occlusion, brume éclairée, reflets d’écran, halo. Les fenêtres et néons existants éclairent les rues par une grille de lumière. Ce n’est pas Lumen, qui appartient à un autre moteur : pas de rebond calculé en temps réel.
+- **Streaming** : un tampon GPU par cellule, préparé par petites tranches et libéré au-delà de deux cellules. Le tampon unique natif (cellule + 8 voisines) n’est plus reconstruit à chaque passage.
+- **LOD** : blocs de 42 m, petits triangles omis à 95 et 330 m, blocs hors champ ignorés. Au loin, les 168 cellules s’affichent en volumes simples tirés des emprises OSM et des hauteurs déjà calculées par le jeu, sur le relief IGN embarqué ; un nœud sans donnée reste un trou.
+- **Qualité** : menu Pause › « Rendu de la ville » : automatique, haute, moyenne, basse, rendu d’origine. L’automatique suit le temps de trame ; sur un rendu logiciel, ou après une erreur, le rendu natif reprend la main. État : `state.flags.city79`. API de test : `window.__SOMA_CITY79__` (`status`, `setQuality`, `settle`, `lodCheck`).
+- Mise en scène, pas relevé : date solaire fixe, clarté de la lune renforcée, halo urbain, forme des nuages, luminance des fenêtres, textures de façade.
+- Limites : aucune mesure sur une vraie carte graphique. La construction d’une cellule voisine reste faite par le jeu d’origine sur le fil principal et peut encore provoquer un à-coup. Personnages, véhicules et mobilier gardent leurs modèles simples. Volumes lointains à toit plat, sans ouvertures réelles.
+- Validation : `node --test game/tests/v79/city.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_city_patch.py`, `SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_city.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html`
 
 ## Intérieurs, points d’entrée, prise en main (`v79_places`)
 
@@ -294,6 +308,8 @@ SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_garage.cjs --url http://127.0.0
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_bonds.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_places.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_world.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_venue.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
+SOMA_TEST_GC_MS=2000 node game/tests/v79/browser_city.cjs --url http://127.0.0.1:8829/SOMA_MASSILIA_URBAIN_v0_79.html
 ```
 
 Chaque navigateur de jeu occupe 2,5 à 5 Go : lancer les tests navigateur un par un.
