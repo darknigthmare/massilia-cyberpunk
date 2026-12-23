@@ -176,7 +176,7 @@ for(let i=2;i<process.argv.length;i+=2){
       const best=await A(()=>document.querySelector('#v79-codex article')?.textContent||'');await shot('codex-bestiaire');
       await A(()=>window.__SOMA_CODEX79__.open('atelier'));await page.waitForTimeout(700);
       const at=await A(()=>document.querySelector('#v79-codex article')?.textContent||'');await shot('codex-atelier');
-      assert.match(best,/Crabe de Darse/);assert.match(best,/observé/);assert.match(best,/Fiche seule/);assert.match(at,/R24/);assert.match(at,/Harnais de récupération/);
+      assert.match(best,/Crabe de Darse/);assert.match(best,/observé/);/* depuis le lot 19, chaque espèce se rencontre quelque part */assert.equal((best.match(/Rencontre en jeu/g)||[]).length,20);assert.doesNotMatch(best,/Fiche seule/);assert.match(at,/R24/);assert.match(at,/Harnais de récupération/);
       await A(()=>{window.__SOMA_CODEX79__.close();closeModals();});
       return {bestiaire:best.slice(0,300),atelier:at.slice(0,300)};
     });
