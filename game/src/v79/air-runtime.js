@@ -89,7 +89,7 @@
     const i=steerTo(v,to,null,top+CFG.cruise);auto.left=i.d;auto.boost=i.d>120;if(z.v52CellId===auto.cell&&i.d<14){if(p){v.autoLand=true;v.autoLandPad=p;X.say(T.there(auto.name),3);}else{auto=null;X.say(T.nopad,3);}}return i;}
   function fly2(cell,name){const v=driven();if(!v)return false;auto={cell,name,left:0};v.autoLand=false;v.pendingExit=false;X.say(T.bound(name),3.5);return true;}
   function board(){const v=driven();if(!v)return false;const z=zone(),list=CITY.filter(q=>q[0]!==z.v52CellId).map(([c,n])=>X.choice(T.go(n),()=>{G('closeModals')?.();fly2(c,n);},'ciel'));
-    X.talk(T.title,[T.ask],[...(auto?[X.choice(T.cancel,()=>{auto=null;G('closeModals')?.();},'main')]:[X.choice(T.self,()=>G('closeModals')?.(),'main')]),...(v.landed?[]:[X.choice(T.setdown,()=>{G('closeModals')?.();const p=padNear(zone(),v);if(p){v.autoLand=true;v.autoLandPad=p;}else X.say(T.nopad,3);},'sol')]),...list],'','');return true;}
+    X.talk(T.title,[T.ask],[...(auto?[X.choice(T.cancel,()=>{auto=null;G('closeModals')?.();})]:[X.choice(T.self,()=>G('closeModals')?.())]),...(v.landed?[]:[X.choice(T.setdown,()=>{G('closeModals')?.();const p=padNear(zone(),v);if(p){v.autoLand=true;v.autoLandPad=p;}else X.say(T.nopad,3);},'sol')]),...list],'','');return true;}
   /* ---- trafic ---- */
   const drop=z=>{if(z?.vehicles?.some(v=>v.air79t))z.vehicles=z.vehicles.filter(v=>!v.air79t);};let host=null;
   function globalGround(e,n){const g=T56()?.grid;if(!g)return 0;const i=clamp(round((e-g.x0)/g.step),0,g.cols-1),j=clamp(round((g.n0-n)/g.step),0,g.rows-1),h=g.heights[j*g.cols+i];return Number.isFinite(h)?max(0,h):0;}
