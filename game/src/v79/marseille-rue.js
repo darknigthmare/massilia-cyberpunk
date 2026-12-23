@@ -77,7 +77,7 @@
       block(-H-.14,H+.14,low-.05,y+top+.16,0,.09,stone);rect(-H,H,y+.03,y+top-.5,.10,wood);rect(-H,H,y+top-.44,y+top,.10,[.03,.05,.08]);
       const n=f.k==='cochere'?2:1;for(let i=0;i<n;i++){const a=-H+i*2*H/n+.12,b=-H+(i+1)*2*H/n-.12;rect(a,b,y+.18,y+top*.36,.12,mul(wood,1.22));rect(a,b,y+top*.42,y+top-.62,.12,mul(wood,1.22));}
       rect(-.03,.03,y+.03,y+top-.5,.13,mul(wood,.6));block(H-.34,H-.26,y+.98,y+1.1,.10,.17,[.62,.52,.28]);if(r(3)>.45)block(H+.2,H+.36,y+1.25,y+1.5,0,.05,[.55,.56,.55]);return {y,foot:low};}
-    const [word,fam,opt]=K[f.k],hue=HUE[fam],neon=hue[2]?null:NEON[f.h%3],body=mul(hue[0],.92+.16*r(5)),panel=hue[1],shut=opt.includes('r'),glow=f.k==='bar'||f.k==='nightclub'?[1.5,.82,.72]:fam===3||fam===5?[1.32,1.4,1.45]:[1.6,1.28,.88];
+    const [word,fam,opt]=K[f.k],hue=HUE[fam],neon=hue[2]?null:NEON[f.h%3],body=mul(hue[0],.92+.16*r(5)),panel=hue[1],shut=opt.includes('r'),glow=f.k==='bar'||f.k==='nightclub'?[1.5,.70,.62]:fam===3||fam===5?[1.2,1.38,1.45]:[1.6,1.12,.62];
     block(-H,H,low-.05,y+3.02,0,.12,body);block(-H-.05,H+.05,y+3.02,y+3.12,0,.2,mul(body,1.08));rect(-H+.1,H-.1,y+2.42,y+2.94,.14,panel);
     if(shut){rect(-H+.14,H-.14,y+.04,y+2.36,.14,[.36,.37,.37]);for(let k=.3;k<2.3;k+=.24)rect(-H+.14,H-.14,y+k,y+k+.05,.15,[.27,.28,.28]);if(r(7)>.4){const c=NEON[(f.h>>>4)%3].map(v=>v*.5),x=-H*.5+r(9)*H*.6;for(let i=0;i<5;i++)rect(x+i*.22,x+i*.22+.16,y+.6+((f.h>>>i)%5)*.1,y+1.25+((f.h>>>i+3)%5)*.09,.16,mul(c,.8+.1*i));}}
     else{const door=H>1.35?(f.h&1?1:-1)*(H-.72):0,panes=[];if(H>1.35){const a=door>0?-H+.14:-H+1.34,b=door>0?H-1.34:H-.14,n=max(1,Math.round((b-a)/1.35));for(let i=0;i<n;i++)panes.push([a+(b-a)*i/n+.04,a+(b-a)*(i+1)/n-.04]);}else{panes.push([-H+.12,-.5],[.5,H-.12]);}
