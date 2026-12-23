@@ -83,7 +83,7 @@
     const L=[];for(const f of z.v50Footprints||[]){const r=f?.ring;if(!Array.isArray(r)||r.length<3)continue;let b=null;for(let i=0;i<r.length;i++){const a=r[i],c=r[(i+1)%r.length],l=hypot(c[0]-a[0],c[1]-a[1]);if(!b||l>b.l)b={x:(a[0]+c[0])/2,z:(a[1]+c[1])/2,l};}const d=hypot(b.x-n.x,b.z-n.z);if(b.l>5&&d>22&&d<95)L.push({...b,k:hash(n.id+Math.round(b.x)+Math.round(b.z))});}
     L.sort((a,b)=>a.k-b.k);const taken=(z.interactables||[]).map(o=>({x:o.x,z:o.z}));for(const e of L.slice(0,7)){const p=P.freeNear(z,e.x,e.z,'logis'+n.id,taken,P.ring,true);if(!p)continue;const path=walk(n,p,free);if(path)return {...p,path};}return null;}
   /* choix ajouté à la conversation d'un passant */
-  function choices(n){const z=zone();if(lead||X.current()||!z?.v52CellId||!F.plain(n)||F.trustOf(F.record(),n.id)<CFG.trust||S().driving)return [];const p=F.who(n);return answers(p,X.hour())==='out'?[]:[X.choice(T.ask,()=>X.talk(p.name,[T.offer(p.home)],[X.choice(T.yes,()=>go(n),'main'),{label:T.no}],n.role||'',T.tab))];}
+  function choices(n){const z=zone();if(lead||X.current()||!z?.v52CellId||!F.plain(n)||F.trustOf(F.record(),n.id)<CFG.trust||S().driving)return [];const p=F.who(n);return answers(p,X.hour())==='out'?[]:[X.choice(T.ask,()=>X.talk(p.name,[T.offer(p.home)],[X.choice(T.yes,()=>go(n)),{label:T.no}],n.role||'',T.tab))];}
   function go(n){G('closeModals')?.();const d=doorFor(n);if(!d){X.say(T.nowhere,4);return {ok:false};}lead={n,p:F.who(n),z:zone(),path:d.path,i:1,door:{x:d.x,z:d.z},far:0,told:0};X.say(T.going(lead.p.name),4);return {ok:true,steps:d.path.length};}
   const drop=say=>{if(!lead)return;F.free(lead.n);lead=null;if(say)X.say(say,4);};
   function step(dt){clock+=dt;if(!lead)return;const {n,path,z}=lead,c=cam();if(zone()!==z||!z.actors.includes(n)||n.health===0){lead=null;return;}if(n.panic>0||S().driving){drop(T.lost);return;}
@@ -94,7 +94,7 @@
   /* portes connues du quartier */
   function sync(){const z=zone();if(!z?.v52CellId||!z.static||!z.interactables)return;const L=rec().homes.filter(h=>h.cell===z.v52CellId),want=new Set(L.map(h=>'guest79-'+hash(h.id).toString(36)));if(z.interactables.some(o=>o.type==='guest79'&&!want.has(o.id)))z.interactables=z.interactables.filter(o=>o.type!=='guest79'||want.has(o.id));for(const h of L){const id='guest79-'+hash(h.id).toString(36);if(!z.interactables.some(o=>o.id===id))z.interactables.push({id,type:'guest79',guest79:h.id,x:h.x,z:h.z,label:T.door(F.identity(h.id).name)});}}
   function ring(id,invited){const h=home(id),p=F.identity(id);if(!h)return false;const why=invited?null:answers(p,X.hour());if(why)return X.talk(p.name,[why==='night'?T.night:T.out(p.name,p.job[3]%24)],[{label:T.later}],p.home,T.kick);
-    return X.talk(p.name,[T.come,X.T.fiction],[X.choice(T.enter,()=>visit(id),'main'),{label:T.later}],p.home,T.kick);}
+    return X.talk(p.name,[T.come,X.T.fiction],[X.choice(T.enter,()=>visit(id)),{label:T.later}],p.home,T.kick);}
   function visit(id){const r=rec();r.now=id;put(r);G('closeModals')?.();return X.enter('guest-home');}
   const set=(id,f)=>{const r=rec(),h=r.homes.find(q=>q.id===id);if(h){f(h);put(r);}return h;},grow=(id,n)=>{const s=S();s.flags.folk79=F.trust(F.record(),id,n);};
   use=k=>{const h=now();if(!h)return false;const p=F.identity(h.id),st=STORY[p.job[0]],fix=FIX[max(0,F.NEEDS.indexOf(p.need))],bye={label:T.bye},back=X.choice(T.back,()=>use('host'));
