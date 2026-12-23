@@ -277,8 +277,9 @@ for(let i=2;i<process.argv.length;i+=2){
       await enter('V52-MC-E06-N01');await page.waitForFunction(()=>window.__SOMA__.zone.actors.some(a=>a.id==='people79-P20'),null,{timeout:60000});
       await closeAll();await page.waitForTimeout(300);
       assert.equal(await page.evaluate(()=>(0,eval)('paused')),false,'game running before the shot');
-      await page.evaluate(()=>{const S=window.__SOMA__,a=S.zone.actors.find(a=>a.id==='people79-P20');
-        window.__t={zone:S.zone.id,x:a.x+3,z:a.z,at:performance.now()/1000};(0,eval)('v42LastShot=globalThis.__t');delete window.__t;});
+      // A shot only counts for 2.2 s and one software-rendered frame can last longer: fire again until the character reacts.
+      await page.evaluate(()=>{const fire=()=>{const S=window.__SOMA__,a=S.zone.actors.find(a=>a.id==='people79-P20');if(!a||a.panic>0)return;
+        window.__t={zone:S.zone.id,x:a.x+3,z:a.z,at:performance.now()/1000};(0,eval)('v42LastShot=globalThis.__t');delete window.__t;requestAnimationFrame(fire);};fire();});
       await page.waitForFunction(()=>!window.__SOMA__.zone.actors.some(a=>a.id==='people79-P20'),null,{timeout:30000});
       const p=await people('P20');assert.equal(p.fear,20);
       await nextDay();
