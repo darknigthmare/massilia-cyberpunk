@@ -21,11 +21,12 @@
     while(open.length){const [d,i]=pop();if(d>D[i])continue;const n=g.N[i];if(n.to>=0){const m=g.N[n.to];push(n.to,d+hypot(m.x-n.x,m.z-n.z)+abs(wrap(m.h-n.h))*3,i);}for(const j of g.around(n.x,n.z)){const m=g.N[j];if(m.r===n.r)continue;const l=hypot(m.x-n.x,m.z-n.z),a=abs(wrap(m.h-n.h));if(l<=CFG.join&&a<=CFG.turn&&(l<1||abs(wrap(atan2(m.x-n.x,m.z-n.z)-n.h))<2))push(j,d+l+2+a*6,i);}}
     return {D,B};}
   const trace=(g,B,i)=>{const p=[];for(let k=0;i>=0&&k<4000;i=B[i],k++){const n=g.N[i],e=p.at(-1);if(!e||hypot(e.x-n.x,e.z-n.z)>.8)p.push({x:n.x,z:n.z});}return p.reverse();};
-  /* Une étape. exits : [{ x, z, to, open }] raccords carrossables ; open : quartiers encore possibles au-delà. last : la course finit ici. */
+  /* Une étape. exits : [{ x, z, to, open, ok }] raccords carrossables ; open : quartiers encore possibles au-delà ; ok(p) : la voie passe bien
+   * là, sinon on rejoint le milieu du raccord. last : la course finit ici. */
   function plan(routes,from,exits,seed,last){const g=graph(routes);if(!g.N.length)return null;const {D,B}=reach(g,from);let pick=null;
-    if(!last)for(const e of exits){let b=null;for(const i of g.around(e.x,e.z)){const n=g.N[i],d=hypot(n.x-e.x,n.z-e.z);if(D[i]<Infinity&&d<CFG.gate&&(!b||D[i]+d<b.c))b={i,c:D[i]+d};}if(!b)continue;const out=[sin(e.yaw),cos(e.yaw)],n=g.N[b.i],score=(e.open?0:900)+abs(b.c-300)*.5+hash(seed+'/'+e.to)%140;if(!pick||score<pick.score)pick={score,i:b.i,exit:e,end:{x:e.x+out[0]*9,z:e.z+out[1]*9},n};}
+    if(!last)for(const e of exits){let b=null;for(const i of g.around(e.x,e.z)){const n=g.N[i],d=hypot(n.x-e.x,n.z-e.z);if(D[i]<Infinity&&d<CFG.gate){const lane=!!e.ok?.(n)&&cos(n.h-e.yaw)>.2,c=D[i]+d+(lane?0:60);if(!b||c<b.c)b={i,c,lane};}}if(!b)continue;const out=[sin(e.yaw),cos(e.yaw)],n=b.lane?g.N[b.i]:e,score=(e.open?0:900)+abs(b.c-300)*.5+hash(seed+'/'+e.to)%140;if(!pick||score<pick.score)pick={score,i:b.i,exit:e,mid:b.lane?null:{x:e.x,z:e.z},end:{x:n.x+out[0]*9,z:n.z+out[1]*9}};}
     if(!pick){let b=-1;D.forEach((d,i)=>{if(d<Infinity&&(b<0||abs(d-CFG.last)<abs(D[b]-CFG.last)))b=i;});if(b<0)return null;pick={i:b,exit:null};}
-    const path=trace(g,B,pick.i);if(pick.exit){const e=path.at(-1);if(!e||hypot(e.x-pick.end.x,e.z-pick.end.z)>1)path.push(pick.end);}const length=V.lengthOf(path);return path.length>1&&length>=(pick.exit?20:CFG.least)?{path,length,exit:pick.exit}:null;}
+    const path=trace(g,B,pick.i);if(pick.exit){const e=path.at(-1);if(pick.mid&&hypot(e.x-pick.mid.x,e.z-pick.mid.z)>1)path.push(pick.mid);path.push(pick.end);}const length=V.lengthOf(path);return path.length>1&&length>=(pick.exit?20:CFG.least)?{path,length,exit:pick.exit}:null;}
   const rank=(L,mine)=>1+L.filter(k=>k.done||k.total>mine).length;
   const API={version:'0.79.0',CFG,PAY,T,normalize,graph,reach,plan,rank};root.__SOMA_RALLY79__=API;if(node){module.exports=API;return;}
 
@@ -33,7 +34,7 @@
   const G=X.G,S=()=>X.S(),zone=()=>X.soma()?.zone,DB=X.store(FLAG,normalize),rec=DB.get;let race=null,H=null,shown='',known=null;
   const id=z=>z.v52CellId;
   function exitsOf(z){const Z=root.__SOMA_V52__?.zones?.(),V5=root.__SOMA_V55__,gone=race?.legs||new Map(),ok=(a,p)=>p.v53VerifiedSeam&&p.v44VehiclePassable&&p.v53LegalTravel!==false&&V5?.neighbor?.(a,p.side)?.id===p.target;if(!Z)return [];
-    return (z.portals||[]).filter(p=>ok(z,p)).map(p=>{const n=V5.neighbor(z,p.side);return {x:p.x,z:p.z,to:id(n),yaw:{N:Math.PI,S:0,E:Math.PI/2,W:-Math.PI/2}[p.side],open:(n.portals||[]).some(q=>ok(n,q)&&id(V5.neighbor(n,q.side))!==id(z)&&!gone.has(id(V5.neighbor(n,q.side))))};}).filter(e=>!gone.has(e.to)&&e.to!==id(z));}
+    return (z.portals||[]).filter(p=>ok(z,p)).map(p=>{const n=V5.neighbor(z,p.side);return {x:p.x,z:p.z,to:id(n),yaw:{N:Math.PI,S:0,E:Math.PI/2,W:-Math.PI/2}[p.side],ok:q=>{const w=z.w/2,h=z.h/2,b={N:{x:q.x,z:-h},S:{x:q.x,z:h},E:{x:w,z:q.z},W:{x:-w,z:q.z}}[p.side];return hypot(b.x-q.x,b.z-q.z)<9&&!!V5.canCross?.(z,p.side,b,V.mine())?.ok;},open:(n.portals||[]).some(q=>ok(n,q)&&id(V5.neighbor(n,q.side))!==id(z)&&!gone.has(id(V5.neighbor(n,q.side))))};}).filter(e=>!gone.has(e.to)&&e.to!==id(z));}
   function stage(z,v){const n=race.legs.size,last=n>=CFG.stages-1,L=plan(z.vehicleRoutes||[],{x:v.x,z:v.z,heading:v.heading},exitsOf(z),race.seed+n,last);if(!L)return null;const p=race.leg,leg={...L,z,from:p?p.from+p.length:0,n:n+1,s:0};race.legs.set(id(z),leg);race.leg=leg;return leg;}
   function put(k,z){const s=k.total-race.leg.from,on=s>=0&&!k.done&&race.leg.z===z;if(on&&!z.vehicles.includes(k.q))z.vehicles.push(k.q);if(!on)hide(k,z);return on?s:null;}
   const hide=(k,z)=>{if(z.vehicles.includes(k.q))z.vehicles=z.vehicles.filter(v=>v!==k.q);};
