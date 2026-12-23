@@ -4,7 +4,7 @@
 (function(root){
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,X=root.__SOMA_SPACES79__||(node?require('./spaces-runtime.js'):null),V=root.__SOMA_SPEED79__||(node?require('./speed-runtime.js'):null),{tr,tf,hash}=X,FLAG='rally79',{sin,cos,abs,min,max,hypot,atan2,floor,round,ceil}=Math,wrap=a=>atan2(sin(a),cos(a));
-  const CFG=Object.freeze({stages:4,step:7,join:11,turn:2.1,gate:15,least:60,last:380,far:.76}),PAY=Object.freeze([420,240,140,60]);
+  const CFG=Object.freeze({stages:4,step:7,join:11,turn:2.1,gate:15,least:25,last:380,far:.76}),PAY=Object.freeze([420,240,140,60]);
   const T={tab:tr('La Traversée','The Crossing'),lead:tr('Quatre quartiers d’affilée, sans s’arrêter aux limites. Le tracé se dessine à chaque passage, sur les rues réelles, vers un quartier où vous n’êtes pas encore passé. Course et rivaux sont fictifs.','Four districts in a row, without stopping at the edges. The course is drawn at each crossing, on real streets, towards a district you have not been through yet. Race and rivals are fictional.'),
     start:tr('Prendre le départ','Take the start'),stop:tr('Abandonner','Give up'),none:tr('Aucune voie ne mène d’ici à un autre quartier. Rejoignez un axe.','No road leads from here to another district. Join a main road.'),
     next:tf('Quartier {0} sur {1}. Suivez les portes.','District {0} of {1}. Follow the gates.'),final:tr('Dernier quartier. L’arrivée est au bout.','Last district. The finish is at the end.'),hud:tf('Place {0}/4 · quartier {1}/{2} · {3} m · {4} s','Place {0}/4 · district {1}/{2} · {3} m · {4} s'),
