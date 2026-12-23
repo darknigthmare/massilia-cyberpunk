@@ -1,7 +1,7 @@
 {
   "schema": "soma-massilia/feature-report/79/1",
   "version": "0.79.0",
-  "date": "2026-12-21",
+  "date": "2026-12-23",
   "title": "La ville affichée",
   "parent": {
     "version": "0.78.0",
@@ -9,8 +9,8 @@
   },
   "status": "Extensions intégrées ; validation automatisée (unitaires, reconstruction, navigateur SwiftShader). Aucune partie humaine ni mesure GPU réelle.",
   "build": {
-    "bytes": 70128713,
-    "sha256": "7eae6fa4cb68fe1a08b231a41324592dc053db61692bbd52e356d5b93fa078d9",
+    "bytes": 72445644,
+    "sha256": "a65c17690444e6d814999f24e9745341781857252f52e0aebb6f0ff6f93dbe6a",
     "campaignPersistenceDomain": "core.v70",
     "newPersistenceDomain": false,
     "newLocalStorageKeys": 0,
@@ -80,7 +80,18 @@
     "perf": "Mémo par enregistrement du contrôle de provenance v0.53 appelé par les tests de collision ; mesure avant/après en rendu logiciel sur une machine.",
     "i18n": "Français par défaut, anglais par un bouton du menu Pause ; dictionnaires appliqués à l'affichage sur le texte de l'interface v0.79.",
     "corpsEtModes": "Codex › Styles futuristes (12 styles, coiffures, accessoires), Corps augmentés (6 états, 24 augmentations), Profils de référence (12 builds) ; planches pour les 34 modes du Passage Hikari et les uniformes hybrides. Catalogues illustrés : aucun rendu d'apparence, implant ni build jouable ajouté.",
-    "catalogues": "Codex › Programmes et contre-IA (20 + 8), Mégastructures (M01–M16) ; image pour les 75 bornes, les 24 recettes et 4 composants, les 7 collections et les 9 événements Hikari. Fiches illustrées : aucun programme, niveau ni mécanisme ajouté."
+    "catalogues": "Codex › Programmes et contre-IA (20 + 8), Mégastructures (M01–M16) ; image pour les 75 bornes, les 24 recettes et 4 composants, les 7 collections et les 9 événements Hikari. Fiches illustrées : aucun programme, niveau ni mécanisme ajouté.",
+    "modularite": "Lot 16 : pièces de visage, coiffure, tenue et accessoires combinées, colorations unies ou composées, tirage aléatoire sous règles d’accord de couleurs.",
+    "ville": "Lot 17 : ciel physique, nuages volumétriques, six météos, lumière en unités physiques, niveaux de détail, un tampon GPU par cellule.",
+    "merEtModeles": "Lot 18 : mer animée et modèles sculptés localement (habitants, véhicules, armes, robots, animaux).",
+    "bibleProfonde": "Lot 19 : cyberespace N01–N12, seize mégastructures visitables, corps, implants, base, 33 contrats, musique adaptative, animations.",
+    "dehors": "Lot 20 : échelles, toits, corde, reptation, nage, feux et passages piétons fictifs, écran discret.",
+    "outils": "Lot 21 : voix de synthèse locale facultative, mesure de fluidité au menu Pause.",
+    "mondeOuvert": "Lot 22 : véhicules volants, conduite assistée, coups et lancers, passants avec métier, horaires et mémoire, commandes réaffectables.",
+    "reseauEtChair": "Lot 23 : réseau de rue, implants actifs, tirs de technologie, courses de motos, enquêtes de mémoire, lumières de rue.",
+    "machineRoutePorte": "Lot 24 : prise de machine, Traversée entre quartiers, visite chez l’habitant.",
+    "vraieMarseille": "Lot 25 : hauteurs, toits et arbres mesurés (LiDAR HD), photo aérienne, relief 5 m, 338 cellules réelles hors du centre, horizon ; façades interprétées.",
+    "rueReelle": "Lot 26 : 4 674 vrais commerces en façade, utilisables à leurs horaires, mobilier relevé, portes interprétées ; reprise et import d’une partie hors du centre fiabilisés."
   },
   "stateOwners": [
     "state.flags.hikari79",
@@ -100,7 +111,33 @@
     "state.settings.difficulty",
     "state.settings.adultContent",
     "natifs : WEAPONS/state.unlocked/state.ammo, V27 equipment, V29 items, CONTRACTS/state.contracts",
-    "v79_audio et v79_perf : aucun état (volume lu dans state.settings.volume)"
+    "v79_audio et v79_perf : aucun état (volume lu dans state.settings.volume)",
+    "state.flags.air79",
+    "state.flags.base79",
+    "state.flags.chrome79",
+    "state.flags.city79",
+    "state.flags.civic79",
+    "state.flags.deep79",
+    "state.flags.ease79",
+    "state.flags.folk79",
+    "state.flags.glow79",
+    "state.flags.guest79",
+    "state.flags.home79",
+    "state.flags.hud79",
+    "state.flags.kit79",
+    "state.flags.mega79",
+    "state.flags.net79",
+    "state.flags.outdoor79",
+    "state.flags.play79",
+    "state.flags.rally79",
+    "state.flags.recall79",
+    "state.flags.ride79",
+    "state.flags.score79",
+    "state.flags.spaces79",
+    "state.flags.speed79",
+    "state.flags.venue79",
+    "state.flags.voice79",
+    "state.flags.work79"
   ],
   "validation": {
     "environment": "conteneur cloud Linux, Node 24, Python 3.13, Playwright Chromium headless + SwiftShader, profil neuf par test",
@@ -210,6 +247,17 @@
       "browser": "places 20/20 (23 points de jeu de l'étage capture ouverts à la touche E, une capsule jouée au clavier jusqu'au comptoir des lots), hikari 16/16, arcade 17/17, arcade_all 73/73 (70 bornes) : réussis",
       "correction": "Des meubles des intérieurs étaient refusés en silence par addSolid (zones réservées natives) : écrans sans borne à la Salle des Bornes du Quai. Meubles posés directement, avec collision.",
       "limits": "Joueur placé par script ; équilibrage réglé sur les pilotes automatiques. Coupe-Ficelle, Panisse Catcher, Navette Scoop et Grand Gabian joués quelques secondes en navigateur, leurs fins sont vérifiées en Node. Textes des écrans de machines et noms des lots en français. Autres suites navigateur non relancées sur ce build."
+    },
+    "lots16a26": {
+      "date": "2026-12-23",
+      "unit": "node 666/666 ; pytest 98 et 39 sous-tests",
+      "build": "game/build_v79.py puis --verify : succès",
+      "browser": "29/29 suites browser_*.cjs réussies sur ce build, 26 seules et 3 avec une autre en parallèle, rendu logiciel ; openworld et world : échecs antérieurs, réussies rejouées seules",
+      "notRun": [
+        "partie humaine",
+        "mesure sur GPU réel",
+        "écoute des sons"
+      ]
     }
   },
   "limits": [
