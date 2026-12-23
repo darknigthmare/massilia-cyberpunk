@@ -56,7 +56,7 @@ class BuildInputsTest(unittest.TestCase):
                           'spaces-runtime', 'spaces-kit', 'deep-core', 'deep-rooms', 'deep-runtime', 'mega-data', 'mega-rooms', 'mega-runtime', 'home-runtime',
                           'base-runtime', 'play-core', 'play-runtime', 'work-data', 'work-runtime', 'civic-runtime', 'score-runtime', 'move-runtime', 'street-runtime', 'outdoor-runtime', 'hud-runtime', 'voice-runtime', 'bench-runtime', 'air-runtime', 'kit-runtime', 'folk-runtime', 'ride-runtime', 'net-runtime', 'chrome-runtime', 'tech-runtime', 'speed-runtime', 'rally-runtime', 'guest-runtime', 'recall-runtime', 'glow-runtime', 'ease-runtime',
                           'world-runtime', 'audio-runtime', 'perf-runtime',
-                          'marseille-core', 'marseille-runtime', 'marseille-autour-runtime',
+                          'marseille-core', 'marseille-runtime', 'marseille-autour-runtime', 'marseille-rue', 'marseille-commerce',
                           'city-sky', 'city-mesh', 'city-water', 'city-models', 'city-moves', 'city-life', 'city-engine', 'city-runtime', 'i18n-runtime', 'i18n-en-core',
                           'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue', 'i18n-en-city', 'spaces-i18n'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])

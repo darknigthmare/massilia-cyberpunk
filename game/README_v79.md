@@ -328,8 +328,16 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Relief** : RGE ALTI 5 m par défaut si aucun relief n'a été choisi ; horizon réel (Étoile, Garlaban, Calanques) au pas de 100 m.
 - **Façades** : fenêtres jusqu'en haut, persiennes, génoises et enduits à la marseillaise. Interprétation d'après l'année et l'usage (BD TOPO), pas un relevé.
 - **Au-delà du centre** : 338 cellules réelles de plus (21 km², total 31,6 km²), chargées quand on approche à pied ou en véhicule. Une partie enregistrée là-bas y reprend.
-- Limites : pas une copie certifiée 1:1. Photo, LiDAR et OSM n'ont pas la même date. Façades, vitrines et mobilier restent interprétés. Les autres communes des Bouches-du-Rhône restent visibles en survol, pas jouables à pied.
+- Limites : pas une copie certifiée 1:1. Photo, LiDAR et OSM n'ont pas la même date. Façades restent interprétées. Les autres communes des Bouches-du-Rhône restent visibles en survol, pas jouables à pied.
 - Sources, statuts et fabrication : `docs/specs/v79-vraie-marseille/README.md`. Validation : `node --test game/tests/v79/marseille.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_marseille_patch.py`, `node game/tests/v79/browser_marseille.cjs --url …`.
+
+### Lot 26 — la rue à hauteur d'yeux (`marseille-rue`, `marseille-commerce`)
+
+- **Vrais commerces** : 4 674 vitrines, stores et enseignes (3 465 au centre, 1 209 autour) posés sur la bonne façade d'après OpenStreetMap ; 47 026 portes d'immeuble interprétées. L'enseigne dit le métier, jamais le nom réel.
+- **Vrais usages** : manger, boire et se soigner (touche d'interaction), aux horaires OpenStreetMap quand ils existent. Fermé la nuit veut dire fermé.
+- **Vrai mobilier** : bancs, corbeilles, arceaux, colonnes de tri, fontaines, boîtes aux lettres à leur position relevée. Visuel, sans collision.
+- **Image** : bitume gris sous les arbres, ombres de jour lisibles.
+- Validation : `node --test game/tests/v79/marseille_rue.test.cjs game/tests/v79/marseille_commerce.test.cjs`, `node game/tests/v79/browser_commerce.cjs`.
 
 ## Sons synthétisés (`v79_audio`)
 

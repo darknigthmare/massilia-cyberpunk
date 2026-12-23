@@ -15,6 +15,9 @@ réalistes et le monde ouvert existant, puis étendue vers les Bouches-du-Rhône
 | Sol et toits | IGN BD ORTHO 20 cm | photo, ombres du jour de prise de vue atténuées, arbres isolés effacés sous l’arbre 3D |
 | Étages, année, usage | IGN BD TOPO | attributs source, un seul objet par emprise |
 | Existence des bâtiments | DGFiP cadastre | contrôle croisé seulement |
+| Commerces, terrasses, horaires | OpenStreetMap | position, métier, étage, terrasse et horaires sources ; mur choisi, largeur et dessin de vitrine interprétés |
+| Bancs, corbeilles, arceaux, fontaines, boîtes aux lettres | OpenStreetMap | position source ; modèle interprété ; visuels, sans collision |
+| Portes d’immeuble | jeu | interprétées, une par bâtiment, côté rue |
 | Fenêtres, persiennes, enduits, génoises | jeu | interprétés (l’enduit suit l’année et l’usage) |
 | Enseignes, lieux SÔMA | bible du jeu | fiction, posée sur des lieux réels masqués |
 
@@ -44,3 +47,16 @@ La fabrication demande Python avec numpy, scipy, rasterio, shapely ≥ 2.1, mapb
   Les propriétaires existants (`v69.register`, `TERRAIN56.v69.attach`) refusent toute rupture de raccord.
 - Horizon : relief IGN au pas de 100 m sur 32 × 32 km et photo associée.
 - Aucun domaine de sauvegarde ajouté. Une partie enregistrée hors du centre recharge d’abord ses cellules.
+
+## Lot 26 — la rue à hauteur d’yeux
+
+- `marseille-rue` : 3 532 commerces et services de rez-de-chaussée lus dans les 168 cellules du centre, 3 465 posés sur une façade
+  libre côté rue, 19 617 portes ; autour du centre, 1 209 sur 1 234 et 27 409 portes. Un mur mitoyen, un étage, une pente de plus de 1,3 m sur la largeur ou un mur trop bas
+  annulent la vitrine. L’enseigne dit le métier ; aucun nom de commerce réel n’est repris.
+- `marseille-commerce` : ces commerces servent. Manger, boire, se soigner contre des crédits, aux horaires OpenStreetMap quand la
+  source les donne, sinon à des horaires habituels annoncés comme supposés. Le premier jour de la partie compte comme un lundi.
+  Aucun état ajouté à la sauvegarde.
+- Un lieu de la bible qui masque un immeuble masque aussi ses vitrines.
+- Image : la photo aérienne ne verdit plus les voies sous les arbres ; la courbe de tons de jour garde lisible une ombre qui
+  reçoit 20 % de la lumière du soleil.
+- Absents : les arrêts de bus (la source ne donne que le point d’arrêt sur la chaussée), l’intérieur des commerces ordinaires.
