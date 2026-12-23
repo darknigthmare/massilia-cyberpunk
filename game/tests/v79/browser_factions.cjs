@@ -46,12 +46,15 @@ const core=()=>{const s=window.__SOMA__.state;return {origin:window.__SOMA_FACTI
     });
     await step('choose-couronne-applies-state',async()=>{
       const before=await page.evaluate(()=>({debt:window.__SOMA__.state.debt,couronne:window.__SOMA__.state.reputation.couronne}));
-      await page.click('#origin79 [data-origin="couronne"]');
-      await page.waitForFunction(()=>!document.getElementById('origin79').classList.contains('open'));
-      const o=await page.evaluate(core),toast=await page.evaluate(()=>{const t=document.getElementById('v79-faction-toast');if(!t||t.hidden)return null;
+      // The toast lasts 4.2 s, less than a few software-rendered frames: check it in the page at the moment it is shown.
+      await page.evaluate(()=>{window.__toast79=null;const look=()=>{const t=document.getElementById('v79-faction-toast');if(!t||t.hidden||window.__toast79||document.getElementById('origin79').classList.contains('open'))return;
         // The toast ignores the pointer; enable it only for this hit test so elementFromPoint can see it.
         t.style.pointerEvents='auto';const r=t.getBoundingClientRect(),top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-        t.style.pointerEvents='';return t.contains(top)?t.textContent:'covered:'+t.textContent+' by '+(top?.id||top?.className||top?.tagName);});
+        t.style.pointerEvents='';window.__toast79=t.contains(top)?t.textContent:'covered:'+t.textContent+' by '+(top?.id||top?.className||top?.tagName);};
+        new MutationObserver(look).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});});
+      await page.click('#origin79 [data-origin="couronne"]');
+      await page.waitForFunction(()=>!document.getElementById('origin79').classList.contains('open'));await page.waitForFunction(()=>window.__toast79,null,{timeout:30000}).catch(()=>{});
+      const o=await page.evaluate(core),toast=await page.evaluate(()=>window.__toast79);
       assert.equal(o.origin,'couronne');assert.equal(o.debt,14);assert.equal(o.couronne,before.couronne+3);
       assert.equal(o.station,-2);assert(o.threads.includes('eva-giraud'));assert.doesNotMatch(toast||'',/^covered:/);assert.match(toast||'',/SÔMA Concessions.*Neutre → Favorable/);assert.match(toast||'',/Cellule NULL.*Neutre → Méfiant/);
       // Software WebGL frames are slower than the 4.2 s toast: re-show the already-built toast for the capture only.

@@ -38,7 +38,7 @@ for(let i=2;i<process.argv.length;i+=2){const k=process.argv[i].replace(/^--/,''
       assert.deepEqual((await status()).errors,[]);
       const walker=await meet('ouji');await p.evaluate(()=>closeModals());return {first:a,play:label,walker,looks,crowd};});
     await step('arcade-room-demos-and-sound',async()=>{await go('arcade');await ready('arcade');await look(0,5,Math.PI,-.03,2500);await shot('03-arcade');
-      const seen=new Set();let s;for(const [x,z,y] of [[0,-5,3.1],[-11,-6,3.4],[11,-6,2.9],[-14,-2,-1.57],[14,-2,1.57]]){await look(x,z,y,-.05,7000);s=await status();for(const q of s.screens)if(q.demoFrames)seen.add(q.id);}
+      const seen=new Set();let s;for(const [x,z,y] of [[0,-5,3.1],[-11,-6,3.4],[11,-6,2.9],[-14,-2,-1.57],[14,-2,1.57]]){await look(x,z,y,-.05,7000);/* images dessinées, pas secondes : la machine d'essai peut être lente */const f=(await status()).frames;await p.waitForFunction(f=>window.__SOMA_VENUE79__.status().frames>f+24,f,{timeout:120000});s=await status();for(const q of s.screens)if(q.demoFrames)seen.add(q.id);}
       assert(seen.size>=6,'demos '+[...seen]);assert.deepEqual(s.errors,[]);assert(s.sound.on&&Object.keys(s.sound.count).length>=2,JSON.stringify(s.sound));await shot('04-demos');return {demos:[...seen],posters:s.screens.filter(q=>q.bad).map(q=>q.id),sound:s.sound,stats:s.stats};});
     await step('quality-ladder-and-native-return',async()=>{const out={};await look(0,5,Math.PI,-.03,500);
       for(const q of ['native','basse','moyenne','haute']){await p.evaluate(q=>window.__SOMA_VENUE79__.setQuality(q),q);if(q!=='native'){await ready('arcade');const f=(await status()).frames;await p.waitForFunction(f=>window.__SOMA_VENUE79__.status().frames>f+10,f);}else await p.waitForTimeout(1500);
