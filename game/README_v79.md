@@ -308,8 +308,9 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 ### Lot 23 — réseau, implants actifs, mémoire, vitesse et lumière
 
 - `net-runtime.js` : appareils de rue, douze programmes, vue par caméra, trace et remontée (`state.flags.net79`). `chrome-runtime.js` : six gestes d'implants et leur usure (`chrome79`). `tech-runtime.js` : charge, guidage, rebond, sans état. `speed-runtime.js` : courses et traînées (`speed79`). `recall-runtime.js` : Cabinet Peyrol et six souvenirs rejoués (`recall79`). `glow-runtime.js` : hologrammes, vapeur, faisceaux, dirigeable (`glow79`).
-- Commandes : ² réseau, U implant (Maj+U : suivant), réaffectables ; dans un souvenir, flèches pour le temps, la pause et la couche, E pour relever un indice.
+- Commandes : ² réseau (appui bref ; tenue, elle montre tous les panneaux comme au lot 20), U implant (Maj+U : suivant), réaffectables ; dans un souvenir, flèches pour le temps, la pause et la couche, E pour relever un indice.
 - Défauts antérieurs corrigés : deux modules écrivant la même enveloppe mot pour mot étaient confondus et le second ne s'affichait pas (engins lancés, brume, aires de pose, repères de scènes, fumée) ; la charge IEM et le filet n'atteignaient pas le registre d'effets v42 ; les accroches « au sommet » s'empilaient sans fin et menaient à une erreur après une quinzaine de minutes.
+- **Sauvegarde (défaut du lot 22, corrigé)** : le trafic aérien portait des identifiants refusés par le contrôle v37 ; après un retour dans un quartier déjà visité, plus rien ne s'enregistrait. Ce trafic est désormais retiré avant l'inventaire natif des véhicules et n'entre plus dans la sauvegarde.
 - Validation : `node --test game/tests/v79/chrome.test.cjs`, `node game/tests/v79/browser_chrome.cjs`. Sur machine lente : `node -r ./game/tests/v79/slow.cjs …` multiplie les délais d'attente sans changer les vérifications.
 
 ## Sons synthétisés (`v79_audio`)

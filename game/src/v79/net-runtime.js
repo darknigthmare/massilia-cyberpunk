@@ -6,7 +6,7 @@
 (function(root){
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,X=root.__SOMA_SPACES79__||(node?require('./spaces-runtime.js'):null),{tr,tf,hash}=X,FLAG='net79',{sin,cos,abs,min,max,hypot,PI,atan2,floor,round}=Math,clamp=(v,a,b)=>max(a,min(b,v)),wrap=a=>atan2(sin(a),cos(a));
-  const CFG=Object.freeze({reach:32,lens:46,link:62,cone:.13,gap:21,most:15,cool:2.2,hunt:8,flee:26});
+  const CFG=Object.freeze({tap:350,reach:32,lens:46,link:62,cone:.13,gap:21,most:15,cool:2.2,hunt:8,flee:26});
   const D=(id,name,h,col)=>Object.freeze({id,name,h,col});
   const DEVICES=Object.freeze([D('camera',tr('Caméra de voie','Street camera'),4.3,[.3,1.7,1.6]),D('lampe',tr('Lampadaire','Street light'),5,[2,1.6,.9]),D('borne',tr('Borne sonore','Sound post'),1.9,[1.7,.4,1.2]),D('relais',tr('Relais de quartier','District relay'),3,[1.8,1.2,.3])]);
   const DEV=Object.fromEntries(DEVICES.map(d=>[d.id,d])),ORDER=['camera','lampe','borne','camera','relais','lampe'];
@@ -100,7 +100,9 @@
   let top=0;X.every(()=>{lens();X.wrap('dynamicGeo',base=>function(...a){const g=base.apply(this,a);try{draw(g);}catch(e){X.err(e);}return g;});
     X.wrap('move',base=>function(...a){if(view){const K=G('keys');if(['KeyW','KeyZ','KeyS','KeyA','KeyQ','KeyD','Space'].some(k=>K?.has(k)))leave(true);return;}return base.apply(this,a);});X.wrap('shoot',base=>function(...a){if(view)return;return base.apply(this,a);});
     X.wrap('update',base=>{const me=++top;return function(dt,...r){const o=base.call(this,dt,...r);if(me===top&&G('paused')!==true&&zone())try{step(min(.1,max(0,Number(dt)||0)));}catch(e){X.err(e);}return o;};},true);});
-  root.addEventListener('keydown',e=>{if(e.code!=='Backquote'||e.repeat||e.target?.closest?.('input,textarea,select'))return;if(!usable())return;e.preventDefault();e.stopImmediatePropagation();press();},true);
+  /* appui bref : réseau ; appui tenu : l'écran discret montre tous ses panneaux. Une remontée se coupe dès l'appui. */
+  let down=null;root.addEventListener('keydown',e=>{if(e.code!=='Backquote'||e.repeat||e.target?.closest?.('input,textarea,select'))return;down=null;if(!usable())return;e.preventDefault();if(heat.hunt){press();return;}down=e.timeStamp;},true);
+  root.addEventListener('keyup',e=>{if(e.code!=='Backquote'||down===null)return;const t=e.timeStamp-down;down=null;if(t<CFG.tap&&usable())press();},true);root.addEventListener('blur',()=>{down=null;});
   X.panel({id:'net79',label:T.tab,render(){const r=rec();return `<p>${X.esc(T.lead)}</p><p>${X.esc(T.stats(r.run,r.slept,r.cut))}</p><h3>${X.esc(T.prog)}</h3><div class="g">${PROGRAMS.map(p=>X.card(p.name,[p.text,T.cost(p.cost,p.trace),T.on(p.on.map(k=>T.k[k]).join(', '))])).join('')}</div>`;},on(){}});
   Object.assign(API,{devices,target,run,menu,press,leave,view:()=>view,trace:()=>heat,guard:s=>{heat.t=max(0,heat.t-60);heat.hunt=null;heat.guard=s;},heard:()=>heard,reveal,active:(id,k)=>(fx.get(id+k)||0)>clock,locked:()=>locked,record:rec,status:()=>({devices:devices().length,view:view?.d.id||null,trace:heat.t,hunt:!!heat.hunt,locked})});
 })(typeof window!=='undefined'?window:globalThis);

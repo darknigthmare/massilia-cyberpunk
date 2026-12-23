@@ -5,7 +5,7 @@
 (function(root){
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,X=root.__SOMA_SPACES79__||(node?require('./spaces-runtime.js'):null),{tr}=X,FLAG='hud79';
-  const T={label:tr('Écran de jeu','Game display'),quiet:tr('Discret — ² pour tout voir','Discreet — ² to see everything'),full:tr('Complet','Full')};
+  const T={label:tr('Écran de jeu','Game display'),quiet:tr('Discret — tenir ² pour tout voir','Discreet — hold ² to see everything'),full:tr('Complet','Full')};
   /* toujours : jamais masqué. nouveau : montré quand le texte change (chiffres compris ou non). demande : seulement avec ² ou en complet. */
   const RULE=Object.freeze({notice:'toujours',policeHud:'toujours','v45-pursuit':'toujours',bossHud:'toujours',cyberHud27:'toujours','v42-target-hud':'toujours','v42-hackbar':'toujours','v42-channel':'toujours','v43-channel':'toujours','v45-channel':'toujours','v72-netrunner-hud':'toujours','v54-attribution':'toujours',vehicleHud:'toujours',trackedObjective:'toujours',
     stats:'chiffres',weapon:'chiffres','v44-gps':'mots',nightObjective:'mots','v45-tracker':'mots','v43-cred':'chiffres',level27:'chiffres','v70-hud':'mots','v32-hud':'mots','v33-hud':'mots','v43-tracker':'mots','v45-route':'mots','v44-vehicle-hud':'mots','.topbar':'zone',topbar:'zone'});
@@ -27,8 +27,10 @@
   let shot=-1e9;X.every(()=>X.wrap('shoot',base=>function(...a){shot=performance.now();return base.apply(this,a);}));
   function set(full){const r=store.get();r.full=!!full;store.set(r);X.persist();sync();}
   function menu(){const acts=document.querySelector('#pause .actions');if(!acts)return;let el=document.getElementById('hud79-mode');if(!el){el=document.createElement('label');el.id='hud79-mode';el.style.cssText='display:flex;gap:8px;align-items:center';el.innerHTML=`<span>${T.label}</span><select><option value="0">${T.quiet}</option><option value="1">${T.full}</option></select>`;el.querySelector('select').onchange=e=>set(e.target.value==='1');acts.appendChild(el);}const q=el.querySelector('select'),v=store.get().full?'1':'0';if(document.activeElement!==q&&q.value!==v)q.value=v;}
-  const hold=v=>e=>{if(e.code!=='Backquote'||v&&(document.querySelector('.modal.open')||e.target?.closest?.('input,textarea,select')))return;if(peek!==v){peek=v;sync();}};
-  root.addEventListener('keydown',hold(true));root.addEventListener('keyup',hold(false));root.addEventListener('blur',()=>{peek=false;});
+  /* tenue 350 ms : un appui bref sur la même touche appartient au réseau de rue */
+  let wait=0;const show=v=>{clearTimeout(wait);wait=0;if(peek!==v){peek=v;sync();}};
+  root.addEventListener('keydown',e=>{if(e.code!=='Backquote'||peek||wait||document.querySelector('.modal.open')||e.target?.closest?.('input,textarea,select'))return;wait=setTimeout(()=>show(true),350);});
+  root.addEventListener('keyup',e=>{if(e.code==='Backquote')show(false);});root.addEventListener('blur',()=>show(false));
   setInterval(()=>{try{sync();}catch(e){X.err(e);}},250);
   Object.assign(API,{sync,set,hidden:()=>off,mode:()=>store.get().full?'complet':'discret',peeking:()=>peek});
 })(typeof window!=='undefined'?window:globalThis);
