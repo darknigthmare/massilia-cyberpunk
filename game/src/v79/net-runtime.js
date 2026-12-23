@@ -51,7 +51,9 @@
   /* Une image de conduite à distance. q : { x, z, h, v } ; i : { go, turn } ; car : châssis à roues, sinon la machine marche dans l'axe du regard.
    * stuck(x,z,h) : place prise ; soft(x,z,h) : quelqu'un devant. Le frein d'urgence passe avant la commande. */
   function pilot(q,i,car,dt,stuck,soft){const top=car?9:3.4,want=i.go>0?top:i.go<0?-top*.35:0;let v=q.v+clamp(want-q.v,-(car?9:14)*dt,(car?5:9)*dt),h=q.h;if(car)h=wrap(h+i.turn*dt*1.5*clamp(v/3,-1,1));if(v>0&&soft(q.x,q.z,h))v=max(0,min(v,q.v)-26*dt);const x=q.x+sin(h)*v*dt,z=q.z+cos(h)*v*dt;if(abs(v)<1e-3)return {...q,h,v:0};return stuck(x,z,h)?{...q,h:stuck(q.x,q.z,h)?q.h:h,v:0}:{x,z,h,v};}
-  const API={version:'0.79.0',pilot,CFG,DEVICES,PROGRAMS,T,normalize,lay,linked,pick,programsFor,refuse,traceStep,addTrace};root.__SOMA_NET79__=API;if(node){module.exports=API;return;}
+  /* frontière du quartier : une machine prise tout au bord peut revenir, jamais s'éloigner davantage */
+  const outward=(x,z,q,w,h)=>(abs(x)>w/2-3&&abs(x)>abs(q.x))||(abs(z)>h/2-3&&abs(z)>abs(q.z));
+  const API={version:'0.79.0',pilot,outward,CFG,DEVICES,PROGRAMS,T,normalize,lay,linked,pick,programsFor,refuse,traceStep,addTrace};root.__SOMA_NET79__=API;if(node){module.exports=API;return;}
 
   /* ================= navigateur ================= */
   const G=X.G,S=()=>X.S(),zone=()=>X.soma()?.zone,cam=()=>X.soma()?.camera,DB=X.store(FLAG,normalize),rec=DB.get,real=z=>!!z?.v52CellId&&!!z.static&&!X.current(),deck=()=>root.__SOMA_V42__?.state?.()?.cyberdeck;
@@ -87,7 +89,7 @@
   function yieldBack(){const {q,car,was}=view,z=zone();q.speed=0;if(!car){q.targetX=q.x;q.targetZ=q.z;return;}q.parked=was.parked;if(!was.ai)return;const r=(z?.vehicleRoutes||[]).find(r=>r.id===q.routeId);let b=null;(r?.points||[]).forEach((p,i)=>{const d=hypot(p.x-q.x,p.z-q.z),a=abs(wrap(atan2(p.x-q.x,p.z-q.z)-q.heading));if(a<1&&(!b||d<b.d))b={i,d};});if(b&&b.d<14){q.ai=true;q.routeIndex=b.i;}else{q.parked=true;q.v44Headlights=true;}}
   function drive(dt){const {q,car,m}=view,z=zone(),K=G('keys'),k=(...a)=>a.some(n=>K?.has(n))?1:0,B=G('blocked'),VB=G('vehicleBlockedAt'),y=q.y||0;if(car?!z.vehicles.includes(q)||q.hidden:!(q.health>0)||!z.robots.includes(q)){leave(true);return;}
     if(!car)m.h=view.yaw;const i={go:k('KeyW','KeyZ','ArrowUp')-k('KeyS','ArrowDown'),turn:k('KeyA','KeyQ','ArrowLeft')-k('KeyD','ArrowRight')},people=(x,s,h)=>[...(z.actors||[]),{x:cam().x,z:cam().z}].some(n=>{const dx=n.x-x,dz=n.z-s,l=dx*sin(h)+dz*cos(h);return l>-.5&&l<(car?7:1.8)&&abs(dx*cos(h)-dz*sin(h))<(car?1.7:.7);});
-    const n=pilot(m,i,car,dt,(x,s,h)=>abs(x)>z.w/2-3||abs(s)>z.h/2-3||(car?!!VB?.(q,x,s,h,q.id,z,y):y<1.2&&!!B?.(z,x,s,.4)),people);if(car)view.yaw+=wrap(n.h-m.h);view.m=n;Object.assign(q,{x:n.x,z:n.z,heading:n.h});if(car)q.speed=n.v;else{q.vx=q.vz=0;q.detect=0;hack(q,{lock:.4,jam:.4});}view.d.x=n.x;view.d.z=n.z;
+    const n=pilot(m,i,car,dt,(x,s,h)=>outward(x,s,m,z.w,z.h)||(car?!!VB?.(q,x,s,h,q.id,z,y):y<1.2&&!!B?.(z,x,s,.4)),people);if(car)view.yaw+=wrap(n.h-m.h);view.m=n;Object.assign(q,{x:n.x,z:n.z,heading:n.h});if(car)q.speed=n.v;else{q.vx=q.vz=0;q.detect=0;hack(q,{lock:.4,jam:.4});}view.d.x=n.x;view.d.z=n.z;
     if(clock>view.until){X.say(T.spent,2);leave();}else if(hypot(n.x-cam().x,n.z-cam().z)>CFG.tether){X.say(T.far,2);leave();}}
   function leave(say){if(!view)return;const c=cam();if(view.q&&view.zone===zone()?.id)yieldBack();c.yaw=view.body.yaw;c.pitch=view.body.pitch;view=null;if(say)X.say(T.back,1);}
   function cut(){if(!heat.hunt)return false;if(root.__SOMA_V42__?.debitEnergy?.(25)!==true){X.say(T.poor,2);return false;}heat.hunt=null;heat.t=35;const r=rec();r.cut++;DB.set(r);X.say(T.cut,2);return true;}
