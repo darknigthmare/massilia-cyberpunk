@@ -78,7 +78,8 @@
     const lamps=lampsOn(daylight),halo=LIGHT.halo*lamps*(1+1.6*w.cover)*(w.vis<2000?1.5:1);
     // Couleur du ciel : trois directions de la même atmosphère, normalisées à l'éclairement diffus.
     const lit=S[1]>-.2,z=lit?skyColor([0,1,0],S):[1,1.4,2.2],side=lit?plus(skyColor([.96,.28,0],S),plus(skyColor([-.96,.28,0],S),plus(skyColor([0,.28,.96],S),skyColor([0,.28,-.96],S)))).map(v=>v/4):[1,1.2,1.7];
-    const grey=smooth(.45,1,w.cover)*.85,norm=c=>{const l=Math.max(luma(c),1e-9);return c.map((v,i)=>mix(v/l,[.93,1,1.07][i],grey)*w.tint[i]);},zen=norm(z),hor=norm(side);
+    // l'œil s'adapte : l'ombre garde un voile bleu, pas la pleine couleur du ciel
+    const grey=Math.max(.45,smooth(.45,1,w.cover)*.85),norm=c=>{const l=Math.max(luma(c),1e-9);return c.map((v,i)=>mix(v/l,[.93,1,1.07][i],grey)*w.tint[i]);},zen=norm(z),hor=norm(side);
     const glow=[1.18,.93,1.02];
     const up=zen.map((v,i)=>v*sky/Math.PI*.95+glow[i]*halo/Math.PI*.8),mid=hor.map((v,i)=>v*sky/Math.PI*1.05+glow[i]*halo/Math.PI*1.25);
     const ground=[.24,.225,.2].map((v,i)=>v*((sky*zen[i]+(isSun?key[i]*Math.max(dir[1],0):0))/Math.PI+glow[i]*halo/Math.PI*1.6));

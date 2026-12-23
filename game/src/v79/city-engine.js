@@ -152,9 +152,9 @@ vec3 c=mat==5||mat==6||mat==0&&n.y>.8?pow(max(vc,vec3(0.)),vec3(1.5))*.92:lin(vc
  else if(mat==4){vec3 t=vc/max(max(vc.r,vc.g),max(vc.b,.01));em=lin(t)*nit.z*mix(.45,1.,lampK);c=lin(t)*.15;}
  else if(mat==12){rough=.6;c*=1.-.15*wet;}
  if(wp.y<.8&&wp.y>-.5&&shoreAt(wp.xz)>1.){float a=texture(noise,vec3(A*.5,wp.y)).g;c*=mix(vec3(.26,.32,.22),vec3(1.),smoothstep(.12,.62,wp.y+(a-.5)*.4));} // ligne d'eau des quais
- float nl=dot(n,keyD),sh=nl>0.&&shCast>.5?shadow(wp,normalize(vn))*cloudShade(wp):nl>0.?1.:0.;vec3 L=c/PI*keyE*max(nl,0.)*sh;vec3 amb=n.y>0.?mix(ambMid,ambUp,n.y):mix(ambMid,ambDn,-n.y);float sky=mix(.62,1.,smoothstep(0.,16.,hh));L+=c*amb*sky;
+ float nl=dot(n,keyD),sh=nl>0.&&shCast>.5?shadow(wp,normalize(vn))*cloudShade(wp):nl>0.?1.:0.;vec3 L=c/PI*keyE*max(nl,0.)*sh;vec3 amb=n.y>0.?mix(ambMid,ambUp,n.y):mix(ambMid,ambDn,-n.y);float sky=mix(.74,1.,smoothstep(0.,16.,hh));L+=c*amb*sky;
  // lumière renvoyée par le sol et les façades au soleil : ce qui éclaire une rue à l'ombre
- L+=c/PI*keyE*max(keyD.y,0.)*vec3(1.,.88,.70)*(n.y>.5?.055:.085)*mix(1.,.55,smoothstep(4.,40.,hh));
+ L+=c/PI*keyE*max(keyD.y,0.)*vec3(1.,.88,.70)*(n.y>.5?.10:.12)*mix(1.,.55,smoothstep(4.,40.,hh));
  vec3 gd;vec3 E=gridAt(wp,normalize(vn),gd);float gl=clamp(dot(n,normalize(gd+vec3(0.,.12,0.)))*.95+.34,.05,1.25);L+=c/PI*(E*gl+beams(wp,n)*(1.+wet*up*.6));
  vec3 Hh=normalize(keyD-V);float a2=pow(max(rough,.05),4.),nh=max(dot(n,Hh),0.),q2=nh*nh*(a2-1.)+1.;L+=keyE*max(nl,0.)*sh*min(a2/(PI*q2*q2),60.)*.25*(spec+(1.-spec)*pow(1.-max(dot(Hh,-V),0.),5.));
  if(wet>.05&&up>.4)L+=E*gl*.05*wet*(1.-rough);

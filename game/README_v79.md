@@ -323,7 +323,7 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 ### Lot 25 — la vraie Marseille (`v79_marseille`)
 
 - **Hauteurs mesurées** : 34 986 emprises OSM du centre ; 90 % reçoivent sol, égout et faîte du LiDAR HD de l'IGN (avant : 84 % des hauteurs étaient estimées). Murs, visée et collisions lisent la même valeur. Une hauteur déclarée par OSM reste prioritaire.
-- **Toits réels** : pans plans ajustés sur le LiDAR (écart médian 12 cm, 47 cm au 90e centile, cheminées comprises), habillés par la photo aérienne IGN. On peut marcher dessus.
+- **Toits réels** : pans plans ajustés sur le LiDAR (écart médian 12 cm, un peu moins de 50 cm au 90e centile, cheminées comprises), habillés par la photo aérienne IGN. On peut marcher dessus.
 - **Arbres** : 22 191 arbres placés à leur position, hauteur et envergure mesurées. Essence et feuillage interprétés.
 - **Relief** : RGE ALTI 5 m par défaut si aucun relief n'a été choisi ; horizon réel (Étoile, Garlaban, Calanques) au pas de 100 m.
 - **Façades** : fenêtres jusqu'en haut, persiennes, génoises et enduits à la marseillaise. Interprétation d'après l'année et l'usage (BD TOPO), pas un relevé.

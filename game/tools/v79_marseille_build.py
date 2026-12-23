@@ -106,12 +106,17 @@ def regions(raw,w):
         if not keep.any():lab=np.zeros_like(lab);keep=w
         i=nd.distance_transform_edt(~keep,return_distances=False,return_indices=True);return np.unique(lab[i[0],i[1]],return_inverse=True)[1].reshape(h,k)
     def fit(lab):
-        c=lab[w];x,y,z=X[w].astype(float),Y[w].astype(float),m[w].astype(float);N=lab.max()+1;v=np.ones(len(z))
+        c=lab[w];x,y,z=X[w].astype(float),Y[w].astype(float),m[w].astype(float);N=lab.max()+1;g=good[w];v=g+1e-6
         for turn in range(3):
             s=lambda q:np.bincount(c,q*v,N);k0=np.maximum(s(np.ones(len(z))),1e-9);mx,my,mz=s(x)/k0,s(y)/k0,s(z)/k0;xx,yy,xy=s(x*x)/k0-mx*mx+.02,s(y*y)/k0-my*my+.02,s(x*y)/k0-mx*my;xz,yz=s(x*z)/k0-mx*mz,s(y*z)/k0-my*mz;D=np.maximum(xx*yy-xy*xy,1e-6);a,b=(xz*yy-yz*xy)/D,(yz*xx-xz*xy)/D;P=np.stack([a,b,mz-a*mx-b*my],1)
-            v=(np.abs(z-(P[c,0]*x+P[c,1]*y+P[c,2]))<.6).astype(float)+1e-3
+            v=(np.abs(z-(P[c,0]*x+P[c,1]*y+P[c,2]))<.6)*g+1e-6
         return P
-    lab=settle(lab,28);P=fit(lab)
+    good=np.ones((h,k));lab=settle(lab,28);P=fit(lab)
+    # au-delà de 65°, ce n'est pas un pan mais le LiDAR qui glisse d'une tour à son socle : il devient un mur vertical
+    for _ in range(3):
+        steep=np.hypot(P[:,0],P[:,1])/RES>2.2;keep=w&~steep[lab]&(good>0)
+        if not steep.any() or not keep.any():break
+        good[steep[lab]]=0;i=nd.distance_transform_edt(~keep,return_distances=False,return_indices=True);lab=np.unique(lab[i[0],i[1]],return_inverse=True)[1].reshape(h,k);P=fit(lab)
     for _ in range(3):
         # deux pans voisins qui prolongent le même plan n'en font qu'un
         pairs=set()

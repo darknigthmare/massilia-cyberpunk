@@ -25,7 +25,9 @@ WINDOWS = (("width:1.1,offset:0,height:1.15,dy:0}", "width:1.1,offset:0,height:1
 CACHE = ("g.box(p.x,.22,p.z,.8,.44,.55,cs.caches[cacheId]?[.12,.14,.16]:[.62,.32,.12]);",
          "{const E=cs.caches[cacheId],B=[.17,.19,.2],K=E?[.1,.11,.12]:[.42,.25,.12];g.box(p.x,.05,p.z,.8,.32,.52,K);g.box(p.x,.37,p.z,.84,.07,.56,B);"
          "for(const s of [-1,1]){g.box(p.x+s*.28,.04,p.z,.06,.42,.58,B);g.box(p.x+s*.3,0,p.z,.12,.05,.5,[.08,.08,.09]);g.box(p.x,.29,p.z+s*.275,.16,.06,.03,E?[.1,.1,.1]:[1.6,.75,.12]);}}")
-WINDOWS += (CACHE,)
+# Le soubassement rattrape la pente entre le relief et le bas du mur : pierre claire plutôt que gris presque noir.
+BASE = ("g.quad(...f,normal,[.22,.24,.25]);", "g.quad(...f,normal,[.56,.52,.45]);")
+WINDOWS += (CACHE, BASE)
 
 
 def patch_html(html, scripts):
