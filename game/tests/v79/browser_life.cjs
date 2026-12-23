@@ -22,7 +22,7 @@ for(let i=2;i<process.argv.length;i+=2)opts[process.argv[i].slice(2)]=process.ar
   const flag=k=>ev(k=>window.__SOMA__.state.flags[k],k),enter=async id=>{const r=await ev(id=>window.__SOMA_SPACES79__.enter(id),id);assert(r.ok,JSON.stringify(r));await inside(id);};
   const leave=async()=>{await ev(()=>window.__SOMA_SPACES79__.leave());await wait(()=>window.__SOMA__.zone?.v52CellId&&window.__SOMA__.zone.static);await p.waitForTimeout(900);};
   try{
-    await step('boot',async()=>{await p.goto(opts.url,{waitUntil:'domcontentloaded'});await ready();await ev(()=>{Object.assign(window.__SOMA__.state,{credits:9000,health:100,time:11,weather:0});try{window.__SOMA_PLACES79__.skipGuide?.();}catch{}});const s=await ev(()=>window.__SOMA_SPACES79__.status());assert.equal(s.spaces,145);assert.deepEqual(s.errors,[]);return s;});
+    await step('boot',async()=>{await p.goto(opts.url,{waitUntil:'domcontentloaded'});await ready();await ev(()=>{Object.assign(window.__SOMA__.state,{credits:9000,health:100,time:11,weather:0});try{window.__SOMA_PLACES79__.skipGuide?.();}catch{}});const s=await ev(()=>window.__SOMA_SPACES79__.status());assert.equal(s.spaces,146);assert.deepEqual(s.errors,[]);return s;});
     let out;
     await step('base-porte-corps-implant-reload',async()=>{await cell('V52-MC-14');out=await through('base','base');await shot('base');
       const r=await ev(()=>{const B=window.__SOMA_BASE79__,r=B.record();return {body:r.body,hooked:B.status().hooked,max:v27Stats().maxHealth};});assert.equal(r.hooked,true);

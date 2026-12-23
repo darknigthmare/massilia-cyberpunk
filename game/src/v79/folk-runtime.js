@@ -50,7 +50,7 @@
   function planned(cell,day,hour){const h=hash(`${cell}/${day}/${floor(hour/12)}`),a=h%SCENES.length;return [SCENES[a],SCENES[(a+1+(h>>>7)%(SCENES.length-1))%SCENES.length]];}
   /* Passants voulus dans un rayon de 70 m. */
   const wanted=(h,rain=0)=>Math.round((h<5?4:h<7?8:h<10?16:h<20?18:h<23?14:8)*(rain>.5?.6:1));
-  const API={version:'0.79.0',wanted,FIRST,JOBS,SCENES,BARK,identity,agenda,pose,normalize,trust,trustOf,today,planned};root.__SOMA_FOLK79__=API;if(node){module.exports=API;return;}
+  const API={version:'0.79.0',T,NEEDS,HOMES,TRAITS,wanted,FIRST,JOBS,SCENES,BARK,identity,agenda,pose,normalize,trust,trustOf,today,planned};root.__SOMA_FOLK79__=API;if(node){module.exports=API;return;}
 
   /* ================= navigateur ================= */
   const G=X.G,S=()=>X.S(),zone=()=>X.soma()?.zone,cam=()=>X.soma()?.camera,DB=X.store(FLAG,normalize),rec=()=>today(DB.get(),X.day()),put=r=>{DB.set(r);X.persist();},mind=new WeakMap(),who=new WeakMap();let clock=0,tickAt=0,last={x:0,z:0,v:0},aimed=null,aimT=0,said=0,errand=null,scenes=null,heatAt=-99,wantedAt=-99,hurtAt=-99;
@@ -108,7 +108,7 @@
     X.talk(p.name,[(off?T.idle:T.who)(p.name,p.home,p.job[1]),T.now(TASKS[task])],[X.choice(T.ask,()=>ask([off?T.now(TASKS[task]):T.hours(p.job[2],p.job[3]%24),T.need(p.need)]),'écouter'),
       X.choice(T.way,()=>X.talk(p.name,[T.where],[...WAYS.filter(w=>w[0]!==z.v52CellId).map(([c,l])=>X.choice(l,()=>{if(X.route(c,l))X.say(T.sent,3);G('closeModals')?.();})),X.choice(T.back,again)],n.role||'',''),'chemin'),
       X.choice(T.help,()=>X.talk(p.name,[T.need(p.need)],[X.choice(T.give(8),()=>{const q=rec();if(q.fed>=3)return ask([T.again]);if(!X.pay(8)){X.say(T.poor,2);return;}q.fed++;put(trust(q,n.id,2));X.gain(0,10,T.scene);hold(n,20,'eat').lock=1;ask([T.gave]);},'8 crédits'),X.choice(T.back,again)],n.role||'',''),'aide'),
-      X.choice(T.stay,()=>{const s=S();s.tension=max(0,s.tension-3);ask([T.stayed]);},'calme'),X.choice(T.warn,()=>{G('closeModals')?.();bark(n,BARK.calm,true);free(n);announceAway();},'annonce'),X.choice(T.talk,()=>base(n),'quartier'),{label:T.bye}],`${n.role||''}`,t>0?T.met:T.first);return true;}
+      ...(root.__SOMA_GUEST79__?.choices?.(n)||[]),X.choice(T.stay,()=>{const s=S();s.tension=max(0,s.tension-3);ask([T.stayed]);},'calme'),X.choice(T.warn,()=>{G('closeModals')?.();bark(n,BARK.calm,true);free(n);announceAway();},'annonce'),X.choice(T.talk,()=>base(n),'quartier'),{label:T.bye}],`${n.role||''}`,t>0?T.met:T.first);return true;}
   /* ---- repères : scène proche, personne à rejoindre ---- */
   function draw(g){const z=zone(),c=cam();if(!real(z)||!g||!scenes)return;for(const n of z.actors){if(!n.folk79Scene||n.folk79Done)continue;const to=errand?.to===n;if(errand&&!to&&errand.s.id===n.folk79Scene||!to&&!n.id.endsWith('-0'))continue;const d=hypot(n.x-c.x,n.z-c.z);if(d>(to?220:60))continue;const y=(root.__SOMA_TERRAIN56__?.ground?.(z,n.x,n.z)??0)+2.35+.06*sin(clock*2.4),k=to?[2.2,.4,1.4]:[.2,1.8,1.7];g.box(n.x,y,n.z,.13,.13,.13,k);g.box(n.x,y-.17,n.z,.06,.1,.06,k);if(to&&d>12)g.box(n.x,y+.3,n.z,.05,min(9,d*.09),.05,k.map(v=>v*.5));}}
   let top=0;

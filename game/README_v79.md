@@ -313,6 +313,13 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Sauvegarde (défaut du lot 22, corrigé)** : le trafic aérien portait des identifiants refusés par le contrôle v37 ; après un retour dans un quartier déjà visité, plus rien ne s'enregistrait. Ce trafic est désormais retiré avant l'inventaire natif des véhicules et n'entre plus dans la sauvegarde.
 - Validation : `node --test game/tests/v79/chrome.test.cjs`, `node game/tests/v79/browser_chrome.cjs`. Sur machine lente : `node -r ./game/tests/v79/slow.cjs …` multiplie les délais d'attente sans changer les vérifications.
 
+### Lot 24 — prise de machine, Traversée, chez l'habitant
+
+- `net-runtime.js` : programme `prise` et conduite à distance (`pilot`, règle pure). `rally-runtime.js` : course sur quatre quartiers (`state.flags.rally79`), qui partage la conduite des rivaux et les portes avec `speed-runtime.js`. `guest-runtime.js` : invitation, marche guidée, logement composé et foyers connus, vingt au plus (`state.flags.guest79`).
+- La Traversée passe les frontières par le raccord natif v0.55 ; elle n'ajoute ni voie ni passage. Sans raccord carrossable à portée, le départ est refusé.
+- Défaut du lot 23 corrigé : les motards d'une course finie pouvaient réapparaître immobiles en revenant dans le quartier.
+- Validation : `node --test game/tests/v79/neighbours.test.cjs`, `node game/tests/v79/browser_neighbours.cjs`.
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.

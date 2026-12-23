@@ -720,7 +720,13 @@ Références de genre demandées par le joueur, retenues comme principes seuleme
 - **Courses de motos** : tracé enchaîné sur les voies réelles de la cellule, trois rivaux fictifs à allure indépendante de celle du joueur, traînées lumineuses.
 - **Enquêtes de mémoire** : Cabinet Peyrol, six souvenirs prêtés par des personnes présentes et consentantes. Trois couches (image, chaleur, son), trois indices, une conclusion, une décision qui appartient au client.
 - **Lumière de rue** : hologrammes, vapeur, faisceaux et dirigeable publicitaire, sans collision, désactivables, figés par « réduire les mouvements ».
-- **Non fait** : possession d'une machine en marche, course entre plusieurs cellules avec rivaux, faisceaux réellement translucides, réglage à l'oreille ou à la main par une personne.
+- **Non fait** : faisceaux réellement translucides, réglage à l'oreille ou à la main par une personne.
+
+## La machine, la route, la porte (v0.79, lot 24)
+
+- **Prendre les commandes** (touche ², treizième programme) : trente secondes au plus aux commandes d'un véhicule ou d'une machine, tant qu'elle reste à moins de 95 m. Le corps reste sur place, sans défense ; une blessure rompt la liaison. Le frein d'urgence de la machine reste câblé : il passe avant l'ordre dès que quelqu'un est devant. Refusé sur une personne, même augmentée, sur une cible lourde et sur une unité déjà en alerte. Rendue, la machine reprend sa ligne si elle en est restée proche, sinon elle attend au bord.
+- **La Traversée** : une course de motos sur quatre quartiers voisins au plus. À chaque frontière, le tracé se calcule sur les voies réelles vers un raccord de rue vérifié et un quartier pas encore traversé. Les trois rivaux sont ceux des courses de quartier ; hors de vue, ils gardent une allure moyenne fixe. Prime une fois par jour.
+- **Chez l'habitant** : un passant dont on a gagné la confiance peut inviter. Il marche devant, attend si l'on traîne, ouvre sa porte. Le logement, fictif, est composé d'après la personne et reste le même à chaque visite. On y écoute deux récits de métier, on partage un repas, on règle ensemble le besoin dont elle parlait dans la rue. Personne ne répond aux heures de travail ou de sommeil. Rien ne s'y vole.
 
 ## Sources
 
