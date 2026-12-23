@@ -60,3 +60,10 @@ La fabrication demande Python avec numpy, scipy, rasterio, shapely ≥ 2.1, mapb
 - Image : la photo aérienne ne verdit plus les voies sous les arbres ; la courbe de tons de jour garde lisible une ombre qui
   reçoit 20 % de la lumière du soleil.
 - Absents : les arrêts de bus (la source ne donne que le point d’arrêt sur la chaussée), l’intérieur des commerces ordinaires.
+
+### Reprise hors du centre (corrigé au lot 26)
+
+La partie était parfois lue avant l'arrivée des cellules extérieures : sa position passait pour inconnue et la partie
+était déclarée illisible, sans être effacée. Le chargeur v0.37 attend maintenant `__SOMA_AUTOUR79__.restored`, dans sa
+propre limite de 90 s. L'import d'un fichier de partie charge aussi ses cellules avant la lecture. `browser_marseille`
+retarde volontairement ces fichiers de 6 s pour rejouer le cas.

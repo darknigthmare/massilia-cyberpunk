@@ -29,7 +29,14 @@ CACHE = ("g.box(p.x,.22,p.z,.8,.44,.55,cs.caches[cacheId]?[.12,.14,.16]:[.62,.32
 BASE = ("g.quad(...f,normal,[.22,.24,.25]);", "g.quad(...f,normal,[.56,.52,.45]);")
 # Mobilier relevé par OpenStreetMap, posé à sa place réelle sur le relief.
 POINTS = ("(z.v62SourcePoiIDs??=[]).push(sourceId);return;", "(z.v62SourcePoiIDs??=[]).push(sourceId);window.__SOMA_RUE79__?.point(z,g,pnt,p,sourceId);return;")
-WINDOWS += (CACHE, BASE, POINTS)
+# Le chargeur de partie attend déjà carte et relief ; il attend aussi les cellules réelles hors du centre (90 s au plus, sa propre limite).
+RESUME = ("&&!!window.__SOMA_SIGHT61__?.ready;\n if(available){window.__SOMA_GEOGRAPHIC_RESUME65__",
+          "&&!!window.__SOMA_SIGHT61__?.ready&&document.readyState!=='loading'&&window.__SOMA_AUTOUR79__?.restored!==false;\n if(available){window.__SOMA_GEOGRAPHIC_RESUME65__")
+READ = '(async t=>await window.__SOMA_AUTOUR79__?.imported(t)??t)(await %s.text())'
+IMPORTS = (("const text=await file.text();parseImport37(text)", "const text=await " + READ % 'file' + ";parseImport37(text)"),
+           ("if(f)importText(await f.text())", "if(f)importText(await " + READ % 'f' + ")"),
+           ("if(file)importText(await file.text())", "if(file)importText(await " + READ % 'file' + ")"))
+WINDOWS += (CACHE, BASE, POINTS, RESUME, *IMPORTS)
 
 
 def patch_html(html, scripts):
