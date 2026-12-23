@@ -25,7 +25,7 @@ EXTENSIONS = ('tools.v79_codex', 'tools.v79_cyberspace', 'tools.v79_factions', '
               'tools.v79_arsenal', 'tools.v79_operations', 'tools.v79_people', 'tools.v79_workshop',
               'tools.v79_combat', 'tools.v79_garage', 'tools.v79_bonds', 'tools.v79_places', 'tools.v79_venue', 'tools.v79_spaces',
               'tools.v79_world', 'tools.v79_audio', 'tools.v79_perf',
-              'tools.v79_city', 'tools.v79_i18n')
+              'tools.v79_marseille', 'tools.v79_city', 'tools.v79_i18n')
 FROZEN_PARENT_SOURCES = {
     **B78.FROZEN_PARENT_SOURCES,
     'build_v78.py': 'c0a6d0efb535825dc008956fff31723ce319f499db4c6d54782740990934927c',
@@ -43,7 +43,8 @@ FROZEN_PARENT_SOURCES = {
 }
 V79_TOOLS = ('build_v79.py', 'tools/build_metropole_viewer_v79.py', 'tools/serve_v79.py', 'tools/launch_cache_v79.py',
              *(name.replace('.', '/') + '.py' for name in EXTENSIONS))
-SOURCE_DATA = ('art/prompts.json', 'art/illustrations/manifest.json', 'art/models/manifest.json')
+SOURCE_DATA = ('art/prompts.json', 'art/illustrations/manifest.json', 'art/models/manifest.json',
+               'art/marseille/manifest.json', 'data/v79/marseille-heights.json')
 ORIGINAL_ROOT_FILES = frozenset({
     'LANCER_JEU.cmd', 'MANIFEST_v67.json', 'README.md', 'README_v67.md',
     'RECONSTRUIRE_JEU.cmd', 'SOMA_MASSILIA_AUDIT_COMPLET_v0_67.md',
@@ -194,6 +195,18 @@ def model_report():
             'generated': len(files) - len(local), 'sculptedLocally': len(local), 'interpretation': True}
 
 
+def survey_report():
+    """Measured roofs, trees and aerial photos of the real cells, checked against their manifest."""
+    manifest = json.loads(source_path('art/marseille/manifest.json').read_text(encoding='utf-8'))
+    for name, entry in manifest['files'].items():
+        if not re.fullmatch(r'[A-Za-z0-9-]+\.(?:m79|webp)', name):
+            raise ValueError('Entrée de relevé invalide : ' + name)
+        if fingerprint(source_path('art/marseille/' + name)) != entry:
+            raise ValueError('Relevé différent de son manifeste : ' + name)
+    return {'count': len(manifest['files']), 'bytes': sum(entry['bytes'] for entry in manifest['files'].values()),
+            'measured': True, 'certified': False, **manifest['report']}
+
+
 def require_unchanged(before, after, label='reconstruction 0.79'):
     if before != after:
         changed = [key for key in sorted(set(before) | set(after)) if before.get(key) != after.get(key)]
@@ -212,7 +225,7 @@ def build_release():
               'originalFilesVerified': parent_report['originalFilesVerified'],
               'sourceGeometryUnchanged': True, 'sourceAssetsUnchanged': True,
               'renderingModified': True, 'renderedGeometryByteIdenticalToParent': True,
-              'illustrations': illustration_report(), 'models': model_report(),
+              'illustrations': illustration_report(), 'models': model_report(), 'surveys': survey_report(),
               'renderingChanges': ['Moteur dédié aux deux intérieurs fictifs d’arcade',
                                    'Moteur de la ville réelle : ciel, météo, mer, lumière, niveaux de détail',
                                    'Modèles sculptés localement pour habitants, véhicules, robots, animaux et armes'],

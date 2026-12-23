@@ -60,6 +60,8 @@ class WorldPatchTest(unittest.TestCase):
         for info in pkgutil.iter_modules(tools.__path__):
             if not info.name.startswith('v79_') or info.name == 'v79_world':
                 continue
+            if 'def patch_html' not in (Path(tools.__path__[0]) / (info.name + '.py')).read_text(encoding='utf-8'):
+                continue  # outil de fabrication hors du jeu (dépendances SIG)
             module = importlib.import_module(f'tools.{info.name}')
             found = []
             for value in vars(module).values():

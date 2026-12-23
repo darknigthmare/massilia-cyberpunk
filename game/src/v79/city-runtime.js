@@ -42,31 +42,37 @@
 
   /* ---- cellules ---- */
   const near=z=>[...V52().zones().values()].filter(q=>q.static&&real(q)&&Math.abs(q.v52GridX-z.v52GridX)<=1&&Math.abs(q.v52GridY-z.v52GridY)<=1&&q.v50Record.sourceReceipt.sha256===z.v50Record.sourceReceipt.sha256);
-  const stamp=q=>R.packed.get(q.v52CellId),fresh=q=>{const p=stamp(q);return !!p&&p.a===q.static&&p.n===q.static.length&&p.r===(q.__v65Revision||0);};
-  function commit(q,p){R.engine.addCell(q.v52CellId,p);R.packed.set(q.v52CellId,{a:q.static,n:q.static.length,r:q.__v65Revision||0});R.lights.set(q.v52CellId,{gx:q.v52GridX,gy:q.v52GridY,list:p.lights});R.epoch++;}
-  function packNow(q){const t=performance.now();commit(q,Mesh.pack(PERF().asFloat32(q.static),{w:q.w,h:q.h}));const ms=performance.now()-t;R.ms.pack=ms;R.ms.packMax=Math.max(R.ms.packMax,ms);}
+  const stamp=q=>R.packed.get(q.v52CellId),M79=()=>root.__SOMA_MARSEILLE79__,fresh=q=>{const p=stamp(q);return !!p&&p.a===q.static&&p.n===q.static.length&&p.r===(q.__v65Revision||0)&&p.m===!!M79()?.get(q);};
+  /* Relevés publics de la cellule : toits plats natifs remplacés, arbres et photo ajoutés. */
+  const survey=q=>{const c=M79()?.get(q);return c?{c,...M79().swap(q,c)}:null;};
+  function commit(q,p,s){const id=q.v52CellId;R.engine.addCell(id,p);if(s){const m=s.finish();R.engine.addCell('toit/'+id,m.roofs);R.engine.addCell('arbre/'+id,m.trees);R.engine.addPhoto(id,s.c.photo);R.roofs=m.roofs.triangles;}else forget(id);R.packed.set(id,{a:q.static,n:q.static.length,r:q.__v65Revision||0,m:!!s});R.lights.set(q.v52CellId,{gx:q.v52GridX,gy:q.v52GridY,list:p.lights});R.epoch++;}
+  const forget=id=>{R.engine.removeCell('toit/'+id);R.engine.removeCell('arbre/'+id);R.engine.removePhoto(id);};
+  function packNow(q){const t=performance.now(),s=survey(q);commit(q,Mesh.pack(PERF().asFloat32(q.static),{w:q.w,h:q.h,skip:s?.skip}),s);const ms=performance.now()-t;R.ms.pack=ms;R.ms.packMax=Math.max(R.ms.packMax,ms);}
   /* Travail étalé : au plus `budget` ms par image, une tâche à la fois, abandonnée si sa cellule a changé. */
   function work(z,budget){
     const end=performance.now()+budget,ring=near(z);
-    for(const id of R.engine.cellIds()){const q=[...V52().zones().values()].find(c=>c.v52CellId===id);if(!q?.static||Math.abs(q.v52GridX-z.v52GridX)>2||Math.abs(q.v52GridY-z.v52GridY)>2){R.engine.removeCell(id);R.packed.delete(id);R.lights.delete(id);R.epoch++;}}
+    const o=M79()?.overview(z);if(o&&(R.over!==o||!R.engine.hasOverview())){R.over=o;R.engine.addPhoto(null,o.image,o);}
+    const h=M79()?.horizon?.();if(h&&!R.engine.hasHorizon()){R.engine.setHorizon(h.mesh||=Mesh.horizon(h),h.image,h.over);return;}
+    for(const id of R.engine.cellIds()){if(id.includes('/'))continue;const q=[...V52().zones().values()].find(c=>c.v52CellId===id);if(!q?.static||Math.abs(q.v52GridX-z.v52GridX)>2||Math.abs(q.v52GridY-z.v52GridY)>2){R.engine.removeCell(id);forget(id);R.packed.delete(id);R.lights.delete(id);R.epoch++;}}
     if(R.job&&(R.job.q.static!==R.job.a||!ring.includes(R.job.q)))R.job=null;
-    if(!R.job){const q=ring.find(c=>!fresh(c));if(q){const a=PERF().asFloat32(q.static);R.job={q,a:q.static,it:Mesh.packSteps(a,{w:q.w,h:q.h,slice:3000}),ms:0};}}
-    if(R.job){const j=R.job;while(performance.now()<end){const t=performance.now(),r=j.it.next();j.ms+=performance.now()-t;if(r.done){commit(j.q,r.value);R.ms.pack=j.ms;R.job=null;break;}}return;}
+    if(!R.job){const q=ring.find(c=>!fresh(c));if(q){const a=PERF().asFloat32(q.static),s=survey(q);R.job={q,s,a:q.static,it:Mesh.packSteps(a,{w:q.w,h:q.h,slice:3000,skip:s?.skip}),ms:0};}}
+    if(R.job){const j=R.job;while(performance.now()<end){const t=performance.now(),r=j.it.next();j.ms+=performance.now()-t;if(r.done){commit(j.q,r.value,j.s);R.ms.pack=j.ms;R.job=null;break;}}return;}
     light(z,ring,end);if(performance.now()<end)farWork(z,end);
   }
   function light(z,ring,end){const g=R.grid,key=ring.map(q=>q.v52CellId+':'+(q.__v65Revision||0)).sort().join()+'@'+z.v52CellId+'|'+Math.round((R.light?.awake||1)*8);
     if(g.key===key&&!g.job)return;if(g.key!==key){g.key=key;g.next={G:Mesh.grid(),x:z.v52GridX,y:z.v52GridY,list:ring.map(q=>R.lights.get(q.v52CellId)).filter(Boolean)};const aw=R.light?.awake??1;
       g.job=(function*(){for(const c of g.next.list)yield* Mesh.splatSteps(g.next.G,c.list,{ox:(c.gx-g.next.x)*CELL,oz:(c.gy-g.next.y)*CELL,slice:120,ground:l=>groundAt(c,l),nit:l=>l.neon?Sky.LIGHT.neon:Sky.LIGHT.fenetre*(.55+.45*aw)*1.25});})();}
     while(performance.now()<end){const t=performance.now(),r=g.job.next();R.ms.grid+=performance.now()-t;if(r.done){R.engine.setGrid(g.next.G,0,0);g.at=[g.next.x,g.next.y];g.job=null;break;}}}
-  function groundAt(c,l){const g=TERR()?.grid;if(!g)return 0;const o=origin(),x=(o[0]+c.gx*CELL+l.x-g.x0)/g.step,y=(g.n0-(o[1]-c.gy*CELL-l.z))/g.step,i=Math.max(0,Math.min(g.cols-1,Math.round(x))),j=Math.max(0,Math.min(g.rows-1,Math.round(y))),h=g.heights[j*g.cols+i];return Number.isFinite(h)?h:0;}
+  function groundAt(c,l){{const o=origin(),m=root.__SOMA_AUTOUR79__?.ground(o[0]+c.gx*CELL+l.x,o[1]-c.gy*CELL-l.z);if(Number.isFinite(m))return m;}const g=TERR()?.grid;if(!g)return 0;const o=origin(),x=(o[0]+c.gx*CELL+l.x-g.x0)/g.step,y=(g.n0-(o[1]-c.gy*CELL-l.z))/g.step,i=Math.max(0,Math.min(g.cols-1,Math.round(x))),j=Math.max(0,Math.min(g.rows-1,Math.round(y))),h=g.heights[j*g.cols+i];return Number.isFinite(h)?h:0;}
   let O=null;const origin=()=>{if(O)return O;const z=[...V52().zones().values()].find(q=>q.v50Record?.boundsL93),b=z.v50Record.boundsL93;return O=[(b[0]+b[2])/2-z.v52GridX*CELL,(b[1]+b[3])/2+z.v52GridY*CELL];};
 
   /* ---- horizon ---- */
   function heights(z){const C50=root.__SOMA_V50_CORE__,K=root.__SOMA_ARCH68_CORE__,F=root.__SOMA_FIDELITY59__,FC=root.__SOMA_FIDELITY59_CORE__,T=TERR(),look=root.__SOMA_MATERIAL70_CORE__?.appearance||K.appearance;
     return (p,id)=>{try{const ref=F?.heightReference(p,id,z),dim=K.roofDimensions(p,FC.dimension(p,C50.buildingHeight(p,id),ref));if(!dim.valid)return null;const datum=T.buildingDatum(z,p,id);if(!datum)return null;const m=look(p,C50.stableHash(id));return {base:datum.base,height:dim.height,floor:dim.minHeight,open:dim.openStructure,wall:m.wall,tile:m.roof};}catch(e){err(e);return null;}};}
-  function farWork(z,end){const F=R.far,T=TERR(),grid=T?.grid;if(!grid)return;const rev=T.v69?.revision??grid;
-    if(F.revision!==rev){F.revision=rev;const o=origin(),base={cols:grid.cols,rows:grid.rows,step:grid.step,heights:grid.heights,mask:grid.mask,x:grid.x0-o[0],z:o[1]-grid.n0},t=Mesh.terrain(base);R.engine.setTerrain({...base,...t,water:Water.field(base)});F.done=0;F.buildings=0;F.todo=[...V52().zones().values()].filter(real);return;}
-    if(!F.todo?.length)return;const d=q=>Math.hypot(q.v52GridX-z.v52GridX,q.v52GridY-z.v52GridY);let k=0;for(let i=1;i<F.todo.length;i++)if(d(F.todo[i])<d(F.todo[k]))k=i;const q=F.todo.splice(k,1)[0],t=performance.now(),o=origin();
+  function farWork(z,end){const F=R.far,T=TERR(),grid=T?.grid;if(!grid)return;const W=root.__SOMA_AUTOUR79__?.window(z),rev=W||grid;
+    if(F.revision!==rev){F.revision=rev;const o=origin(),base=W||{cols:grid.cols,rows:grid.rows,step:grid.step,heights:grid.heights,mask:grid.mask,x:grid.x0-o[0],z:o[1]-grid.n0},t=Mesh.terrain(base);R.engine.setTerrain({...base,...t,water:Water.field(base)});F.done=0;F.buildings=0;F.seen=new Set();F.todo=[...V52().zones().values()].filter(real);F.zones=V52().zones().size;return;}
+    if(F.zones!==V52().zones().size){F.zones=V52().zones().size;F.seen||=new Set();const now=new Map([...V52().zones().values()].filter(real).map(q=>[q.v52CellId,q]));for(const id of F.seen)if(!now.has(id)){R.engine.removeFar(id);F.seen.delete(id);}F.todo=(F.todo||[]).filter(q=>now.has(q.v52CellId));for(const [id,q] of now)if(!F.seen.has(id)&&!F.todo.includes(q))F.todo.push(q);}
+    if(!F.todo?.length)return;const d=q=>Math.hypot(q.v52GridX-z.v52GridX,q.v52GridY-z.v52GridY);let k=0;for(let i=1;i<F.todo.length;i++)if(d(F.todo[i])<d(F.todo[k]))k=i;const q=F.todo.splice(k,1)[0],t=performance.now(),o=origin();F.seen.add(q.v52CellId);
     const p=Mesh.farCell(farItems(q.v50Record,heights(q),o[0],o[1]));R.engine.addFar(q.v52CellId,p);F.done++;F.buildings+=p.buildings;const ms=performance.now()-t;R.ms.far+=ms;R.ms.farMax=Math.max(R.ms.farMax||0,ms);}
 
   /* ---- modèles : chargés une fois, versés un par image ; le rendu natif des objets reste en place tant qu'ils manquent ---- */
@@ -120,7 +126,7 @@
     const snap=R.state!==s||!R.wx;if(snap){R.state=s;R.wx=Sky.start(id);}else Sky.advance(R.wx,id,Math.min(1,raw),Math.max(0,R.light?.sun[1]||0)*(1-R.wx.cover));
     const L=R.light=Sky.frame(Number(s.time)||0,R.wx),flash=calm()?0:Sky.lightning(R.time,R.wx.storm);
     if(!fresh(z)&&!R.packed.has(z.v52CellId))packNow(z);
-    const ring=near(z),cells=ring.filter(q=>R.packed.has(q.v52CellId)).map(q=>({id:q.v52CellId,x:(q.v52GridX-z.v52GridX)*CELL,z:(q.v52GridY-z.v52GridY)*CELL})),cp=Math.cos(cam.pitch),g=R.grid.at||[z.v52GridX,z.v52GridY];
+    const ring=near(z),cells=ring.filter(q=>R.packed.has(q.v52CellId)).flatMap(q=>['','toit/','arbre/'].map(k=>({id:k+q.v52CellId,photo:q.v52CellId,x:(q.v52GridX-z.v52GridX)*CELL,z:(q.v52GridY-z.v52GridY)*CELL}))),cp=Math.cos(cam.pitch),g=R.grid.at||[z.v52GridX,z.v52GridY];
     const N=Sky.LIGHT,ok=R.engine.render({eye:[cam.x,cam.y,cam.z],dir:[Math.sin(cam.yaw)*cp,Math.sin(cam.pitch),Math.cos(cam.yaw)*cp],fov:G('currentFovRadians')(),time:R.time,dt,light:L,wx:R.wx,turb:Math.min(9,1+14000/R.wx.vis),flash,snap,cells,farSkip:new Set(cells.map(c=>c.id)),farOff:[-z.v52GridX*CELL,-z.v52GridY*CELL],anchor:[z.v52GridX*CELL,z.v52GridY*CELL],gridOff:[(g[0]-z.v52GridX)*CELL,(g[1]-z.v52GridY)*CELL],
       dynamic:dyn?.v||[],scale:plan()[1],calm:calm(),heat:root.__SOMA_STREET79__?.heat?.()||0,contrast:!!s.settings?.highContrast,nit:[N.fenetre,N.neon,N.enseigne,N.phare],cloudKey:1,cloudUnder:[1.2,.72,.95].map(v=>v*L.halo*.02),cloudTiles:calm()?1:2,epoch:R.epoch,wakes:wakes(z),hazeH:id==='fog'?70:420,models:X.stage?X.stage.take():null});
     R.engine.restore(G('renderer').vao);work(z,R.shown<4?1:3);modelWork();R.shown++;return ok;
@@ -173,6 +179,6 @@
     for(const f of z.v50Record.featureCollection.features){const p=f.properties||{},b=built.get(p.canonical_id||f.id);if(p['soma:layer']!=='buildings'||!b)continue;const q=h(p,p.canonical_id||f.id);if(!q){absent++;continue;}compared++;max=Math.max(max,Math.abs(q.height-b.height));}
     return {cell:z.v52CellId,compared,absent,maxHeightErrorM:max};};
   API.status=()=>({installed:R.installed,on:R.on,quality:setting(),plan:plan(),software:R.soft,gpu:R.gpu||null,median:R.median,frames:R.shown,failed:R.failed,errors:R.errors.slice(),weather:R.wx&&{...R.wx},light:R.light&&{hour:R.light.hour,sun:R.light.sunElevation,direct:R.light.direct,sky:R.light.sky,halo:R.light.halo,ev:R.light.ev,night:R.light.night,isSun:R.light.isSun},
-    cells:R.engine?.cellIds()||[],far:{done:R.far.done,left:R.far.todo?.length??null,buildings:R.far.buildings},grid:!!R.grid.at&&!R.grid.job,ms:{...R.ms},models:{ready:!!X.stage&&!!X.done,failed:X.failed,packs:Object.keys(X.packs),heads:[...X.heads.keys()],waiting:X.queue.length,tracked:X.stage?.size||0},sound:{on:A.ctx?.state==='running',strikes:A.strikes},avoidedBytes:R.avoided,skippedComposites:R.skipped,stats:R.engine?{...R.engine.stats}:null,live:R.engine?.live()||null});
+    cells:(R.engine?.cellIds()||[]).filter(id=>!id.includes('/')),survey:M79()?.status()||null,far:{done:R.far.done,left:R.far.todo?.length??null,buildings:R.far.buildings},grid:!!R.grid.at&&!R.grid.job,ms:{...R.ms},models:{ready:!!X.stage&&!!X.done,failed:X.failed,packs:Object.keys(X.packs),heads:[...X.heads.keys()],waiting:X.queue.length,tracked:X.stage?.size||0},sound:{on:A.ctx?.state==='running',strikes:A.strikes},avoidedBytes:R.avoided,skippedComposites:R.skipped,stats:R.engine?{...R.engine.stats}:null,live:R.engine?.live()||null});
   setInterval(()=>{try{tick();}catch(e){err(e);R.failed=String(e?.message||e);R.installed=true;}},200);
 })(typeof window!=='undefined'?window:globalThis);

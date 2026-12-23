@@ -320,6 +320,17 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - Défaut du lot 23 corrigé : les motards d'une course finie pouvaient réapparaître immobiles en revenant dans le quartier.
 - Validation : `node --test game/tests/v79/neighbours.test.cjs`, `node game/tests/v79/browser_neighbours.cjs`.
 
+### Lot 25 — la vraie Marseille (`v79_marseille`)
+
+- **Hauteurs mesurées** : 34 986 emprises OSM du centre ; 90 % reçoivent sol, égout et faîte du LiDAR HD de l'IGN (avant : 84 % des hauteurs étaient estimées). Murs, visée et collisions lisent la même valeur. Une hauteur déclarée par OSM reste prioritaire.
+- **Toits réels** : pans plans ajustés sur le LiDAR (écart médian 12 cm, 47 cm au 90e centile, cheminées comprises), habillés par la photo aérienne IGN. On peut marcher dessus.
+- **Arbres** : 22 191 arbres placés à leur position, hauteur et envergure mesurées. Essence et feuillage interprétés.
+- **Relief** : RGE ALTI 5 m par défaut si aucun relief n'a été choisi ; horizon réel (Étoile, Garlaban, Calanques) au pas de 100 m.
+- **Façades** : fenêtres jusqu'en haut, persiennes, génoises et enduits à la marseillaise. Interprétation d'après l'année et l'usage (BD TOPO), pas un relevé.
+- **Au-delà du centre** : 338 cellules réelles de plus (21 km², total 31,6 km²), chargées quand on approche à pied ou en véhicule. Une partie enregistrée là-bas y reprend.
+- Limites : pas une copie certifiée 1:1. Photo, LiDAR et OSM n'ont pas la même date. Façades, vitrines et mobilier restent interprétés. Les autres communes des Bouches-du-Rhône restent visibles en survol, pas jouables à pied.
+- Sources, statuts et fabrication : `docs/specs/v79-vraie-marseille/README.md`. Validation : `node --test game/tests/v79/marseille.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_marseille_patch.py`, `node game/tests/v79/browser_marseille.cjs --url …`.
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.

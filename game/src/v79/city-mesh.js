@@ -22,7 +22,8 @@
     if(ny>.2&&area>3)return MAT.toit;return MAT.divers;
   }
 
-  function* packSteps(a,{slice=24000,w=250,h=250}={}){
+  /* `skip(x,y,z)` : triangle horizontal remplacé par une surface mesurée. */
+  function* packSteps(a,{slice=24000,w=250,h=250,skip=null}={}){
     if(!(a instanceof Float32Array)||a.length%27)throw TypeError('Géométrie de cellule invalide');
     const tris=a.length/27,nx=Math.max(1,Math.ceil((w+8)/TILE)),nz=Math.max(1,Math.ceil((h+8)/TILE)),chunks=nx*nz,key=new Uint16Array(tris);
     const F=new Float32Array(tris*3*6),U8=new Uint8Array(F.buffer),I=new Int8Array(F.buffer),index=new Uint32Array(tris*3),count=new Uint32Array(chunks*BUCKETS+1);
@@ -32,9 +33,10 @@
       I[b+12]=Math.round(Math.max(-1,Math.min(1,a[o+3]/nl))*127);I[b+13]=Math.round(Math.max(-1,Math.min(1,a[o+4]/nl))*127);I[b+14]=Math.round(Math.max(-1,Math.min(1,a[o+5]/nl))*127);I[b+15]=layer;
       U8[b+16]=Math.min(255,Math.max(0,a[o+6]*127.5));U8[b+17]=Math.min(255,Math.max(0,a[o+7]*127.5));U8[b+18]=Math.min(255,Math.max(0,a[o+8]*127.5));U8[b+19]=mat*16;
       U8[b+20]=u*255;U8[b+21]=v*255;U8[b+22]=Math.min(255,Math.round(qw*10));U8[b+23]=Math.min(255,Math.round(qh*10));return nv++;};
-    let t=0,work=0;
+    let t=0,work=0,m=0;
     while(t<tris){
       const o=t*27,nl=Math.hypot(a[o+3],a[o+4],a[o+5])||1,layer=nl>16.5&&nl<26.5?Math.floor(nl-16+.5):0,n1=layer?nl:Math.max(nl,1e-6),ny=a[o+4]/n1;
+      if(skip&&ny>.99&&!layer&&skip((a[o]+a[o+9]+a[o+18])/3,(a[o+1]+a[o+10]+a[o+19])/3,(a[o+2]+a[o+11]+a[o+20])/3)){t++;if(++work>=slice){work=0;yield t/tris;}continue;}
       const ux=a[o+9]-a[o],uy=a[o+10]-a[o+1],uz=a[o+11]-a[o+2],vx=a[o+18]-a[o],vy=a[o+19]-a[o+1],vz=a[o+20]-a[o+2];
       let area=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2,quad=false;
       if(t+1<tris){const q=o+27;quad=a[q]===a[o]&&a[q+1]===a[o+1]&&a[q+2]===a[o+2]&&a[q+9]===a[o+18]&&a[q+10]===a[o+19]&&a[q+11]===a[o+20]&&a[q+4]===a[o+4]&&a[q+6]===a[o+6]&&a[q+7]===a[o+7]&&a[q+8]===a[o+8];}
@@ -45,19 +47,19 @@
       if(quad){quads++;w1=Math.hypot(ux,uy,uz);h1=Math.hypot(a[o+18]-a[o+9],a[o+19]-a[o+10],a[o+20]-a[o+11]);flip=Math.abs(ny)<.3&&a[o+1]>a[o+19];}
       for(let i=0;i<n;i++){const p=i<3?o+i*9:o+45,u=i===1||i===2?1:0,v0=i>=2?1:0;vid[i]=put(p,mat,layer,n1,quad?u:0,quad?(flip?1-v0:v0):0,w1,h1);
         for(let q=0;q<3;q++){const v=a[p+q],b=c*6+q;if(v<box[b])box[b]=v;if(v>box[b+3])box[b+3]=v;}}
-      index[t*3]=vid[0];index[t*3+1]=vid[1];index[t*3+2]=vid[2];key[t]=k;count[k+1]+=3;
-      if(quad){index[t*3+3]=vid[0];index[t*3+4]=vid[2];index[t*3+5]=vid[3];key[t+1]=k;count[k+1]+=3;}
+      index[m*3]=vid[0];index[m*3+1]=vid[1];index[m*3+2]=vid[2];key[m++]=k;count[k+1]+=3;
+      if(quad){index[m*3]=vid[0];index[m*3+1]=vid[2];index[m*3+2]=vid[3];key[m++]=k;count[k+1]+=3;}
       if(mat===MAT.fenetre||mat===MAT.neon){const fam=a[o+6]>1.2?(a[o+8]>1?2:0):1,g=Math.floor(cx/6)+','+Math.floor(cy/5)+','+Math.floor(cz/6)+','+fam+','+Math.round(a[o+3]/n1)+','+Math.round(a[o+5]/n1);
         let e=glow.get(g);if(!e)glow.set(g,e={x:0,y:0,z:0,nx:0,nz:0,area:0,r:a[o+6],g:a[o+7],b:a[o+8],fam});e.x+=cx*area;e.y+=cy*area;e.z+=cz*area;e.nx+=a[o+3]/n1*area;e.nz+=a[o+5]/n1*area;e.area+=area;}
       t+=quad?2:1;if(++work>=slice){work=0;yield t/tris;}
     }
     for(let i=1;i<count.length;i++)count[i]+=count[i-1];
-    const sorted=new Uint32Array(index.length),at=count.slice();
-    for(let i=0;i<tris;i++){const k=key[i],p=at[k];sorted[p]=index[i*3];sorted[p+1]=index[i*3+1];sorted[p+2]=index[i*3+2];at[k]=p+3;}
+    const sorted=new Uint32Array(m*3),at=count.slice();
+    for(let i=0;i<m;i++){const k=key[i],p=at[k];sorted[p]=index[i*3];sorted[p+1]=index[i*3+1];sorted[p+2]=index[i*3+2];at[k]=p+3;}
     yield 1;
     const list=[];for(let c=0;c<chunks;c++){const s=c*BUCKETS;if(count[s+BUCKETS]>count[s])list.push({box:Array.from(box.subarray(c*6,c*6+6)),start:count[s],end:[count[s+1],count[s+2],count[s+3]]});}
     const lights=[...glow.values()].filter(e=>e.area>.1).map(e=>{const l=Math.hypot(e.nx,e.nz)||1;return {x:e.x/e.area,y:e.y/e.area,z:e.z/e.area,nx:e.nx/l,nz:e.nz/l,area:e.area,rgb:[e.r,e.g,e.b],neon:e.fam!==0};});
-    return {vertices:new Uint8Array(F.buffer.slice(0,nv*STRIDE)),index:sorted,chunks:list,lights,triangles:tris,quads,count:nv,sourceBytes:a.byteLength};
+    return {vertices:new Uint8Array(F.buffer.slice(0,nv*STRIDE)),index:sorted,chunks:list,lights,triangles:m,replaced:tris-m,quads,count:nv,sourceBytes:a.byteLength};
   }
   const run=it=>{let r;do r=it.next();while(!r.done);return r.value;},pack=(a,o)=>run(packSteps(a,{slice:Infinity,...o}));
 
@@ -85,6 +87,17 @@
     return {vertices:v,index:new Uint32Array(idx),holes};
   }
 
+  /* Grand relief : blocs de `size` mailles, chacun avec son emprise ; la mer (0) descend sous la nappe d'eau du moteur. */
+  function horizon(g,size=32,sea=-4){
+    const {cols,rows,step}=g,H=new Float32Array(cols*rows);let peak=0;for(let i=0;i<H.length;i++){H[i]=g.heights[i]>0?g.heights[i]:sea;peak=Math.max(peak,H[i]);}
+    const v=new Float32Array(cols*rows*6),idx=[],chunks=[],at=(c,r)=>H[Math.max(0,Math.min(rows-1,r))*cols+Math.max(0,Math.min(cols-1,c))];
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const nx=(at(c-1,r)-at(c+1,r))/(2*step),nz=(at(c,r-1)-at(c,r+1))/(2*step),n=Math.hypot(nx,1,nz);v.set([g.x+c*step,at(c,r),g.z+r*step,nx/n,1/n,nz/n],(r*cols+c)*6);}
+    for(let R=0;R<rows-1;R+=size)for(let K=0;K<cols-1;K+=size){const start=idx.length,r1=Math.min(rows-1,R+size),c1=Math.min(cols-1,K+size);let lo=1e9,hi=-1e9;
+      for(let r=R;r<r1;r++)for(let c=K;c<c1;c++){const a=r*cols+c,q=[H[a],H[a+1],H[a+cols],H[a+cols+1]];lo=Math.min(lo,...q);hi=Math.max(hi,...q);idx.push(a,a+cols,a+1,a+1,a+cols,a+cols+1);}
+      chunks.push({start,end:idx.length,box:[g.x+K*step,lo,g.z+R*step,g.x+c1*step,hi,g.z+r1*step]});}
+    return {vertices:v,index:new Uint32Array(idx),chunks,peak};
+  }
+
   /* Plans du volume de vue, extraits de la matrice colonne. */
   function planes(m){const r=[];for(const [i,s] of [[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]]){const p=[m[3]+s*m[i],m[7]+s*m[4+i],m[11]+s*m[8+i],m[15]+s*m[12+i]],l=Math.hypot(p[0],p[1],p[2])||1;r.push(p.map(q=>q/l));}return r;}
   function visible(P,b,ox=0,oz=0){for(const p of P){const x=p[0]>0?b[3]+ox:b[0]+ox,y=p[1]>0?b[4]:b[1],z=p[2]>0?b[5]+oz:b[2]+oz;if(p[0]*x+p[1]*y+p[2]*z+p[3]<0)return false;}return true;}
@@ -105,7 +118,7 @@
     return G;
   }
 
-  const API=Object.freeze({version:'0.79.0',STRIDE,FAR_STRIDE,TILE,MAT,LOD,LAYERS,classify,pack,packSteps,farCell,terrain,planes,visible,distance,ranges,grid,splatSteps,splat:(G,l,o)=>run(splatSteps(G,l,{...o,slice:Infinity}))});
+  const API=Object.freeze({version:'0.79.0',horizon,STRIDE,FAR_STRIDE,TILE,MAT,LOD,LAYERS,classify,pack,packSteps,farCell,terrain,planes,visible,distance,ranges,grid,splatSteps,splat:(G,l,o)=>run(splatSteps(G,l,{...o,slice:Infinity}))});
   root.__SOMA_CITY79_MESH__=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

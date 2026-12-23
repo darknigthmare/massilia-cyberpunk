@@ -60,6 +60,7 @@ def publish() -> dict:
     shutil.copytree(GAME / "art/illustrations", OUT / "art/illustrations")
     # Characters, plush toys and clips of the two arcade venues.
     shutil.copytree(GAME / "art/models", OUT / "art/models")
+    shutil.copytree(GAME / "art/marseille", OUT / "art/marseille")
 
     files = []
     for path in sorted(OUT.rglob("*")):

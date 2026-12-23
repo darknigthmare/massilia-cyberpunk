@@ -56,11 +56,11 @@
   const made=new Map(),paid=new Set(),store=()=>normalize(S()?.flags?.[FLAG]),put=r=>{const s=S();if(s){s.flags??={};s.flags[FLAG]=r;}};let clock=0,auto=null,low=0,lowAt=0,flight=0,lastBump=0,seenZone=null,refill=0,serial=0;
   function env(z){let m=made.get(z.id);if(m?.of===z.static)return m;const P=new Map((z.v50Record?.featureCollection?.features||[]).map(f=>[f.properties?.canonical_id||f.id,f.properties||{}])),feet=[],pt=q=>Array.isArray(q)?[q[0],q[1]]:[q.x,q.z];
     for(const f of z.v50Footprints||[]){if(!(f.height>0))continue;const p=P.get(f.sourceId);let d=null;try{d=p&&T56().buildingDatum?.(z,p,f.sourceId);}catch{}if(!d||!Number.isFinite(d.base))continue;feet.push({id:f.sourceId,ring:f.ring.map(pt),holes:(f.holes||[]).map(h=>h.map(pt)),top:d.base+f.height});}
-    m={of:z.static,feet,roof:index(feet),ground:(x,q)=>{const h=T56().ground(z,clamp(x,-z.w/2+.3,z.w/2-.3),clamp(q,-z.h/2+.3,z.h/2-.3));return Number.isFinite(h)?max(0,h):null;},pads:null};made.set(z.id,m);if(made.size>10)made.delete(made.keys().next().value);return m;}
+    const flat=index(feet);m={of:z.static,feet,/* toit mesuré s'il est chargé */roof:(x,q)=>{const t=flat(x,q);if(t===null)return null;const y=root.__SOMA_MARSEILLE79__?.roof(z,x,q);return Number.isFinite(y)?max(t,y):t;},ground:(x,q)=>{const h=T56().ground(z,clamp(x,-z.w/2+.3,z.w/2-.3),clamp(q,-z.h/2+.3,z.h/2-.3));return Number.isFinite(h)?max(0,h):null;},pads:null};made.set(z.id,m);if(made.size>10)made.delete(made.keys().next().value);return m;}
   function pads(z){const m=env(z);if(m.pads)return m.pads;const out=[],R=CFG.padR,ring=r=>[0,1,2,3,4,5,6,7].map(i=>[cos(i*PI/4)*r,sin(i*PI/4)*r]);
     /* toits à échelle : on peut toujours redescendre à pied */
     for(const l of root.__SOMA_OUTDOOR79__?.ladders?.()&&z===zone()?root.__SOMA_OUTDOOR79__.ladders():[]){let best=null;const xs=l.ring.map(p=>p[0]),zs=l.ring.map(p=>p[1]);for(let x=min(...xs)+R;x<=max(...xs)-R;x+=1.2)for(let q=min(...zs)+R;q<=max(...zs)-R;q+=1.2){if(!ring(R+.3).every(o=>inside([x+o[0],q+o[1]],l.ring)))continue;const d=hypot(x-l.roof.x,q-l.roof.z);if(d>3.6&&(!best||d<best.d))best={x,z:q,d};}
-      if(best){out.push({id:`${z.id}-air79-toit-${out.length}`,x:best.x,z:best.z,y:l.top,heading:atan2(l.nx,l.nz),roof:l});break;}}
+      if(best){out.push({id:`${z.id}-air79-toit-${out.length}`,x:best.x,z:best.z,y:m.roof(best.x,best.z)??l.top,heading:atan2(l.nx,l.nz),roof:l});break;}}
     /* une aire au sol, dégagée, hors chaussée, presque plane, entourée de ciel */
     const r=X.rng('aire/'+z.id),B=G('blocked'),road=G('onRoad');for(let i=0;i<260;i++){const x=(r()-.5)*(z.w-26),q=(r()-.5)*(z.h-26),y=m.ground(x,q);if(y===null||y<.4||road?.(z,x,q,.6)||B(z,x,q,R))continue;const g=ring(R).map(o=>m.ground(x+o[0],q+o[1]));if(g.some(h=>h===null||abs(h-y)>.42))continue;if(ring(R+1.6).some(o=>m.roof(x+o[0],q+o[1])!==null)||(z.portals||[]).some(p=>hypot(p.x-x,p.z-q)<7))continue;out.push({id:`${z.id}-air79-sol`,x,z:q,y,heading:r()*2*PI});break;}
     m.pads=out;return out;}
@@ -92,7 +92,7 @@
     X.talk(T.title,[T.ask],[...(auto?[X.choice(T.cancel,()=>{auto=null;G('closeModals')?.();})]:[X.choice(T.self,()=>G('closeModals')?.())]),...(v.landed?[]:[X.choice(T.setdown,()=>{G('closeModals')?.();const p=padNear(zone(),v);if(p){v.autoLand=true;v.autoLandPad=p;}else X.say(T.nopad,3);},'sol')]),...list],'','');return true;}
   /* ---- trafic ---- */
   const drop=z=>{if(z?.vehicles?.some(v=>v.air79t))z.vehicles=z.vehicles.filter(v=>!v.air79t);};let host=null;
-  function globalGround(e,n){const g=T56()?.grid;if(!g)return 0;const i=clamp(round((e-g.x0)/g.step),0,g.cols-1),j=clamp(round((g.n0-n)/g.step),0,g.rows-1),h=g.heights[j*g.cols+i];return Number.isFinite(h)?max(0,h):0;}
+  function globalGround(e,n){const m=root.__SOMA_AUTOUR79__?.ground(e,n);if(Number.isFinite(m))return max(0,m);const g=T56()?.grid;if(!g)return 0;const i=clamp(round((e-g.x0)/g.step),0,g.cols-1),j=clamp(round((g.n0-n)/g.step),0,g.rows-1),h=g.heights[j*g.cols+i];return Number.isFinite(h)?max(0,h):0;}
   const PAINT=[[.86,.82,.7],[.1,.42,.47],[.62,.2,.16],[.2,.24,.33]],KIND=['airTaxi','airSedan','airVan','airSedan'];
   function flow(z){const b=z.v50Record?.boundsL93;if(!b)return;if(host&&host!==z)drop(host);host=z;const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,c=cam();const by=new Map(z.vehicles.filter(v=>v.air79t).map(v=>[v.air79t,v]));
     for(const q of traffic(clock,cx+c.x,cy-c.z)){let v=by.get(q.id);const s=n=>q.axis?globalGround(q.e,q.n+n):globalGround(q.e+n,q.n),y=q.alt+(s(-160)+s(-80)+s(0)+s(80)+s(160))/5;
