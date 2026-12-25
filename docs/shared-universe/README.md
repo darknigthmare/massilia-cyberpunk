@@ -1,0 +1,3 @@
+# Bible commune — édition moderne prioritaire
+
+Décision utilisateur du 15 décembre 2026: massilia-cyberpunk est le jeu moderne principal, soma-massilia reste une édition rétro sprite 2.5D indépendante. Import documentaire depuis soma-massilia commit 5bb267846045d94aba377616c62aca57a108ee66; aucun runtime HTML/SVG rétro importé. Les références techniques rétro dans les annexes sont historiques, non des exigences modernes. [Audit de raccordement](MODERN_REAUDIT.md) prime sur ces références. [Bible gameplay](GAMEPLAY_BIBLE.md) et [lore](LORE_BIBLE.md) constituent le point d'entrée conceptuel. Les documents ne prouvent pas l'implémentation.
