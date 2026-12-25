@@ -29,6 +29,34 @@ Sous Windows, remplacez `python3` par `python`. Utilisez `--port 8766` si néces
 
 Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. Sa carte propose les 92 communes ; il affiche les données effectivement installées, avec un repli explicitement marqué sur le centre partiel. Le survol n’utilise aucune sauvegarde de campagne. Clavier ZQSD/WASD ou flèches, souris pour regarder, Espace pour monter, C pour descendre et Maj pour accélérer.
 
+## En cours : v0.79 — La ville affichée
+
+- **Marseille réelle d'abord** : « Entrer dans Marseille », « Reprendre » et « Nouvelle continuité » mènent à la vraie carte du centre. L'ancienne ville conceptuelle devient un cyberespace accessible depuis le menu Pause.
+- **Illustrations in-lore** : 305 affiches, publicités, contre-pubs piratées, logos, portraits, écrans de chargement et fiches de catalogue (armes, véhicules, tenues, événements), portraits des personnages, bestiaire et opérations générés par IA. Ce sont des interprétations artistiques.
+- **Codex des factions** : menu Pause, section « Ville & contacts ». Il présente les 8 factions avec leur affiche, leur contact et la réputation du district.
+- **Écran de chargement illustré** : la préparation d'un accès affiche le district courant et une astuce.
+- **Panneaux 3D** : affiches de faction et publicités illustrées dans la ville. Dans les cellules réelles, ce sont des panneaux fictifs, sans collision.
+- **Réputation et origine** : paliers de faction qui modifient les comptoirs, rivalité SÔMA ↔ NULL, et choix d'une origine en début de partie.
+- **Netrunning** : le programme « Contre-pub » du cyberdeck pirate une publicité (touche 8).
+- **Bail somatique** : des augmentations financées à crédit, avec une échéance, des recouvreurs SÔMA et la fuite vers Station Zéro. Le QR des tracts NULL ouvre un contrat.
+- **Acte IV « Le bail du réel »** : l'enquête contre SÔMA Concessions, avec une fin qui dépend des réputations.
+- **Lieux de la bible** : Station Zéro, le siège SÔMA et 8 autres lieux du canon remplacent visuellement des bâtiments réels de Marseille. Ils sont marqués comme fiction, ont une fiche, permettent de plonger dans le cyberespace et peuvent être retirés par une option.
+- **Pubs in-lore** : 32 publicités et 10 contre-pubs, réparties sur tous les districts.
+- **Passage Hikari** : le quartier franco-japonais de la bible partagée, au Cours Julien. Faction culturelle KŌSA, 24 enseignes bilingues, habitants, quêtes, cafés, événements, 75 bornes d'arcade jouables et un étage capture à parcourir (pinces, pince géante, mur de gacha gratuit aux chances affichées).
+- **Salles d'arcade refaites** : moteur de rendu dédié (lumière, reflets, halo, brume), 28 bornes à parcourir dans la salle du quai, 11 clients en tenue gothic lolita, decora, fairy kei, cyber goth…, démos sur les écrans, son spatialisé.
+- **Dehors** : nage libre et régate au Vieux-Port, échelles, toits, descente en corde et reptation ; feux et passages piétons actifs, air tremblant les jours de canicule ; écran discret, touche ² pour tout voir.
+- **Personnages modulaires** : visages, coiffures, carnations, colorations (ombré, mèches, bicolore, halo…), coloris de tenue et accessoires se combinent, avec un tirage aléatoire qui reste harmonieux.
+- **Ville refaite à l'image** : ciel physique, nuages volumétriques, six météos avec transitions et sol mouillé, lumière en lux et en cd/m², ombres, reflets, horizon complet du centre, niveaux de détail et tampons par cellule. Réglable, avec retour au rendu d'origine ; non mesuré sur une vraie carte graphique.
+- **Mer et modèles** : houle selon le vent, reflets du ciel et des façades, écume et sillages ; habitants aux tenues composées, 39 modèles de véhicules, robots, animaux et armes sculptés par le projet, sans service payant.
+- **Catalogues de la bible** : 21 armes de la bible dans l'arsenal natif, plus 3 appareils ; 18 véhicules, dont 14 en circulation sous un gabarit existant ; 10 fabricants ; garde-robe de 40 pièces ; 8 événements dynamiques (panne, mistral, marée, grève, contrôle de licence, secours, marché nocturne, rupture réseau). Voir [BIBLE_JEU §12](docs/BIBLE_JEU.md).
+- **Monde de la bible** : 24 opérations corporatistes jouables sur les contrats natifs, avec indices économiques par secteur ; 20 personnages avec missions personnelles, relations et alliés de contact, et 36 rôles de PNJ dans la foule ; atelier à 24 recettes ; bestiaire de 20 entités, dont 11 rencontrées en ville. Voir [BIBLE_JEU §13–15](docs/BIBLE_JEU.md).
+- **Trente décisions de cadrage** : silhouettes, types de dégâts, armes non létales, prix ajustés et trois niveaux de difficulté ; achat, appel et autonomie des véhicules, Tram Phocéen et Taxi Azur ; un compagnon qui suit à pied, arcs d'amitié et de loyauté, romance optionnelle en texte (option « Contenu adulte » désactivée par défaut) ; sept intérieurs fictifs, points d'entrée des actes et prise en main ; balises, influence des factions, escouades en patrouille et gardes ; sons synthétisés, publicités piratées mémorisées, réduction mesurée du pic de mémoire (rendu logiciel), interface v0.79 en français et en anglais. Voir [BIBLE_JEU §16–21](docs/BIBLE_JEU.md) et les [décisions](docs/specs/v79-ville-affichee/decisions-30-questions.md).
+- **138 lieux à visiter** : réseau profond en 12 espaces, 16 mégastructures, 6 logements, base de Station Zéro, salles d'épreuve, ponton et fonds marins. Lieux fictifs, ouverts depuis de vraies adresses de la carte.
+- **Corps, contrats et vie publique** : 9 corps et 24 implants, 33 contrats à deux voies, 5 rencontres sans mort, pêche, plongée, courses et photographie, messages, mandat et audience, musique originale en quatre états. Voir [BIBLE_JEU §22](docs/BIBLE_JEU.md).
+- **Bible en jeu** : Canon et guide dans le Codex, ligne Détection dans le HUD, options d'accessibilité.
+
+[Guide de la v0.79](game/README_v79.md).
+
 ## Ce qui change en v0.78
 
 - **Architecture** : six profils pyramidaux deviennent visibles dans le survol depuis les paramètres OSM explicites. Emprises et hauteurs source sont conservées ; profil et sommet restent interprétés.

@@ -1,0 +1,280 @@
+{
+  "schema": "soma-massilia/feature-report/79/1",
+  "version": "0.79.0",
+  "date": "2026-12-23",
+  "title": "La ville affichée",
+  "parent": {
+    "version": "0.78.0",
+    "sha256": "e550b4ed050a953b9a5f19180f451299d79ecd9e9c4eba4e2906fcbd16dd2af1"
+  },
+  "status": "Extensions intégrées ; validation automatisée (unitaires, reconstruction, navigateur SwiftShader). Aucune partie humaine ni mesure GPU réelle.",
+  "build": {
+    "bytes": 72445644,
+    "sha256": "a65c17690444e6d814999f24e9745341781857252f52e0aebb6f0ff6f93dbe6a",
+    "campaignPersistenceDomain": "core.v70",
+    "newPersistenceDomain": false,
+    "newLocalStorageKeys": 0,
+    "campaignGeographicRenderingModified": false,
+    "certifiedOneToOne": false
+  },
+  "illustrations": {
+    "count": 675,
+    "kinds": {
+      "affiche": 9,
+      "arme": 24,
+      "augmentation": 24,
+      "bestiaire": 20,
+      "borne": 80,
+      "gacha": 8,
+      "build": 12,
+      "chargement": 9,
+      "collection": 7,
+      "contre-pub": 26,
+      "corps": 6,
+      "escouade": 6,
+      "evenement": 8,
+      "illustration": 2,
+      "interieur": 7,
+      "keyart": 1,
+      "lien": 20,
+      "lieu": 12,
+      "logo": 25,
+      "megastructure": 16,
+      "mode": 34,
+      "operation": 24,
+      "portrait": 85,
+      "programme": 28,
+      "pub": 76,
+      "recette": 28,
+      "style": 14,
+      "tenue": 40,
+      "texture": 6,
+      "vehicule": 18
+    },
+    "generated": true,
+    "interpretation": true,
+    "provenance": "généré par IA (API images OpenAI), illustration interprétée, pas un relevé réel"
+  },
+  "features": {
+    "codex": "Codex des factions, écran de chargement illustré, pages enregistrées par les autres extensions.",
+    "cyberspace": "Démarrage dans Marseille réelle ; ancienne ville conceptuelle accessible comme cyberespace.",
+    "factions": "Réputation de faction (5 paliers, prix et refus aux comptoirs), origine du protagoniste, KŌSA.",
+    "billboards": "Panneaux 3D illustrés et pubs in-lore en rotation, au plus 6 textures.",
+    "bible": "Canon, guide de l'opérateur, HUD de détection, accessibilité, fiches de mission.",
+    "netrun": "Programme Contre-pub du cyberdeck v42 ; une récompense par publicité et par jour de jeu, mémorisée.",
+    "soma": "Bail somatique, recouvreurs, QR NULL.",
+    "act4": "Acte IV « Le bail du réel », 4 étapes, 3 approches, fins selon les réputations.",
+    "landmarks": "Lieux de la bible sur des bâtiments réels masqués.",
+    "arcade": "75 bornes jouables du début à la fin (lot 13) : 10 d'origine, 13 de rythme sur le moteur commun, 52 réparties en 8 familles (tir, rétro, lots, cartes, table, sport, simulation, loisirs) ; mode démo ; records. Lot 14 : chaque borne se choisit depuis son lieu (Circuit 16 : 41 bornes en 6 rayons ; cafés : toutes les bornes de la salle) ; effets sonores et musique de fond pour les moteurs hors rythme.",
+    "hikari": "Passage Hikari au Cours Julien (choix de l'utilisateur ; la bible le place à la Joliette/Vieux-Port).",
+    "arsenal": "21 armes natives, 3 appareils, 6 protections, 18 véhicules (14 sur gabarits natifs), 10 fabricants, garde-robe de 34 pièces, 8 événements dynamiques.",
+    "operations": "24 opérations O01–O24 sur les contrats v20, 9 secteurs × 5 indices économiques bornés.",
+    "people": "20 personnages (missions à 3 approches, relations séparées, 6 alliés de contact), 36 rôles de PNJ dans la foule native.",
+    "workshop": "24 recettes sur les établis natifs, composants v29, bestiaire de 20 entités dont 11 rencontrées.",
+    "combat": "Silhouette en vue subjective pour les 21 armes de la bible, 4 types de dégâts avec résistances, armes non létales (neutralisation, alerte réduite, réputation), prix ajustés aux revenus, 3 niveaux de difficulté.",
+    "garage": "Achat de 14 modèles dans des garages-concessions fictifs (commerces automobiles OSM) et dans les dépôts du cyberespace, appel avec délai, batterie et recharge payante, Tram Phocéen et Taxi Azur vers les cellules déjà visitées.",
+    "bonds": "Un compagnon à la fois qui suit à pied sans combattre (bonus réel par rôle), arcs d'amitié et de loyauté des 20 personnages, romance optionnelle en texte (option « Contenu adulte » désactivée par défaut), départ définitif. Fiction proposée.",
+    "places": "6 intérieurs fictifs branchés sur des services existants, points d'entrée des actes dans les cellules réelles, prise en main en 6 objectifs, soutien KŌSA à l'étape 3 de l'Acte IV.",
+    "world": "Balises d'objectif sans collision, bandeau de secteur, influence des factions par secteur, 6 escouades corporatistes en patrouille (non hostiles par défaut), gardes Cerbère et Sentinelle, 4 créatures aquatiques scannables depuis les quais ; propositions de jeu.",
+    "audio": "9 signaux synthétisés par le navigateur (oscillateurs Web Audio, aucun fichier), choisis d'après le texte des annonces du jeu ; volume du réglage existant.",
+    "perf": "Mémo par enregistrement du contrôle de provenance v0.53 appelé par les tests de collision ; mesure avant/après en rendu logiciel sur une machine.",
+    "i18n": "Français par défaut, anglais par un bouton du menu Pause ; dictionnaires appliqués à l'affichage sur le texte de l'interface v0.79.",
+    "corpsEtModes": "Codex › Styles futuristes (12 styles, coiffures, accessoires), Corps augmentés (6 états, 24 augmentations), Profils de référence (12 builds) ; planches pour les 34 modes du Passage Hikari et les uniformes hybrides. Catalogues illustrés : aucun rendu d'apparence, implant ni build jouable ajouté.",
+    "catalogues": "Codex › Programmes et contre-IA (20 + 8), Mégastructures (M01–M16) ; image pour les 75 bornes, les 24 recettes et 4 composants, les 7 collections et les 9 événements Hikari. Fiches illustrées : aucun programme, niveau ni mécanisme ajouté.",
+    "modularite": "Lot 16 : pièces de visage, coiffure, tenue et accessoires combinées, colorations unies ou composées, tirage aléatoire sous règles d’accord de couleurs.",
+    "ville": "Lot 17 : ciel physique, nuages volumétriques, six météos, lumière en unités physiques, niveaux de détail, un tampon GPU par cellule.",
+    "merEtModeles": "Lot 18 : mer animée et modèles sculptés localement (habitants, véhicules, armes, robots, animaux).",
+    "bibleProfonde": "Lot 19 : cyberespace N01–N12, seize mégastructures visitables, corps, implants, base, 33 contrats, musique adaptative, animations.",
+    "dehors": "Lot 20 : échelles, toits, corde, reptation, nage, feux et passages piétons fictifs, écran discret.",
+    "outils": "Lot 21 : voix de synthèse locale facultative, mesure de fluidité au menu Pause.",
+    "mondeOuvert": "Lot 22 : véhicules volants, conduite assistée, coups et lancers, passants avec métier, horaires et mémoire, commandes réaffectables.",
+    "reseauEtChair": "Lot 23 : réseau de rue, implants actifs, tirs de technologie, courses de motos, enquêtes de mémoire, lumières de rue.",
+    "machineRoutePorte": "Lot 24 : prise de machine, Traversée entre quartiers, visite chez l’habitant.",
+    "vraieMarseille": "Lot 25 : hauteurs, toits et arbres mesurés (LiDAR HD), photo aérienne, relief 5 m, 338 cellules réelles hors du centre, horizon ; façades interprétées.",
+    "rueReelle": "Lot 26 : 4 674 vrais commerces en façade, utilisables à leurs horaires, mobilier relevé, portes interprétées ; reprise et import d’une partie hors du centre fiabilisés."
+  },
+  "stateOwners": [
+    "state.flags.hikari79",
+    "state.flags.arsenal79",
+    "state.flags.operations79",
+    "state.flags.people79",
+    "state.flags.workshop79",
+    "state.flags['factions79.reputation']",
+    "state.flags['arcade79.records']",
+    "state.flags.combat79",
+    "state.flags.garage79",
+    "state.flags.bonds79",
+    "state.flags.places79",
+    "state.flags.world79",
+    "state.flags.netrun79",
+    "state.flags.lang79",
+    "state.settings.difficulty",
+    "state.settings.adultContent",
+    "natifs : WEAPONS/state.unlocked/state.ammo, V27 equipment, V29 items, CONTRACTS/state.contracts",
+    "v79_audio et v79_perf : aucun état (volume lu dans state.settings.volume)",
+    "state.flags.air79",
+    "state.flags.base79",
+    "state.flags.chrome79",
+    "state.flags.city79",
+    "state.flags.civic79",
+    "state.flags.deep79",
+    "state.flags.ease79",
+    "state.flags.folk79",
+    "state.flags.glow79",
+    "state.flags.guest79",
+    "state.flags.home79",
+    "state.flags.hud79",
+    "state.flags.kit79",
+    "state.flags.mega79",
+    "state.flags.net79",
+    "state.flags.outdoor79",
+    "state.flags.play79",
+    "state.flags.rally79",
+    "state.flags.recall79",
+    "state.flags.ride79",
+    "state.flags.score79",
+    "state.flags.spaces79",
+    "state.flags.speed79",
+    "state.flags.venue79",
+    "state.flags.voice79",
+    "state.flags.work79"
+  ],
+  "validation": {
+    "environment": "conteneur cloud Linux, Node 24, Python 3.13, Playwright Chromium headless + SwiftShader, profil neuf par test",
+    "unit": {
+      "node --test game/tests/v79/*.test.cjs": "147/147",
+      "python3 -B -m pytest -q game/tests/v79": "66 réussis"
+    },
+    "build": {
+      "python3 lancer.py --prepare-only": "succès",
+      "python3 lancer.py --verify": "succès"
+    },
+    "browserOfficialBuild": {
+      "note": "un test à la fois, SOMA_TEST_GC_MS=2000",
+      "operations": "10/10 étapes (relancé une fois : premier essai interrompu par un garde-fou mémoire de test trop strict)",
+      "people": "10/10",
+      "workshop": "9/9",
+      "arsenal": "14/14",
+      "hikari": "13/13",
+      "bible": "12/12",
+      "earlierRunsSameEdition": "cyberspace, codex, factions, billboards, netrun, soma, act4, landmarks, arcade : réussis sur les builds officielles précédentes de la même édition (avant opérations/personnages/atelier) ; codex et netrun réussis après l’arsenal"
+    },
+    "memory": {
+      "rendererPeakMB": 4033,
+      "systemUsedPeakMB": 6960,
+      "machineMB": 16087
+    },
+    "notRun": [
+      "hosting/browser_smoke.mjs",
+      "partie humaine",
+      "mesure sur GPU réel"
+    ],
+    "decisionsLot": {
+      "date": "2026-12-20",
+      "unit": {
+        "node --test game/tests/v79/*.test.cjs": "285/285",
+        "python3 -B -m pytest -q game/tests/v79": "86 réussis"
+      },
+      "build": {
+        "python3 lancer.py --prepare-only": "succès",
+        "python3 lancer.py --verify": "succès"
+      },
+      "browserOfficialBuild": {
+        "note": "les 20 tests browser_*.cjs de game/tests/v79, un à la fois, SOMA_TEST_GC_MS=2000, même build officielle",
+        "passed": "20/20",
+        "rerun": "world : échec au premier passage (chronométrage du test : sommation entamée avant l’entrée chronométrée) ; test corrigé, relancé, réussi"
+      },
+      "integrationSmoke": "build d’essai complète : 20 API v79 présentes, aucune erreur de page, audio et mémo installés, Codex affiché en anglais (script hors dépôt)",
+      "memory": {
+        "route": "V52-MC-14 → 42 → W03-N06 → W06-S05",
+        "rendererPeakBeforeMB": [
+          4642,
+          3281,
+          3531
+        ],
+        "rendererPeakAfterMB": [
+          2684,
+          2827
+        ],
+        "note": "une machine, rendu logiciel ; variable"
+      },
+      "notRun": [
+        "hosting/browser_smoke.mjs",
+        "partie humaine",
+        "mesure sur GPU réel",
+        "test navigateur dédié audio/perf/i18n",
+        "parcours complet en anglais"
+      ]
+    },
+    "artWave": {
+      "date": "2026-12-21",
+      "unit": "node 294/294 ; pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès (03dfc14 puis 0cca065)",
+      "browser": "20/20 browser_*.cjs sur le build de 03dfc14 ; billboards et people relancés et réussis sur le build de 0cca065",
+      "facadeTextures": "browser_landmarks : drawnTexturedLastFrame 2 à 6 par lieu, aucune texture en attente ; capture du siège SÔMA observée"
+    },
+    "corpsEtModes": {
+      "date": "2026-12-21",
+      "unit": "node 294/294 ; pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès",
+      "browser": "arsenal (dont les pages Styles, Corps augmentés, Profils et l'absence d'image manquante), codex, hikari : réussis"
+    },
+    "cataloguesRestants": {
+      "date": "2026-12-21",
+      "unit": "node 294/294 ; pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès (703c121)",
+      "browser": "bible (pages Programmes et Mégastructures, 28 et 16 images chargées), workshop, billboards, codex, arcade, hikari : réussis"
+    },
+    "arcadeLot13": {
+      "date": "2026-12-21",
+      "unit": "node 504/504 (dont un fichier de test par famille : pilote de chaque borne jusqu'à la fin sur 3 graines, fin garantie sans entrée, déterminisme, règles pures) ; pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès",
+      "browser": "arcade_all (65 nouvelles bornes ouvertes, lancées, jouées, mises en pause et quittées depuis le vrai Marseille ; 7 parties jusqu'au résultat, dont keys7 au clavier), arcade, hikari : réussis",
+      "limits": "Équilibrage réglé sur les pilotes automatiques, sans joueur humain ; la plupart des bornes n'ont été jouées que quelques secondes en navigateur."
+    },
+    "arcadeLot14": {
+      "date": "2026-12-22",
+      "unit": "node 506/506, pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès",
+      "browser": "hikari 16/16 (13 lieux à bornes atteints, touche E et rayons au Circuit 16, son et pause sur Stack Light, table du Café des Deux Rives), arcade (10 bornes d'origine), arcade_all 68/68 (65 bornes, 7 parties jusqu'au résultat) : réussis",
+      "correction": "Le rapport du lot 13 vérifiait l'ouverture par l'API : 31 des 41 bornes du Circuit 16 n'étaient pas proposées par son dialogue. Corrigé ici.",
+      "limits": "Joueur placé par script. Le déclenchement du son est mesuré, sa qualité n'a pas été écoutée. Un premier passage d'arcade_all, avec deux navigateurs et la vérification du build en parallèle, a expiré à la première borne ; relancé seul, il réussit. Autres suites navigateur non relancées sur ce build."
+    },
+    "arcadeLot15": {
+      "date": "2026-12-22",
+      "unit": "node 517/517, pytest 86",
+      "build": "lancer.py --prepare-only puis --verify : succès ; 70 180 047 octets, sha256 0973de46f875e435b6bc4603247b93c6208d8159ded38cac403d612c46a0d8e3",
+      "browser": "places 20/20 (23 points de jeu de l'étage capture ouverts à la touche E, une capsule jouée au clavier jusqu'au comptoir des lots), hikari 16/16, arcade 17/17, arcade_all 73/73 (70 bornes) : réussis",
+      "correction": "Des meubles des intérieurs étaient refusés en silence par addSolid (zones réservées natives) : écrans sans borne à la Salle des Bornes du Quai. Meubles posés directement, avec collision.",
+      "limits": "Joueur placé par script ; équilibrage réglé sur les pilotes automatiques. Coupe-Ficelle, Panisse Catcher, Navette Scoop et Grand Gabian joués quelques secondes en navigateur, leurs fins sont vérifiées en Node. Textes des écrans de machines et noms des lots en français. Autres suites navigateur non relancées sur ce build."
+    },
+    "lots16a26": {
+      "date": "2026-12-23",
+      "unit": "node 666/666 ; pytest 98 et 39 sous-tests",
+      "build": "game/build_v79.py puis --verify : succès",
+      "browser": "29/29 suites browser_*.cjs réussies sur ce build, 26 seules et 3 avec une autre en parallèle, rendu logiciel ; openworld et world : échecs antérieurs, réussies rejouées seules",
+      "notRun": [
+        "partie humaine",
+        "mesure sur GPU réel",
+        "écoute des sons"
+      ]
+    }
+  },
+  "limits": [
+    "Tests navigateur sous Chromium headless + SwiftShader (1–3 images/s), joueur placé par script ; aucune partie humaine.",
+    "Pic de mémoire du processus de rendu plus élevé qu'en v0.78 (rotation d'ArrayBuffer) ; option de test SOMA_TEST_GC_MS.",
+    "Armes : les mods ne sont pas dessinés sur les silhouettes ; pas de sprite à huit directions ; le niveau de difficulté règle la portée de détection, pas la vitesse de la jauge (noyau v70 gelé).",
+    "Véhicules : places non simulées ; pas de repère 3D du garage ni de l'arrêt ; le tram ne circule pas physiquement ; bateaux et navette non contrôlés en navigateur ; révision, peinture et améliorations seulement dans les dépôts du cyberespace.",
+    "Personnages et entités : corps et robots natifs génériques ; aucun nouveau modèle 3D.",
+    "Opérations : étapes en dialogues ; le point suivi est signalé par la ligne HUD de distance et par une balise lumineuse sans collision (world).",
+    "Huit secteurs de la bible hors des 168 cellules sont approchés et signalés.",
+    "Escouades : unités autonomes natives, pas des personnages humains animés. Bestiaire : 3 entités restent des fiches du Codex seulement (Moule, Mistral éclaireur, Gardien de coque) ; les 4 aquatiques sont des formes simples hors d'atteinte.",
+    "Liens : texte seulement, sans voix ; une illustration fixe par personnage (paliers loyauté et scellée), sans scène animée ; le compagnon ne combat pas, ne suit pas en véhicule ni hors des cellules réelles ; fiction proposée, non canonique avant validation.",
+    "Intérieurs : décors en primitives natives, un PNJ fixe par lieu, aucun ne décrit le bâtiment réel ; loyer et propriété non simulés ; la prise en main ne se déclenche pas sur une sauvegarde ancienne.",
+    "Monde vivant : découpage en secteurs, emplacement des gardes et des créatures = propositions de jeu, pas des relevés.",
+    "Audio : pas de musique ni d'ambiance ; une annonce non reconnue reste muette ; pas de test navigateur dédié.",
+    "Mémoire : mesure avant/après variable, sur une seule machine en WebGL logiciel ; non mesuré sur un GPU réel.",
+    "Langues : l'interface native antérieure à la v0.79 reste en grande partie en français ; texte dessiné dans la scène 3D ou un canvas et illustrations non traduits.",
+    "Contenu adulte : texte uniquement, entre adultes consentants, désactivé par défaut, écriture retenue."
+  ]
+}

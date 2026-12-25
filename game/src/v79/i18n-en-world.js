@@ -1,0 +1,1438 @@
+/* SOMA v79 i18n — English dictionary: operations O01–O24 (contracts, sectors, economic indices, steps,
+ * outcomes) and people (characters P01–P20, personal missions, relations, allies, 36 NPC roles).
+ * French source strings are the keys. The first register() call holds every source text and fixed UI
+ * string; the lines the runtimes assemble from those texts (a step label with its place, a route with its
+ * prerequisite, a character with their whereabouts…) are composed below from the tables the two runtimes
+ * export, so each composed key is exactly the string the runtime builds. */
+(function(root){
+  'use strict';
+  const I=root.__SOMA_I18N79__;if(!I)return;
+  I.register('en',{
+    /* ---- operations and people: source texts (data tables of the two runtimes) ---- */
+    /* operations O01–O24 */
+    'Les propriétaires du soleil':'The Owners of the Sun',
+    'porte-parole des résidents':'residents’ spokesperson',
+    'Enquêter sur l’accès solaire':'Investigate solar access',
+    'Médiation des résidents':'Residents’ mediation',
+    'Accès terrasses':'Terrace access',
+    'Au pied de la tour Belvédère-Soleil, les résidents vous attendent. Depuis que le Directoire a vendu « l’accès solaire » des toits, leurs terrasses sont fermées et les panneaux qu’ils ont payés alimentent les étages loués.':'At the foot of the Belvédère-Soleil tower, the residents are waiting for you. Since the Directoire sold the “solar access” of the rooftops, their terraces have been locked and the panels they paid for power the rented floors.',
+    'Ils veulent savoir si le contrat de copropriété autorise vraiment cette vente.':'They want to know whether the co-ownership contract really allows that sale.',
+    'Enquête sur l’accès solaire':'Solar access investigation',
+    'officielle':'official',
+    'Badge de visite du syndic (accès public du secteur requis).':'Visitor badge from the building manager (sector public access required).',
+    'Entrer dans le hall de la tour par l’accueil du syndic':'Enter the tower lobby through the building manager’s front desk',
+    'Le syndic vous laisse consulter le registre, sous l’œil d’une caméra.':'The building manager lets you consult the register, under the eye of a camera.',
+    'Comparer le contrat et l’accès réel aux terrasses':'Compare the contract with actual access to the terraces',
+    'Le contrat parle d’« usage partagé » ; les badges des toits ne s’ouvrent plus qu’aux locataires des étages hauts.':'The contract speaks of “shared use”; the rooftop badges now open only for tenants of the upper floors.',
+    'sociale':'social',
+    'Les résidents vous font confiance (confiance du secteur), ou vous louez la salle d’assemblée (20 crédits).':'The residents trust you (sector trust), or you rent the assembly room (20 credits).',
+    'Réunir l’assemblée des résidents à Endoume':'Convene the residents’ assembly in Endoume',
+    'Une trentaine de résidents apportent leurs copies du contrat et leurs factures de panneaux.':'Some thirty residents bring their copies of the contract and their panel invoices.',
+    'Comparer le contrat et l’accès avec les copies des résidents':'Compare the contract and the access against the residents’ copies',
+    'Les copies des résidents ne portent pas la clause de « cession solaire » : elle a été ajoutée après signature.':'The residents’ copies do not carry the “solar transfer” clause: it was added after signing.',
+    'Ascenseur fermé':'Elevator shut down',
+    'L’ascenseur des terrasses est coupé « pour maintenance » dès votre arrivée.':'The terrace elevator is cut off “for maintenance” the moment you arrive.',
+    'Accès alternatif par service autorisé (escalier de service, agent du syndic)':'Alternative access through an authorized service (service stairs, building manager’s agent)',
+    'Forcer la porte de l’escalier technique':'Force the door of the maintenance stairwell',
+    'Vous atteignez les toits, mais le syndic dépose une plainte : une partie du relevé est écartée.':'You reach the rooftops, but the building manager files a complaint: part of the findings is thrown out.',
+    'Que demander pour les résidents ?':'What should be asked for the residents?',
+    'Audition publique à la Chambre des Recours':'Public hearing at the Chambre des Recours',
+    'L’audition est publique : le syndic doit lire la clause devant les résidents.':'The hearing is public: the building manager must read the clause in front of the residents.',
+    'Accord collectif avec le syndic':'Collective agreement with the building manager',
+    'Le syndic signe un calendrier d’ouverture des terrasses, négocié ligne par ligne.':'The building manager signs a schedule for reopening the terraces, negotiated line by line.',
+    'Revenir à Station Zéro et consigner le dossier':'Return to Station Zéro and file the case',
+    'Terrasse solaire rouverte : point de repos au Pharo, une fois par jour de jeu (tension −8 ; −4 après un échec partiel).':'Solar terrace reopened: rest point at the Pharo, once per game day (tension −8; −4 after a partial failure).',
+    'Un visage pour mille':'One Face for a Thousand',
+    'modèle adulte dont le visage est copié':'adult model whose face is being copied',
+    'Distinguer les copies volontaires':'Tell the voluntary copies apart',
+    'Audition indépendante':'Independent hearing',
+    'Droits d’image':'Image rights',
+    'Au Palais des Visages, le même visage sourit sur mille écrans. Certaines copies ont été vendues avec l’accord d’Inès ; les autres non.':'At the Palais des Visages, the same face smiles on a thousand screens. Some copies were sold with Inès’s consent; the others were not.',
+    'technique':'technical',
+    'Analyse des signatures de copie au cyberdeck (20 de charge).':'Copy-signature analysis on the cyberdeck (20 charge).',
+    'Entrer dans la galerie du Palais des Visages':'Enter the gallery of the Palais des Visages',
+    'Comparer les signatures des copies':'Compare the signatures of the copies',
+    'Les modèles copiés acceptent de témoigner (confiance requise).':'The copied models agree to testify (trust required).',
+    'Déposer la demande d’audition':'File the hearing request',
+    'Entendre les personnes copiées volontaires':'Hear the people who were copied voluntarily',
+    'Un modèle refuse d’être identifié':'A model refuses to be identified',
+    'L’un des modèles copiés refuse que son visage figure au dossier. Son refus prévaut.':'One of the copied models refuses to have their face appear in the file. Their refusal prevails.',
+    'Respecter son refus et prouver par les métadonnées seules':'Respect their refusal and prove it with metadata alone',
+    'Clore le relevé sans ses données':'Close the findings without their data',
+    'Le dossier reste incomplet : une partie des copies ne peut pas être contestée.':'The file stays incomplete: some of the copies cannot be challenged.',
+    'Que faire des copies ?':'What should be done with the copies?',
+    'Exiger le retrait des copies non consenties':'Demand the withdrawal of non-consensual copies',
+    'Créer un registre public des copies volontaires':'Create a public register of voluntary copies',
+    'Remettre le dossier au Réseau Velours':'Hand the file to the Réseau Velours',
+    'Droits d’image reconnus : ouvre la voie « arbitrage » de O12 même sans confiance du secteur.':'Image rights recognized: opens the “arbitration” route of O12 even without sector trust.',
+    'La clause fantôme':'The Phantom Clause',
+    'locataire de bail somatique':'somatic lease tenant',
+    'Retrouver un contrat effacé':'Recover an erased contract',
+    'Recours juridique':'Legal appeal',
+    'Dette':'Debt',
+    'Hugo rembourse une dette dont la clause n’existe plus dans sa copie du bail. La Couronne affirme qu’elle n’a jamais existé — mais elle continue de prélever.':'Hugo is repaying a debt whose clause no longer exists in his copy of the lease. The Couronne claims it never existed — yet it keeps collecting.',
+    'Retrouver le contrat effacé':'Recover the erased contract',
+    'Fouille des versions du bail sur les serveurs (25 de charge).':'Search of the lease versions on the servers (25 charge).',
+    'Approcher le Cadastre des corps':'Approach the Cadastre des corps',
+    'Retrouver la version effacée sur les serveurs':'Recover the erased version on the servers',
+    'Dépôt au greffe (accès public requis).':'Filing at the registry (public access required).',
+    'Déposer un recours au greffe':'File an appeal at the registry',
+    'Obtenir la copie certifiée aux Archives':'Obtain the certified copy at the Archives',
+    'La clause se réécrit pendant la lecture':'The clause rewrites itself while being read',
+    'Sous vos yeux, le texte de la clause change de date.':'Before your eyes, the text of the clause changes its date.',
+    'Horodater la clause devant un témoin du greffe':'Timestamp the clause in front of a registry witness',
+    'Copier ce qui reste lisible':'Copy what is still legible',
+    'La copie est partielle : la dette est contestée, pas annulée.':'The copy is partial: the debt is disputed, not cancelled.',
+    'Que demander ?':'What should be asked for?',
+    'Faire annuler la clause':'Have the clause annulled',
+    'Renégocier la dette':'Renegotiate the debt',
+    'Remettre la preuve à Station Zéro':'Hand the evidence to Station Zéro',
+    'Dette réduite une seule fois (state.debt −8 ; −3 après un échec partiel).':'Debt reduced once only (state.debt −8; −3 after a partial failure).',
+    'Les ouvriers sans sommeil':'The Sleepless Workers',
+    'déléguée de l’atelier de nuit':'night workshop delegate',
+    'Documenter la fatigue imposée':'Document the imposed fatigue',
+    'Négociation collective':'Collective bargaining',
+    'Horaires':'Working hours',
+    'Les ouvriers de l’atelier de nuit portent un implant qui efface la sensation de fatigue. Les accidents, eux, ne s’effacent pas.':'The night workshop’s workers wear an implant that erases the feeling of fatigue. The accidents, though, do not erase themselves.',
+    'Relever les pointages de nuit (20 h – 5 h), ou les copier à distance (15 de charge).':'Record the night clock-ins (8 p.m. – 5 a.m.), or copy them remotely (15 charge).',
+    'Entrer dans l’atelier pendant le poste de nuit':'Enter the workshop during the night shift',
+    'Relever les pointages et les incidents':'Record the clock-ins and the incidents',
+    'Les délégués acceptent de négocier ensemble (confiance requise).':'The delegates agree to negotiate together (trust required).',
+    'Réunir les délégués':'Gather the delegates',
+    'Présenter les revendications au contremaître':'Present the demands to the foreman',
+    'Le contremaître coupe les badges':'The foreman cuts the badges',
+    'Les badges des délégués sont désactivés pendant la réunion.':'The delegates’ badges are deactivated during the meeting.',
+    'Faire constater par la médecine du travail':'Have occupational health record it',
+    'Bloquer la chaîne une nuit':'Block the line for a night',
+    'La chaîne s’arrête, mais le constat médical manque.':'The line stops, but the medical report is missing.',
+    'Quel accord ?':'Which agreement?',
+    'Horaires plafonnés':'Capped working hours',
+    'Salle de repos et pauses':'Rest room and breaks',
+    'Archiver l’accord au Refuge des Noms':'Archive the agreement at the Refuge des Noms',
+    'Horaires de l’atelier de nuit encadrés (consigné ; effets : réputation et indices de la Forge).':'Night workshop hours regulated (recorded; effects: Forge reputation and indices).',
+    'La nef des machines':'The Nave of Machines',
+    'un pèlerin du Chœur et une technicienne d’antenne':'a pilgrim of the Chœur and an antenna technician',
+    'Identifier l’anomalie':'Identify the anomaly',
+    'Écoute volontaire':'Voluntary listening',
+    'Interprétation du Chœur':'The Chœur’s interpretation',
+    'Sous la basilique, le réseau du relais chante la nuit : une anomalie que personne n’a programmée.':'Beneath the basilica, the relay network sings at night: an anomaly nobody programmed.',
+    'Deux personnes vous attendent sur le parvis ; écoutez-les toutes deux avant de choisir comment explorer.':'Two people are waiting for you on the forecourt; listen to both before choosing how to explore.',
+    '« C’est une voix. Le Chœur l’écoute depuis trois nuits ; on ne débranche pas quelqu’un qui parle. »':'“It’s a voice. The Chœur has been listening to it for three nights; you don’t unplug someone who is speaking.”',
+    '« C’est une boucle de rétroaction entre deux antennes mal réglées. Belle, oui. Mystique, non. »':'“It’s a feedback loop between two badly tuned antennas. Beautiful, yes. Mystical, no.”',
+    'Relais physique':'Physical relay',
+    'Accès à pied par la montée ; aucun prérequis.':'Access on foot up the climb; no prerequisite.',
+    'Monter jusqu’au relais d’antenne':'Climb up to the antenna relay',
+    'Les câbles du relais grimpent le long de la montée.':'The relay’s cables run up along the climb.',
+    'Explorer le relais physique sous la basilique':'Explore the physical relay beneath the basilica',
+    'Deux antennes se répondent : le motif se répète toutes les 41 secondes.':'Two antennas answer each other: the pattern repeats every 41 seconds.',
+    'Espace Spectre (écoute volontaire)':'Spectre space (voluntary listening)',
+    'Plongée de diagnostic depuis le terminal de l’ascenseur (25 de charge ; dialogue, pas de zone de cyberespace).':'Diagnostic dive from the elevator terminal (25 charge; dialogue, no cyberspace zone).',
+    'Brancher le cyberdeck au terminal de l’ascenseur':'Plug the cyberdeck into the elevator terminal',
+    'Le terminal accepte une écoute en lecture seule.':'The terminal accepts a read-only listening session.',
+    'Explorer l’anomalie dans l’espace Spectre':'Explore the anomaly in Spectre space',
+    'Dans Spectre, l’anomalie a une forme : une nef de lumière qui se reconstruit à chaque battement.':'In Spectre, the anomaly has a shape: a nave of light that rebuilds itself with every beat.',
+    'Le relais surchauffe pendant l’office':'The relay overheats during the service',
+    'Une fidèle vous invite à rejoindre l’écoute ; vous pouvez accepter ou décliner : personne n’impose de communion. Le relais, lui, surchauffe.':'A worshipper invites you to join the listening; you may accept or decline: nobody imposes communion. The relay, meanwhile, is overheating.',
+    'Réduire la charge sans couper l’office (réparation)':'Reduce the load without cutting the service (repair)',
+    'Couper le relais':'Cut the relay',
+    'Les observations de la nuit sont perdues ; l’office s’arrête net.':'The night’s observations are lost; the service stops dead.',
+    'Que faire des observations ?':'What should be done with the observations?',
+    'Publier les observations':'Publish the observations',
+    'Le relevé est publié : chacun peut l’écouter et en juger.':'The findings are published: anyone can listen and judge for themselves.',
+    'Poursuivre la recherche avec le Chœur':'Continue the research with the Chœur',
+    'La recherche continue, avec le Chœur et sans imposer d’interprétation.':'The research goes on, with the Chœur and without imposing an interpretation.',
+    'Redescendre par l’ascenseur et remettre le relevé':'Go back down by the elevator and hand over the findings',
+    'Interprétation consignée : ouvre la voie « débat » de O14 même sans confiance du secteur.':'Interpretation recorded: opens the “debate” route of O14 even without sector trust.',
+    'Les morts de demain':'Tomorrow’s Dead',
+    'avocate':'lawyer',
+    'Comparer des sauvegardes divergentes':'Compare diverging backups',
+    'Témoignages':'Testimonies',
+    'Statut juridique':'Legal status',
+    'Deux sauvegardes d’une même détenue ont divergé pendant sa peine. Chacune réclame le corps, le nom et la sortie.':'Two backups of the same inmate diverged during her sentence. Each one claims the body, the name and the release.',
+    'Comparer les sauvegardes':'Compare the backups',
+    'Lecture des deux sauvegardes (25 de charge).':'Reading of both backups (25 charge).',
+    'Récupérer les copies à l’embarcadère de l’If':'Collect the copies at the If landing stage',
+    'Comparer les deux sauvegardes':'Compare the two backups',
+    'Témoins prêts à parler (confiance du secteur, ou preuve de O13).':'Witnesses ready to speak (sector trust, or the evidence from O13).',
+    'Recueillir les témoignages des proches':'Gather testimonies from her relatives',
+    'Présenter les témoignages au greffe':'Present the testimonies at the registry',
+    'Les deux sauvegardes réclament la même identité':'Both backups claim the same identity',
+    'Chacune refuse d’être appelée « la copie ».':'Each refuses to be called “the copy”.',
+    'Faire entendre les deux versions séparément':'Have both versions heard separately',
+    'Trancher sur la seule date de copie':'Decide on the copy date alone',
+    'La décision tombe, mais l’une des deux n’a pas été entendue.':'The ruling comes down, but one of the two was never heard.',
+    'Quel statut ?':'Which status?',
+    'Reconnaître deux personnes':'Recognize two persons',
+    'Faire valoir la continuité de la première':'Argue the continuity of the first',
+    'Faire enregistrer la décision':'Have the ruling registered',
+    'Statut des sauvegardes divergentes consigné (effets : réputation et indices d’If).':'Status of diverging backups recorded (effects: If reputation and indices).',
+    'La marée des corps':'The Tide of Bodies',
+    'plongeuse et chercheuse':'diver and researcher',
+    'Secourir des travailleurs isolés':'Rescue stranded workers',
+    'Navette de secours':'Rescue shuttle',
+    'Clinique':'Clinic',
+    'Des travailleurs sous bail sont restés sur une plateforme de pompage quand la marée a monté. Le contrat dit qu’ils « attendent la relève ».':'Leased workers were left on a pumping platform when the tide came in. The contract says they are “awaiting relief”.',
+    'Secourir à pied':'Rescue on foot',
+    'Accès par la cale ; aucun prérequis.':'Access by the slipway; no prerequisite.',
+    'Rejoindre la cale d’Endoume':'Reach the Endoume slipway',
+    'Atteindre la plateforme isolée':'Reach the stranded platform',
+    'paiement':'payment',
+    'Affréter une navette (40 crédits).':'Charter a shuttle (40 credits).',
+    'Affréter une navette de secours':'Charter a rescue shuttle',
+    'Accoster à la plateforme':'Dock at the platform',
+    'La marée monte plus vite que prévu':'The tide is rising faster than expected',
+    'L’eau couvre déjà la passerelle.':'The water already covers the gangway.',
+    'Évacuer en chaîne avec les harnais':'Evacuate in a chain with the harnesses',
+    'Évacuer les blessés d’abord, laisser le matériel':'Evacuate the injured first, leave the equipment',
+    'Tout le monde sort, mais les relevés de la plateforme sont perdus.':'Everyone gets out, but the platform’s records are lost.',
+    'Que demander ensuite ?':'What should be asked for next?',
+    'Ouvrir une clinique de quai':'Open a quayside clinic',
+    'Exiger un réseau d’alerte':'Demand a warning network',
+    'Ramener les rescapés au Vieux-Port':'Bring the survivors back to the Vieux-Port',
+    'Clinique de quai à Rive-Neuve : soin gratuit une fois par jour de jeu (+25 intégrité ; +10 après un échec partiel).':'Quayside clinic at Rive-Neuve: free treatment once per game day (+25 integrity; +10 after a partial failure).',
+    'Un ciel sous licence':'A Licensed Sky',
+    'chauffeur de navette suspendu':'suspended shuttle driver',
+    'Rouvrir une ligne suspendue':'Reopen a suspended line',
+    'Accord tarifaire':'Fare agreement',
+    'La navette aérienne de la Joliette est suspendue : la licence a été rachetée pour être revendue plus cher.':'The Joliette air shuttle is suspended: the license was bought up to be resold at a higher price.',
+    'Rouvrir la ligne':'Reopen the line',
+    'Relancer l’aiguillage (20 de charge).':'Restart the switching system (20 charge).',
+    'Entrer dans la gare maritime':'Enter the ferry terminal',
+    'Relancer l’aiguillage de la navette':'Restart the shuttle’s switching system',
+    'Rendez-vous à la concession (accès public requis).':'Appointment at the concession (public access required).',
+    'Négocier au bureau de la concession':'Negotiate at the concession office',
+    'Présenter l’accord au quai':'Present the agreement at the quay',
+    'Le quai est sous scellé de licence':'The quay is under a license seal',
+    'Un scellé lumineux barre l’embarquement.':'A glowing seal bars the boarding gate.',
+    'Présenter le mandat de la régie':'Present the public authority’s mandate',
+    'Passer sous le scellé':'Slip under the seal',
+    'La ligne rouvre, mais la licence reste contestée.':'The line reopens, but the license remains disputed.',
+    'Quel service ?':'Which service?',
+    'Ligne publique à tarif social':'Public line at a social fare',
+    'Ligne mixte, licence partagée':'Mixed line, shared license',
+    'Rendre compte à Station Zéro':'Report back to Station Zéro',
+    'Ligne rouverte : ouvre la voie « accord de transport » de O15 même sans accès public.':'Line reopened: opens the “transport agreement” route of O15 even without public access.',
+    'Le dernier ferry':'The Last Ferry',
+    'docker de Phocée Libre':'Phocée Libre docker',
+    'Rétablir la traversée':'Restore the crossing',
+    'Réparation':'Repair',
+    'Accès maritime':'Sea access',
+    'Le dernier ferry-boat du Vieux-Port ne traverse plus : moteur en panne et autorisation retirée.':'The last ferry boat of the Vieux-Port no longer crosses: engine broken down and authorization withdrawn.',
+    'Demande d’autorisation (accès public requis).':'Authorization request (public access required).',
+    'Monter à bord du ferry-boat':'Board the ferry boat',
+    'Obtenir l’autorisation de traversée':'Obtain the crossing authorization',
+    'Pièces de la coopérative (30 crédits).':'Parts from the cooperative (30 credits).',
+    'Récupérer les pièces à la coopérative':'Collect the parts at the cooperative',
+    'Réparer le moteur':'Repair the engine',
+    'Le moteur cale au milieu du bassin':'The engine stalls in the middle of the basin',
+    'Le ferry dérive vers les pontons.':'The ferry drifts toward the pontoons.',
+    'Remorquer avec les pêcheurs':'Tow it with the fishermen',
+    'Laisser dériver jusqu’au quai':'Let it drift to the quay',
+    'Le ferry touche le quai : la coque est à reprendre.':'The ferry hits the quay: the hull needs rework.',
+    'Qui gère la traversée ?':'Who runs the crossing?',
+    'Traversée gratuite':'Free crossing',
+    'Traversée en coopérative':'Cooperative crossing',
+    'Amarrer le ferry':'Moor the ferry',
+    'Traversée rétablie : ouvre la voie « coopérative » de O20 même sans confiance du secteur.':'Crossing restored: opens the “cooperative” route of O20 even without sector trust.',
+    'La cité sans courant':'The City Without Power',
+    'médecin de dispensaire':'dispensary doctor',
+    'Rétablir l’énergie des soins':'Restore power for care',
+    'Alimentation de secours':'Backup power',
+    'Prix énergie':'Energy prices',
+    'Le dispensaire des collines est dans le noir : le contrat d’énergie a donné la priorité aux entrepôts.':'The hillside dispensary is in the dark: the energy contract gave priority to the warehouses.',
+    'Rebrancher la sous-station (25 de charge).':'Reconnect the substation (25 charge).',
+    'Rejoindre le dispensaire dans le noir':'Reach the dispensary in the dark',
+    'Rebrancher la sous-station':'Reconnect the substation',
+    'Louer un groupe de secours (45 crédits).':'Rent a backup generator (45 credits).',
+    'Louer un groupe de secours':'Rent a backup generator',
+    'Installer le groupe au dispensaire':'Install the generator at the dispensary',
+    'Délestage : le réseau coupe à nouveau':'Load shedding: the grid cuts out again',
+    'Les écrans du dispensaire s’éteignent une seconde fois.':'The dispensary’s screens go dark a second time.',
+    'Isoler la ligne des soins':'Isolate the care line',
+    'Tout basculer sur la batterie':'Switch everything to the battery',
+    'Le dispensaire tient la nuit, avec une autonomie réduite.':'The dispensary holds through the night, on reduced autonomy.',
+    'Quelle priorité ?':'Which priority?',
+    'Priorité aux soins':'Priority to care',
+    'Partage avec le quartier':'Sharing with the neighborhood',
+    'Faire le point à la Belle de Mai':'Take stock at the Belle de Mai',
+    'Énergie rétablie : disponibilité +10 et tension −6 dans la Forge, donc prix des comptoirs de la Forge en baisse.':'Power restored: availability +10 and tension −6 in the Forge, so Forge vendor prices go down.',
+    'Le soldat propriétaire':'The Soldier Who Was Owned',
+    'agent Euromed hors service':'off-duty Euromed agent',
+    'Aider un agent à quitter son contrat':'Help an agent leave his contract',
+    'Médiation':'Mediation',
+    'Confiance Euromed':'Euromed trust',
+    'Sur les remparts du Bastion, un agent du Directoire en civil vous attend. Son contrat le loue au Directoire jusqu’à ce que sa dette d’équipement soit soldée — c’est-à-dire jamais.':'On the ramparts of the Bastion, a Directoire agent in plain clothes is waiting for you. His contract leases him to the Directoire until his equipment debt is settled — that is, never.',
+    'Il veut partir. Il faudra vérifier que c’est bien sa volonté, et non celle de quelqu’un d’autre.':'He wants to leave. You will have to check that this is truly his own will, and not someone else’s.',
+    'Obtenir un recours':'Obtain an appeal',
+    'Recours contre la clause d’engagement (accès public requis).':'Appeal against the commitment clause (public access required).',
+    'Déposer le recours contre la clause d’engagement':'File the appeal against the commitment clause',
+    'Le greffe enregistre le recours ; il faudra la signature de l’agent.':'The registry records the appeal; the agent’s signature will be needed.',
+    'Vérifier sa volonté, en privé':'Check his will, in private',
+    'Seuls, sans uniforme ni témoin du Directoire.':'Alone, with no uniform and no Directoire witness.',
+    'Organiser un départ autorisé':'Arrange an authorized departure',
+    'Transport et papiers (40 crédits).':'Transport and papers (40 credits).',
+    'Organiser le départ (transport et papiers)':'Arrange the departure (transport and papers)',
+    'Une navette et des papiers de sortie en règle.':'A shuttle and exit papers in good order.',
+    'Son officier exige un dernier service':'His officer demands one last service',
+    'Un message arrive : une dernière mission, ou le préavis double.':'A message comes in: one last mission, or the notice period doubles.',
+    'Faire valoir la médiation':'Invoke the mediation',
+    'Partir sans solder le préavis':'Leave without settling the notice period',
+    'Il part, mais le préavis reste dû : le Directoire le garde en dossier.':'He leaves, but the notice period is still owed: the Directoire keeps him on file.',
+    'Quelle suite pour lui ?':'What comes next for him?',
+    'Protection temporaire à Station Zéro':'Temporary protection at Station Zéro',
+    'Il dormira à Station Zéro le temps que le recours aboutisse. Personne ne le recrute : il choisira lui-même.':'He will sleep at Station Zéro until the appeal goes through. Nobody is recruiting him: he will choose for himself.',
+    'Médiation avec le Directoire':'Mediation with the Directoire',
+    'Le Directoire accepte une médiation : le contrat est rompu sans pénalité.':'The Directoire accepts mediation: the contract is terminated without penalty.',
+    'L’accompagner jusqu’à Station Zéro':'Walk him to Station Zéro',
+    'Confiance Euromed modifiée selon le choix (réputation et indices de la Corniche) ; aucun recrutement.':'Euromed trust changed according to the choice (Corniche reputation and indices); no recruitment.',
+    '« Pas maintenant. » Il regarde la caméra du rempart. Il refuse de partir tant que le contrôle du Directoire est aussi serré. Son refus prévaut : le dossier est clos sans recrutement.':'“Not now.” He looks at the rampart camera. He refuses to leave as long as the Directoire’s control is this tight. His refusal prevails: the case is closed without recruitment.',
+    'La peau du marché':'The Skin of the Market',
+    'artiste des Docks de Velours':'artist of the Docks de Velours',
+    'Prouver une appropriation d’apparence':'Prove an appropriation of appearance',
+    'Arbitrage':'Arbitration',
+    'Commerce':'Trade',
+    'Une boutique des Docks vend une « peau » qui reproduit l’apparence de Nara, sans son accord.':'A shop in the Docks sells a “skin” that reproduces Nara’s appearance, without her consent.',
+    'Prouver l’appropriation':'Prove the appropriation',
+    'Analyse des gabarits (20 de charge).':'Template analysis (20 charge).',
+    'Entrer dans la boutique de peaux':'Enter the skin shop',
+    'Remonter la chaîne du gabarit':'Trace the template’s chain',
+    'Saisir l’arbitre du Réseau (confiance, ou droits d’image de O02).':'Refer the matter to the Réseau’s arbitrator (trust, or image rights from O02).',
+    'Saisir l’arbitre du Réseau':'Refer the matter to the Réseau’s arbitrator',
+    'Confronter le vendeur devant l’arbitre':'Confront the seller before the arbitrator',
+    'Le vendeur détruit son stock':'The seller destroys his stock',
+    'Les gabarits partent à la broyeuse.':'The templates go into the shredder.',
+    'Sauvegarder les gabarits avec la plaignante':'Back up the templates with the complainant',
+    'Se contenter des factures':'Settle for the invoices',
+    'Les factures prouvent la vente, pas la copie.':'The invoices prove the sale, not the copy.',
+    'Quelle issue ?':'Which outcome?',
+    'Restitution et retrait':'Restitution and withdrawal',
+    'Licence libre consentie':'Free license, freely given',
+    'Clore l’arbitrage aux Docks':'Close the arbitration at the Docks',
+    'Commerce assaini : disponibilité +8, tension −4 aux Docks de Velours (prix des comptoirs du secteur).':'Trade cleaned up: availability +8, tension −4 at the Docks de Velours (sector vendor prices).',
+    'La conscience témoin':'The Witness Consciousness',
+    'greffière de la Maison d’If':'registrar of the Maison d’If',
+    'Préserver une archive consentante':'Preserve a consenting archive',
+    'Audition':'Hearing',
+    'Preuve':'Evidence',
+    'Une conscience archivée à If a vu ce qu’il ne fallait pas voir. Elle accepte de témoigner — à condition d’être entendue avant toute copie.':'A consciousness archived at If saw what was not meant to be seen. She agrees to testify — provided she is heard before any copy is made.',
+    'Préserver l’archive':'Preserve the archive',
+    'Canal de lecture protégé (25 de charge).':'Protected read channel (25 charge).',
+    'Recevoir l’archive à l’embarcadère':'Receive the archive at the landing stage',
+    'Isoler l’archive des serveurs de la peine':'Isolate the archive from the sentence servers',
+    'Audience au greffe (accès public requis).':'Hearing at the registry (public access required).',
+    'Ouvrir l’audience':'Open the hearing',
+    'Entendre l’archive en séance':'Hear the archive in session',
+    'L’archive demande à être entendue avant toute copie':'The archive asks to be heard before any copy',
+    'Son consentement est la condition du témoignage.':'Her consent is the condition of the testimony.',
+    'Recueillir son accord explicite par un canal dédié':'Obtain her explicit consent through a dedicated channel',
+    'Reporter la copie':'Postpone the copy',
+    'L’archive est préservée en l’état, sans copie : la preuve reste fragile.':'The archive is preserved as it is, uncopied: the evidence remains fragile.',
+    'Que faire de l’archive ?':'What should be done with the archive?',
+    'La verser comme preuve':'Enter it as evidence',
+    'La garder hors procédure':'Keep it out of the proceedings',
+    'Mettre l’archive à l’abri à Station Zéro':'Put the archive in safekeeping at Station Zéro',
+    'Preuve conservée : ouvre la voie « témoignages » de O06 même sans confiance du secteur.':'Evidence kept: opens the “testimonies” route of O06 even without sector trust.',
+    'Les enfants du signal':'The Children of the Signal',
+    'technicienne d’antenne':'antenna technician',
+    'Enquêter sur une communauté adulte de disciples':'Investigate an adult community of disciples',
+    'Débat':'Debate',
+    'Accès sanctuaire':'Sanctuary access',
+    'Des adultes se sont installés autour du relais et disent recevoir le signal. Leurs familles s’inquiètent ; eux affirment avoir choisi.':'Adults have settled around the relay and say they receive the signal. Their families are worried; they say they chose this.',
+    'Enquêter sur la communauté':'Investigate the community',
+    'Visite ouverte ; aucun prérequis.':'Open visit; no prerequisite.',
+    'Rejoindre le campement':'Reach the encampment',
+    'Écouter les membres, un par un':'Listen to the members, one by one',
+    'Débat public (confiance, ou interprétation de O05).':'Public debate (trust, or the interpretation from O05).',
+    'Organiser un débat sur le parvis':'Hold a debate on the forecourt',
+    'Recueillir les positions au pied de la colline':'Collect the positions at the foot of the hill',
+    'Un membre veut partir, un autre l’en dissuade':'One member wants to leave, another talks them out of it',
+    'Chacun est adulte ; chacun peut partir ou rester.':'Everyone is an adult; everyone may leave or stay.',
+    'Garantir à chacun le droit de partir et de rester':'Guarantee everyone the right to leave and to stay',
+    'Quitter les lieux sans médiation':'Leave the premises without mediation',
+    'Personne n’est contraint, mais la question reste ouverte.':'Nobody is coerced, but the question stays open.',
+    'Le sanctuaire ?':'The sanctuary?',
+    'Sanctuaire ouvert aux visiteurs':'Sanctuary open to visitors',
+    'Sanctuaire protégé, visites sur accord':'Protected sanctuary, visits by agreement',
+    'Redescendre et faire le point':'Go back down and take stock',
+    'Salle d’écoute ouverte à Notre-Dame : une fois par jour de jeu, tension −6 (−3 après un échec partiel).':'Listening room opened at Notre-Dame: once per game day, tension −6 (−3 after a partial failure).',
+    'Le port des exilés':'The Port of Exiles',
+    'coordinatrice de la Cellule NULL':'coordinator of the Cellule NULL',
+    'Organiser un refuge':'Set up a shelter',
+    'Accord de transport':'Transport agreement',
+    'Capacité refuge':'Shelter capacity',
+    'Des familles sans bail arrivent par la mer. Il faut un refuge avant la nuit.':'Families without a lease are arriving by sea. They need a shelter before nightfall.',
+    'Organiser le refuge':'Set up the shelter',
+    'Matériel de couchage (30 crédits).':'Bedding supplies (30 credits).',
+    'Ouvrir l’entrepôt des quais d’Arenc':'Open the warehouse on the Arenc quays',
+    'Installer le refuge sur le môle':'Set up the shelter on the mole',
+    'Accord de navettes (accès public, ou ligne rouverte par O08).':'Shuttle agreement (public access, or the line reopened by O08).',
+    'Négocier les navettes à la gare maritime':'Negotiate the shuttles at the ferry terminal',
+    'Accueillir les familles à Arenc':'Welcome the families at Arenc',
+    'Une inspection de licences arrive':'A license inspection arrives',
+    'Des agents demandent les papiers de chacun.':'Agents ask for everyone’s papers.',
+    'Montrer les registres d’accueil volontaire':'Show the voluntary reception registers',
+    'Disperser le refuge pour la nuit':'Disperse the shelter for the night',
+    'Les familles sont à l’abri, mais séparées.':'The families are safe, but separated.',
+    'Quel refuge ?':'Which shelter?',
+    'Refuge ouvert':'Open shelter',
+    'Refuge discret':'Discreet shelter',
+    'Inscrire les familles au Refuge des Noms':'Register the families at the Refuge des Noms',
+    'Refuge agrandi à la Belle de Mai : une fois par jour de jeu, tension −8 (−4 après un échec partiel).':'Shelter enlarged at the Belle de Mai: once per game day, tension −8 (−4 after a partial failure).',
+    'Les machines en grève':'The Machines on Strike',
+    'contremaîtresse de maintenance':'maintenance forewoman',
+    'Résoudre un conflit de maintenance':'Resolve a maintenance dispute',
+    'Réparation publique':'Public repair',
+    'Les robots de maintenance refusent de travailler : leurs consignes de sécurité ont été désactivées pour tenir les cadences.':'The maintenance robots refuse to work: their safety instructions were disabled to keep up the pace.',
+    'Résoudre le conflit':'Resolve the dispute',
+    'Lire les journaux des robots (20 de charge).':'Read the robots’ logs (20 charge).',
+    'Entrer dans l’atelier arrêté':'Enter the stopped workshop',
+    'Comparer les consignes et les incidents':'Compare the instructions with the incidents',
+    'Pièces et atelier ouvert au public (35 crédits).':'Parts and a workshop open to the public (35 credits).',
+    'Ouvrir un atelier de réparation public':'Open a public repair workshop',
+    'Réparer les robots devant les ouvriers':'Repair the robots in front of the workers',
+    'Les robots refusent un ordre dangereux':'The robots refuse a dangerous order',
+    'Le contremaître veut forcer la reprise.':'The foreman wants to force the restart.',
+    'Retirer l’ordre et réécrire la consigne de sécurité':'Withdraw the order and rewrite the safety instruction',
+    'Arrêter la chaîne entière':'Stop the whole line',
+    'Plus d’accident, mais plus de production non plus.':'No more accidents, but no more production either.',
+    'Où vont les stocks ?':'Where do the stocks go?',
+    'Stocks publics':'Public stocks',
+    'Stocks à l’atelier':'Stocks kept at the workshop',
+    'Stocks reconstitués : disponibilité +10 dans la Forge (prix des comptoirs du secteur).':'Stocks rebuilt: availability +10 in the Forge (sector vendor prices).',
+    'Le silence de VÉNUS':'The Silence of VÉNUS',
+    'analyste indépendant':'independent analyst',
+    'Vérifier une prédiction':'Verify a prediction',
+    'Enquête physique':'Physical investigation',
+    'Confiance':'Trust',
+    'VÉNUS a prédit une émeute aux Docks dans trois jours. La prédiction sert déjà à refuser des baux.':'VÉNUS has predicted a riot at the Docks in three days. The prediction is already being used to refuse leases.',
+    'Vérifier la prédiction':'Verify the prediction',
+    'Plongée dans Spectre (30 de charge ; dialogue).':'Dive into Spectre (30 charge; dialogue).',
+    'Se brancher au Noyau VÉNUS':'Jack into the Noyau VÉNUS',
+    'Remonter les sources de la prédiction':'Trace the prediction’s sources',
+    'Enquête de terrain ; aucun prérequis.':'Field investigation; no prerequisite.',
+    'Interroger les agents de la concession':'Question the concession’s agents',
+    'Consulter les sources papier aux Archives':'Consult the paper sources at the Archives',
+    'La prédiction change quand on l’observe':'The prediction changes when observed',
+    'Chaque lecture modifie le score.':'Every reading alters the score.',
+    'Figer une copie horodatée':'Freeze a timestamped copy',
+    'Publier la version partielle':'Publish the partial version',
+    'La vérification est contestable.':'The verification is open to challenge.',
+    'Que faire ?':'What should be done?',
+    'Publier la vérification':'Publish the verification',
+    'Alerter discrètement les personnes visées':'Quietly warn the people targeted',
+    'Mettre la copie à l’abri':'Put the copy in safekeeping',
+    'Confiance dans les prédictions de VÉNUS modifiée (indices de la Couronne).':'Trust in VÉNUS’s predictions changed (Couronne indices).',
+    'L’ombre de la Couronne':'The Shadow of the Couronne',
+    'juriste de la Chambre Civique des Recours':'legal counsel at the Chambre Civique des Recours',
+    'Identifier un conflit d’intérêts':'Identify a conflict of interest',
+    'Réputation':'Reputation',
+    'Un administrateur de SÔMA siège aussi au conseil qui attribue les licences de soins. Il faut le prouver.':'A SÔMA board member also sits on the council that awards care licenses. It has to be proven.',
+    'Identifier le conflit':'Identify the conflict',
+    'Croiser les registres (20 de charge).':'Cross-check the registers (20 charge).',
+    'Accéder aux registres du siège':'Access the headquarters’ registers',
+    'Croiser les registres des licences':'Cross-check the license registers',
+    'Des témoins acceptent d’être cités (confiance requise).':'Witnesses agree to be quoted (trust required).',
+    'Rencontrer la rédaction des Docks':'Meet the Docks newsroom',
+    'Faire confirmer les faits au siège':'Have the facts confirmed at headquarters',
+    'Le conseil reporte la séance':'The council postpones the session',
+    'Le procès-verbal disparaît de l’ordre du jour.':'The minutes vanish from the agenda.',
+    'Obtenir le procès-verbal par le greffe':'Obtain the minutes through the registry',
+    'Publier sans le procès-verbal':'Publish without the minutes',
+    'La publication tient, mais sans pièce officielle.':'The publication stands, but without an official document.',
+    'Quelle suite ?':'What next?',
+    'Exiger un audit':'Demand an audit',
+    'Publier les noms':'Publish the names',
+    'Archiver le dossier':'Archive the file',
+    'Réputation de la Couronne modifiée selon le choix (réputation et indices).':'Couronne reputation changed according to the choice (reputation and indices).',
+    'Les plongeurs de Nérée':'The Divers of Nérée',
+    'Retrouver une équipe de plongée':'Find a diving team',
+    'Drone de secours':'Rescue drone',
+    'Accès laboratoire':'Laboratory access',
+    'L’équipe du laboratoire Nérée ne répond plus depuis la dernière plongée.':'The Nérée laboratory team has not answered since the last dive.',
+    'Retrouver l’équipe':'Find the team',
+    'Recherche depuis la côte ; aucun prérequis.':'Search from the coast; no prerequisite.',
+    'Partir de la cale d’Endoume':'Set out from the Endoume slipway',
+    'Suivre la balise le long de la côte':'Follow the beacon along the coast',
+    'Piloter un drone (25 de charge).':'Pilot a drone (25 charge).',
+    'Lancer le drone depuis Rive-Neuve':'Launch the drone from Rive-Neuve',
+    'Localiser l’équipe au sonar':'Locate the team by sonar',
+    'Le signal de l’équipe faiblit':'The team’s signal is fading',
+    'La balise n’émet plus qu’une fois par minute.':'The beacon now transmits only once a minute.',
+    'Relayer le signal par la balise':'Relay the signal through the beacon',
+    'Remonter les plongeurs sans leurs relevés':'Bring the divers up without their records',
+    'Tout le monde remonte ; les relevés restent au fond.':'Everyone comes up; the records stay on the bottom.',
+    'Le laboratoire ?':'The laboratory?',
+    'Ouvrir le laboratoire aux secours':'Open the laboratory to the rescuers',
+    'Laisser le laboratoire sous scellé':'Leave the laboratory under seal',
+    'Ramener l’équipe au Vieux-Port':'Bring the team back to the Vieux-Port',
+    'Accès au laboratoire Nérée consigné (effets : réputation et indices des Calanques).':'Access to the Nérée laboratory recorded (effects: Calanques reputation and indices).',
+    'Le chantier des libres':'The Shipyard of the Free',
+    'coopérative du chantier':'shipyard cooperative',
+    'Remettre en service un ferry':'Put a ferry back into service',
+    'Coopérative':'Cooperative',
+    'Une coopérative veut remettre à l’eau un ferry abandonné par sa concession.':'A cooperative wants to relaunch a ferry abandoned by its concession.',
+    'Remettre le ferry en service':'Put the ferry back into service',
+    'Pièces et calfatage (40 crédits).':'Parts and caulking (40 credits).',
+    'Monter sur le chantier':'Go up onto the shipyard',
+    'Essayer le ferry dans le bassin':'Trial the ferry in the basin',
+    'Associer les marins (confiance, ou accès maritime de O09).':'Bring in the sailors (trust, or sea access from O09).',
+    'Réunir les marins au ferry-boat':'Gather the sailors at the ferry boat',
+    'Voter le plan de remise en service':'Vote on the return-to-service plan',
+    'La coque prend l’eau à l’essai':'The hull takes on water during the trial',
+    'Une voie d’eau s’ouvre à la proue.':'A leak opens at the bow.',
+    'Calfater avec les anciens du chantier':'Caulk it with the shipyard’s old hands',
+    'Lancer le ferry à demi-charge':'Launch the ferry at half load',
+    'Le ferry navigue, à demi-charge seulement.':'The ferry sails, at half load only.',
+    'Quelle navigation ?':'Which navigation?',
+    'Navigation coopérative':'Cooperative navigation',
+    'Concession partagée':'Shared concession',
+    'Amarrer au Vieux-Port':'Moor at the Vieux-Port',
+    'Navigation coopérative consignée (le Vieux-Port n’a pas de comptoir v27 : indices consignés).':'Cooperative navigation recorded (the Vieux-Port has no v27 vendor: indices recorded).',
+    'La mémoire des rues':'The Memory of the Streets',
+    'habitante du Panier':'resident of the Panier',
+    'Recueillir des témoignages':'Gather testimonies',
+    'Les anciens du Panier racontent une ville que les relevés de SÔMA n’ont pas retenue. Ils veulent qu’on l’écrive.':'The elders of the Panier tell of a city that SÔMA’s records did not keep. They want it written down.',
+    'Recueillir les témoignages':'Gather the testimonies',
+    'Chaque témoin choisit ce qu’il confie ; aucun prérequis.':'Each witness chooses what to share; no prerequisite.',
+    'Frapper aux portes du Panier':'Knock on the doors of the Panier',
+    'Enregistrer les récits sur le quai':'Record the stories on the quay',
+    'Salle de lecture des Archives (accès public requis).':'Archives reading room (public access required).',
+    'Consulter les Archives départementales':'Consult the Archives départementales',
+    'Confronter les archives aux récits':'Set the archives against the stories',
+    'Un témoin retire son récit':'A witness withdraws their story',
+    'Il ne veut plus que son nom apparaisse. C’est son droit.':'They no longer want their name to appear. That is their right.',
+    'Retirer le récit et le remplacer par une source d’archive':'Remove the story and replace it with an archive source',
+    'Publier le recueil incomplet':'Publish the incomplete collection',
+    'Le journal paraît avec un trou au milieu.':'The journal comes out with a hole in the middle.',
+    'Quel journal ?':'Which journal?',
+    'Journal public des rues':'Public journal of the streets',
+    'Journal réservé au quartier':'Journal reserved for the neighborhood',
+    'Copier le journal à Station Zéro':'Copy the journal at Station Zéro',
+    'Journal des rues : mémoire +10 une seule fois (+4 après un échec partiel).':'Journal of the streets: memory +10 once only (+4 after a partial failure).',
+    'L’agent sans visage':'The Faceless Agent',
+    'médiatrice':'mediator',
+    'Vérifier une identité contestée':'Verify a disputed identity',
+    'Licence':'License',
+    'Un agent de la Corniche a deux dossiers et deux visages. Sa licence est suspendue tant qu’on ne sait pas lequel est le sien.':'A Corniche agent has two files and two faces. Their license is suspended until it is known which one is theirs.',
+    'Vérifier l’identité':'Verify the identity',
+    'Comparer les registres (20 de charge).':'Compare the registers (20 charge).',
+    'Rencontrer l’agent':'Meet the agent',
+    'Comparer les registres d’identité':'Compare the identity registers',
+    'Médiation acceptée par les deux parties (confiance requise).':'Mediation accepted by both parties (trust required).',
+    'Ouvrir la médiation':'Open the mediation',
+    'Entendre l’agent et ses proches':'Hear the agent and their relatives',
+    'Deux registres donnent deux visages':'Two registers give two faces',
+    'Les deux sont signés par le Directoire.':'Both are signed by the Directoire.',
+    'Confronter les registres devant témoin':'Confront the registers before a witness',
+    'Retenir le registre le plus récent':'Keep the most recent register',
+    'La licence est rendue, mais le doute demeure.':'The license is returned, but the doubt remains.',
+    'La licence ?':'The license?',
+    'Rendre sa licence à l’agent':'Return the agent’s license',
+    'Suspendre le temps d’un recours':'Suspend it for the duration of an appeal',
+    'Licence de l’agent tranchée (réputation et indices de la Corniche).':'The agent’s license settled (Corniche reputation and indices).',
+    'Le marché des rêves':'The Dream Market',
+    'auditrice indépendante':'independent auditor',
+    'Enquêter sur une manipulation affective':'Investigate an emotional manipulation',
+    'Audit volontaire':'Voluntary audit',
+    'Une boutique vend des rêves émotionnels. Certains clients reviennent tous les soirs sans savoir pourquoi.':'A shop sells emotional dreams. Some customers come back every evening without knowing why.',
+    'Enquêter sur la manipulation':'Investigate the manipulation',
+    'Analyser les rêves vendus (25 de charge).':'Analyze the dreams sold (25 charge).',
+    'Entrer dans la boutique de rêves':'Enter the dream shop',
+    'Remonter jusqu’au fournisseur':'Trace it back to the supplier',
+    'Audit accepté par la boutique (accès public requis).':'Audit accepted by the shop (public access required).',
+    'Obtenir le mandat d’audit':'Obtain the audit mandate',
+    'Auditer la boutique':'Audit the shop',
+    'Un client demande à garder son rêve':'A customer asks to keep their dream',
+    'Il sait ce que c’est, et il le veut quand même.':'They know what it is, and they want it anyway.',
+    'Respecter son choix et auditer le reste':'Respect their choice and audit the rest',
+    'Suspendre toute la boutique':'Suspend the whole shop',
+    'Plus aucune manipulation, mais plus aucun service non plus.':'No more manipulation, but no more service either.',
+    'Les services ?':'The services?',
+    'Services encadrés':'Regulated services',
+    'Fermeture des rêves induits':'Induced dreams shut down',
+    'Remettre le rapport d’audit':'Hand in the audit report',
+    'Services assainis : tension −6 aux Docks de Velours (prix des comptoirs du secteur).':'Services cleaned up: tension −6 at the Docks de Velours (sector vendor prices).',
+    'Le pacte du Mistral':'The Mistral Pact',
+    'conseil des éoliennes':'wind turbine council',
+    'Arbitrer un partage énergétique':'Arbitrate an energy-sharing dispute',
+    'Négociation':'Negotiation',
+    'Stabilité':'Stability',
+    'Les éoliennes des collines produisent plus que jamais ; personne ne s’accorde sur qui en profite.':'The hillside wind turbines are producing more than ever; nobody agrees on who benefits.',
+    'Arbitrer le partage':'Arbitrate the sharing',
+    'Arbitrage public (accès public requis).':'Public arbitration (public access required).',
+    'Rejoindre la table de négociation':'Join the negotiating table',
+    'Relever la production réelle':'Record the actual production',
+    'Chaque quartier envoie un délégué (confiance), ou vous réunissez les délégués en visioconférence (15 de charge).':'Each neighborhood sends a delegate (trust), or you gather the delegates by video call (15 charge).',
+    'Réunir les délégués des quartiers':'Gather the neighborhood delegates',
+    'Négocier en plein vent':'Negotiate out in the wind',
+    'Le vent tombe pendant la séance':'The wind drops during the session',
+    'Les chiffres de production deviennent invérifiables.':'The production figures can no longer be verified.',
+    'Établir un relevé commun':'Draw up a joint record',
+    'Signer sur les chiffres de la veille':'Sign on the previous day’s figures',
+    'Le pacte tient, sur des chiffres contestés.':'The pact holds, on disputed figures.',
+    'Quel partage ?':'Which sharing?',
+    'Quotas par quartier':'Quotas per neighborhood',
+    'Réserve commune':'Common reserve',
+    'Déposer le pacte à Station Zéro':'File the pact at Station Zéro',
+    'Pacte du Mistral signé : stabilité consignée (indices des Calanques et de la Forge selon le choix).':'Mistral Pact signed: stability recorded (Calanques and Forge indices according to the choice).',
+    /* places */
+    'La Corniche Kennedy commence au sud des 168 cellules : entrée de la Corniche la plus proche.':'The Corniche Kennedy begins south of the 168 cells: nearest entrance to the Corniche.',
+    'Tour fictive « Belvédère-Soleil » posée sur le Pharo.':'Fictional “Belvédère-Soleil” tower set on the Pharo.',
+    'Cellule littorale la plus au sud : les Calanques sont hors carte.':'Southernmost coastal cell: the Calanques are off the map.',
+    'Le Palais des Visages est une fiction : il est posé sur la Joliette.':'The Palais des Visages is fictional: it is set on the Joliette.',
+    'Euroméditerranée (rue de la République nord)':'Euroméditerranée (rue de la République, north end)',
+    'Tour La Marseillaise · Archives départementales (Siège SÔMA, Cadastre)':'Tour La Marseillaise · Archives départementales (SÔMA headquarters, Cadastre)',
+    'Spectre est l’espace réseau : on l’aborde depuis les serveurs du Noyau VÉNUS.':'Spectre is the network space: it is approached from the servers of the Noyau VÉNUS.',
+    'L’île d’If n’est pas jouable : audiences et greffe de la Maison d’If au Palais de justice.':'The island of If is not playable: hearings and registry of the Maison d’If at the Palais de justice.',
+    'Vieux-Port · embarcadère du Château d’If':'Vieux-Port · Château d’If landing stage',
+    'L’île est hors des 168 cellules : on s’arrête à l’embarcadère.':'The island lies outside the 168 cells: you stop at the landing stage.',
+    'Aubagne est hors carte : secteur Forge documenté à la Belle de Mai.':'Aubagne is off the map: Forge sector documented at the Belle de Mai.',
+    'Le Camas, bord est de la carte':'Le Camas, eastern edge of the map',
+    'Le Garlaban est hors carte : cellule documentée la plus à l’est, vers les collines.':'The Garlaban is off the map: easternmost documented cell, toward the hills.',
+    'Notre-Dame de la Garde (musée, parvis)':'Notre-Dame de la Garde (museum, forecourt)',
+    'Montée de Notre-Dame (char Jeanne-d’Arc)':'Montée de Notre-Dame (Jeanne d’Arc tank)',
+    'Bas de la colline (« L’ascenseur », garage Notre-Dame)':'Foot of the hill (“L’ascenseur”, Notre-Dame garage)',
+    'Joliette (place, Pharmacie de la Joliette)':'Joliette (square, Pharmacie de la Joliette)',
+    'Vieux-Port · Rive-Neuve (navettes)':'Vieux-Port · Rive-Neuve (shuttles)',
+    'Vieux-Port · Hôtel de Ville (ferry-boat)':'Vieux-Port · Hôtel de Ville (ferry boat)',
+    'Le Bastion Euromed de la bible est posé sur le fort Saint-Jean.':'The bible’s Bastion Euromed is set on Fort Saint-Jean.',
+    'J4 · Gare des croisières':'J4 · cruise terminal',
+    'Le chantier de La Ciotat est hors carte : môle du J4, chantier fictif.':'The La Ciotat shipyard is off the map: J4 mole, fictional shipyard.',
+    'L’Estaque est hors carte : quais d’Arenc, au plus près vers le nord.':'L’Estaque is off the map: Arenc quays, as far north as possible.',
+    /* characters P01–P20 */
+    'retrouver le registre de propriété de son corps':'recover the ownership register of her body',
+    'refuse de livrer ses collègues':'refuses to give up her colleagues',
+    'Fret du quai':'Quayside freight',
+    'une caisse de fret déclarée : un patch de blindage (consommable)':'a crate of declared freight: one armor patch (consumable)',
+    'Le registre du corps':'The Register of the Body',
+    'Cadastre des corps (archives, Joliette nord)':'Cadastre des corps (archives, north Joliette)',
+    'Consulter le registre sur place et relever la cote':'Consult the register on site and note the shelf mark',
+    'Payer un greffier pour une copie certifiée':'Pay a clerk for a certified copy',
+    'Bastien Roux dépose une demande d’accès':'Bastien Roux files an access request',
+    'Proposer les noms de ses collègues sous bail en échange du registre':'Offer the names of her leased colleagues in exchange for the register',
+    'La cote est là : son corps est inscrit comme une parcelle. Maintenant, elle peut la contester.':'The shelf mark is there: her body is registered like a plot of land. Now she can contest it.',
+    'mécanicien':'mechanic',
+    'indépendant':'independent',
+    'ouvrir un atelier libre':'open a free workshop',
+    'refuse les pièces volées aux patients':'refuses parts stolen from patients',
+    'Révision de véhicule':'Vehicle overhaul',
+    'révision complète du véhicule enregistré (fiche v45), 30 % sous le tarif du garage':'full overhaul of the registered vehicle (v45 record), 30% below the garage rate',
+    'Un atelier libre':'A Free Workshop',
+    'Garages de la Libération (pièces de réemploi)':'Garages de la Libération (salvaged parts)',
+    'Récupérer des pièces de réemploi déclarées':'Collect declared salvaged parts',
+    'Diagnostiquer son banc d’essai au cyberdeck':'Diagnose his test bench on the cyberdeck',
+    'Lou Ferrage négocie l’outillage des ateliers':'Lou Ferrage negotiates the workshops’ tooling',
+    'Lui apporter des pièces prélevées sur des patients endettés':'Bring him parts taken from indebted patients',
+    'Le rideau se lève : un atelier sans licence, ouvert à qui répare.':'The shutter goes up: an unlicensed workshop, open to anyone who repairs.',
+    'pilote':'pilot',
+    'indépendante':'independent',
+    'rétablir les traversées':'restore the crossings',
+    'refuse les passagers non consentants':'refuses non-consenting passengers',
+    'Traversée':'Crossing',
+    'un trajet vers une cellule réelle d’un personnage rencontré (entrée de cellule native)':'a trip to the real cell of a character you have met (native cell entry)',
+    'Rétablir les traversées':'Restore the Crossings',
+    'Embarcadère du Château d’If (Vieux-Port)':'Château d’If landing stage (Vieux-Port)',
+    'Vérifier la balise de l’embarcadère':'Check the landing stage beacon',
+    'Financer le carburant de la navette':'Pay for the shuttle’s fuel',
+    'Joël Mistral ouvre le chenal des pêcheurs':'Joël Mistral opens the fishermen’s channel',
+    'Embarquer des passagers sous contrat sans leur accord':'Board passengers under contract without their consent',
+    'La navette repart. Chaque passager signe lui-même son billet.':'The shuttle is running again. Every passenger signs their own ticket.',
+    'pilotage':'piloting',
+    'avocat':'lawyer',
+    'faire reconnaître les peines subjectives':'win recognition for subjective sentences',
+    'refuse la falsification':'refuses falsification',
+    'Chambre civique des recours (palais de justice)':'Chambre civique des recours (Palais de justice)',
+    'Recours':'Appeal',
+    'régularisation du dossier de police en cours (chaleur effacée par le système natif)':'regularization of the open police file (heat cleared by the native system)',
+    'Les peines subjectives':'Subjective Sentences',
+    'Quai de la Fraternité (navettes d’If)':'Quai de la Fraternité (If shuttles)',
+    'Recueillir le témoignage d’un détenu libéré':'Take the testimony of a released inmate',
+    'Payer la copie des minutes du procès':'Pay for a copy of the trial transcript',
+    'Émile Sagne certifie une mémoire de peine':'Émile Sagne certifies a sentence memory',
+    'Antidater une pièce pour gagner du temps':'Backdate a document to save time',
+    'Le recours est déposé : une peine vécue en dix ans subjectifs se plaide enfin.':'The appeal is filed: a sentence lived as ten subjective years can finally be argued in court.',
+    'journaliste':'journalist',
+    'publier les contrats abusifs':'publish the abusive contracts',
+    'protège ses sources':'protects every source',
+    'Dossier de presse':'Press file',
+    'l’itinéraire vers un personnage du réseau (planificateur v45)':'the route to a character in the network (v45 planner)',
+    'Les contrats abusifs':'The Abusive Contracts',
+    'Euroméditerranée (bureaux de la Couronne)':'Euroméditerranée (Couronne offices)',
+    'Photographier les annexes affichées':'Photograph the posted appendices',
+    'Extraire les métadonnées au cyberdeck':'Extract the metadata on the cyberdeck',
+    'Clara Prado confirme l’authenticité':'Clara Prado confirms the authenticity',
+    'Révéler le nom de sa source pour accélérer la publication':'Reveal the source’s name to speed up publication',
+    'L’article paraît. Aucune source n’est nommée.':'The article is published. No source is named.',
+    'technicien':'technician',
+    'maintenir le réseau public':'keep the public network running',
+    'refuse la coupure des soins':'refuses to cut off care',
+    'hauteurs de la Libération':'heights of La Libération',
+    'Cellule neurale':'Neural cell',
+    'une cellule neurale de réseau public (consommable)':'a public-network neural cell (consumable)',
+    'Le réseau public':'The Public Network',
+    'Friche de la Belle de Mai (relais du quartier)':'Friche de la Belle de Mai (neighborhood relay)',
+    'Redémarrer le relais à la main':'Restart the relay by hand',
+    'Acheter un module de rechange':'Buy a spare module',
+    'Anaïs Crau rétablit l’alimentation':'Anaïs Crau restores the power supply',
+    'Couper la ligne de la clinique pour soulager le réseau':'Cut the clinic’s line to relieve the network',
+    'Le relais tient. La clinique garde sa ligne.':'The relay holds. The clinic keeps its line.',
+    'réseau':'network',
+    'plongeuse':'diver',
+    'cartographier les laboratoires':'map the laboratories',
+    'refuse les essais forcés':'refuses forced trials',
+    'Repérage':'Scouting',
+    'l’itinéraire vers le lieu de votre mission personnelle en cours (planificateur v45)':'the route to the site of your current personal mission (v45 planner)',
+    'Cartographier les laboratoires':'Map the Laboratories',
+    'Anse du Pharo (prise d’eau)':'Anse du Pharo (water intake)',
+    'Relever les sorties d’eau du laboratoire':'Record the laboratory’s water outlets',
+    'Analyser le sonar au cyberdeck':'Analyze the sonar on the cyberdeck',
+    'Yanis Goudes prête le poste de secours':'Yanis Goudes lends the rescue station',
+    'Vendre ses relevés à un laboratoire qui teste sur des volontaires forcés':'Sell her surveys to a laboratory that tests on coerced volunteers',
+    'La carte est tracée. Elle ne sera remise qu’aux équipes de secours.':'The map is drawn. It will be handed only to the rescue teams.',
+    'pêcheur':'fisherman',
+    'préserver les zones de pêche':'preserve the fishing grounds',
+    'refuse la pollution':'refuses pollution',
+    'Panier de la criée':'Fish-market basket',
+    'un repas de la criée : intégrité +30':'a meal from the fish market: integrity +30',
+    'Les zones de pêche':'The Fishing Grounds',
+    'Digue du J4':'J4 breakwater',
+    'Relever les rejets dans la passe':'Record the discharges in the channel',
+    'Payer l’analyse de l’eau':'Pay for the water analysis',
+    'Lina Azur signale les rejets aux navettes':'Lina Azur reports the discharges to the shuttles',
+    'Fermer les yeux sur une cuve de rejet contre une prime':'Turn a blind eye to a discharge tank in exchange for a bonus',
+    'La zone est déclarée. Les filets restent hors de la passe souillée.':'The zone is declared. The nets stay out of the fouled channel.',
+    'artiste':'artist',
+    'récupérer ses droits d’image':'recover their image rights',
+    'refuse la vente de copies':'refuses the sale of copies',
+    'Souvenirs de scène':'Stage memories',
+    'ses récits de coulisses : mémoire +10':'backstage stories: memory +10',
+    'Mes droits d’image':'My Image Rights',
+    'Tour La Marseillaise (bureau des licences)':'Tour La Marseillaise (licensing office)',
+    'Retirer ses affiches non autorisées':'Take down the unauthorized posters',
+    'Effacer les copies d’un serveur au cyberdeck':'Erase the copies from a server on the cyberdeck',
+    'Nadia Belvédère négocie le retrait':'Nadia Belvédère negotiates the withdrawal',
+    'Revendre une copie de son visage pour financer l’avocat':'Resell a copy of their face to pay for the lawyer',
+    'Son visage lui revient. Aucune copie n’a été vendue.':'The face is theirs again. No copy was sold.',
+    'médecin':'doctor',
+    'soigner sans licence':'treat without a license',
+    'refuse la coercition':'refuses coercion',
+    'hall de la gare Saint-Charles':'concourse of Gare Saint-Charles',
+    'Soins':'Medical',
+    'soins complets : intégrité au maximum':'full treatment: integrity to maximum',
+    'Soigner sans licence':'Treating Without a License',
+    'Livrer la trousse au refuge':'Deliver the medical kit to the shelter',
+    'Payer les consommables de la clinique':'Pay for the clinic’s supplies',
+    'Agnès Fanal ouvre la porte du refuge':'Agnès Fanal opens the shelter door',
+    'Obliger un patient endetté à se faire soigner':'Force an indebted patient to accept treatment',
+    'Le refuge a sa trousse. Personne n’est soigné contre son gré.':'The shelter has its kit. Nobody is treated against their will.',
+    'soins':'care',
+    'pèlerine':'pilgrim',
+    'retrouver une voix disparue':'find a voice that vanished',
+    'refuse la fusion forcée':'refuses forced merging',
+    'parvis de Notre-Dame-de-la-Garde':'forecourt of Notre-Dame-de-la-Garde',
+    'Écoute du vent':'Listening to the wind',
+    'une écoute partagée : tension −15':'a shared listening session: tension −15',
+    'Une voix disparue':'A Vanished Voice',
+    'Montée de la Bonne Mère (relais du Chœur)':'Montée de la Bonne Mère (Chœur relay)',
+    'Écouter le relais à l’heure du vent':'Listen to the relay at the hour of the wind',
+    'Filtrer le bruit du relais au cyberdeck':'Filter the relay’s noise on the cyberdeck',
+    'Émile Sagne retrouve l’enregistrement':'Émile Sagne finds the recording',
+    'Fusionner la voix avec une autre pour la faire revenir':'Merge the voice with another to bring it back',
+    'La voix est là, seule, telle qu’elle était.':'The voice is there, alone, just as it was.',
+    'livreur':'courier',
+    'rembourser sa dette':'pay off his debt',
+    'refuse le trafic de consciences':'refuses to traffic in consciousnesses',
+    'Livraison':'Delivery',
+    'un gel de réparation somatique livré (consommable)':'a somatic repair gel, delivered (consumable)',
+    'Rembourser la dette':'Paying Off the Debt',
+    'Gare Saint-Charles (dépôt des livreurs)':'Gare Saint-Charles (couriers’ depot)',
+    'Faire la tournée du dépôt avec lui':'Do the depot round with him',
+    'Avancer une partie de la dette':'Advance part of the debt',
+    'Sofia Rive renégocie l’échéancier':'Sofia Rive renegotiates the payment schedule',
+    'Transporter une conscience stockée sans dossier':'Carry a stored consciousness with no file',
+    'L’échéance est tenue. Aucun colis douteux n’est parti.':'The payment is made on time. No dubious parcel went out.',
+    'inspectrice':'inspector',
+    'enquêter sur les abus internes':'investigate internal abuses',
+    'refuse les preuves fabriquées':'refuses fabricated evidence',
+    'Signalement':'Report',
+    'Les abus internes':'Internal Abuses',
+    'Siège de SÔMA Concessions (registre des plaintes)':'SÔMA Concessions headquarters (complaints register)',
+    'Récupérer le registre des plaintes':'Retrieve the complaints register',
+    'Recouper les horodatages au cyberdeck':'Cross-check the timestamps on the cyberdeck',
+    'Victor Cap témoigne pour son équipe':'Victor Cap testifies for the team',
+    'Fabriquer une preuve pour accélérer la sanction':'Fabricate evidence to speed up the sanction',
+    'Le dossier tient sans une seule pièce inventée.':'The case stands without a single invented document.',
+    'sauveteur':'lifeguard',
+    'rouvrir le poste de secours':'reopen the rescue station',
+    'refuse l’abandon de civils':'refuses to abandon civilians',
+    'Premiers secours':'First aid',
+    'premiers secours : intégrité +50':'first aid: integrity +50',
+    'Le poste de secours':'The Rescue Station',
+    'Anse des Catalans (poste fermé)':'Anse des Catalans (closed station)',
+    'Remettre la radio du poste en état':'Get the station’s radio working again',
+    'Payer une radio de remplacement':'Pay for a replacement radio',
+    'Karim Veyre fournit la trousse du poste':'Karim Veyre supplies the station’s medical kit',
+    'Abandonner les baigneurs pour sauver le matériel':'Abandon the swimmers to save the equipment',
+    'Le poste rouvre. La radio répond.':'The station reopens. The radio answers.',
+    'ouvrière':'worker',
+    'sécuriser les ateliers':'make the workshops safe',
+    'refuse le travail forcé':'refuses forced labor',
+    'Atelier de blindage':'Armor workshop',
+    'réparation du blindage au maximum':'armor repaired to maximum',
+    'Sécuriser les ateliers':'Making the Workshops Safe',
+    'Installer les garde-corps':'Install the guardrails',
+    'Payer les garde-corps':'Pay for the guardrails',
+    'Rachid Sorel révise les machines':'Rachid Sorel services the machines',
+    'Faire travailler une équipe de nuit sans contrat ni paie':'Put a night crew to work with no contract and no pay',
+    'Les ateliers sont sûrs. Personne n’y travaille de force.':'The workshops are safe. Nobody works there under duress.',
+    'courtière':'broker',
+    'négocier des contrats autonomes':'negotiate autonomous contracts',
+    'refuse les clauses cachées':'refuses hidden clauses',
+    'terrasses du Pharo':'terraces of the Pharo',
+    'Renégociation':'Renegotiation',
+    'renégociation du bail : dette −3 (tarif SÔMA de 6 cr par point, arrondi)':'lease renegotiation: debt −3 (SÔMA rate of 6 cr per point, rounded)',
+    'Un contrat autonome':'An Autonomous Contract',
+    'Palais de justice (greffe)':'Palais de justice (registry)',
+    'Déposer le modèle de contrat au greffe':'File the contract template at the registry',
+    'Payer l’enregistrement du modèle':'Pay to register the template',
+    'Bastien Roux relit chaque clause':'Bastien Roux rereads every clause',
+    'Glisser une clause de reconduction tacite':'Slip in a tacit-renewal clause',
+    'Le modèle est déposé. Toutes les clauses sont lisibles.':'The template is filed. Every clause is legible.',
+    'archiviste':'archivist',
+    'préserver les mémoires':'preserve the memories',
+    'refuse leur effacement':'refuses their erasure',
+    'une séance d’archives : mémoire +15':'an archive session: memory +15',
+    'Préserver les mémoires':'Preserve the Memories',
+    'Copier les mémoires menacées':'Copy the threatened memories',
+    'Dupliquer les fichiers au cyberdeck':'Duplicate the files on the cyberdeck',
+    'Inès Calade alerte la presse':'Inès Calade alerts the press',
+    'Effacer une mémoire gênante pour sauver les autres':'Erase an inconvenient memory to save the others',
+    'Les copies sont en lieu sûr. Rien n’a été effacé.':'The copies are in a safe place. Nothing was erased.',
+    'protéger les témoins':'protect the witnesses',
+    'refuse le chantage':'refuses blackmail',
+    'une médiation : tension −20':'a mediation session: tension −20',
+    'Protéger les témoins':'Protect the Witnesses',
+    'Docks de Velours (refuge des témoins)':'Docks de Velours (witness shelter)',
+    'Escorter un témoin jusqu’au refuge':'Escort a witness to the shelter',
+    'Payer une chambre sûre':'Pay for a safe room',
+    'Éva Sormiou cache le témoin dans les loges':'Éva Sormiou hides the witness in the dressing rooms',
+    'Faire pression sur un témoin avec ses dettes':'Pressure a witness over their debts',
+    'Le témoin est à l’abri. Personne n’a été forcé.':'The witness is safe. Nobody was coerced.',
+    'médiation':'mediation',
+    'vigile':'security guard',
+    'protéger son équipe':'protect the team',
+    'refuse les ordres illégitimes':'refuses illegitimate orders',
+    'hall de la Tour La Marseillaise':'lobby of the Tour La Marseillaise',
+    'Escorte':'Escort',
+    'une escorte jusqu’au coin de la rue : blindage +25':'an escort to the street corner: armor +25',
+    'Protéger son équipe':'Protect the Team',
+    'Euroméditerranée (poste de garde)':'Euroméditerranée (guard post)',
+    'Remettre le rapport d’incident en main propre':'Hand over the incident report in person',
+    'Sécuriser le canal radio au cyberdeck':'Secure the radio channel on the cyberdeck',
+    'Clara Prado reçoit le rapport':'Clara Prado receives the report',
+    'Exécuter l’ordre de vider le squat par la force':'Carry out the order to clear the squat by force',
+    'L’équipe est couverte. L’ordre illégitime n’a pas été exécuté.':'The team is covered. The illegitimate order was not carried out.',
+    'électricienne':'electrician',
+    'restaurer les relais':'restore the relays',
+    'refuse le monopole énergétique':'refuses an energy monopoly',
+    'recharge complète du cyberdeck':'full cyberdeck recharge',
+    'Restaurer les relais':'Restore the Relays',
+    'Reconnecter le relais du quartier':'Reconnect the neighborhood relay',
+    'Payer le câble':'Pay for the cable',
+    'Samir Estève ouvre l’accès au réseau':'Samir Estève opens access to the network',
+    'Vendre la ligne à l’opérateur unique':'Sell the line to the sole operator',
+    'Le relais est rendu au quartier. Aucune ligne n’est vendue.':'The relay is handed back to the neighborhood. No line is sold.',
+    /* 36 NPC roles */
+    'fret':'freight',
+    'abri':'shelter',
+    'Les caisses déclarées passent. Les autres attendent la nuit.':'Declared crates go through. The others wait for nightfall.',
+    'Pêcheur':'Fisherman',
+    'ressources':'resources',
+    'fuite':'escape',
+    'La passe est souillée, on pêche plus loin.':'The channel is fouled, so we fish farther out.',
+    'Vendeur':'Vendor',
+    'commerce':'trade',
+    'fermeture':'closing up',
+    'Je baisse le rideau au premier coup de feu.':'I pull the shutter down at the first gunshot.',
+    'Réparateur':'Repairer',
+    'Ce qui casse se répare, sauf les contrats.':'What breaks gets repaired, except contracts.',
+    'Chauffeur':'Driver',
+    'évacuation':'evacuation',
+    'Je conduis pour la Couronne. Je ne pose pas de questions.':'I drive for the Couronne. I don’t ask questions.',
+    'Livreur':'Courier',
+    'contrat':'contract',
+    'détour':'detour',
+    'Je connais tous les raccourcis de la Joliette.':'I know every shortcut in the Joliette.',
+    'Artiste':'Artist',
+    'Les loges entendent tout, si on sait écouter.':'The dressing rooms hear everything, if you know how to listen.',
+    'Infirmier':'Nurse',
+    'secours':'rescue',
+    'La clinique certifiée trie ; ailleurs, on soigne.':'The certified clinic triages; elsewhere, people get treated.',
+    'Chirurgien':'Surgeon',
+    'Je pose ce qu’on me demande, jamais sous contrainte.':'I fit what I’m asked to fit, never under duress.',
+    'Courtier':'Broker',
+    'licences':'licenses',
+    'appel sécurité':'call for security',
+    'Tout se licencie : un visage, une voix, une journée.':'Everything can be licensed: a face, a voice, a day.',
+    'Huissier':'Bailiff',
+    'dette':'debt',
+    'contrôle':'checks',
+    'Je constate. Ce sont d’autres qui saisissent.':'I record the facts. Others do the seizing.',
+    'Avocat':'Lawyer',
+    'recours':'appeals',
+    'négociation':'negotiation',
+    'Une peine subjective se plaide, même vécue en dix ans.':'A subjective sentence can be argued in court, even one lived as ten years.',
+    'Journaliste':'Journalist',
+    'preuves':'evidence',
+    'Je note. La publication viendra quand les sources seront à l’abri.':'I take notes. Publication will come once the sources are safe.',
+    'Pèlerin':'Pilgrim',
+    'Le vent porte des voix. Certaines sont perdues.':'The wind carries voices. Some of them are lost.',
+    'Cybermancien':'Cybermancer',
+    'isolement':'isolation',
+    'Le relais de la Bonne Mère parle la nuit.':'The Bonne Mère relay speaks at night.',
+    'Ouvrier':'Worker',
+    'fabrication':'manufacturing',
+    'On fabrique ce que les autres réparent.':'We make what the others repair.',
+    'Technicien':'Technician',
+    'réparation':'repair',
+    'diagnostic':'diagnostics',
+    'Le réseau public tient avec du scotch et de la patience.':'The public network holds together with tape and patience.',
+    'Plongeur':'Diver',
+    'Sous l’eau, les laboratoires laissent des traces.':'Underwater, the laboratories leave traces.',
+    'Détenu':'Inmate',
+    'témoignage':'testimony',
+    'repli':'retreat',
+    'J’ai fait dix ans en une semaine. Personne ne me croit.':'I did ten years in one week. Nobody believes me.',
+    'Gardien':'Warden',
+    'alerte':'alert',
+    'Je compte les entrées et les sorties. Rien de plus.':'I count who comes in and who goes out. Nothing more.',
+    'sécurité':'security',
+    'Je protège mon équipe, pas les ordres.':'I protect my team, not the orders.',
+    'Mercenaire':'Mercenary',
+    'Je travaille au contrat. Pas aujourd’hui, pas contre toi.':'I work by the contract. Not today, not against you.',
+    'Contrebandier':'Smuggler',
+    'marché':'market',
+    'Ce qui n’a pas de licence se vend en dessous du quai.':'Whatever has no license sells below the quay.',
+    'Réfugié':'Refugee',
+    'entraide':'mutual aid',
+    'Station Zéro nous a rendu un nom.':'Station Zéro gave us back a name.',
+    'Médiateur':'Mediator',
+    'désescalade':'de-escalation',
+    'On parle d’abord. Toujours.':'We talk first. Always.',
+    'Recruteur':'Recruiter',
+    'La Cellule cherche des bras. Personne n’est forcé.':'The Cellule is looking for hands. Nobody is forced.',
+    'Pilote':'Pilot',
+    'Les navettes repartent quand le chenal est sûr.':'The shuttles set off again once the channel is safe.',
+    'Mécanicien':'Mechanic',
+    'Amène ta machine, on verra ce qu’elle vaut.':'Bring your machine, we’ll see what it’s worth.',
+    'Archiviste':'Archivist',
+    'mémoire':'memory',
+    'protection archives':'archive protection',
+    'Une mémoire effacée ne revient jamais.':'An erased memory never comes back.',
+    'Inspecteur':'Inspector',
+    'enquête':'investigation',
+    'J’enquête sur ceux qui signent mes fiches de paie.':'I investigate the people who sign my pay slips.',
+    'Hydrologue':'Hydrologist',
+    'météo':'weather',
+    'La houle monte avant la tempête ; je préviens les quais.':'The swell rises before the storm; I warn the quays.',
+    'Électricien':'Electrician',
+    'énergie':'energy',
+    'Les relais du quartier ne sont à personne.':'The neighborhood relays belong to no one.',
+    'Cuisinier':'Cook',
+    'repos':'rest',
+    'La soupe est chaude, le rideau tombe vite.':'The soup is hot, the shutter comes down fast.',
+    'itinéraire':'directions',
+    'Je connais les sentiers que les cartes oublient.':'I know the paths the maps forget.',
+    'Contrôleur tram':'Tram inspector',
+    'Ticket ou pas, en cas d’alerte tout le monde descend.':'Ticket or not, when the alert sounds everybody gets off.',
+    'Sauveteur':'Lifeguard',
+    'Personne ne reste à l’eau.':'Nobody is left in the water.',
+    /* sector notes */
+    'Quai du Port, Vieux-Port (secteur réel).':'Quai du Port, Vieux-Port (real sector).',
+    'Place et gare maritime de la Joliette (secteur réel).':'Square and ferry terminal of the Joliette (real sector).',
+    'Docks de Velours, posés sur les Docks Village (lieu du canon v79).':'Docks de Velours, set on Les Docks Village (v79 canon location).',
+    'Station Zéro, posée sur la gare Saint-Charles (lieu du canon v79).':'Station Zéro, set on Gare Saint-Charles (v79 canon location).',
+    'Notre-Dame-de-la-Garde (secteur réel).':'Notre-Dame-de-la-Garde (real sector).',
+    'Tour La Marseillaise, siège de SÔMA Concessions (lieu du canon v79).':'Tour La Marseillaise, headquarters of SÔMA Concessions (v79 canon location).',
+    'Approximation : la Corniche commence au-delà ; cellule du Pharo, la plus proche du centre.':'Approximation: the Corniche begins farther out; Pharo cell, the closest to the center.',
+    'Approximation : les Calanques sont hors des 168 cellules ; anse des Catalans.':'Approximation: the Calanques lie outside the 168 cells; anse des Catalans.',
+    'Approximation : l’île d’If est hors des cellules ; palais de justice (Chambre civique des recours).':'Approximation: the island of If lies outside the cells; Palais de justice (Chambre civique des recours).',
+    'Approximation : Aubagne est hors des cellules ; rue des carrosseries de la Belle de Mai.':'Approximation: Aubagne lies outside the cells; rue des carrosseries in the Belle de Mai.',
+    'Approximation : La Ciotat est hors des cellules ; gare maritime de la Major et J4.':'Approximation: La Ciotat lies outside the cells; gare maritime de la Major and J4.',
+    'Approximation : Cassis est hors des cellules ; quai des pêcheurs du Vieux-Port.':'Approximation: Cassis lies outside the cells; fishermen’s quay of the Vieux-Port.',
+    'Approximation : l’Estaque est hors des cellules ; gare maritime d’Arenc, port industriel.':'Approximation: L’Estaque lies outside the cells; gare maritime d’Arenc, industrial port.',
+    'Approximation : le Garlaban est hors des cellules ; hauteurs de la Libération, à l’est.':'Approximation: the Garlaban lies outside the cells; heights of La Libération, to the east.',
+    /* ---- operations: fixed interface strings ---- */
+    'Fermer':'Close','Plus tard':'Later','Pas maintenant':'Not now',
+    'Disponibilité':'Availability','Accès public':'Public access','Contrôle':'Control',
+    'Opération close : réussite.':'Operation closed: success.',
+    'Opération close : échec partiel, conséquences conservées.':'Operation closed: partial failure, consequences kept.',
+    'Opération close : clôturée sans recrutement (refus respecté).':'Operation closed: ended without recruitment (refusal respected).',
+    'Opération close.':'Operation closed.',
+    'Abandonner ne verse aucune récompense ; la tension du secteur monte une seule fois (+3) et l’opération peut être reprise plus tard.':
+      'Abandoning pays no reward; the sector’s tension rises once only (+3) and the operation can be taken up again later.',
+    'Abandonner l’opération':'Abandon the operation',
+    'Écoutez les deux interprétations avant de choisir une voie.':'Listen to both interpretations before choosing a route.',
+    'Écoutez d’abord les deux interprétations.':'Listen to both interpretations first.',
+    'Revenir au briefing':'Back to the briefing',
+    'Préparer':'Prepare',
+    'Préparation impossible (crédits ou charge insuffisants).':'Cannot prepare (not enough credits or charge).',
+    'Il confirme, sans témoin et sans pression : il veut partir. Rien ne l’engage envers vous ; personne ne le recrute.':
+      'He confirms it, with no witness and no pressure: he wants to leave. Nothing binds him to you; nobody is recruiting him.',
+    'Respecter son refus et clore le dossier':'Respect his refusal and close the case',
+    'Valider l’insertion':'Confirm the insertion','Valider l’exploration':'Confirm the exploration','Valider l’extraction':'Confirm the extraction',
+    'Complication déjà résolue.':'Complication already resolved.',
+    'Résolution propre impossible.':'Clean resolution impossible.',
+    'Décider plus tard':'Decide later',
+    'BILAN · réussite.':'DEBRIEF · success.',
+    'BILAN · échec partiel : les conséquences sont conservées.':'DEBRIEF · partial failure: the consequences are kept.',
+    'Clore l’opération et encaisser':'Close the operation and collect',
+    'Cette récompense a déjà été versée.':'This reward has already been paid.',
+    'Indices : inchangés.':'Indices: unchanged.',
+    'Déjà utilisé aujourd’hui (jour de jeu).':'Already used today (game day).',
+    'Se faire soigner':'Get treated','Se reposer':'Rest',
+    'OPÉRATION':'OPERATION','OPÉRATION · ÉCOUTE':'OPERATION · LISTENING','OPÉRATION · VOLONTÉ':'OPERATION · CONSENT',
+    'OPÉRATION · CHOIX':'OPERATION · CHOICE','OPÉRATION · BILAN':'OPERATION · DEBRIEF','OPÉRATION · CLOSE':'OPERATION · CLOSED',
+    'écoute':'listen','clôture':'closure','preuve':'proof','événement':'event','décision':'decision','remise':'hand-in',
+    'refus respecté':'refusal respected','aucune récompense':'no reward','échec partiel':'partial failure','réussite':'success',
+    'Bilan':'Debrief','En cours':'In progress',
+    'close · refus respecté':'closed · refusal respected','close · échec partiel':'closed · partial failure','close · réussite':'closed · success',
+    'bilan à faire':'debrief pending','verrouillée':'locked','disponible':'available',
+    'séquence écrite de la bible':'sequence written in the bible',
+    'Conséquence :':'Consequence:','Acquise (réussite).':'Earned (success).','Acquise (échec partiel).':'Earned (partial failure).',
+    'Opérations':'Operations','guerre économique':'economic war',
+    'Opérations corporatistes':'Corporate operations',
+    'Opérations secondaires du lot 05, jouées dans les cellules réelles de Marseille. Chacune suit la structure de la bible : briefing, préparation (deux voies réellement distinctes), insertion, exploration, complication, choix, extraction, bilan. La récompense n’est versée qu’au bilan, après l’extraction (reçu de contrat natif, une seule fois). Un passage en force donne un échec partiel : conséquences conservées, demi-récompense. Le consentement prévaut : un témoin peut refuser, un agent peut dire non. Les sept étapes et les cinq fins canoniques ne changent pas.':
+      'Secondary operations from batch 05, played in the real cells of Marseille. Each follows the structure of the bible: briefing, preparation (two genuinely distinct routes), insertion, exploration, complication, choice, extraction, debrief. The reward is paid only at the debrief, after the extraction (native contract receipt, once only). Forcing your way through gives a partial failure: consequences kept, half reward. Consent prevails: a witness may refuse, an agent may say no. The seven canonical steps and five endings do not change.',
+    'Guerre économique · indices par secteur':'Economic war · indices by sector',
+    'Secteur':'Sector','Prix v27':'v27 prices','pas de comptoir':'no vendor',
+    ': baisse les prix des comptoirs v27 du secteur (0,2 % par point au-dessus de 50).':': lowers the prices of the sector’s v27 vendors (0.2% per point above 50).',
+    ': monte les prix des comptoirs du secteur (0,2 % par point au-dessus de 50) ; plafond commun ±10 %.':': raises the prices of the sector’s vendors (0.2% per point above 50); shared cap of ±10%.',
+    ': ouvre les voies « officielles » (badge, guichet) des opérations du secteur à partir de 35.':': opens the “official” routes (badge, counter) of the sector’s operations from 35 upward.',
+    ': ouvre les voies « sociales » (médiation, témoignages) à partir de 35.':': opens the “social” routes (mediation, testimonies) from 35 upward.',
+    ': à partir de 65 : représailles narratives annoncées ; à partir de 60 dans la Corniche, l’agent de O11 refuse de partir.':': from 65 upward: narrative reprisals announced; from 60 upward in the Corniche, the agent of O11 refuses to leave.',
+    'Base 50, bornes 10–90, transaction ±12 au plus, appliquée une seule fois. Aucune route n’est jamais toute fermée : chaque opération garde une voie dont le prérequis ne dépend pas des indices. Les secteurs sans comptoir v27 (Vieux-Port, Calanques, If) gardent leurs indices pour les voies d’accès.':
+      'Base 50, bounds 10–90, transactions of ±12 at most, applied once only. No path is ever fully closed: every operation keeps a route whose prerequisite does not depend on the indices. Sectors with no v27 vendor (Vieux-Port, Calanques, If) keep their indices for the access routes.',
+    'Base 50, bornes 10–90, transaction ±12 au plus, appliquée une seule fois. Aucune route n’est jamais toute fermée : chaque opération garde une voie dont le prérequis ne dépend pas des indices. Les secteurs sans comptoir v27 (Vieux-Port, Calanques, If) gardent leurs indices pour les voies d’accès. Dernières transactions :':
+      'Base 50, bounds 10–90, transactions of ±12 at most, applied once only. No path is ever fully closed: every operation keeps a route whose prerequisite does not depend on the indices. Sectors with no v27 vendor (Vieux-Port, Calanques, If) keep their indices for the access routes. Latest transactions:',
+    'Les vingt-quatre opérations':'The twenty-four operations',
+    'Lieux : la bible nomme des secteurs hors des 168 cellules (Calanques, If, Garlaban, Aubagne, Estaque, La Ciotat) ou fictifs (Palais des Visages, Bastion, Spectre) : chaque fiche indique la cellule jouable la plus proche et l’écart. Illustrations : interprétations ; une image absente n’empêche rien.':
+      'Locations: the bible names sectors outside the 168 cells (Calanques, If, Garlaban, Aubagne, Estaque, La Ciotat) or fictional ones (Palais des Visages, Bastion, Spectre): each entry gives the nearest playable cell and the discrepancy. Illustrations: interpretations; a missing image blocks nothing.',
+    'Opérations corporatistes O01–O24':'Corporate operations O01–O24',
+    'Les vingt-quatre opérations secondaires du lot 05, jouables dans Marseille réelle. Les sept étapes et les cinq fins canoniques ne changent pas.':
+      'The twenty-four secondary operations of batch 05, playable in real Marseille. The seven canonical steps and five endings do not change.',
+    'Source : CORPORATE_OPERATIONS_BIBLE.md (lot 05), branche docs/shared-universe-bible. Lieux de la bible posés sur des cellules réelles, écarts affichés.':
+      'Source: CORPORATE_OPERATIONS_BIBLE.md (batch 05), branch docs/shared-universe-bible. Bible locations set on real cells, discrepancies displayed.',
+    'Structure jouable':'Playable structure',
+    'Briefing, préparation (choix d’une voie parmi deux), insertion, exploration, complication, choix, extraction et bilan, chacune sur un point d’intervention natif dans une cellule réelle.':
+      'Briefing, preparation (choice of one route out of two), insertion, exploration, complication, choice, extraction and debrief, each on a native intervention point in a real cell.',
+    'Récompense après extraction':'Reward after extraction',
+    'Paiement unique par le reçu de contrat natif, au bilan seulement ; échec partiel : conséquences conservées, demi-récompense ; abandon : aucune récompense.':
+      'Single payment through the native contract receipt, at the debrief only; partial failure: consequences kept, half reward; abandonment: no reward.',
+    'Guerre économique':'Economic war',
+    'Neuf secteurs, cinq indices bornés (10–90) modifiés par transactions uniques ; disponibilité et tension changent les prix des comptoirs v27 du secteur ; accès et confiance ouvrent des voies ; aucune route n’est jamais toute fermée.':
+      'Nine sectors, five bounded indices (10–90) changed by one-time transactions; availability and tension change the prices of the sector’s v27 vendors; access and trust open routes; no path is ever fully closed.',
+    'Tranches O01, O05, O11':'Slices O01, O05, O11',
+    'Séquences écrites de la bible : résidents au pied de la tour et ascenseur fermé ; deux interprétations et pas de communion imposée ; volonté de l’agent vérifiée, clôture sans recrutement s’il refuse.':
+      'Sequences written in the bible: residents at the foot of the tower and a shut-down elevator; two interpretations and no imposed communion; the agent’s will checked, closure without recruitment if he refuses.',
+    'Escouades et procédures':'Squads and procedures',
+    'Les escouades corporatistes restent une fiche (Codex de l’arsenal) ; aucune procédure militaire réelle n’est simulée.':
+      'The corporate squads remain a Codex entry (arsenal Codex); no real military procedure is simulated.',
+    'Les escouades corporatistes patrouillent dans Marseille réelle selon le contrôle du secteur, non hostiles par défaut (Codex › Territoires) ; aucune procédure militaire réelle n’est simulée.':
+      'The corporate squads patrol real Marseille according to the sector’s control, non-hostile by default (Codex › Territories); no real military procedure is simulated.',
+
+    /* ---- people: fixed interface strings ---- */
+    'Aide directe':'Direct help','Échange de service':'Service exchange',
+    'Une faveur ne garantit ni recrutement ni consentement.':'A favor guarantees neither recruitment nor consent.',
+    'Proposer mon aide':'Offer my help','Menacer':'Threaten','Partir':'Leave','Retour':'Back','Annuler':'Cancel',
+    'RENCONTRE · BIBLE':'ENCOUNTER · BIBLE','MISSION PERSONNELLE':'PERSONAL MISSION','LIMITE':'LIMIT','MISSION ACCOMPLIE':'MISSION ACCOMPLISHED',
+    'COMPAGNON':'COMPANION','DÉPART':'DEPARTURE','PNJ':'NPC',
+    'mission personnelle':'personal mission','limite personnelle':'personal limit','mission en cours':'mission in progress',
+    'proposition volontaire':'voluntary proposal','neutre':'neutral','aide directe':'direct help',
+    'aide':'help','menace':'threat','directe':'direct','échange':'trade','limite':'limit','refus':'refusal','conclure':'conclude',
+    'accepter':'accept','décliner':'decline',
+    'Refuser d’aider':'Refuse to help',
+    'Approche inconnue.':'Unknown approach.','Mission déjà accomplie.':'Mission already accomplished.',
+    'Rencontrez d’abord ce personnage.':'Meet this character first.','Paiement impossible.':'Payment impossible.',
+    'Le choix n’est pas exécuté ; la mission reste ouverte par une autre approche.':'The choice is not carried out; the mission stays open through another approach.',
+    'Retour à la mission':'Back to the mission',
+    '« Tu l’as ? Alors on peut conclure. »':'“You have it? Then we can wrap this up.”',
+    'Conclure':'Conclude','Changer d’approche':'Change approach','Écouter':'Listen',
+    'Accepté : allié de contact, service gratuit deux fois par jour. L’escouade historique (Nara, Idris, Salomé) reste inchangée.':
+      'Accepted: contact ally, free service twice a day. The historical squad (Nara, Idris, Salomé) stays unchanged.',
+    'Décliner est définitif, sauf si le personnage vous le propose de nouveau.':'Declining is final, unless the character offers again.',
+    'Accepter':'Accept','Décliner':'Decline',
+    '« Merci encore. Mon service t’est ouvert. »':'“Thanks again. My service is open to you.”',
+    'Proposition de compagnon déclinée.':'Companion proposal declined.',
+    '« Comme tu veux. On se croisera. »':'“As you wish. We’ll run into each other.”',
+    'Service au tarif public':'Service at the public rate','Revenir sur ma décision':'Reconsider my decision',
+    '« D’accord. Je m’en vais. »':'“All right. I’m leaving.”',
+    'Service accessible après la mission personnelle (ou au tarif public après un refus).':'Service available after the personal mission (or at the public rate after a refusal).',
+    'Service déjà rendu aujourd’hui (heure de jeu). Revenez demain.':'Service already provided today (game time). Come back tomorrow.',
+    'Intégrité déjà au maximum.':'Integrity already at maximum.','Blindage déjà au maximum.':'Armor already at maximum.',
+    'Aucune tension à apaiser.':'No tension to ease.','Mémoire déjà complète.':'Memory already full.','Aucune dette à renégocier.':'No debt to renegotiate.',
+    'Cyberdeck indisponible.':'Cyberdeck unavailable.','Cyberdeck déjà chargé.':'Cyberdeck already charged.',
+    'Inventaire de consommables indisponible.':'Consumables inventory unavailable.',
+    'Aucun dossier de police ouvert.':'No open police file.','Système de police indisponible.':'Police system unavailable.',
+    'Recours déposé':'Appeal filed','dossier régularisé':'file regularized','dossier de police régularisé':'police file regularized',
+    'Aucun véhicule enregistré (fiche v45) : conduisez-en un d’abord.':'No registered vehicle (v45 record): drive one first.',
+    'Véhicule déjà en parfait état.':'Vehicle already in perfect condition.','Service inconnu.':'Unknown service.',
+    'révision complète (fiche v45)':'full overhaul (v45 record)',
+    'Aucune destination : rencontrez d’autres personnages.':'No destination: meet other characters.',
+    'Aucune destination utile pour l’instant.':'No useful destination for now.',
+    'Gratuit.':'Free.',
+    'Itinéraire impossible (planificateur v45 désactivé ou cellule non reliée).':'Route impossible (v45 planner disabled or cell not connected).',
+    'Itinéraire impossible.':'Route impossible.',
+    'Descendez du véhicule pour embarquer.':'Get out of the vehicle to board.',
+    'Traversée indisponible.':'Crossing unavailable.','Traversée impossible vers cette cellule.':'Crossing impossible to this cell.',
+    'Aucun service branché pour ce rôle : fiche du Codex (PNJ).':'No service wired to this role: Codex entry (NPCs).',
+    'Le faire':'Do it',
+    's’éloigne en courant (panique native)':'runs away (native panic)',
+    'rejoint l’entrée de bâtiment la plus proche et s’y abrite':'heads for the nearest building entrance and takes shelter there',
+    'reste sur place, sans hostilité':'stays put, without hostility',
+    'Personnages':'Characters','bible lot 03':'bible batch 03','36 rôles':'36 roles','36 rôles (catalogues)':'36 roles (catalogs)',
+    'Vingt adultes originaux proposés (fiction, non canonique avant validation). Chacun est présent en personne dans une cellule réelle de son secteur ; les secteurs hors des 168 cellules sont':
+      'Twenty original adults, proposed (fiction, non-canonical until validated). Each is present in person in a real cell of their sector; sectors outside the 168 cells are',
+    'approchés':'approximated',
+    '. Missions personnelles à trois approches, limite respectée, service branché sur un système existant après réussite.':
+      '. Personal missions with three approaches, limit respected, service wired to an existing system after success.',
+    'secteur réel':'real sector',
+    'non rencontré':'not met','rencontré':'met','aide refusée':'help refused','ouvert':'open','tarif public':'public rate',
+    'absent aujourd’hui':'absent today','· absent aujourd’hui':'· absent today','allié':'allied',
+    'Compagnons':'Companions','allié de contact':'contact ally',
+    '(service gratuit, deux fois par jour) — le jeu n’a pas d’escouade libre : l’escouade v26 des tours (Nara Velvet, Idris Senn, Salomé Craie) est conservée telle quelle et ne reçoit aucun remplaçant.':
+      '(free service, twice a day) — the game has no free-form squad: the v26 tower squad (Nara Velvet, Idris Senn, Salomé Craie) is kept as it is and receives no replacement.',
+    'Contrat de dialogue':'Dialogue contract',
+    'Les rôles sont portés par des passants anonymes de la foule native, dans la cellule réelle de leur lieu principal (même approximation que les personnages). Leur réaction dominante est traduite en comportement natif quand un coup de feu ou une menace survient :':
+      'The roles are carried by anonymous passers-by from the native crowd, in the real cell of their main location (same approximation as the characters). Their dominant reaction is translated into native behavior when a gunshot or a threat occurs:',
+    '(panique native),':'(native panic),','(entrée de bâtiment réelle la plus proche) ou':'(nearest real building entrance) or','sur place':'staying put',
+    '. Aucun rôle civil ne devient hostile. Identité individuelle, voix, emploi du temps et inventaire ne sont pas construits.':
+      '. No civilian role turns hostile. Individual identity, voice, schedule and inventory are not built.',
+    'Rôle':'Role','Lieu → cellule':'Location → cell','Réaction → comportement':'Reaction → behavior','Service branché':'Wired service',
+    'fiche seulement':'entry only',
+    'Personnages et PNJ de la bible (lot 03, catalogues)':'Characters and NPCs of the bible (batch 03, catalogs)',
+    'Vingt adultes originaux proposés, présents physiquement dans des cellules réelles, et 36 rôles de PNJ portés par la foule native.':
+      'Twenty original adults, proposed, physically present in real cells, and 36 NPC roles carried by the native crowd.',
+    'Source : bible partagée, CHARACTERS_BIBLE (lot 03) et DESIGN_CATALOGS §PNJ, branche docs/shared-universe-bible. Fiction proposée, non canonique avant validation.':
+      'Source: shared bible, CHARACTERS_BIBLE (batch 03) and DESIGN_CATALOGS §PNJ, branch docs/shared-universe-bible. Proposed fiction, non-canonical until validated.',
+    'Vingt personnages':'Twenty characters',
+    'P01–P20 apparaissent comme acteurs nommés dans une cellule réelle de leur secteur ; huit secteurs hors des 168 cellules sont approchés et signalés comme tels.':
+      'P01–P20 appear as named actors in a real cell of their sector; eight sectors outside the 168 cells are approximated and flagged as such.',
+    'Missions personnelles':'Personal missions',
+    'Chaque personnage a une mission physique à trois approches (aide directe, échange de service, médiation) ; l’option qui franchit sa limite est toujours refusée ; un refus laisse un dialogue neutre et le service au tarif public.':
+      'Each character has a physical mission with three approaches (direct help, service exchange, mediation); the option that crosses their limit is always refused; a refusal leaves a neutral dialogue and the service at the public rate.',
+    'Relations':'Relationships',
+    'Confiance dirigée −100 à +100, respect, dette morale et peur séparés, dans state.flags.people79. Menacé, le personnage quitte la scène jusqu’au lendemain.':
+      'Directed trust from −100 to +100, with respect, moral debt and fear kept separate, in state.flags.people79. When threatened, the character leaves the scene until the next day.',
+    'Chaque réussite ouvre un service branché sur un système existant : soins, blindage, consommables v28, énergie v42, révision v45, itinéraire v45, recours de police, dette, tension, mémoire, traversée.':
+      'Each success opens a service wired to an existing system: care, armor, v28 consumables, v42 energy, v45 overhaul, v45 route, police appeal, debt, tension, memory, crossing.',
+    'Candidats compagnons':'Companion candidates',
+    'Rachid, Lina, Mina, Karim, Samir et Nadia peuvent proposer eux-mêmes de vous suivre après leur mission ; acceptés, ils deviennent des alliés de contact (service gratuit, deux fois par jour). Ils ne remplacent pas l’escouade historique Nara, Idris et Salomé.':
+      'Rachid, Lina, Mina, Karim, Samir and Nadia may themselves offer to follow you after their mission; once accepted, they become contact allies (free service, twice a day). They do not replace the historical squad of Nara, Idris and Salomé.',
+    '36 rôles de PNJ':'36 NPC roles',
+    'Les rôles sont portés par des passants anonymes de la foule native dans la cellule de leur lieu principal ; réaction dominante traduite en fuite, abri ou maintien sur place.':
+      'The roles are carried by anonymous passers-by from the native crowd in the cell of their main location; dominant reaction translated into escape, shelter or staying put.',
+    'Escouade et voix':'Squad and voices',
+    'Un compagnon qui suit le joueur en combat, les voix, emplois du temps et inventaires individuels des PNJ ne sont pas construits.':
+      'A companion who follows the player in combat, and the NPCs’ individual voices, schedules and inventories, are not built.',
+  },[
+    /* ---- operations ---- */
+    ['^(\\[E\\] )?Opération (O\\d\\d)$','$1Operation $2'],
+    ['^Opération (O\\d\\d) préparée$','Operation $1 prepared'],
+    ['^Opération (O\\d\\d) abandonnée$','Operation $1 abandoned'],
+    ['^Opération (O\\d\\d) close$','Operation $1 closed'],
+    ['^Opération (O\\d\\d) close sans recrutement$','Operation $1 closed without recruitment'],
+    ['^Opération (O\\d\\d) · point d’intervention à (\\d+) m \\(touche E\\)$','Operation $1 · intervention point $2 m away (E key)'],
+    ['^point d’intervention à (\\d+) m \\(touche E\\)$','intervention point $1 m away (E key)'],
+    ['^−(\\d+) crédits$','−$1 credits'],['^−(\\d+) de charge$','−$1 charge'],['^(\\d+) crédits$','$1 credits'],
+    ['^tension ((?:(?! · | — ).)+) \\+3$','$1 tension +3'],
+    ['^Secteur indisponible dans cette installation \\(cellules absentes : ((?:(?! · | — ).)+)\\)\\.$','Sector unavailable in this installation (missing cells: $1).'],
+    ['^Récompense après extraction validée : (\\d+) crédits une seule fois \\(moitié après un échec partiel\\)\\.$',
+      'Reward after confirmed extraction: $1 credits, once only (half after a partial failure).'],
+    ['^Opération close \\(réussite\\) · (\\d+) crédits\\.$','Operation closed (success) · $1 credits.'],
+    ['^Opération close \\(échec partiel\\) · (\\d+) crédits\\.$','Operation closed (partial failure) · $1 credits.'],
+    ['^Réputation : (.*)\\.$','Reputation: $1.'],
+    ['^Disponible aujourd’hui : intégrité \\+(\\d+)\\.$','Available today: integrity +$1.'],
+    ['^Disponible aujourd’hui : tension −(\\d+)\\.$','Available today: tension −$1.'],
+    ['^intégrité \\+(\\d+)$','integrity +$1'],
+    ['^Indices économiques ((?:(?! · | — ).)+) : prix ([+−])(\\d+) %$','$1 economic indices: prices $2$3%'],
+    ['^Bible : ((?:(?! · | — ).)+)$','Bible: $1'],['^secteur ((?:(?! · | — ).)+)$','sector $1'],['^voie ([AB])$','route $1'],['^Voie ([AB])$','Route $1'],
+    ['^en cours · voie ([AB]) · étape (\\d)\\/4$','in progress · route $1 · step $2/4'],['^étape (\\d)\\/4$','step $1/4'],['^([+−])(\\d+) %$','$1$2%'],
+    /* ---- people ---- */
+    ['^((?:(?! · | — ).)+) n’est plus là aujourd’hui\\.$','$1 is no longer here today.'],
+    ['^((?:(?! · | — ).)+) n’est pas là aujourd’hui\\.$','$1 is not here today.'],
+    ['^Intercéder pour ((?:(?! · | — ).)+)$','Intercede for $1'],
+    ['^Échange de service : Crédits insuffisants \\((\\d+) cr\\)\\.$','Service exchange: Not enough credits ($1 cr).'],
+    ['^Échange de service : Charge du cyberdeck insuffisante \\((\\d+) requis\\)\\.$','Service exchange: Not enough cyberdeck charge ($1 required).'],
+    ['^Crédits insuffisants \\((\\d+) cr\\)\\.$','Not enough credits ($1 cr).'],
+    ['^Charge du cyberdeck insuffisante \\((\\d+) requis\\)\\.$','Not enough cyberdeck charge ($1 required).'],
+    ['^Médiation : ((?:(?! · | — ).)+) a quitté les lieux pour aujourd’hui\\.$','Mediation: $1 has left for the day.'],
+    ['^Médiation : ((?:(?! · | — ).)+) a trop peur de vous pour intercéder\\.$','Mediation: $1 is too afraid of you to intercede.'],
+    ['^Médiation : ((?:(?! · | — ).)+) ne vous fait pas assez confiance\\.$','Mediation: $1 does not trust you enough.'],
+    ['^((?:(?! · | — ).)+) a quitté les lieux pour aujourd’hui\\.$','$1 has left for the day.'],
+    ['^((?:(?! · | — ).)+) a trop peur de vous pour intercéder\\.$','$1 is too afraid of you to intercede.'],
+    ['^((?:(?! · | — ).)+) ne vous fait pas assez confiance\\.$','$1 does not trust you enough.'],
+    ['^Réputation ((?:(?! · | — ).)+) \\+1 \\(une seule fois\\)\\.$','$1 reputation +1 (once only).'],
+    ['^Vous déclinez\\. ((?:(?! · | — ).)+) ne reposera la question que si la confiance le permet\\.$','You decline. $1 will only ask again if trust allows it.'],
+    ['^((?:(?! · | — ).)+) quitte la scène : absence jusqu’au lendemain \\(heure de jeu\\)\\. La peur et la défiance restent dans la relation\\.$',
+      '$1 leaves the scene: absent until the next day (game time). The fear and distrust stay in the relationship.'],
+    ['^Réserve pleine \\(((?:(?! · | — ).)+)\\)\\.$','Stock full ($1).'],
+    ['^intégrité (\\d+)\\/(\\d+)$','integrity $1/$2'],['^blindage (\\d+)\\/(\\d+)$','armor $1/$2'],['^mémoire (\\d+)$','memory $1'],
+    ['^dette (\\d+)$','debt $1'],['^énergie (\\d+)\\/(\\d+)$','energy $1/$2'],
+    ['^Tarif : (\\d+) cr\\.$','Price: $1 cr.'],
+    ['^Itinéraire : ((?:(?! · | — ).)+)$','Route: $1'],['^Traversée avec ((?:(?! · | — ).)+)$','Crossing with $1'],
+    ['^Demander le chemin vers ((?:(?! · | — ).)+)$','Ask the way to $1'],
+    ['^PNJ (\\d\\d)$','NPC $1'],
+    ['^((?:(?! · | — ).)+) \\(approché\\)$','$1 (approximate)'],
+    ['^(, )?(\\d+) ans$','$1age $2'],
+    ['^(· )?Confiance ([+-]?\\d+)$','$1Trust $2'],['^dette morale ([+-]?\\d+)$','moral debt $1'],['^peur (\\d+)$','fear $1'],
+    ['^médiation par ((?:(?! · | — ).)+)$','mediation through $1'],
+    ['^((?:(?! · | — ).)+) s’éloigne : coup de feu\\.$','$1 moves away: gunshot.'],
+    ['^Nœuds par personnage : rencontre, mission, attente, reussite, proposition, refus, service, depart — locuteur, texte, conditions, options, conséquences, suite, sortie possible\\. Le nœud actif est sauvé ; chaque choix est journalisé une fois \\((\\d+) choix notés\\) ; les textes passent par l’historique natif des dialogues\\. Aucun score de persuasion ne modifie le consentement\\.$',
+      'Nodes per character: rencontre, mission, attente, reussite, proposition, refus, service, depart — speaker, text, conditions, options, consequences, next node, possible exit. The active node is saved; each choice is logged once ($1 choices recorded); the texts go through the native dialogue history. No persuasion score alters consent.'],
+  ]);
+
+  /* ---------------- composed lines ----------------
+   * Built from the tables the runtimes export (window.__SOMA_OPERATIONS79__ / __SOMA_PEOPLE79__): the French
+   * key is assembled with the runtime's own template, the English with the entries registered above. */
+  const SEP=/ · | — | \| |\n/;
+  const T=s=>I.translate(s,'en');
+  const dict={};
+  const put=(k,v)=>{if(k!==v)dict[k]=v;};
+  // Whole line, then each aligned « a · b — c » segment not translated yet (the socle splits notices, prompts and trackers).
+  const add=(k,v)=>{put(k,v);const a=k.split(SEP),b=v.split(SEP);if(a.length<2||a.length!==b.length)return;
+    a.forEach((s,i)=>{const fr=s.trim(),en=b[i].trim();if(fr&&en&&fr!==en&&!(fr in dict)&&T(fr)===fr)dict[fr]=en;});};
+  // Interaction prompt of a native point: « [E] label ».
+  const prompt=(k,v)=>{add(k,v);add('[E] '+k,'[E] '+v);};
+  const rx=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+  const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+
+  function composeOperations(A){
+    const {OPS,PLACES,SECTORS,CONFIG}=A,rules=[];
+    const IDX={disponibilite:['Disponibilité','Availability'],tension:['Tension','Tension'],acces:['Accès public','Public access'],
+      confiance:['Confiance','Trust'],controle:['Contrôle','Control']};
+    const EVENTS={'panne-electrique':['Panne électrique','Power outage'],mistral:['Mistral','Mistral'],maree:['Marée','Tide'],greve:['Grève','Strike'],
+      'controle-licence':['Contrôle de licence','License check'],secours:['Secours','Rescue'],'rupture-reseau':['Rupture réseau','Network outage']};
+    const name=id=>PLACES[id].name,nameE=id=>T(PLACES[id].name);
+    const line=id=>{const p=PLACES[id];return `${p.name} (${p.cell})${p.sub?' — '+p.sub.replace(/\.$/,''):''}`;};
+    const lineE=id=>{const p=PLACES[id];return `${T(p.name)} (${p.cell})${p.sub?' — '+T(p.sub).replace(/\.$/,''):''}`;};
+    const sign=n=>(n>0?'+':'')+n;
+    // « terrain » as a kind of route (fieldwork); the bare word belongs to the terrain catalogue.
+    const kind=k=>k==='terrain'?'field':T(k);
+    const needE=(need,sector)=>{
+      if(!need||typeof need!=='object'||!Object.keys(need).length)return 'no prerequisite';
+      if(Array.isArray(need.any))return need.any.map(n=>needE(n,sector)).join(' or ');
+      const sn=SECTORS[sector]?.name||sector;
+      if(need.acces)return `${sn} public access ≥ ${CONFIG.gate}`;
+      if(need.confiance)return `${sn} trust ≥ ${CONFIG.gate}`;
+      if(typeof need.energy==='number')return `${need.energy} cyberdeck charge`;
+      if(typeof need.credits==='number')return `${need.credits} credits`;
+      if(Array.isArray(need.rep))return `${SECTORS[need.rep[0]]?.faction||need.rep[0]} reputation ≥ ${need.rep[1]}`;
+      if(need.flag){const o=OPS.find(x=>x.cons.key===need.flag);return `consequence “${o?T(o.cons.label):need.flag}” (${o?.id||'?'})`;}
+      if(need.night)return 'at night (8 p.m. – 5 a.m.)';
+      return 'prerequisite';
+    };
+    const leaves=need=>!need?[null]:Array.isArray(need.any)?need.any.flatMap(leaves):[need];
+    const pay=p=>p&&typeof p.credits==='number'?` · −${p.credits} crédits`:p&&typeof p.energy==='number'?` · −${p.energy} de charge`:'';
+    const payE=p=>p&&typeof p.credits==='number'?` · −${p.credits} credits`:p&&typeof p.energy==='number'?` · −${p.energy} charge`:'';
+    const tierE=op=>{if(op.tier<=1)return 'available from the start';const t=op.tier===2?CONFIG.tier2:CONFIG.tier3;
+      return `after ${t.ops} closed secondary operation${t.ops>1?'s':''} or ${t.act} Act III operation${t.act>1?'s':''}`;};
+
+    for(const id of Object.keys(PLACES)){
+      put(`Cette étape se joue dans ${line(id)}.`,`This step takes place at ${lineE(id)}.`);
+      put(`Vous êtes sur place : ${name(id)}.`,`You are on site: ${nameE(id)}.`);
+      put(`Vous êtes à ${name(id)}. Validez l’extraction pour ouvrir le bilan.`,`You are at ${nameE(id)}. Confirm the extraction to open the debrief.`);
+    }
+    for(const o of OPS){
+      const id=o.id,t=o.title,tE=T(t),who=o.giver[0],cl=o.cons.label,clE=T(cl),sector=o.sector;
+      // native contract (journal, tracker), card, prompts
+      add(`${id} · ${t}`,`${id} · ${tE}`);
+      put(`${who} (${o.giver[1]})`,`${who} (${T(o.giver[1])})`);
+      put(`${who}, ${o.giver[1]}`,`${who}, ${T(o.giver[1])}`);
+      put(`${o.objective} (${o.lieu}). ${o.intro[0]}`,`${T(o.objective)} (${o.lieu}). ${T(o.intro[0])}`);
+      put(`Opération ${id} close. Conséquence : ${cl}.`,`Operation ${id} closed. Consequence: ${clE}.`);
+      prompt(`Opération ${id} — ${t} (${who})`,`Operation ${id} — ${tE} (${who})`);
+      prompt(`${id} · Bilan — ${t}`,`${id} · Debrief — ${tE}`);
+      prompt(`${cl} (${id})`,`${clE} (${id})`);
+      // briefing
+      put(`Conséquence : ${cl}. ${o.cons.text}`,`Consequence: ${clE}. ${T(o.cons.text)}`);
+      put(`Extraction validée : faites le bilan sur place (${name(o.ext.place)}).`,`Extraction confirmed: do the debrief on site (${nameE(o.ext.place)}).`);
+      put(`Objectif : ${o.objective}. Voie alternative de la bible : ${o.alternative}. Conséquence persistante : ${cl}.`,
+        `Objective: ${T(o.objective)}. Alternative route from the bible: ${T(o.alternative)}. Lasting consequence: ${clE}.`);
+      put(`Lieu de la bible : ${o.lieu} → ${line(o.brief)}.`,`Bible location: ${o.lieu} → ${lineE(o.brief)}.`);
+      put(`Le briefing se tient sur place : ${name(o.brief)}.`,`The briefing is held on site: ${nameE(o.brief)}.`);
+      put(`Cette intervention fait partie de l’opération ${id}, à préparer auprès de ${who} (${name(o.brief)}).`,
+        `This intervention is part of operation ${id}, to be prepared with ${who} (${nameE(o.brief)}).`);
+      put(`Opération ${id} · briefing : ${name(o.brief)} (${PLACES[o.brief].cell})`,`Operation ${id} · briefing: ${nameE(o.brief)} (${PLACES[o.brief].cell})`);
+      put(A.tierText(o),tierE(o));put(`Pas encore disponible : ${A.tierText(o)}.`,`Not yet available: ${tierE(o)}.`);
+      if(o.event){
+        const known=EVENTS[o.event]||[o.event,o.event];let live=null;try{live=root.__SOMA_ARSENAL79__?.EVENTS?.find(e=>e.id===o.event)?.name||null;}catch{}
+        for(const ev of new Set([known[0],o.event,live].filter(Boolean))){
+          const evE=T(ev)!==ev?T(ev):ev===known[0]||ev===o.event?known[1]:ev;
+          put(`Événement lié : ${ev} — en cours ici : une voie de plus à la complication.`,`Linked event: ${evE} — under way here: one more route at the complication.`);
+          put(`Événement lié : ${ev} (s’il survient pendant l’opération, il ouvre une voie à la complication).`,
+            `Linked event: ${evE} (if it occurs during the operation, it opens a route at the complication).`);
+          put(`Événement en cours : ${ev} — il ouvre une voie sans coût.`,`Event under way: ${evE} — it opens a route at no cost.`);
+          put(`Profiter de l’événement (${ev})`,`Take advantage of the event (${evE})`);
+          put(`${ev} : la complication est contournée.`,`${evE}: the complication is bypassed.`);
+          put(`événement lié : ${ev}`,`linked event: ${evE}`);
+        }
+      }
+      (o.listen||[]).forEach(([speaker,text])=>{
+        put(`Écouter ${speaker}`,`Listen to ${speaker}`);put(`Écouter ${speaker} ✓`,`Listen to ${speaker} ✓`);
+        put(`${speaker} : ${text}`,`${speaker}: ${T(text)}`);});
+      // routes and steps
+      for(const k of ['a','b']){
+        const p=o.paths[k],K=k.toUpperCase(),need=A.needText(p.need,sector),nE=needE(p.need,sector);
+        const steps=[p.ins,p.exp,{place:p.exp.place,label:'Complication — '+o.comp.label},o.ext];
+        const labels=A.stepLabelsOf(o,k),labelsE=steps.map((s,i)=>`${i===2?'Complication — '+T(o.comp.label):T(s.label)} · ${nameE(s.place)}`);
+        for(const [fr,en] of [['',''],[' (non rempli)',' (not met)']])
+          put(`Voie ${K} · ${p.label} (${p.kind}) — ${p.prep} Prérequis : ${need}${fr}.`,`Route ${K} · ${T(p.label)} (${kind(p.kind)}) — ${T(p.prep)} Prerequisite: ${nE}${en}.`);
+        put(need,nE);put(`Prérequis non rempli : ${need}.`,`Prerequisite not met: ${nE}.`);
+        add(`Préparer — ${p.label}`,`Prepare — ${T(p.label)}`);
+        add(`Voie ${K} · ${p.label}`,`Route ${K} · ${T(p.label)}`);
+        put(`INSERTION · ${p.ins.label}.`,`INSERTION · ${T(p.ins.label)}.`);
+        put(`EXPLORATION · ${p.exp.label}.`,`EXPLORATION · ${T(p.exp.label)}.`);
+        labels.forEach((label,i)=>{
+          prompt(`${id} · ${label}`,`${id} · ${labelsE[i]}`);
+          put(`En cours · voie « ${p.label} » · étape ${i+1}/4 : ${label}.`,`In progress · route “${T(p.label)}” · step ${i+1}/4: ${labelsE[i]}.`);
+          put(`L’étape en cours est ailleurs : ${label}.`,`The current step is elsewhere: ${labelsE[i]}.`);
+          put(`Opération ${id} · rejoindre ${name(steps[i].place)} (${PLACES[steps[i].place].cell})`,`Operation ${id} · head to ${nameE(steps[i].place)} (${PLACES[steps[i].place].cell})`);
+        });
+      }
+      // complication, choice, extraction, debrief
+      const [clean,cleanNeed]=o.comp.clean,[force]=o.comp.force,cn=A.needText(cleanNeed,sector),cnE=needE(cleanNeed,sector);
+      put(cn,cnE);put(`COMPLICATION · ${o.comp.label}.`,`COMPLICATION · ${T(o.comp.label)}.`);
+      for(const [fr,en] of [['',''],[' (non rempli)',' (not met)']])
+        put(`Résolution propre : ${clean} — ${cn}${fr}.`,`Clean resolution: ${T(clean)} — ${cnE}${en}.`);
+      for(const [fr,en] of [['',''],[' Contrôle élevé dans le secteur : représailles narratives annoncées.',' High control in the sector: narrative reprisals announced.']])
+        put(`Passer en force : ${force} — échec partiel (conséquences conservées, demi-récompense).${fr}`,`Force it: ${T(force)} — partial failure (consequences kept, half reward).${en}`);
+      put(`${force} (échec partiel)`,`${T(force)} (partial failure)`);
+      for(const leaf of leaves(cleanNeed))put(`${clean}${pay(leaf)}.`,`${T(clean)}${payE(leaf)}.`);
+      put(`CHOIX · ${o.choice[0]}`,`CHOICE · ${T(o.choice[0])}`);
+      for(const c of o.choice[1]){
+        const rep=c.rep.map(([d,n])=>`${SECTORS[d]?.faction||d} ${sign(n)}`).join(', ')||'—';
+        const idx=c.idx.map(([s,key,n])=>`${IDX[key][0]} ${SECTORS[s].name} ${sign(n)}`).join(', ')||'—';
+        const idxE=c.idx.map(([s,key,n])=>`${IDX[key][1]} ${SECTORS[s].name} ${sign(n)}`).join(', ')||'—';
+        put(`${c.label} : réputation ${rep} · indices ${idx} (appliqués au bilan).`,`${T(c.label)}: reputation ${rep} · indices ${idxE} (applied at the debrief).`);
+        put(`Décision : ${c.label}.`,`Decision: ${T(c.label)}.`);
+        put(`Choix : ${c.label}.`,`Choice: ${T(c.label)}.`);
+        put(`— ${o.cons.text} Choix : ${c.label}.`,`— ${T(o.cons.text)} Choice: ${T(c.label)}.`);
+        for(const partial of [false,true]){
+          const list=A.planBilan(o,{partial,choice:c.id}).idx;
+          rules.push(['^Indices : '+list.map(([s,key])=>`${rx(IDX[key][0])} ${rx(SECTORS[s].name)} (\\d+)→(\\d+)`).join(', ')+'\\.$',
+            'Indices: '+list.map(([s,key],i)=>`${IDX[key][1]} ${SECTORS[s].name} $${2*i+1}→$${2*i+2}`).join(', ')+'.']);
+        }
+      }
+      put(`Extraction : ${o.ext.label} · ${name(o.ext.place)}. Aucune récompense avant l’extraction.`,
+        `Extraction: ${T(o.ext.label)} · ${nameE(o.ext.place)}. No reward before the extraction.`);
+      put(`EXTRACTION · ${o.ext.label}.`,`EXTRACTION · ${T(o.ext.label)}.`);
+      for(const amount of new Set([o.reward,Math.round(o.reward*CONFIG.partialPay)]))
+        put(`Versement : ${amount} crédits (une seule fois). Conséquence : ${cl} — ${o.cons.text}`,`Payout: ${amount} credits (once only). Consequence: ${clE} — ${T(o.cons.text)}`);
+      put(`Conséquence : ${cl}. Fiche : Codex › Opérations.`,`Consequence: ${clE}. Entry: Codex › Operations.`);
+      if(o.cons.kind==='debt')rules.push([`^Conséquence : ${rx(cl)} \\(dette −(\\d+)\\)\\. Fiche : Codex › Opérations\\.$`,`Consequence: ${clE} (debt −$1). Entry: Codex › Operations.`]);
+      if(o.cons.kind==='memory')rules.push([`^Conséquence : ${rx(cl)} \\(mémoire \\+(\\d+)\\)\\. Fiche : Codex › Opérations\\.$`,`Consequence: ${clE} (memory +$1). Entry: Codex › Operations.`]);
+      // Codex page
+      put(`objectif « ${o.objective} »`,`objective “${T(o.objective)}”`);
+      put(`alternative « ${o.alternative} »`,`alternative “${T(o.alternative)}”`);
+      put(`— ${o.cons.text}`,`— ${T(o.cons.text)}`);
+      const route=(k,fr)=>{const p=o.paths[k];return fr
+        ?`Voie ${k.toUpperCase()} — ${p.label} (${A.needText(p.need,sector)}) : ${name(p.ins.place)} → ${name(p.exp.place)}.`
+        :`Route ${k.toUpperCase()} — ${T(p.label)} (${needE(p.need,sector)}): ${nameE(p.ins.place)} → ${nameE(p.exp.place)}.`;};
+      put(`Briefing : ${line(o.brief)}. ${route('a',true)} ${route('b',true)} Extraction : ${name(o.ext.place)}.`,
+        `Briefing: ${lineE(o.brief)}. ${route('a',false)} ${route('b',false)} Extraction: ${nameE(o.ext.place)}.`);
+    }
+    const seen=new Set();
+    return rules.filter(r=>!seen.has(r[0])&&seen.add(r[0]));
+  }
+
+  function composePeople(A){
+    const {CHARS,ROLES,SECTORS,APPROACHES,CONFIG}=A,BY=Object.fromEntries(CHARS.map(c=>[c.id,c]));
+    // What the character says about their own goal, and the skill they offer (« pour la … »).
+    const OWN={P01:'recover the ownership register of my body',P09:'recover my image rights',P12:'pay off my debt',P19:'protect my team'};
+    const SKILL={maintenance:'maintenance',pilotage:'piloting','réseau':'network work',reconnaissance:'reconnaissance',soins:'medical care','médiation':'mediation'};
+    const GROUP={flee:'s’éloigne en courant (panique native)',shelter:'rejoint l’entrée de bâtiment la plus proche et s’y abrite',hold:'reste sur place, sans hostilité'};
+    for(const a of Object.values(APPROACHES)){
+      put(`mission en cours (${a})`,`mission in progress (${T(a)})`);put(`mission accomplie (${a})`,`mission accomplished (${T(a)})`);
+      put(`Approche : ${a}.`,`Approach: ${T(a)}.`);}
+    for(const d of Object.values(CONFIG.success))
+      put(`Confiance +${d.trust} · respect +${d.respect} · dette morale ${d.debt?'+'+d.debt+' (dette envers vous)':'0 (échange équitable)'}.`,
+        `Trust +${d.trust} · respect +${d.respect} · moral debt ${d.debt?'+'+d.debt+' (owed to you)':'0 (fair exchange)'}.`);
+    for(const c of CHARS){
+      const m=c.mission,s=c.service,med=BY[m.mediator],x=m.exchange,unit=x.kind==='credits'?['cr','cr']:['énergie','energy'];
+      const where=T(c.where),job=T(c.job);
+      put(c.meeting,`“I work here. If you want to help me, we have to ${OWN[c.id]||T(c.motivation)}.”`);
+      add(`${cap(c.job)} · ${c.aff} · ${c.where}.`,`${cap(job)} · ${T(c.aff)} · ${where}.`);
+      put(cap(c.job),cap(job));
+      put(`Objectif personnel : ${c.motivation}.`,`Personal goal: ${T(c.motivation)}.`);
+      put(`${m.title} · ${m.place} (cellule réelle ${m.cell}).`,`${T(m.title)} · ${T(m.place)} (real cell ${m.cell}).`);
+      put(`Limite : ${c.limit}.`,`Limit: ${T(c.limit)}.`);
+      for(const [fr,en] of [['',''],['Médiation : ','Mediation: ']])
+        put(`${fr}Rencontrez d’abord ${med.name} (${med.job}, ${med.sector}).`,`${en}Meet ${med.name} first (${T(med.job)}, ${med.sector}).`);
+      for(const [fr,en] of [['',''],[' (indisponible)',' (unavailable)']]){
+        add(`Aide directe — ${m.direct}${fr}`,`Direct help — ${T(m.direct)}${en}`);
+        add(`Échange de service — ${x.label} (${x.cost} ${unit[0]})${fr}`,`Service exchange — ${T(x.label)} (${x.cost} ${unit[1]})${en}`);
+        add(`Médiation — ${m.mediation} (par ${med.name})${fr}`,`Mediation — ${T(m.mediation)} (through ${med.name})${en}`);
+      }
+      add(`Intercéder pour ${c.name} — ${m.mediation}`,`Intercede for ${c.name} — ${T(m.mediation)}`);
+      put(`${med.name} intercède. Retournez voir ${c.name} (${c.where}).`,`${med.name} intercedes. Go back to ${c.name} (${where}).`);
+      add(`${m.title} · ${m.direct} — ${m.place} (${m.cell}).`,`${T(m.title)} · ${T(m.direct)} — ${T(m.place)} (${m.cell}).`);
+      put(`${m.title} · demandez à ${med.name} (${med.where}) d’intercéder.`,`${T(m.title)} · ask ${med.name} (${T(med.where)}) to intercede.`);
+      put(`${c.name} ${c.limit}. Ce choix est refusé.`,`${c.name} ${T(c.limit)}. That choice is refused.`);
+      put(`« Non. » ${c.name} ${c.limit}. Ce choix est refusé.`,`“No.” ${c.name} ${T(c.limit)}. That choice is refused.`);
+      put(`« ${m.direct} — ${m.place} (${m.cell}). »`,`“${T(m.direct)} — ${T(m.place)} (${m.cell}).”`);
+      put(`« ${m.mediation} : parlez à ${med.name} (${med.where}). »`,`“${T(m.mediation)}: talk to ${med.name} (${T(med.where)}).”`);
+      put(`Service débloqué : ${s.label} — ${s.text}.`,`Service unlocked: ${T(s.label)} — ${T(s.text)}.`);
+      put(`${s.label} : ${s.text}.`,`${T(s.label)}: ${T(s.text)}.`);
+      put(`${c.name} : ${s.text}.`,`${c.name}: ${T(s.text)}.`);
+      put(`Alternative : ${s.label} au tarif public, ou revenir sur votre décision.`,`Alternative: ${T(s.label)} at the public rate, or reconsider your decision.`);
+      put(`${c.job}, ${c.where}`,`${job}, ${where}`);
+      put(`Pour ce service, voyez ${c.name} (${c.where}).`,`For this service, see ${c.name} (${where}).`);
+      put(`Itinéraire : ${c.name} (${c.where})`,`Route: ${c.name} (${where})`);
+      prompt(`${m.title} — ${m.direct}`,`${T(m.title)} — ${T(m.direct)}`);
+      put(`${m.place}.`,`${T(m.place)}.`);put(`${m.direct}.`,`${T(m.direct)}.`);
+      put(`C’est fait. Retournez voir ${c.name} (${c.where}).`,`Done. Go back to ${c.name} (${where}).`);
+      if(c.companion){const skill=SKILL[c.companion]||T(c.companion);
+        put(`« Je peux venir avec toi, pour la ${c.companion}. C’est mon choix, pas une dette. »`,`“I can come with you, for ${skill}. It’s my choice, not a debt.”`);
+        put(`« On fait équipe. Dis-moi quand tu as besoin de la ${c.companion}. »`,`“We’re a team. Tell me when you need ${skill}.”`);
+        put(`${c.name} rejoint vos alliés (${c.companion}).`,`${c.name} joins your allies (${skill}).`);
+        for(const lead of ['','· '])for(const [fr,en] of [['',''],[' :',':'],[' : décliné',': declined']])
+          put(`${lead}candidat compagnon (${c.companion})${fr}`,`${lead}companion candidate (${skill})${en}`);}
+      // Codex « Personnages »
+      const at=`${c.sector} → cellule réelle ${c.cell}, ${c.where}`,atE=`${c.sector} → real cell ${c.cell}, ${where}`;
+      put(at,atE);put(at+' ·',atE+' ·');
+      put(`Motivation : ${c.motivation}`,`Motivation: ${T(c.motivation)}`);put(`limite : ${c.limit}`,`limit: ${T(c.limit)}`);
+      put(`Mission « ${m.title} » : ${m.place} (${m.cell})`,`Mission “${T(m.title)}”: ${T(m.place)} (${m.cell})`);
+      const sv=`Service : ${s.label} — ${s.text}`,svE=`Service: ${T(s.label)} — ${T(s.text)}`;
+      put(sv,svE);put(sv+' ·',svE+' ·');put(sv+' · tarif public',svE+' · public rate');
+    }
+    // « Ici : … » when entering a cell: every group of characters that can be present together.
+    const cells={};for(const c of CHARS)(cells[c.cell]??=[]).push(c);
+    for(const group of Object.values(cells))for(let mask=1;mask<1<<group.length;mask++){const here=group.filter((_,i)=>mask>>i&1);
+      put(`Ici : ${here.map(c=>`${c.name} (${c.job})`).join(', ')}`,`Here: ${here.map(c=>`${c.name} (${T(c.job)})`).join(', ')}`);}
+    const names=A.COMPANION_IDS.map(id=>[BY[id].name,BY[id].companion]);
+    put(`Candidats de la bible : ${names.map(([n,k])=>`${n} (${k})`).join(', ')}. Rencontre, mission personnelle, puis proposition volontaire du personnage. Accepté :`,
+      `Candidates from the bible: ${names.map(([n,k])=>`${n} (${SKILL[k]||T(k)})`).join(', ')}. Meeting, personal mission, then a voluntary proposal from the character. Accepted:`);
+    for(const r of ROLES){
+      const near=SECTORS[r.sector].exact?['','']:[' (approché)',' (approximate)'],group=GROUP[r.group];
+      put(`« ${r.line} »`,`“${T(r.line)}”`);
+      put(`${r.role} ✓`,`${T(r.role)} ✓`);
+      put(`${r.role} · ${r.sector}${near[0]} · ${r.service}.`,`${T(r.role)} · ${r.sector}${near[1]} · ${T(r.service)}.`);
+      put(`Réaction dominante : ${r.reaction} — ${group}.`,`Dominant reaction: ${T(r.reaction)} — ${T(group)}.`);
+      put(`${r.reaction} → ${group}`,`${T(r.reaction)} → ${T(group)}`);
+    }
+  }
+
+  const done={};
+  function compose(){
+    let rules=[];const O=root.__SOMA_OPERATIONS79__,P=root.__SOMA_PEOPLE79__;
+    try{if(O?.OPS&&!done.operations){rules=composeOperations(O);done.operations=true;}}catch{}
+    try{if(P?.CHARS&&!done.people){composePeople(P);done.people=true;}}catch{}
+    const keys=Object.keys(dict);
+    if(keys.length||rules.length){I.register('en',dict,rules);for(const k of keys)delete dict[k];
+      try{if(root.document&&I.lang()==='en')I.apply();}catch{}}
+    return !!(done.operations&&done.people);
+  }
+  // The two runtimes may be loaded after this file: compose as soon as their tables exist.
+  if(!compose()&&root.document){let tries=0;const timer=root.setInterval(()=>{if(compose()||++tries>120)root.clearInterval(timer);},250);}
+})(typeof window!=='undefined'?window:globalThis);

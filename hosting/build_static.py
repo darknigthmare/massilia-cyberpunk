@@ -13,9 +13,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
 OUT = ROOT / "vercel-dist"
-HTML = "SOMA_MASSILIA_URBAIN_v0_78.html"
-VIEWER = "metropole-viewer-v78.html"
-VERSION = "0.78.0"
+HTML = "SOMA_MASSILIA_URBAIN_v0_79.html"
+VIEWER = "metropole-viewer-v79.html"
+VERSION = "0.79.0"
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 
 
@@ -28,7 +28,7 @@ def sha256(path: Path) -> str:
 
 
 def prepare() -> None:
-    check = [sys.executable, "-S", str(GAME / "tools/launch_cache_v78.py"), "--check"]
+    check = [sys.executable, "-S", str(GAME / "tools/launch_cache_v79.py"), "--check"]
     ready = subprocess.run(check, cwd=ROOT, env=ENV, capture_output=True, text=True)
     if ready.returncode:
         subprocess.run([sys.executable, "-S", str(ROOT / "lancer.py"), "--prepare-only"],
@@ -37,10 +37,10 @@ def prepare() -> None:
 
 
 def publish() -> dict:
-    report = json.loads((GAME / "data/v78/BUILD_REPORT.json").read_text())
+    report = json.loads((GAME / "data/v79/BUILD_REPORT.json").read_text())
     if report.get("version") != VERSION or report.get("sha256") != sha256(GAME / HTML):
         raise ValueError("Current game differs from its verified native build report")
-    viewer_report = json.loads((GAME / "data/v78/VIEWER_BUILD_REPORT.json").read_text())
+    viewer_report = json.loads((GAME / "data/v79/VIEWER_BUILD_REPORT.json").read_text())
     if viewer_report.get("sha256") != sha256(GAME / VIEWER):
         raise ValueError("Current viewer differs from its native build report")
     world = json.loads((GAME / "data/v69/world/manifest.json").read_text())
@@ -56,6 +56,11 @@ def publish() -> dict:
     # Preserve all supplied runtime data and their relative paths, including the
     # original source data. A Git clone does not contain the optional AMP cache.
     shutil.copytree(GAME / "data", OUT / "data", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    # Generated in-lore illustrations used by the codex, loading screen and posters.
+    shutil.copytree(GAME / "art/illustrations", OUT / "art/illustrations")
+    # Characters, plush toys and clips of the two arcade venues.
+    shutil.copytree(GAME / "art/models", OUT / "art/models")
+    shutil.copytree(GAME / "art/marseille", OUT / "art/marseille")
 
     files = []
     for path in sorted(OUT.rglob("*")):
