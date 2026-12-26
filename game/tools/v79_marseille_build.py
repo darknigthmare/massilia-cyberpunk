@@ -13,6 +13,7 @@ import argparse,collections,gzip,hashlib,io,json,struct,sys,time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
+import rasterio
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
 from scipy.sparse import coo_matrix
@@ -274,19 +275,27 @@ def cadastre(cache,shapes):
     def fwd(c):
         n,C,e=.725607765053267,11754255.426096,.0818191910428158;phi=np.radians(c[:,1]);iso=np.arctanh(np.sin(phi))-e*np.arctanh(e*np.sin(phi));r=C*np.exp(-n*iso);t=n*np.radians(c[:,0]-3);return np.c_[700000+r*np.sin(t),12655612.049876-r*np.cos(t)]
     S=np.array(list(shapes.values()));b=shapely.total_bounds(S);G=shapely.make_valid(shapely.transform(G,fwd));t=shapely.bounds(G);G=G[(t[:,2]>b[0])&(t[:,0]<b[2])&(t[:,3]>b[1])&(t[:,1]<b[3])];tree=shapely.STRtree(G);a,c=tree.query(S,predicate='intersects');cov=np.zeros(len(S));np.add.at(cov,a,shapely.area(shapely.intersection(S[a],G[c])));cov/=np.maximum(shapely.area(S),.01);return dict(objects=len(G),confirmed=int((cov>.8).sum()),partial=int(((cov>.2)&(cov<=.8)).sum()),absent=int((cov<=.2).sum()))
+# Repli quand le bloc ne permet pas la mesure (mer, colline) : soleil et rapport soleil/ombre mesurés sur les six cellules-témoins de la première couronne.
+SUN=(3.5605,.8901);GAIN=[[10.596,6.078,3.638],[.988,1.01,.967]]
 def find_sun(cache,cells):
     """Soleil de la prise de vue : celui dont l'ombre LiDAR recouvre le mieux les pixels sombres du sol."""
-    gx,gy=cells[len(cells)//2];M=Mosaic(cache,gx,gy);c=slice(int(CELL/RES),int(2*CELL/RES));im=np.array(Image.open(cache/f'{cell_id(gx,gy)}.ortho.png').convert('RGB').resize((250,250),Image.BOX)).astype(np.float32)@np.array([.3,.59,.11],np.float32);low=(M.flat-M.mnt)[c,c][::2,::2]<.8;y=im[low];y=(y-y.mean())/y.std();best=(-9,)
+    def built(q):
+        try:
+            with rasterio.open(cache/f'{cell_id(*q)}.mns.tif') as s,rasterio.open(cache/f'{cell_id(*q)}.mnt.tif') as t:v=s.read(1)[::4,::4]-t.read(1)[::4,::4]
+            return float(((v>4)&(v<60)).mean()*(np.abs(v)<.5).mean())
+        except Exception:return -1.
+    # la cellule du milieu peut être en mer ou en colline : on prend celle où des bâtiments portent ombre sur du sol nu
+    gx,gy=max([cells[len(cells)//2]]+cells[::max(1,len(cells)//40)],key=built);M=Mosaic(cache,gx,gy);c=slice(int(CELL/RES),int(2*CELL/RES));im=np.array(Image.open(cache/f'{cell_id(gx,gy)}.ortho.png').convert('RGB').resize((250,250),Image.BOX)).astype(np.float32)@np.array([.3,.59,.11],np.float32);low=(M.flat-M.mnt)[c,c][::2,::2]<.8;y=im[low];y=(y-y.mean())/y.std();best=(-9,)
     for step in (0,1):
         A=np.radians(np.arange(90,271,15)) if not step else best[1]+np.radians(np.arange(-9,10,3));E=np.radians(np.arange(30,71,8)) if not step else best[2]+np.radians(np.arange(-6,7,3))
         for a in A:
             for e in E:
                 s=shade_mask(M,a,e,2)[low].astype(np.float32)
                 if s.std()>.01:best=max(best,(float(-(((s-s.mean())/s.std())*y).mean()),float(a),float(e)))
-    return best
+    return best if best[0]>.12 else (best[0],*SUN)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--cache',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--cells',nargs='*');p.add_argument('--workers',type=int,default=2);p.add_argument('--table',type=Path,default=GAME/'data/v79/marseille-heights.json');p.add_argument('--grid',type=int,nargs=4,default=(-6,6,-6,6));p.add_argument('--vectors',type=Path);p.add_argument('--side',type=int,default=160,help='pixels par cellule de la vue d’ensemble');p.add_argument('--photos',action='store_true',help='refait seulement les photos, garde les relevés');a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);EXTRA[0]=a.vectors;x0,x1,y0,y1=a.grid
+    p=argparse.ArgumentParser();p.add_argument('--cache',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--cells',nargs='*');p.add_argument('--workers',type=int,default=2);p.add_argument('--table',type=Path,default=GAME/'data/v79/marseille-heights.json');p.add_argument('--grid',type=int,nargs=4,default=(-6,6,-6,6));p.add_argument('--vectors',type=Path);p.add_argument('--side',type=int,default=160,help='pixels par cellule de la vue d’ensemble');p.add_argument('--keep',type=int,nargs=4,help='x0 x1 y0 y1 : cellules fabriquées ; les autres de la grille ne servent que de voisines');p.add_argument('--photos',action='store_true',help='refait seulement les photos, garde les relevés');a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);EXTRA[0]=a.vectors;x0,x1,y0,y1=a.grid
     every=[(x,y) for y in range(y0,y1+1) for x in range(x0,x1+1) if vector(cell_id(x,y)).exists() and (a.cache/f'{cell_id(x,y)}.mns.tif').exists()];t=time.time()
     keep=a.cache/'heights.json'
     if (a.cells or a.photos) and keep.exists():table,report,sun=json.loads(keep.read_text())
@@ -295,9 +304,9 @@ def main():
         report=dict(buildings=len(shapes),declaredByOSM=sum(map(declared,props.values())),measured=sum(v['eave'] is not None for v in table.values()),noVolumeSeen=sum(v['up'] is not None and v['eave'] is None for v in table.values()),withFloors=sum(bool(v.get('floors')) for v in table.values()),withYear=sum(bool(v.get('year')) for v in table.values()),bdtopoObjects=n,eaveMinusBDTOPO=q(pairs[:,0]),groundMinusBDTOPO=q(pairs[:,1]),cadastre=cadastre(a.cache,shapes),sun=dict(match=round(sun[0],3),azimuthDeg=round(np.degrees(sun[1])),elevationDeg=round(np.degrees(sun[2]))))
         keep.write_text(json.dumps([table,report,sun]));print(json.dumps(report,ensure_ascii=False),f'{time.time()-t:.0f} s',flush=True)
     # hors du centre, les cellules déjà livrées ne sont pas refaites
-    todo=[c for c in every if (not a.cells or cell_id(*c) in a.cells) and not(a.vectors and (VECTORS/f'{cell_id(*c)}.vector.json.gz').exists())];rows=[]
+    todo=[c for c in every if (not a.cells or cell_id(*c) in a.cells) and (not a.keep or a.keep[0]<=c[0]<=a.keep[1] and a.keep[2]<=c[1]<=a.keep[3]) and not(a.vectors and (VECTORS/f'{cell_id(*c)}.vector.json.gz').exists())];rows=[]
     with ProcessPoolExecutor(a.workers) as ex:
-        G=[v for v in ex.map(gain,[(a.cache,x,y,sun[1:]) for x,y in every[::max(1,len(every)//24)]]) if v];g=np.median(np.array(G),0).tolist();report['shadowGain']=[round(v,2) for v in g[0]];print('soleil/ombre',report['shadowGain'],len(G),flush=True)
+        G=[v for v in ex.map(gain,[(a.cache,x,y,sun[1:]) for x,y in every[::max(1,len(every)//24)]]) if v];g=np.median(np.array(G),0).tolist() if G else GAIN;report['shadowGain']=[round(v,2) for v in g[0]];print('soleil/ombre',report['shadowGain'],len(G),flush=True)
         for r in ex.map(work,[(a.cache,a.output,x,y,table,sun[1:],a.vectors,g,a.photos) for x,y in todo]):rows.append(r);print(json.dumps(r),flush=True)
     if a.cells:return
     # vue d'ensemble pour l'horizon : 13 × 13 cellules, 1,56 m par pixel

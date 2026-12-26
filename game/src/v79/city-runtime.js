@@ -45,7 +45,7 @@
   const stamp=q=>R.packed.get(q.v52CellId),M79=()=>root.__SOMA_MARSEILLE79__,fresh=q=>{const p=stamp(q);return !!p&&p.a===q.static&&p.n===q.static.length&&p.r===(q.__v65Revision||0)&&p.m===!!M79()?.get(q);};
   /* Relevés publics de la cellule : toits plats natifs remplacés, arbres et photo ajoutés. */
   const survey=q=>{const c=M79()?.get(q);return c?{c,...M79().swap(q,c)}:null;};
-  function commit(q,p,s){const id=q.v52CellId;R.engine.addCell(id,p);if(s){const m=s.finish();R.engine.addCell('toit/'+id,m.roofs);R.engine.addCell('arbre/'+id,m.trees);R.engine.addPhoto(id,s.c.photo);R.roofs=m.roofs.triangles;}else forget(id);R.packed.set(id,{a:q.static,n:q.static.length,r:q.__v65Revision||0,m:!!s});R.lights.set(q.v52CellId,{gx:q.v52GridX,gy:q.v52GridY,list:p.lights});R.epoch++;}
+  function commit(q,p,s){const id=q.v52CellId;R.engine.addCell(id,p);if(s){const m=s.finish();R.engine.addCell('toit/'+id,m.roofs);R.engine.addCell('arbre/'+id,m.trees);R.engine.addPhoto(id,s.c.photo,null,s.c.kept.size>24);R.roofs=m.roofs.triangles;}else forget(id);R.packed.set(id,{a:q.static,n:q.static.length,r:q.__v65Revision||0,m:!!s});R.lights.set(q.v52CellId,{gx:q.v52GridX,gy:q.v52GridY,list:p.lights});R.epoch++;}
   const forget=id=>{R.engine.removeCell('toit/'+id);R.engine.removeCell('arbre/'+id);R.engine.removePhoto(id);};
   function packNow(q){const t=performance.now(),s=survey(q);commit(q,Mesh.pack(PERF().asFloat32(q.static),{w:q.w,h:q.h,skip:s?.skip}),s);const ms=performance.now()-t;R.ms.pack=ms;R.ms.packMax=Math.max(R.ms.packMax,ms);}
   /* Travail étalé : au plus `budget` ms par image, une tâche à la fois, abandonnée si sa cellule a changé. */
@@ -53,6 +53,7 @@
     const end=performance.now()+budget,ring=near(z);
     const o=M79()?.overview(z);if(o&&(R.over!==o||!R.engine.hasOverview())){R.over=o;R.engine.addPhoto(null,o.image,o);}
     const h=M79()?.horizon?.();if(h&&!R.engine.hasHorizon()){R.engine.setHorizon(h.mesh||=Mesh.horizon(h),h.image,h.over);return;}
+    const b=M79()?.sea?.();if(b&&!R.engine.hasSea()){R.wide||=Water.wide(b);R.engine.setSea(R.wide);R.far.revision=null;return;}
     for(const id of R.engine.cellIds()){if(id.includes('/'))continue;const q=[...V52().zones().values()].find(c=>c.v52CellId===id);if(!q?.static||Math.abs(q.v52GridX-z.v52GridX)>2||Math.abs(q.v52GridY-z.v52GridY)>2){R.engine.removeCell(id);forget(id);R.packed.delete(id);R.lights.delete(id);R.epoch++;}}
     if(R.job&&(R.job.q.static!==R.job.a||!ring.includes(R.job.q)))R.job=null;
     if(!R.job){const q=ring.find(c=>!fresh(c));if(q){const a=PERF().asFloat32(q.static),s=survey(q);R.job={q,s,a:q.static,it:Mesh.packSteps(a,{w:q.w,h:q.h,slice:3000,skip:s?.skip}),ms:0};}}
@@ -70,7 +71,7 @@
   function heights(z){const C50=root.__SOMA_V50_CORE__,K=root.__SOMA_ARCH68_CORE__,F=root.__SOMA_FIDELITY59__,FC=root.__SOMA_FIDELITY59_CORE__,T=TERR(),look=root.__SOMA_MATERIAL70_CORE__?.appearance||K.appearance;
     return (p,id)=>{try{const ref=F?.heightReference(p,id,z),dim=K.roofDimensions(p,FC.dimension(p,C50.buildingHeight(p,id),ref));if(!dim.valid)return null;const datum=T.buildingDatum(z,p,id);if(!datum)return null;const m=look(p,C50.stableHash(id));return {base:datum.base,height:dim.height,floor:dim.minHeight,open:dim.openStructure,wall:m.wall,tile:m.roof};}catch(e){err(e);return null;}};}
   function farWork(z,end){const F=R.far,T=TERR(),grid=T?.grid;if(!grid)return;const W=root.__SOMA_AUTOUR79__?.window(z),rev=W||grid;
-    if(F.revision!==rev){F.revision=rev;const o=origin(),base=W||{cols:grid.cols,rows:grid.rows,step:grid.step,heights:grid.heights,mask:grid.mask,x:grid.x0-o[0],z:o[1]-grid.n0},t=Mesh.terrain(base);R.engine.setTerrain({...base,...t,water:Water.field(base)});F.done=0;F.buildings=0;F.seen=new Set();F.todo=[...V52().zones().values()].filter(real);F.zones=V52().zones().size;return;}
+    if(F.revision!==rev){F.revision=rev;const o=origin(),base=W||{cols:grid.cols,rows:grid.rows,step:grid.step,heights:grid.heights,mask:grid.mask,x:grid.x0-o[0],z:o[1]-grid.n0},t=Mesh.terrain(base);R.engine.setTerrain({...base,...t,water:Object.assign(Water.field(base),{wide:R.wide||null})});F.done=0;F.buildings=0;F.seen=new Set();F.todo=[...V52().zones().values()].filter(real);F.zones=V52().zones().size;return;}
     if(F.zones!==V52().zones().size){F.zones=V52().zones().size;F.seen||=new Set();const now=new Map([...V52().zones().values()].filter(real).map(q=>[q.v52CellId,q]));for(const id of F.seen)if(!now.has(id)){R.engine.removeFar(id);F.seen.delete(id);}F.todo=(F.todo||[]).filter(q=>now.has(q.v52CellId));for(const [id,q] of now)if(!F.seen.has(id)&&!F.todo.includes(q))F.todo.push(q);}
     if(!F.todo?.length)return;const d=q=>Math.hypot(q.v52GridX-z.v52GridX,q.v52GridY-z.v52GridY);let k=0;for(let i=1;i<F.todo.length;i++)if(d(F.todo[i])<d(F.todo[k]))k=i;const q=F.todo.splice(k,1)[0],t=performance.now(),o=origin();F.seen.add(q.v52CellId);
     const p=Mesh.farCell(farItems(q.v50Record,heights(q),o[0],o[1]));R.engine.addFar(q.v52CellId,p);F.done++;F.buildings+=p.buildings;const ms=performance.now()-t;R.ms.far+=ms;R.ms.farMax=Math.max(R.ms.farMax||0,ms);}
@@ -149,6 +150,7 @@
     P.compose=function(a,n,make){if(active()){R.skipped++;return {vertices:EMPTY,cells:near(a).map(q=>q.v52CellId),bytes:0};}return compose.call(this,a,n,make);};
     P.uploadStatic=function(rr,input){if(wanted()&&input?.length&&[...V52().zones().values()].some(q=>q.static===input&&real(q))){R.avoided+=input.byteLength||0;return upload.call(this,rr,EMPTY);}return upload.call(this,rr,input);};
     // Pluie et voile de smog dessinés à plat par-dessus l'image : remplacés par ceux de la scène.
+    /* « Nuit claire » restait affiché en plein jour. */const clear=G('WEATHER')?.[0];if(clear?.name==='Nuit claire')Object.defineProperty(clear,'name',{configurable:true,enumerable:true,get:()=>{const h=S()?.time;return h>=6.5&&h<20.5?'Ciel clair':'Nuit claire';}});
     const fx=root.drawFX,cw=root.currentWeather;if(typeof fx==='function'&&typeof cw==='function')root.drawFX=function(...a){if(!mine||!R.on)return fx.apply(this,a);root.currentWeather=()=>({...cw(),rain:0,id:'city79'});try{return fx.apply(this,a);}finally{root.currentWeather=cw;}};
     r.gl.canvas.addEventListener('webglcontextlost',()=>{R.failed='contexte WebGL perdu';});
     // Le ciel de jour est clair : les textes du HUD posés sans cadre restent lisibles.

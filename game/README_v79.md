@@ -327,7 +327,7 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Arbres** : 22 191 arbres placés à leur position, hauteur et envergure mesurées. Essence et feuillage interprétés.
 - **Relief** : RGE ALTI 5 m par défaut si aucun relief n'a été choisi ; horizon réel (Étoile, Garlaban, Calanques) au pas de 100 m.
 - **Façades** : fenêtres jusqu'en haut, persiennes, génoises et enduits à la marseillaise. Interprétation d'après l'année et l'usage (BD TOPO), pas un relevé.
-- **Au-delà du centre** : 338 cellules réelles de plus (21 km², total 31,6 km²), chargées quand on approche à pied ou en véhicule. Une partie enregistrée là-bas y reprend.
+- **Au-delà du centre** : 338 cellules réelles de plus (21 km², total du lot 31,6 km²), chargées quand on approche à pied ou en véhicule. Une partie enregistrée là-bas y reprend.
 - Limites : pas une copie certifiée 1:1. Photo, LiDAR et OSM n'ont pas la même date. Façades restent interprétées. Les autres communes des Bouches-du-Rhône restent visibles en survol, pas jouables à pied.
 - Sources, statuts et fabrication : `docs/specs/v79-vraie-marseille/README.md`. Validation : `node --test game/tests/v79/marseille.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_marseille_patch.py`, `node game/tests/v79/browser_marseille.cjs --url …`.
 
@@ -338,6 +338,17 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Vrai mobilier** : bancs, corbeilles, arceaux, colonnes de tri, fontaines, boîtes aux lettres à leur position relevée. Visuel, sans collision.
 - **Image** : bitume gris sous les arbres, ombres de jour lisibles.
 - Validation : `node --test game/tests/v79/marseille_rue.test.cjs game/tests/v79/marseille_commerce.test.cjs`, `node game/tests/v79/browser_commerce.cjs`.
+
+### Lot 27 — littoral, commerces ouverts, toute la commune
+
+- **Région « Prado »** : 140 cellules réelles de plus (Vélodrome, plages du Prado, Borély, Pointe-Rouge). Total livré : 646 cellules, 40,4 km².
+- **Le reste sur votre machine** : `python game/tools/v79_marseille_commune.py` prépare toute la commune, bloc par bloc, et reprend où il s'est arrêté. Compter environ 1 Go livré au jeu, 12 Go libres pendant le travail et plusieurs heures. `--plan` montre ce qui serait fait sans rien télécharger. Chaque bloc fini est jouable au démarrage suivant.
+- **Département** : `--commune 13001` (Aix), `13028` (La Ciotat), `13004` (Arles)… pour les 119 communes ; l'extrait OpenStreetMap et le relief du département sont téléchargés une fois. Essayé sur 16 cellules du centre d'Aix et 16 de Sormiou. Une commune seule est jouable ; le passage à pied entre une commune préparée ainsi et Marseille n'est pas garanti (deux extraits OSM de dates différentes).
+- **Mer** : vraie profondeur (EMODnet, maille d'environ 100 m) dans toute la rade ; couleur de l'eau selon le fond, écume de rive, sable sur les plages déclarées par OSM. On entre dans l'eau en marchant et on en ressort. Herbiers, vagues et rives plus fines que la maille : mise en scène.
+- **Calanques** : matière de calcaire sur les pentes raides, interprétée ; relief et teinte sont mesurés.
+- **Commerces ouverts** : « Entrer » au comptoir des vitrines réelles. Dix familles de salles, une personne derrière le comptoir, zéro à cinq clients selon l'heure, achat au même prix que dans la rue. Adresse, métier et horaires sont réels ; la salle, les gens et les prix sont fictifs. État : `state.flags.shop79` (commerce où l'on se trouve).
+- **Confort** : la touche F lit la durée réelle de l'appui ; l'arrivée d'une cellule bloque l'image environ 27 ms au lieu de 230 (conteneur). « Ciel clair » s'affiche le jour.
+- Validation : `node --test game/tests/v79/marseille_mer.test.cjs game/tests/v79/shop.test.cjs`, `node game/tests/v79/browser_littoral.cjs`, `node game/tests/v79/browser_commerce.cjs`.
 
 ## Sons synthétisés (`v79_audio`)
 

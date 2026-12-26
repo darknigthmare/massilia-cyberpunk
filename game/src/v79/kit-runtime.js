@@ -80,10 +80,10 @@
     X.wrap('update',base=>{const me=++top;return function(dt,...r){const o=base.call(this,dt,...r);if(me===top&&G('paused')!==true&&zone())try{step(min(.1,max(0,Number(dt)||0)));}catch(e){X.err(e);}return o;};},true);});
   const free=e=>!e.repeat&&G('paused')!==true&&!document.querySelector('.modal.open')&&!e.target?.closest?.('input,textarea,select')&&!S()?.driving;
   const hold=()=>{if(!foot()||calmPlace())return;const g=gear();if(!count(g)){X.say(T.none(g.name),2);return;}aim=1;X.say(T.ready(g.name),1.2);};
-  /* F bref : coup ; F maintenu : engin. La planque garde son propre F. */
-  let fAt=0,fT=0;const letGo=()=>{clearTimeout(fT);const t=fAt;fAt=0;if(aim)return launch();if(t&&performance.now()-t<600)hit();};
-  root.addEventListener('keydown',e=>{if(!free(e))return;if(e.code==='KeyF'&&!G('v28AtHideout')?.()){if(foot()&&!calmPlace()&&!fAt){e.preventDefault();fAt=performance.now();fT=setTimeout(()=>{if(fAt)hold();},260);}}else if(e.code==='Digit9'){e.preventDefault();cycle();}},true);
-  root.addEventListener('keyup',e=>{if(e.code==='KeyF'&&(fAt||aim))letGo();},true);
+  /* F bref : coup ; F maintenu : engin. La planque garde son propre F. La durée se lit sur l'horodatage des événements : une image très longue ne change pas le geste. */
+  let fAt=0,fT=0;const HOLD=260,letGo=e=>{clearTimeout(fT);const t=fAt;fAt=0;if(t&&e.timeStamp-t<HOLD){aim=0;return hit();}if(aim)return launch();if(t&&e.timeStamp-t<600)hit();};
+  root.addEventListener('keydown',e=>{if(!free(e))return;if(e.code==='KeyF'&&!G('v28AtHideout')?.()){if(foot()&&!calmPlace()&&!fAt){e.preventDefault();fAt=e.timeStamp||performance.now();fT=setTimeout(()=>{if(fAt)hold();},HOLD);}}else if(e.code==='Digit9'){e.preventDefault();cycle();}},true);
+  root.addEventListener('keyup',e=>{if(e.code==='KeyF'&&(fAt||aim))letGo(e);},true);
   root.addEventListener('mousedown',e=>{if(e.button===0){trig.held=true;trig.fired=0;}if(e.button===1&&free(e)&&document.pointerLockElement){e.preventDefault();hold();}},true);root.addEventListener('mouseup',e=>{if(e.button===0){trig.held=false;trig.fired=0;}if(e.button===1&&aim)launch();},true);root.addEventListener('blur',()=>{trig.held=false;aim=0;fAt=0;clearTimeout(fT);});
   X.panel({id:'kit79',label:T.tab,render(){const r=rec();return `<p>${X.esc(T.lead)}</p><div class="g">${GEAR.map(g=>X.card(g.name,[g.text,T.stock(count(g),g.max||3)],X.button(r.gear===g.id?T.inhand:T.use,'gear',g.id,r.gear===g.id)+(g.price?X.button(T.buy(g.price),'buy',g.id,count(g)>=g.max):''),r.gear===g.id?'ok':'')).join('')}</div>`;},
     on(k,id){const g=BY[id];if(!g)return;if(k==='gear')select(id);if(k==='buy'&&g.max){const r=rec();if(r.stock[id]>=g.max)X.say(T.full,2);else if(!X.pay(g.price))X.say(T.poor,2);else{r.stock[id]++;put(r);X.persist();}}}});

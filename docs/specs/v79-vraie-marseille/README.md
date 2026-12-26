@@ -16,6 +16,10 @@ réalistes et le monde ouvert existant, puis étendue vers les Bouches-du-Rhône
 | Étages, année, usage | IGN BD TOPO | attributs source, un seul objet par emprise |
 | Existence des bâtiments | DGFiP cadastre | contrôle croisé seulement |
 | Commerces, terrasses, horaires | OpenStreetMap | position, métier, étage, terrasse et horaires sources ; mur choisi, largeur et dessin de vitrine interprétés |
+| Profondeur de la mer | EMODnet Bathymetry (CC-BY 4.0) | source, maille d'environ 100 m rééchantillonnée ; elle ignore les ports et les criques étroites |
+| Plages de sable | OpenStreetMap (`natural=beach`) | contour source ; grain interprété |
+| Paroi calcaire | jeu | grain interprété sur relief et teinte mesurés |
+| Intérieur des commerces | jeu | fiction, à une adresse, un métier et des horaires sources |
 | Bancs, corbeilles, arceaux, fontaines, boîtes aux lettres | OpenStreetMap | position source ; modèle interprété ; visuels, sans collision |
 | Portes d’immeuble | jeu | interprétées, une par bâtiment, côté rue |
 | Fenêtres, persiennes, enduits, génoises | jeu | interprétés (l’enduit suit l’année et l’usage) |
@@ -67,3 +71,12 @@ La partie était parfois lue avant l'arrivée des cellules extérieures : sa pos
 était déclarée illisible, sans être effacée. Le chargeur v0.37 attend maintenant `__SOMA_AUTOUR79__.restored`, dans sa
 propre limite de 90 s. L'import d'un fichier de partie charge aussi ses cellules avant la lecture. `browser_marseille`
 retarde volontairement ces fichiers de 6 s pour rejouer le cas.
+
+## Lot 27 — littoral, intérieurs, toute la commune
+
+- **Régions** : `art/marseille/regions.json` liste les régions livrées (`autour`, `prado`), `local/regions.json` celles préparées sur la machine (ignorées par Git et par l'hébergement). La première région qui contient une cellule la garde. Une cellule est retenue si son relief est complet et si elle porte une voie, un sentier, un quai ou une plage.
+- **Outil** `v79_marseille_commune.py` : enchaîne les étapes existantes par blocs de 12 × 12 cellules. Socle commun (rues, voirie, relief) réutilisé ; relevé terminé réutilisé après un arrêt. Marseille lit l'extrait OSM déjà installé ; une autre commune lit l'extrait départemental d'OpenStreetMap France et le contour de geo.api.gouv.fr. Mesuré ici : socle de la commune 26 min, bloc « Prado » (145 cellules neuves) 8 min sur 3 processus, données brutes déjà présentes ; Aix 16 cellules, 1 min après son socle.
+- **Mer** : `v79_marseille_mer.py` produit `mer.json.gz` (321 × 321 à 100 m, décimètres). `marseille-core.openSea` distingue la mer d'un bassin de port ; la nage et l'eau dessinée lisent la même source.
+- **Commerces** : `shop-runtime` compose la salle à partir de l'adresse (toujours la même), avec des rayonnages par métier. Aucun nom réel. Les clients suivent l'horloge du jeu ; un commerce qui ferme laisse finir sa visite.
+- **Sol** : seules la chaussée et les trottoirs gardent leur dessin ; pelouse, terre et esplanade suivent la photo. En cellule bâtie, le vert hors pelouse déclarée est traité comme une couronne d'arbre photographiée.
+- Limites : la rade fine (roches, digues sous l'eau) n'est pas mesurée ; la commune entière n'a pas été produite ici, seuls le socle, « Prado », Sormiou et Aix l'ont été ; pas de raccord garanti entre deux extraits OSM.
