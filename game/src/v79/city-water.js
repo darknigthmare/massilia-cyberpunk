@@ -74,7 +74,7 @@ vec2 toWind(vec2 v){return vec2(dot(seaD,v),seaD.x*v.y-seaD.y*v.x);}
 vec2 fromWind(vec2 v){return vec2(seaD.x*v.x-seaD.y*v.y,seaD.y*v.x+seaD.x*v.y);}
 float shoreAt(vec2 p){if(terrP.w<.5)return 0.;if(seaP.w>.5&&!fine(p))return wideAt(p).g;vec2 s=vec2(textureSize(shoreD,0));return texture(shoreD,((p-terrP.xy)/terrP.z+.5)/s).r;}
 float openness(float d){return .12*smoothstep(0.,60.,d)+.88*smoothstep(40.,900.,d);}
-vec3 nearAt(vec2 p,float l){vec2 q=(p-nearP.xy)*nearP.z*.5+.5;if(nearP.w<.5||any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return vec3(0.);vec2 e=abs(q-.5)*2.;return vec3(textureLod(nearM,q,l).rg,1.-smoothstep(.78,.96,max(e.x,e.y)));}
+`+(root.__SOMA_CITY79_MATTER__||(typeof module!=='undefined'?require('./city-matter.js'):null)).GLSL.CAUSTIC+`vec3 nearAt(vec2 p,float l){vec2 q=(p-nearP.xy)*nearP.z*.5+.5;if(nearP.w<.5||any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return vec3(0.);vec2 e=abs(q-.5)*2.;return vec3(textureLod(nearM,q,l).rg,1.-smoothstep(.78,.96,max(e.x,e.y)));}
 `;
   /* Surface éclairée. p : point au repos, h : hauteur de vague relative. Rend la luminance exposée et le tampon de reflets. */
   const SURFACE=FIELD+`
@@ -98,7 +98,7 @@ vec3 seaShade(vec3 wp,vec2 p,float h,vec3 V,float dist,out vec4 g){
  // Corps de l'eau. Profondeur connue : le fond (sable, herbiers) s'éteint avec la hauteur d'eau traversée, le rouge d'abord. Là où la source ne voit pas d'eau (port), l'eau est trouble.
  vec3 body;if(seaP.w>.5){vec3 wd=wideAt(p);float hz=wd.r,mud=1.-smoothstep(1.,4.,wd.b),ct=sqrt(1.-(1.-nv*nv)*.56),z=min(max(hz,min(.3+d*.06,4.)),.25+d*.3);vec2 b=A+V.xz*.75/ct*z+sl*z*.6;
   float weed=smoothstep(.44,.56,texture(noise,vec3(b*.0061,.31)).r*.6+texture(noise,vec3(b*.031,.62)).g*.4)*smoothstep(1.8,5.,z)*(1.-smoothstep(24.,34.,z)),grain=texture(noise,vec3(b*.11,.2)).b;
-  vec3 floorC=mix(vec3(.50,.46,.355)*(.8+.4*grain),vec3(.020,.042,.026)*(.7+.6*grain),weed*.92);floorC*=1.+clamp(-b1.w*A1*2.2,-.3,1.2)*exp(-z*.35);
+  vec3 floorC=mix(vec3(.50,.46,.355)*(.8+.4*grain),vec3(.020,.042,.026)*(.7+.6*grain),weed*.92);floorC*=mix(1.,caustic(b,z,A1),.85*exp(-z*.16)*smoothstep(.05,.3,keyD.y)*sh*smoothstep(160.,50.,dist)*(1.-mud*.7));
   vec3 K=vec3(.34,.068,.034)+mud*vec3(.30,.34,.62),inf=mix(vec3(.0035,.026,.052),vec3(.010,.028,.022),mud);body=inf+(floorC*.86-inf)*exp(-K*z*(1.+1./ct));
   foam=clamp(foam+(1.-mud)*smoothstep(8.,1.,d)*smoothstep(.35,.75,.5+.5*sin(d*.9-T*1.2+f1.r*6.))*lace*clamp(.4+seaK.x*2.,0.,1.),0.,1.);}
  else{float deep=smoothstep(60.,700.,d),clear=smoothstep(8.,90.,d)*(1.-deep);body=mix(mix(vec3(.010,.026,.021),vec3(.010,.066,.066),clear),vec3(.004,.021,.041),deep);}

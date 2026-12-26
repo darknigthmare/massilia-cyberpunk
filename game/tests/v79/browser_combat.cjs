@@ -109,11 +109,17 @@ const CLIP={x:560,y:300,width:600,height:420}; // l'arme est tenue à droite dep
       // Still camera looking at the ground of the real city; HUD hidden for the captures only.
       const style=await page.addStyleTag({content:'body *{visibility:hidden!important}#gl{visibility:visible!important}'});
       await A(()=>{closeModals();const c=window.__SOMA__.camera;c.pitch=-.55;});
-      const geo={},png={};
+      // Geometry of the fallback silhouettes: original renderer. Pixels: sculpted models of the city engine when it runs.
+      const geo={},png={},quality=await A(()=>window.__SOMA_CITY79__?.status().quality);
+      await A(()=>window.__SOMA_CITY79__?.setQuality('native'));await page.waitForFunction(()=>!window.__SOMA_CITY79__?.drawsWeapons());
       for(const id of SHOWN){
         assert.equal(await equipWeapon(id),id);
         geo[id]=await A(()=>{const g=new Geo();weaponGeo(g);let h=0;for(let i=0;i<g.v.length;i++)h=(h*31+Math.round(g.v[i]*1e4))|0;
           return {floats:g.v.length,hash:h,drawn:window.__SOMA_COMBAT79__.drawn()};});
+      }
+      if(quality)await A(q=>window.__SOMA_CITY79__.setQuality(q),quality);await page.waitForFunction(()=>{const s=window.__SOMA_CITY79__?.status();return !s||!s.on&&s.quality==='native'||s.models.ready||s.models.failed;},null,{timeout:240000});
+      for(const id of SHOWN){
+        await equipWeapon(id);
         await page.waitForTimeout(500);
         png[id]=(await page.screenshot({path:path.join(opts.output,'viewmodel-'+id+'.png'),clip:CLIP})).toString('base64');
       }

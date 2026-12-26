@@ -67,12 +67,12 @@ test('light grid: energy near the source, on its lit side, none out of reach',()
   assert(at(2,6)>at(2,-6));assert(at(2,2)>0);assert.equal(at(40,40),0);assert(G.data.every(v=>Number.isFinite(v)&&v>=0));
 });
 test('quality: normalised flag, adaptive ladder steps down, never comes back from native, never flaps',()=>{
-  assert.deepEqual(City.normalize({quality:'ultra'}),{v:1,quality:'auto'});assert.deepEqual(City.normalize({quality:'haute',x:1}),{v:1,quality:'haute'});
+  assert.deepEqual(City.normalize({quality:'extrême'}),{v:1,quality:'auto'});assert.deepEqual(City.normalize({quality:'haute',x:1}),{v:1,quality:'haute'});
   assert.equal(City.adapt(4,45,0).step,3);assert.equal(City.adapt(0,1,0).step,0);assert.equal(City.adapt(1,99,0).step,0);assert.equal(City.adapt(3,8,2).step,3,'held after a drop');assert.equal(City.adapt(3,8,0).step,4);assert.equal(City.adapt(City.LADDER.length-1,5,0).step,City.LADDER.length-1);
   for(const [q] of City.LADDER)assert(q==='native'||Engine.QUALITY[q]);
 });
 test('contracts: no storage, no save domain, no parent anchor, no gameplay write',()=>{
-  for(const n of ['city-sky','city-mesh','city-water','city-models','city-moves','city-life','city-engine','city-runtime']){const s=fs.readFileSync(path.join(__dirname,D,n+'.js'),'utf8');assert(!/localStorage|sessionStorage|indexedDB|<\/script/i.test(s));assert(s.length<2097152);
+  for(const n of ['city-sky','city-mesh','city-matter','city-water','city-models','city-moves','city-life','city-engine','city-runtime']){const s=fs.readFileSync(path.join(__dirname,D,n+'.js'),'utf8');assert(!/localStorage|sessionStorage|indexedDB|<\/script/i.test(s));assert(s.length<2097152);
     for(const a of ['function interact(','function nearest(','function announce(','function integrateVehicle(','id="pause"','global.__SOMA_V53_CORE__=api','const V29_DATA='])assert(!s.includes(a),a);
     assert(!/state\.(time|weather|hp|money|credits)\s*[-+*]?=[^=]/.test(s),n);}
 });

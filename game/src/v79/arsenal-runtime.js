@@ -103,6 +103,24 @@
   }
   const WEAPON_DEFS=Object.freeze(BIBLE_WEAPONS.map(convertWeapon).filter(Boolean).map(w=>Object.freeze(w)));
   const WEAPON_IDS=Object.freeze(WEAPON_DEFS.map(w=>w.id));
+  /* Armes alternatives (ajout du jeu, hors bible) : une autre façon de tenir un rôle connu, avec un défaut assumé. `sil` : silhouette
+   * de secours du rendu d'origine. Le procédé (guidage, charge, rebond) vient de tech-runtime.
+   * [code, nom, genre, dégâts, chargeur, réserve, cadence s, recharge s, portée m, prix, forme, sil, couleur] */
+  const ALT_DEFS=Object.freeze([
+    ['goeland','GOÉLAND','semi',21,15,75,.17,1.35,78,620,'pistol','bx-gabian-9','#8ed0ff'],
+    ['burin','BURIN','semi',82,5,25,.8,2,52,760,'pistol','bx-silex','#ff7a59'],
+    ['oursin','OURSIN','non-létal',26,8,40,.42,1.5,34,540,'pistol','bx-veilleur','#c98bff'],
+    ['sirocco','SIROCCO','auto',11,64,256,.062,2.5,44,780,'smg','bx-mistral-k','#e7ba74'],
+    ['tramontane','TRAMONTANE','auto',17,24,120,.095,1.5,64,730,'smg','bx-velours-compact','#59d9d2'],
+    ['frioul','FRIOUL','auto',25,32,160,.125,2,130,1180,'rifle','bx-euromed-f4','#46d6c7'],
+    ['vallon','VALLON','précision',62,8,40,.5,1.9,190,820,'rifle','bx-corniche-s','#e7ba74'],
+    ['etoile','ÉTOILE','impulsion',84,3,15,1.5,2.8,280,1650,'sniper','bx-sodium','#59d9d2'],
+    ['rascasse','RASCASSE','pompe',46,12,48,.34,2.6,28,980,'shotgun','bx-forge-12','#ff7a59'],
+    ['planier','PLANIER','pompe',128,2,20,.45,1.7,42,690,'shotgun','bx-darse','#9fd88a'],
+    ['cade','CADE','mêlée',62,1,0,.92,0,2.7,640,'blade','bx-fil-de-craie','#df5ca4'],
+    ['rame','RAME','non-létal',30,10,50,.8,1.2,2.9,320,'blade','bx-vigile','#8ed0ff']
+  ].map(([k,name,kind,damage,mag,reserve,rate,reload,range,price,shape,sil,col])=>Object.freeze({id:'alt-'+k,name,kind,damage,mag,reserve,rate,reload,range,col,price,shape:SHAPES[shape].slice(),sil,alt79:true})));
+  const ALL_DEFS=Object.freeze([...WEAPON_DEFS,...ALT_DEFS]),ALL_IDS=Object.freeze(ALL_DEFS.map(w=>w.id));
   // Support devices of the bible: native v27 equipment, slot utility, native effect keys only.
   const DEVICE_DEFS=Object.freeze([
     {id:'bx-gabian-oeil',slug:'gabian-oeil',name:'Gabian Œil (drone d’observation)',slot:'utility',price:600,rarity:'rare',effects:{range:.08},
@@ -366,8 +384,8 @@
   // ---- synchronous installation into the native owners (before the v37 load) ----
   function installWeapons(){
     const W=g('WEAPONS'),C=g('C');if(!Array.isArray(W)||typeof C?.hex!=='function')return false;
-    for(const w of WEAPON_DEFS)if(!W.some(x=>x.id===w.id))W.push({...w,shape:w.shape.slice(),c:C.hex(w.col)});
-    return WEAPON_IDS.every(id=>W.some(x=>x.id===id));
+    for(const w of ALL_DEFS)if(!W.some(x=>x.id===w.id))W.push({...w,shape:w.shape.slice(),c:C.hex(w.col)});
+    return ALL_IDS.every(id=>W.some(x=>x.id===id));
   }
   function installEquipment(){
     const D=g('V27_DATA'),E=g('V27_EQUIPMENT'),IDS=g('V27_EQUIPMENT_IDS');if(!D?.equipment||!E||!(IDS instanceof Set))return false;
@@ -389,12 +407,12 @@
    * assignment, so saved wear of a bible weapon validates and an unknown name never wears another weapon. */
   function addMaterialNames(api){
     if(!api||!Array.isArray(api.weapons))return;
-    for(const w of WEAPON_DEFS)if(!api.weapons.includes(w.name))api.weapons.push(w.name);
+    for(const w of ALL_DEFS)if(!api.weapons.includes(w.name))api.weapons.push(w.name);
     seedDurability(api);
   }
   function seedDurability(api=root.__SOMA_V30__){
     const st=api?.getState?.();if(!st?.durability)return;
-    for(const w of WEAPON_DEFS)if(!st.durability[w.name])st.durability[w.name]={condition:100,jammed:false,shots:0,quality:'standard'};
+    for(const w of ALL_DEFS)if(!st.durability[w.name])st.durability[w.name]={condition:100,jammed:false,shots:0,quality:'standard'};
   }
   function installMaterialHook(){
     const d=Object.getOwnPropertyDescriptor(root,'__SOMA_V30__');
@@ -410,8 +428,8 @@
     const s=S(),W=g('WEAPONS');if(!s||!Array.isArray(W))return;
     const p=player27();
     if(p){p.weaponMods??={};p.weaponTiers??={};p.mastery??={};
-      for(const id of WEAPON_IDS){p.weaponMods[id]??={optic:null,barrel:null,core:null};p.weaponTiers[id]??=1;p.mastery[id]??={xp:0,level:1};}}
-    if(s.ammo&&Array.isArray(s.unlocked))for(const id of s.unlocked){if(!WEAPON_IDS.includes(id)||s.ammo[id])continue;
+      for(const id of ALL_IDS){p.weaponMods[id]??={optic:null,barrel:null,core:null};p.weaponTiers[id]??=1;p.mastery[id]??={xp:0,level:1};}}
+    if(s.ammo&&Array.isArray(s.unlocked))for(const id of s.unlocked){if(!ALL_IDS.includes(id)||s.ammo[id])continue;
       const w=W.find(x=>x.id===id);if(w)s.ammo[id]={mag:w.mag,reserve:w.reserve};}
     seedDurability();
   }
@@ -818,7 +836,7 @@ ${fams.map(f=>`<h4>${esc(f)}</h4><ul class="ax-list">${AUGMENTS.filter(a=>a.fami
     registerAll();wrapOwners();pauseButtons();
     setInterval(()=>{try{ensureNativeRecords();registerAll();wrapOwners();pauseButtons();tickEvents();syncPoints();hud();}catch(e){err(e);}},400);
   }
-  const API={version:VERSION,FLAG,CONFIG,MAKERS,BIBLE_WEAPONS,WEAPON_DEFS,WEAPON_IDS,DEVICE_DEFS,BIBLE_VEHICLES,NOT_PILOTABLE,BRAND_DEFS,
+  const API={version:VERSION,FLAG,CONFIG,MAKERS,BIBLE_WEAPONS,WEAPON_DEFS,WEAPON_IDS,ALT_DEFS,DEVICE_DEFS,BIBLE_VEHICLES,NOT_PILOTABLE,BRAND_DEFS,
     OUTFITS,SLOTS,PROTECTION_DEFS,PROTECTION_IDS,OUTFIT_VENDORS,EVENTS,SQUADS,
     convertWeapon,vehicleModels,effectText,fresh,normalize,wear,takeOff,grant,worn,licenceScore,licenceCheck,protectionConflict,
     daySlots,slotEvent,planAt,priceFactor,airRefusal,mmss,rewardOnce,canonSection,hash,

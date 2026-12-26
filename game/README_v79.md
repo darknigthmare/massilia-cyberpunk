@@ -350,6 +350,17 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Confort** : la touche F lit la durée réelle de l'appui ; l'arrivée d'une cellule bloque l'image environ 27 ms au lieu de 230 (conteneur). « Ciel clair » s'affiche le jour.
 - Validation : `node --test game/tests/v79/marseille_mer.test.cjs game/tests/v79/shop.test.cjs`, `node game/tests/v79/browser_littoral.cjs`, `node game/tests/v79/browser_commerce.cjs`.
 
+### Lot 28 — matières, finitions, armes alternatives
+
+- **Matières** (`city-matter`) : neuf matières calculées sur la carte graphique au premier affichage (enduit, pierre, béton, bitume, dalles, tuiles, gravier, métal brossé, écorce). Chacune porte sa normale, son creux (AO) et sa rugosité. Elles s'ajoutent à la couleur mesurée du lieu, sans la remplacer. Actives à partir de « Moyenne ». Aucun fichier d'image.
+- **Lumière** : pénombre des ombres selon la distance de l'obstacle (« Haute »), diffusion du rouge sous la peau et oreilles traversées par le soleil, reflets de soleil dansants au fond de l'eau et sur les quais.
+- **Qualité « Ultra »** : choix volontaire, jamais proposé seul. Reflet plan de la ville dans l'eau, brume, nuages et ombres plus denses. Aucune mesure sur une vraie carte graphique.
+- Déjà présents avant ce lot : courbe ACES, bloom des sources lumineuses, reflets de Fresnel, brume volumétrique, occlusion et reflets d'écran.
+- **Finitions** (`skin-runtime`, Pause → carnet → Finitions) : 33 finitions pour les armes et les véhicules possédés, 18 motifs dessinés par formule. 23 s’achètent en crédits du jeu, 10 se méritent. Aspect seul : dégâts, visée et prix ne changent pas. Ni argent réel ni tirage. Une voiture sur vingt-cinq en porte une dans la rue. État : `state.flags.skin79`.
+- **Armes alternatives** : douze armes hors bible (`alt-…`), à l'Armurerie, chacune avec un défaut assumé. `WEAPON_DEFS` garde les 21 armes de la bible.
+- **Correction** : les armes de la bible s'affichaient en blocs, car l'ancienne silhouette passait devant le modèle sculpté. La silhouette ne sert plus qu'au rendu d'origine. Le corps des armes est en acier teinté ; la couleur vive reste sur les parties lumineuses.
+- Validation : `node --test game/tests/v79/skin.test.cjs game/tests/v79/city.test.cjs`, `node game/tests/v79/browser_skin.cjs`.
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.

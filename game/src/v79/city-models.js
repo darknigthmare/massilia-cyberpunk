@@ -114,7 +114,7 @@
     const blob=(M,w,l,k,y=.03)=>S.blobs.push(M[0]*w,M[4]*w,M[8]*w,M[2]*l,M[6]*l,M[10]*l,M[3]+M[1]*y,M[7]+M[5]*y,M[11]+M[9]*y,k);
 
     /* pose : repère du sol sous le véhicule { right, up, forward, x, height, z } ou null (plat, air, eau). */
-    function vehicle(v,pose,{driven=false,style=null}={}){
+    function vehicle(v,pose,{driven=false,style=null,skin=null}={}){
       const kind=V[v.kind]?v.kind:BOAT.has(v.kind)?'boat':AIR.has(v.kind)||v.flying?'airSedan':'sedan',m=V[kind];if(!m)return false;
       const h=v.heading||0,mem=memory('v'+v.id,v.x,v.z,h),air=AIR.has(kind),boat=BOAT.has(kind),speed=Number.isFinite(v.speed)?v.speed:mem.speed,t=S.t+unit(v.id)*50;
       let M;if(air)M=mul(place(h,v.x,(v.y||.35)+Math.sin(t*1.43)*.045-.1,v.z),mul(rotZ(v.bank||0),rotX(clamp(speed*.006,-.12,.12))));
@@ -128,7 +128,8 @@
       let look=looks.get(key);if(!look){const u=unit('teinte'+v.id);look={pal:palette({paint:v.paint||'#7b828a',second:v.secondary||undefined,rim:u<.3?'#2a2d31':u<.8?'#a5abb2':'#8d7a4f',neon:police?'#4aa3ff':LK.LIGHTS[Math.floor(u*4.99)]},{paint:u>.86&&!police?1:0}),wheel:style??(Number.isFinite(v.wheelStyle)?v.wheelStyle%3:Math.floor(u*2.99)),wear:clamp(Number(v.wear)||.12+.35*unit('usure'+v.id),0,1)};looks.set(key,look);}
       const lit=S.night>.25&&(Math.abs(speed)>.2||driven||v.v44Headlights)||v.v44Headlights?1:0,brake=Number(v.brake)>.1||mem.last!==undefined&&speed<mem.last-.02&&speed>.3?1:0,siren=police&&(v.dispatch||v.siren||v.pursuit)?1:0,beat=S.calm?.5:(S.t*2.6)%1;mem.last=speed;
       const x={x:[M[3],M[7]+1,M[11]],r:boat?6:air||m.s[2]>5?4.5:3,lamps:[lit?1:.06,(brake?1:0)+(lit?.28:.03),siren?beat<.5?1:.04:.06,siren?beat>=.5?1:.04:.1],seams:m.seams||null,wear:look.wear,car:1};
-      push('vehicles',kind,L,body||M,IDENT,look.pal,x);
+      const sk=skin;if(sk){x.fin=[sk.k,1.6,1,.35];if(look.sk!==sk){look.sk=sk;look.skp=palette({paint:sk.pal[0],second:sk.pal[1],rim:'#2a2d31',neon:sk.pal[2],gold:sk.pal[3]},{paint:0});}}
+      push('vehicles',kind,L,body||M,IDENT,sk?look.skp:look.pal,x);
       if(!S.calm||driven)mem.spin=(mem.spin+(speed*S.dt)/(m.wheels?.[0]?.[3]||.35))%TAU;
       const steer=clamp((v.steering||0)*(bike?.7:1),-.6,.6);
       for(const w of m.wheels||[]){const side=w[0]<-.01?-1:1,name=bike?'wheelBike':'wheel'+look.wheel;if(L===2&&d>70&&!bike&&w[5]===undefined)continue;
@@ -296,14 +297,16 @@
     function tram(id,c,ground){const n=c.mid?'tramMid':'tram';if(!Z[n])return false;const u=unit(id),M=place(c.heading,c.x,ground,c.z),night=S.night>.25?1:.35;push('beasts',n,lod(dist(c.x,ground+1.5,c.z),4.5),M,IDENT,robotPal('tram'+Math.floor(u*3),{paint:['#e8e6de','#d9b23e','#2f7f8c'][Math.floor(u*3)],second:'#2a3138',trim:'#3c4248',neon:['#e04ac0','#3fd8d0','#ffb45e'][Math.floor(u*3)],amber:'#ffb03a'},{paint:0}),{x:[c.x,ground+1.6,c.z],r:5.2,lamps:[night,c.brake?1:.12,1,night],car:1,wear:.15,...(c.fade?{fade:c.fade,ghost:1}:{})});blob(M,1.35,4.3,.55);
       if(!c.mid&&S.night>.25&&!c.fade&&S.beams.length<10){const f=[M[2],M[6],M[10]],p=point(M,[0,.95,4.3]);S.beams.push({p,d:nrm([f[0],f[1]-.12,f[2]]),k:1.1,at:dist(...p)});}return true;}
     const e2=(e,f)=>e*.35*f;
-    const weaponPal=(id,c)=>robotPal('w'+id+String(c),{paint:c,trim:'#24272b',dark:'#141518',metal:'#8d949b',leather:'#1d1c1e',clothA:'#23292f',clothB:'#38c9c5',neon:c,lens:'#0c1a20'},{paint:1,clothB:12});
+    /* Arme d'usine : acier teinté d'un soupçon de la couleur du modèle, l'accent reste sur les parties lumineuses (classe 20 du moteur). */
+    const steel=c=>{const h=/^#([0-9a-f]{6})$/i.exec(c)?.[1]||'5a6a70',b=[34,37,42];return '#'+[0,1,2].map(i=>Math.round(b[i]+parseInt(h.substr(i*2,2),16)*.20).toString(16).padStart(2,'0')).join('');};
+    const weaponPal=(id,c,skin)=>skin?robotPal('w'+id+'/'+skin.id,{paint:skin.pal[0],second:skin.pal[1],trim:'#24272b',dark:'#141518',metal:'#8d949b',leather:'#1d1c1e',clothA:'#23292f',clothB:skin.pal[2],neon:skin.pal[2],gold:skin.pal[3],lens:'#0c1a20'},{paint:1,clothB:12}):robotPal('w'+id+String(c),{paint:steel(String(c)),trim:'#24272b',dark:'#141518',metal:'#8d949b',leather:'#1d1c1e',clothA:'#23292f',clothB:'#38c9c5',neon:c,lens:'#0c1a20'},{paint:20,clothB:12});
     /* Arme tenue par le joueur, à droite de l'image. Le maillage est décrit x vers la droite : son repère est donc inversé (`hand`). */
     function weapon(id,cam,o){const m=A[id];if(!m)return null;const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),f=[sy*cp,sp,cy*cp],r=[-cy,0,sy],u=[-sy*sp,cp,-cy*sp],re=(Number(o.recoil)||0)*.035,k=S.calm?0:1,mem=memory('main',cam.x,cam.z,cam.yaw);mem.walk+=S.dt*clamp(mem.speed,0,5)*3.1;const sw=clamp(mem.speed/3,0,1)*k,bx=Math.sin(mem.walk)*.006*sw,by=-Math.abs(Math.cos(mem.walk))*.007*sw+Math.sin(S.t*1.4)*.0012*k;
       /* États de l'arme fournis par le jeu, tous facultatifs : visée, sortie, course, rechargement, coup, lame, examen, enrayage. */
       const E=v=>{v=clamp(Number(v)||0,0,1);return v*v*(3-2*v);},ads=E(o.ads),draw=E(o.draw),run=E(o.sprint)*(1-ads),rl=clamp(Number(o.reload)||0,0,1),load=rl>0?Math.sin(Math.PI*Math.min(1,(1-rl)*1.12))**.7||0:0,seat=rl>0?Math.max(0,1-Math.abs((1-rl)-.72)*14):0,cutK=clamp(Number(o.blade)||0,0,1),swing=cutK>0?Math.sin((1-cutK)*Math.PI):0,look2=clamp(Number(o.inspect)||0,0,1),insp=look2>0?Math.min(1,Math.sin(look2*Math.PI)*1.6):0,jam=o.jammed?1:0,side=o.side<0?-1:1,sway=1-ads*.75;
       const right=(.135+bx*sway)*(1-ads)*side-swing*.13+run*.02,upK=-.135+by*sway+ads*(m.scope?.030:.045)-draw*.26-load*.055+seat*.018-run*.045+insp*.045,ahead=.30-re*(1-ads*.35)-ads*.045+swing*.13-load*.03-insp*.05;
       const at3=[0,1,2].map(i=>[cam.x,cam.y,cam.z][i]+f[i]*ahead+r[i]*right+u[i]*upK),M=mul(basis(r,u,f,at3),mul(mul(rotX(-re*3.2*(1-ads*.4)+draw*1.05+load*-.32+run*.42+swing*.35+insp*-.12),rotY(-.035*(1-ads)+run*.62-swing*1.1+insp*(.55*Math.sin(look2*TAU)))),rotZ(load*.62+seat*.1+run*.16+insp*.9*Math.sin(look2*TAU)-swing*.7+jam*(.34+Math.sin(S.t*22)*.02*k)+Math.sin(mem.walk*.5)*.012*sw*sway)));
-      push('weapons',id,0,M,IDENT,weaponPal(id,o.color||'#5a6a70'),{x:at3,r:1.2,hand:1,flash:o.muzzle>0?1:0});
+      push('weapons',id,0,M,IDENT,weaponPal(id,o.color||'#5a6a70',o.skin),{x:at3,r:1.2,hand:1,flash:o.muzzle>0?1:0,...(o.skin?{fin:[o.skin.k,26,1,.5]}:{})});
       if(o.casing>0&&!S.calm&&Z.casing){const c=clamp(o.casing,0,1),q=1-c,p=[0,1,2].map(i=>at3[i]+f[i]*.10+r[i]*(.05+q*.42)*side+u[i]*(.05+q*.34-q*q*.75));push('beasts','casing',0,mul(at(p),mul(mul(rotX(q*19),rotZ(q*13)),[1,0,0,0, 0,1,0,0, 0,0,1,0])),IDENT,propPal('casing',''),{x:p,r:.4,robot:1,ghost:1});}
       S.hand={p:point(M,[0,-.13,-.075]),side,n:S.n};return point(M,m.tip||[0,.02,.3]);}
     function take(){S.beams.sort((a,b)=>a.at-b.at);return {list:S.list,beams:S.beams.slice(0,6),blobs:S.blobs};}

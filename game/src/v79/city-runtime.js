@@ -6,7 +6,7 @@
 (function(root){
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,Sky=root.__SOMA_CITY79_SKY__||(node?require('./city-sky.js'):null),Mesh=root.__SOMA_CITY79_MESH__||(node?require('./city-mesh.js'):null),Water=root.__SOMA_CITY79_WATER__||(node?require('./city-water.js'):null),Models=root.__SOMA_CITY79_MODELS__||(node?require('./city-models.js'):null),EN=root.__SOMA_VENUE79_ENGINE__||(node?require('./venue-engine.js'):null),Engine=root.__SOMA_CITY79_ENGINE__||(node?require('./city-engine.js'):null);
-  const FLAG='city79',QUALITIES=Object.freeze(['auto','native','basse','moyenne','haute']),LABEL=Object.freeze({auto:'Automatique',native:'Rendu d’origine',basse:'Basse',moyenne:'Moyenne',haute:'Haute'});
+  const FLAG='city79',QUALITIES=Object.freeze(['auto','native','basse','moyenne','haute','ultra']),LABEL=Object.freeze({auto:'Automatique',native:'Rendu d’origine',basse:'Basse',moyenne:'Moyenne',haute:'Haute',ultra:'Ultra (carte graphique puissante)'});
   const LADDER=Object.freeze([['native',1],['basse',.65],['basse',.85],['basse',1],['moyenne',.8],['moyenne',1],['haute',1]].map(Object.freeze)),CELL=250;
   const normalize=raw=>({v:1,quality:QUALITIES.includes(raw?.quality)?raw.quality:'auto'});
   /* Une décision par fenêtre de mesure. Descendu au rendu natif, on n'en remonte pas tout seul. */
@@ -111,12 +111,12 @@
       const talk=!!G('activeDialogue')&&d<3.2;const sea=y<=SEA;if(!X.stage.person(n,sea?y+X.stage.afloat(n.id,n.x,n.z,y,n.heading||0):y,{talk,afloat:sea,act:n.v42Neutralized?'down':n.people79State==='abri'?'cower':n.people79State==='sur place'?'look':n.panic>0?undefined:n.act79||undefined,trade:n.v22Job||n.job||n.role||''}))return false;
       if(n.characterId)mark(g,n,()=>{g.box(n.x,2.32,n.z,.32,.06,.06,accent());g.box(n.x,2.18,n.z,.06,.32,.06,accent());});if(n.panic>0)mark(g,n,()=>g.box(n.x,2.2,n.z,.08,.4,.08,[1,.2,.15]));return true;});
     wrapGeo('vehicleGeo',(g,v)=>{if(!has('vehicles')||!v)return false;const own=v.id===S().driving,now=G('v44CurrentVehicle')?.()===v;if(!own&&!now&&!v.dispatch&&off(v.x,v.z)>(v.air79t?460:limit('vehicle',155)*1.3))return true;
-      const land=T.activeFor(soma().zone)&&!Models.OFFROAD.has(v.kind)&&!G('isFlyingVehicleKind')?.(v.kind),pose=land?T.poseVehicle(v):null;if(land&&!pose)return true;const deck=pose&&pose.height<=SEA?{...pose,height:pose.height+X.stage.afloat(v.id,v.x,v.z,pose.height,v.heading||0,2.3)}:pose;return X.stage.vehicle(v,deck,{driven:own||now});});
+      const land=T.activeFor(soma().zone)&&!Models.OFFROAD.has(v.kind)&&!G('isFlyingVehicleKind')?.(v.kind),pose=land?T.poseVehicle(v):null;if(land&&!pose)return true;const deck=pose&&pose.height<=SEA?{...pose,height:pose.height+X.stage.afloat(v.id,v.x,v.z,pose.height,v.heading||0,2.3)}:pose;return X.stage.vehicle(v,deck,{driven:own||now,skin:root.__SOMA_SKIN79__?.forCar?.(v)||null});});
     wrapGeo('robotGeo',(g,q)=>{if(!has('creatures')||!q||q.v26BossId||root.__SOMA_VISUALS37__?.handles?.(q)||q.v32Enemy&&!has('people'))return false;if(!q.hostile&&!q.dispatch&&off(q.x,q.z)>limit('robot',105))return true;const y=level(q.x,q.z);if(y===null)return true;const lift=y<=SEA&&q.kind!=='policeDrone'&&q.v32Role!=='drone'?X.stage.afloat(q.id,q.x,q.z,y,q.heading||0,1.15):0;if(!X.stage.robot(q,y+lift,X.watch.state(q,X.now,q.v32Enemy?prep(q):{})))return false;
       if(q.v32Enemy&&(q.v32Elite||q.v32Role==='boss'))mark(g,q,()=>g.cyl(q.x,2.3,q.z,.42,.04,[1.3,.4,.12],18));return true;});
     wrapGeo('animalGeo',(g,a)=>{if(!has('creatures')||!a)return false;if(off(a.x,a.z)>limit('animal',68))return true;const y=level(a.x,a.z);return y===null||X.stage.animal(a,y<=SEA&&a.kind!=='gull'?y+X.stage.afloat(a.id,a.x,a.z,y,a.heading||0,.7):y);});
     const hand=()=>{const v=G('v28VM')||{},a=G('v29Anim')||{};return {ads:v.ads,draw:v.draw,sprint:v.sprint,reload:v.reload,blade:v.blade,inspect:a.inspectDuration?a.inspectLeft/a.inspectDuration:0,casing:a.casing,jammed:!!root.__SOMA_V30__?.getState?.()?.durability?.[G('WEAPONS')?.[S().weapon]?.name]?.jammed,side:G('v28State')?.()?.view?.weaponSide==='left'?-1:1};};
-    wrapGeo('weaponGeo',g=>{/* pendant le chargement du modèle : mains vides plutôt que l'ancien bloc plein écran */if(!has('weapons'))return R.on&&!X.failed;const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{...hand(),recoil:Number(G('recoil'))||0,muzzle,color:w.c||w.col});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
+    wrapGeo('weaponGeo',g=>{/* pendant le chargement du modèle : mains vides plutôt que l'ancien bloc plein écran */if(!has('weapons'))return R.on&&!X.failed;const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{...hand(),recoil:Number(G('recoil'))||0,muzzle,color:w.col||w.c,skin:root.__SOMA_SKIN79__?.worn?.('arm',w.id)||null});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
     // Les deux barres claires posées devant les phares par la vue extérieure font double emploi avec les optiques du modèle.
     const object=T.vehicleObject;if(typeof object==='function')T.vehicleObject=function(g,v,fn){return has('vehicles')?true:object.call(this,g,v,fn);};
   }
@@ -174,6 +174,7 @@
   function tick(){if(!R.installed&&!install())return;syncOption();try{sound();}catch(e){err(e);}}
   API.setQuality=setQuality;API.ownsBeasts=()=>has('beasts');
   /* Termine d'un coup le travail étalé (captures et tests) ; le jeu n'en a pas besoin. */
+  API.drawsWeapons=()=>!!R.on&&!X.failed;
   API.settle=(max=400)=>{const z=soma()?.zone;if(!R.on||!real(z))return false;R.state=null;for(let i=0;i<max;i++){work(z,50);modelWork();if(!R.job&&!R.grid.job&&R.grid.at&&!R.far.todo?.length&&near(z).every(fresh))return true;}return false;};
   API.hand=()=>R.on&&X.stage?.hand||null;API.models=()=>X.stage; // lecture seule : essais et captures
   /* Contrôle du LOD : hauteurs du volume éloigné comparées aux emprises réellement construites de la cellule courante. */
