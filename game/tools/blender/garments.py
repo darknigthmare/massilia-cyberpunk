@@ -22,8 +22,13 @@ class Fit:
         m = link(s.body.copy()); m.data = s.body.data.copy(); m.name = 'mannequin'; s.dummy = m
         N = normals(m); t = 1 - ss(s.waist - .02, s.waist + .05, s.P[:, 2]); t *= (s.W[:, [9, 10, 11, 13, 14, 15]].sum(1) < .3)
         put(m, s.P + N * (.021 * t)[:, None])
+        s.bust = s.cut(m, [9, 10, 11, 13, 14, 15]); s.nohand = s.cut(m, [11, 15])
         s.trunk = s.W[:, [0, 1, 2, 3, 4, 8, 12]].sum(1); s.legs = s.W[:, 16:24].sum(1)
         s.tree = None
+
+    def cut(s, ob, bones):
+        o = link(ob.copy()); o.data = ob.data.copy(); o.hide_render = True; k = s.W[:, bones].sum(1) > .5
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if k[v.index]], context='VERTS'); bm.to_mesh(o.data); bm.free(); return o
 
     def wrist(s, side, t=1.):
         a = 9 if side > 0 else 13; J = s.J
@@ -55,6 +60,39 @@ class Fit:
 def ray(tree, x, z, side, y0=1.):
     h = tree.ray_cast(Vector((x, side * y0, z)), Vector((0, -side, 0)), 3)
     return (np.array(h[0]), np.array(h[1])) if h[0] is not None else None
+
+
+def girdle(T, z, a0=0., a1=2 * math.pi, n=120, c=(0, 0), closed=True, sm=8):
+    """Tour du buste à la hauteur z, vu de l'intérieur (les manches ne comptent pas)."""
+    C, N = [], []
+    for a in np.linspace(a0, a1, n, endpoint=not closed):
+        d = Vector((math.sin(a), -math.cos(a), 0)); h = T.ray_cast(Vector((c[0], c[1], z)), d, .30)
+        if h[0] is not None:
+            C.append(np.array(h[0])); N.append(np.array(d))
+    C, N = np.array(C), np.array(N)
+    for _ in range(sm):
+        if closed:
+            C = C * .5 + (np.roll(C, 1, 0) + np.roll(C, -1, 0)) * .25
+        else:
+            C[1:-1] = C[1:-1] * .5 + (C[:-2] + C[2:]) * .25
+    return C, N
+
+
+def neckhole(f, ob, r=.078, up=0.):
+    """Encolure ronde au ras du cou : retire l'intérieur d'un cylindre et ramène le bord exactement dessus."""
+    c = np.array([0, f.J[4][1] - .012]); R = np.array([r, r * 1.02]) * (1 if f.big else .90); g = lambda P: np.linalg.norm((P[:, :2] - c) / R, axis=1) - 1
+    z0 = f.neck - .11; P = coords(ob); k = (g(P) < 0) & (P[:, 2] > z0)
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if k[v.index]], context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if len(v.link_faces) == 0], context='VERTS'); bm.to_mesh(ob.data); bm.free()
+    P = coords(ob); N = normals(ob); e = boundary(ob.data) & (g(P) < .5) & (P[:, 2] > z0)
+    for i in np.nonzero(e)[0].tolist():
+        q = (P[i, :2] - c) / R; t = q / np.linalg.norm(q) * R + c - P[i, :2]; n = N[i]; P[i, :2] += t; P[i, 2] -= (n[0] * t[0] + n[1] * t[1]) / n[2] if abs(n[2]) > .35 else 0
+    put(ob, P); return ob
+
+
+def socle(f, t, sm=40):
+    """Volume lisse au-dessus des vêtements, pour poser sangles et tabliers."""
+    o = link(f.bust.copy()); o.data = f.bust.data.copy(); put(o, smooth(coords(o) + normals(o) * t, neighbours(o.data), sm)); return o
 
 
 def tree_of(ob):
@@ -257,17 +295,15 @@ def top(f, name, sleeve=1.0, ease=.02, belly=.012, arm=.006, length=0., slack=.0
     cuts = [((0, 0, hemz), (0, 0, -1), lambda p: abs(p[0]) < .3 * 1 and p[2] < hemz + .09), ]
     for s in (1, -1):
         c, d = f.upper(s, sleeve * 2) if sleeve < .5 else f.wrist(s, (sleeve - .5) * 2)
-        cuts.append((tuple(c), tuple(d), (lambda s: lambda p: p[0] * s > .15 and p[2] < J[9][2] - .01 or p[0] * s > J[9][0] + .02)(s)))
-    nz = f.neck + .035 + neck
-    cuts.append(((0, 0, nz), (0, -.35, 1), lambda p: abs(p[0]) < .13 and p[2] > f.neck - .06))
-    ob = shell(f.body, name, keep, es, relax, slot, cuts)
+        cuts.append((tuple(c), tuple(d), (lambda c, d: lambda p: (np.linalg.norm(np.cross(np.array(p) - c, d)) < .085) and (np.array(p) - c) @ d > -.05)(c, d)))
+    ob = neckhole(f, shell(f.body, name, keep, es, relax, slot, cuts), .078 + neck)
     ends = [(f.upper(s, sleeve * 2) if sleeve < .5 else f.wrist(s, (sleeve - .5) * 2)) for s in (1, -1)]
     def pin(P):
         a = 1 - ss(.0, .035, P[:, 2] - hemz) if hold_hem else np.zeros(len(P))
         for c, d in ends:
             a = np.maximum(a, (1 - ss(.005, .04, -((P - c) @ d))) * (np.linalg.norm(P - c, axis=1) < .12) * (1 if sleeve >= .5 else .25))
-        return np.maximum(a, ss(f.neck - .03, f.neck + .02, P[:, 2] + P[:, 1] * -.0) * (np.abs(P[:, 0]) < .12))
-    b = body or f.dummy
+        return np.maximum(a, 1 - ss(.012, .040, np.linalg.norm(P[:, :2] - np.array([0, f.J[4][1] - .012]), axis=1) - .078))
+    b = body or f.nohand
     drape(ob, b, pin, frames, slack, bend, tension); clear_of(ob, b, .0035)
     return ob
 
@@ -451,29 +487,26 @@ def cuffs_open(f, o, slot='clothB', width=.05):
         w = [q for q in L if q[:, 0].mean() * s > .15]
         if w:
             out.append(f.pose(rib(max(w, key=len), f.wrist(s)[1], width, slot), o))
-    C, N = [], []; z = f.low + .062
-    for a in np.linspace(.16, 2 * math.pi - .16, 150):
-        d = Vector((math.sin(a), -math.cos(a), 0)); h = T.ray_cast(Vector((0, .0, z)) + d * .6, -d, .6)
-        if h[0] is not None:
-            C.append(np.array(h[0])); N.append(np.array(d))
-    C, N = np.array(C), np.array(N)
-    for _ in range(8):
-        C[1:-1] = C[1:-1] * .5 + (C[:-2] + C[2:]) * .25
+    C, N = girdle(T, f.low + .066, .16, 2 * math.pi - .16, 150, closed=False)
     C = resample(C, .0022); a = np.arctan2(C[:, 0], -C[:, 1]); N = np.stack([np.sin(a), -np.cos(a), a * 0], 1); wave = .0016 * np.cos(np.arange(len(C)) * math.pi / 2)
     out.append(f.pose(ribbon('ceinture', C - N * .004 + N * wave[:, None] + np.array([0, 0, -.026]), N, .062, .006, slot), o)); return out, None, None
 
 
 def stand(f, ob, slot, h=.04, gap=.16, thick=.006, lean=.008):
     """Col montant."""
-    L = max((q for q in loops(ob) if abs(q[:, 0].mean()) < .08), key=lambda q: q[:, 2].max()); T = tree_of(ob); C = []
-    for a in np.linspace(gap * math.pi, (2 - gap) * math.pi, 70):
-        d = Vector((math.sin(a), -math.cos(a), 0)); c = Vector((0, f.J[4][1] + .004, f.neck + .012)); q = T.ray_cast(c + d * .4 + Vector((0, 0, .0 + .012 * (d.y > 0) * d.y)), -d, .4)
-        if q[0] is not None and (q[0] - c).length < .16:
-            C.append(np.array(q[0]))
+    T = tree_of(ob); C = []; c0 = np.array([0, f.J[4][1] + .004, 0])
+    for a in np.linspace(gap * math.pi, (2 - gap) * math.pi, 80):
+        d = np.array([math.sin(a), -math.cos(a), 0]); best = None
+        for r in np.arange(.045, .125, .004):       # du cou vers l'épaule : premier tissu rencontré d'en haut
+            q = T.ray_cast(Vector(c0 + d * r + np.array([0, 0, f.neck + .14])), Vector((0, 0, -1)), .26)
+            if q[0] is not None:
+                best = np.array(q[0]); break
+        if best is not None:
+            C.append(best)
     if len(C) < 20:
         return None
     C = np.array(C)
-    for _ in range(12):
+    for _ in range(14):
         C[1:-1] = C[1:-1] * .5 + (C[:-2] + C[2:]) * .25
     c = C.mean(0); V, F = [], []; rows = [(-.012, 0), (.25, .001), (.6, .003), (.95, .006), (1, .009), (.95, .012), (.5, .011), (0, .010)]
     for p in C:
@@ -506,17 +539,16 @@ def G_blazer(f):
 
 def tube_ring(f, s, slot, r):
     """Bout de manchette sous la manche."""
-    c, d = f.wrist(s, 1.02); u = unit(np.cross(d, (0, 0, 1.))); w = np.cross(d, u); V, F = [], []; n = 32
-    for t, e in ((-.03, 0), (.012, 0), (.014, -.002), (.012, -.004), (-.03, -.004)):
-        V += [tuple(c + d * t + (u * math.cos(a) + w * math.sin(a)) * (r + e)) for a in np.arange(n) * 2 * math.pi / n]
-    for j in range(4):
-        F += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
-    return shade(fix(mesh('manchette', V, F, slot)), 60)
+    out = []
+    c, d = f.wrist(s, 1.0); R = slice_ring(f.body, c, d, 48); N = normal_ring(R); return ribbon('manchette', R + N * .007, N, .045, .003, slot, True)
 
 
 def tie(f):
     """Cravate à fil lumineux sur la chemise."""
-    T = tree_of(f.dummy); z1, z0 = f.neck - .012, f.J[1][2] + .06; Z = np.linspace(z1, z0, 40); C, N = onto(T, [(0, z) for z in Z], FRONT, .012); w = np.interp(Z, [z0, z0 + .05, z1 - .05, z1 - .03, z1], [.010, .062, .034, .024, .036]); return [f.pose(ribbon('cravate', C, N, w, .004, 'neon', sect=[(-1, -.5), (-1, .3), (0, 1.2), (1, .3), (1, -.5)]))]
+    T = tree_of(f.dummy); z1, z0 = f.neck - .012, f.J[1][2] + .06; Z = np.linspace(z1, z0, 40); C, N = onto(T, [(0, z) for z in Z], FRONT, .022)
+    for _ in range(14):
+        C[1:-1] = C[1:-1] * .5 + (C[:-2] + C[2:]) * .25; N[1:-1] = N[1:-1] * .5 + (N[:-2] + N[2:]) * .25
+    w = np.interp(Z, [z0, z0 + .05, z1 - .05, z1 - .03, z1], [.010, .062, .034, .024, .036]); return [f.pose(ribbon('cravate', C, N, w, .004, 'neon', sect=[(-1, -.5), (-1, .3), (0, 1.2), (1, .3), (1, -.5)]))]
 
 
 def collar_back(f, o, slot):
@@ -525,7 +557,7 @@ def collar_back(f, o, slot):
 
 def flare(ob, z, drop_, rows, widen, slit=None):
     """Prolonge le bas vers le sol en rangs évasés (pans de manteau, jupe)."""
-    bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table(); E = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - z) < .03 and abs(v.co.x) < .34 for v in e.verts)]
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table(); E = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - z) < .03 and abs(v.co.x) < .25 for v in e.verts)]
     vs = {v for e in E for v in e.verts}; c = sum((v.co for v in vs), Vector()) / len(vs)
     for r in range(rows):
         g = bmesh.ops.extrude_edge_only(bm, edges=E)['geom']; nv = [v for v in g if isinstance(v, bmesh.types.BMVert)]; E = [e for e in g if isinstance(e, bmesh.types.BMEdge)]
@@ -552,24 +584,17 @@ def G_coat(f):
     """Manteau long, col large, pans fendus."""
     z = f.low + .02; o = top_flat(f, 'coat', .98, .028, z); L = .36 if f.big else .35; flare(o, z, L, 24, .075); reskin_skirt(f, o, z + .03, .42, .62); J = f.J
     ends_ = [f.wrist(s, .96) for s in (1, -1)]
-    drape(o, f.dummy, lambda P: np.maximum(np.max([(1 - ss(.005, .05, -((P - c) @ d))) * (np.linalg.norm(P - c, axis=1) < .13) for c, d in ends_], 0), ss(f.neck - .05, f.neck, P[:, 2]) * (np.abs(P[:, 0]) < .16)), 34, .05, 1.2, 20)
-    clear_of(o, f.dummy, .004); refine(o, .006, sm=2); z0, z1 = J[2][2] - .01, f.neck + .03
+    drape(o, f.nohand, lambda P: np.maximum(np.max([(1 - ss(.005, .05, -((P - c) @ d))) * (np.linalg.norm(P - c, axis=1) < .13) for c, d in ends_], 0), 1 - ss(.012, .050, np.linalg.norm(P[:, :2] - np.array([0, f.J[4][1] - .012]), axis=1) - .084)), 34, .05, 1.2, 20)
+    clear_of(o, f.nohand, .004); refine(o, .006, sm=2); z0, z1 = J[2][2] - .01, f.neck + .03
     opening(f, o, .003, .070, z0, z1 + .04)
     for s in (1, -1):                               # pans avant fendus sous la ceinture
-        split(o, Vector((s * .004, 0, z0 - .2)), Vector((1, 0, s * -.10)).normalized())
+        split(o, Vector((s * .004, 0, z0 - .2)), Vector((1, 0, s * .10)).normalized())
     drop(o, lambda c: c.y < 0 and c.z < z0 - .2 and abs(c.x) < .004 + (z0 - .2 - c.z) * .10 - 1e-4); hem(o, .006); shade(o, 60); T = tree_of(o); k = f.k
     out = [o, inner(f, 'dark')] + lapels(f, o, 'clothB', z0, z1, .095) + [stand(f, o, 'clothB', .055, .30, .007, .022)]
     for s in (1, -1):
         out += buttons(f, o, s * .040, [z0 - .03, z0 - .115, z0 - .20], 'metal', r=.0105); out += pocket(f, o, s * .125 * k, f.low - .015, .13 * k, .11, 'clothA', True, puff=.003)
         R = ring(max((q for q in loops(o) if q[:, 0].mean() * s > .15), key=len), 64); d = f.wrist(s)[1]; out.append(f.pose(ribbon('patte de manche', R - d * .045, normal_ring(R), .022, .004, 'clothB', True), o))
-    C, N = [], []                                   # ceinture nouée
-    for a in np.linspace(0, 2 * math.pi, 110, endpoint=False):
-        d = Vector((math.sin(a), -math.cos(a), 0)); h = T.ray_cast(Vector((0, 0, J[1][2] + .01)) + d * .6, -d, .6)
-        if h[0] is not None:
-            C.append(np.array(h[0])); N.append(np.array(d))
-    C = np.array(C); 
-    for _ in range(10):
-        C = C * .5 + (np.roll(C, 1, 0) + np.roll(C, -1, 0)) * .25
+    C, N = girdle(T, J[1][2] + .01, n=110, sm=10)
     out.append(f.pose(ribbon('ceinture', C, N, .042, .005, 'clothA', True), o)); h = ray(T, 0, J[1][2] + .01, FRONT)
     if h:
         out.append(f.pose(block('boucle', h[0] + h[1] * .006, (.058, .007, .054), 'metal', .003, facing(h[1])), o))
@@ -579,11 +604,11 @@ def G_coat(f):
 def top_flat(f, name, sleeve, ease, z):
     """Haut non drapé, coupé à la hauteur z, à prolonger."""
     keep = lambda P, W: (W[:, [5, 6, 7]].sum(1) < .6) & (P[:, 2] > z - .03) & ~((W[:, 16:24].sum(1) > .8) & (P[:, 2] < f.crotch))
-    cuts = [((0, 0, z), (0, 0, -1), lambda p: abs(p[0]) < .3 and p[2] < z + .09), ((0, 0, f.neck + .03), (0, -.35, 1), lambda p: abs(p[0]) < .13 and p[2] > f.neck - .06)]
+    cuts = [((0, 0, z), (0, 0, -1), lambda p: abs(p[0]) < .3 and p[2] < z + .09)]
     for s in (1, -1):
-        c, d = f.wrist(s, (sleeve - .5) * 2); cuts.append((tuple(c), tuple(d), (lambda s: lambda p: p[0] * s > .15 and p[2] < f.J[9][2] - .01)(s)))
+        c, d = f.wrist(s, (sleeve - .5) * 2); cuts.append((tuple(c), tuple(d), (lambda c, d: lambda p: (np.linalg.norm(np.cross(np.array(p) - c, d)) < .085) and (np.array(p) - c) @ d > -.05)(c, d)))
     ob = shell(f.dummy, name, lambda P, W: keep(P, W) & hands(f, P, W, sleeve), lambda P, W: ease + .01 * W[:, [0, 1, 2]].sum(1) + .006 * W[:, [9, 10, 13, 14]].sum(1), 34, 'clothA', cuts)
-    return ob
+    return neckhole(f, ob, .084)
 
 
 def hands(f, P, W, sleeve):
@@ -599,16 +624,9 @@ def G_hivis(f):
     v = top(f, 'gilet', .97, .026, .012, .0, -.03, .045, .6, 22, tension=18); P = coords(v)
     for s in (1, -1):
         c = f.J[9 if s > 0 else 13] + np.array([-.012 * s, 0, 0]); bm = bmesh.new(); bm.from_mesh(v.data); bmesh.ops.bisect_plane(bm, geom=[g for g in list(bm.verts) + list(bm.edges) + list(bm.faces) if all(q.co.x * s > .08 for q in ([g] if isinstance(g, bmesh.types.BMVert) else g.verts))], plane_co=c, plane_no=(s * .93, 0, -.10), clear_outer=True); bm.to_mesh(v.data); bm.free()
-    refine(v, .004); opening(f, v, .004, .055, f.J[2][2], f.neck + .06); hem(v, .004); shade(v, 60); T = tree_of(v); k = f.k; J = f.J; out = [a] + cu + [v]
+    refine(v, .004); clear_of(v, a, .007); put(v, smooth(coords(v), neighbours(v.data), 4)); clear_of(v, a, .006); opening(f, v, .004, .055, f.J[2][2], f.neck + .06); hem(v, .004); shade(v, 60); T = tree_of(v); k = f.k; J = f.J; out = [a] + cu + [v]
     for z in (J[1][2] - .01, J[2][2] + .0):
-        C, M = [], []
-        for t in np.linspace(.03, 2 * math.pi - .03, 120):
-            d = Vector((math.sin(t), -math.cos(t), 0)); h = T.ray_cast(Vector((0, 0, z)) + d * .5, -d, .5)
-            if h[0] is not None and abs(h[0].x) < .26:
-                C.append(np.array(h[0])); M.append(np.array(d))
-        C = np.array(C)
-        for _ in range(4):
-            C[1:-1] = C[1:-1] * .5 + (C[:-2] + C[2:]) * .25
+        C, M = girdle(T, z, .03, 2 * math.pi - .03, 120, closed=False, sm=4)
         out.append(f.pose(ribbon('bande', C, M, .046, .0022, 'white', lift=.001), v))
     for s in (1, -1):
         for side in (FRONT, BACK):
@@ -670,7 +688,7 @@ def pants(f, name, ease, knee, hemE, slack=.055, bend=.25, length=.0, slot='clot
     def es(P, W):
         t = np.clip((J[16][2] - P[:, 2]) / (J[16][2] - az), 0, 1); return np.interp(t, [0, .12, .5, 1], [.008, ease, knee, hemE]) * f.k
     ob = shell(f.body, name, keep, es, relax, slot, [((0, 0, z1), (0, 0, 1), lambda p: p[2] > z1 - .08), ((0, 0, az), (0, 0, -1), lambda p: p[2] < az + .09)])
-    drape(ob, f.body, lambda P: np.maximum(ss(z1 - .06, z1 - .02, P[:, 2]), .35 * (1 - ss(az, az + .02, P[:, 2]))), frames, slack, bend, tension); clear_of(ob, f.body, .004); return ob
+    drape(ob, f.body, lambda P: np.maximum(ss(z1 - .06, z1 - .02, P[:, 2]), 1 - ss(az + .004, az + .045, P[:, 2])), frames, slack, bend, tension); clear_of(ob, f.body, .004); return ob
 
 
 def waistband(f, o, slot, w=.038, lift=0., belt=None):
@@ -721,21 +739,21 @@ def side_seams(f, o, slot, w=.005, t=.0016):
 
 
 def G_jeans(f):
-    o = pants(f, 'jeans', .012, .014, .022, .05, .35); refine(o, .004); k = f.k; out = [o] + waistband(f, o, 'clothA', belt='leather') + fly(f, o) + leg_hems(f, o, 'clothA') + side_seams(f, o, 'clothA')
+    o = pants(f, 'jeans', .012, .017, .024, .07, .10, .0, frames=36, tension=10); refine(o, .004); k = f.k; out = [o] + waistband(f, o, 'clothA', belt='leather') + fly(f, o) + leg_hems(f, o, 'clothA') + side_seams(f, o, 'clothA')
     for s in (1, -1):
         out += pocket(f, o, s * .082 * k, f.waist - .125, .125 * k, .135, 'clothA', False, BACK, puff=.002)
     return out
 
 
 def G_wide(f):
-    o = pants(f, 'wide', .020, .040, .062, .05, .3, tension=12); refine(o, .004); T = tree_of(o); out = [o] + waistband(f, o, 'clothB') + fly(f, o) + leg_hems(f, o, 'clothA', .034)
+    o = pants(f, 'wide', .020, .040, .062, .085, .12, .02, frames=36, tension=10); refine(o, .004); T = tree_of(o); out = [o] + waistband(f, o, 'clothB') + fly(f, o) + leg_hems(f, o, 'clothA', .034)
     for s, h, kn, an in ((1, 16, 17, 18), (-1, 20, 21, 22)):   # pli marqué devant
         J = f.J; C, N = onto(T, [(np.interp(z, [J[an][2], J[kn][2], J[h][2]], [J[q][0] for q in (an, kn, h)]) + 0 * s, z) for z in np.arange(.13, f.waist - .08, .012)], FRONT); out.append(f.pose(ribbon('pli', C, N, .006, .0025, 'clothA', sect=[(-1, -.5), (0, 1), (1, -.5)]), o))
     return out
 
 
 def G_cargo(f):
-    o = pants(f, 'cargo', .018, .026, .020, .075, .3, .0); refine(o, .004); k = f.k; J = f.J; T = tree_of(o); out = [o] + waistband(f, o, 'clothA', belt='leather') + fly(f, o) + side_seams(f, o, 'clothA')
+    o = pants(f, 'cargo', .018, .028, .024, .12, .12, .0, frames=36, tension=10); refine(o, .004); k = f.k; J = f.J; T = tree_of(o); out = [o] + waistband(f, o, 'clothA', belt='leather') + fly(f, o) + side_seams(f, o, 'clothA')
     for L in [q for q in loops(o) if q[:, 2].mean() < .3]:
         out.append(f.pose(rib(L, (0, 0, -1), .030, 'clothB', tight=.25), o))
     for s, h, kn in ((1, 16, 17), (-1, 20, 21)):     # poches latérales à soufflet, genouillères
@@ -751,29 +769,29 @@ def G_cargo(f):
 
 
 def G_leggings(f):
-    o = shell(f.body, 'leggings', lambda P, W: (P[:, 2] < f.waist + .03) & (P[:, 2] > .07) & (W[:, [9, 10, 11, 13, 14, 15]].sum(1) < .25), lambda P, W: np.full(len(P), .0045), 3, 'clothB', [((0, 0, f.waist), (0, 0, 1), lambda p: p[2] > f.waist - .08), ((0, 0, .09), (0, 0, -1), lambda p: p[2] < .17)]); refine(o, .002); return [o] + waistband(f, o, 'clothB', .045) + side_seams(f, o, 'clothB', .004, .0012)
+    o = shell(f.body, 'leggings', lambda P, W: (P[:, 2] < f.waist + .03) & (P[:, 2] > .07) & (W[:, [9, 10, 11, 13, 14, 15]].sum(1) < .25), lambda P, W: np.full(len(P), .0045), 3, 'clothB', [((0, 0, f.waist), (0, 0, 1), lambda p: p[2] > f.waist - .08), ((0, 0, .09), (0, 0, -1), lambda p: p[2] < .17)]); refine(o, .002); clear_of(o, f.body, .003); return [o] + waistband(f, o, 'clothB', .045) + side_seams(f, o, 'clothB', .004, .0012)
 
 
 def G_skirt(f):
     """Jupe plissée, vraiment drapée."""
-    z = f.waist - .035; n, m = 168, 30; T = tree_of(f.body); V, F = [], []; L = .36 * f.k; J = f.J
+    z = f.waist - .035; n, m = 168, 30; T = tree_of(f.bust); V, F = [], []; L = .36 * f.k; J = f.J
     for j in range(m + 1):
         t = j / m
         for i in range(n):
-            a = 2 * math.pi * i / n; d = Vector((math.sin(a), -math.cos(a), 0)); h = T.ray_cast(Vector((0, .0, z)) + d * .5, -d, .5); r = (h[0].xy.length if h[0] is not None else .15) + .008; pl = ((i % 6) / 6.); w = (.022 * t + .004) * (pl if pl < .8 else (1 - pl) * 4)
+            a = 2 * math.pi * i / n; d = Vector((math.sin(a), -math.cos(a), 0)); h = T.ray_cast(Vector((0, .0, z)), d, .5); r = (h[0].xy.length if h[0] is not None else .15) + .008; pl = ((i % 6) / 6.); w = (.022 * t + .004) * (pl if pl < .8 else (1 - pl) * 4)
             r2 = r + (.085 * t ** .85) * f.k + w; V.append((d.x * r2, d.y * r2, z - L * t))
     F = [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(m) for i in range(n)]
     o = fix(mesh('skirt', V, F, 'clothA'))
     for b in range(24):
         o.vertex_groups.new(name=str(b))
     o.vertex_groups[0].add(list(range(len(V))), 1., 'REPLACE'); reskin_skirt(f, o, z, L, .7)
-    drape(o, f.body, lambda P: ss(z - .05, z - .015, P[:, 2]), 26, .0, 2.2, 22); clear_of(o, f.body, .006); refine(o, .003, sm=0); w = waistband(f, o, 'clothB', .045)
+    drape(o, f.bust, lambda P: ss(z - .05, z - .015, P[:, 2]), 26, .0, 2.2, 22); clear_of(o, f.bust, .006); refine(o, .003, sm=0); w = waistband(f, o, 'clothB', .045)
     R = min(loops(o), key=lambda q: q[:, 2].mean()); return [o] + w
 
 
 def G_apron(f):
     """Tablier de travail : bavette, taille, poche double, bretelles croisées."""
-    b = shell(f.dummy, 'socle', lambda P, W: (W[:, [5, 6, 7]].sum(1) < .5) & (P[:, 2] > f.crotch - .15) & (W[:, [9, 10, 11, 13, 14, 15]].sum(1) < .4), lambda P, W: np.full(len(P), .042), 60, 'clothB'); m = b.modifiers.new('v', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .02; apply(b); T = tree_of(b); J = f.J; k = f.k; z = f.waist + .02
+    b = socle(f, .036); T = tree_of(b); J = f.J; k = f.k; z = f.waist + .02
     out = [patch(T, [(-.17 * k, f.low - .02), (.17 * k, f.low - .02), (.165 * k, z), (-.165 * k, z)], FRONT, .004, 'clothB', .012, .06), patch(T, [(-.16 * k, z - .01), (.16 * k, z - .01), (.105 * k, J[3][2] + .045), (-.105 * k, J[3][2] + .045)], FRONT, .004, 'clothB', .012, .05), patch(T, [(-.115 * k, f.low + .02), (.115 * k, f.low + .02), (.115 * k, z - .045), (-.115 * k, z - .045)], FRONT, .004, 'clothB', .010, .10, .004, .006), line(T, (0, f.low + .025), (0, z - .05), FRONT, .005, .002, 'clothB', lift=.012), line(T, (-.10 * k, J[3][2] - .045), (.10 * k, J[3][2] - .045), FRONT, .004, .0015, 'clothB', lift=.004)]
     V = coords(out[0]); lowz = f.low - .02                    # pan bas, tombant droit
     n = 26; P, F = [], []
@@ -827,7 +845,7 @@ def G_gloves(f):
 
 
 def slice_ring(ob, c, d, n=60):
-    T = tree_of(ob); u = unit(np.cross(d, (0, 0, 1.))); w = np.cross(d, u); C = []
+    T = tree_of(ob); u = unit(np.cross(d, (0, 0, 1.) if abs(d[2]) < .95 else (1., 0, 0))); w = np.cross(d, u); C = []
     for a in np.arange(n) * 2 * math.pi / n:
         q = Vector(u * math.cos(a) + w * math.sin(a)); h = T.ray_cast(Vector(c) + q * .12, -q, .12); C.append(np.array(h[0]) if h[0] is not None else np.array(c) + np.array(q) * .03)
     C = np.array(C)
@@ -876,5 +894,5 @@ if __name__ == '__main__':
             import traceback; traceback.print_exc(file=sys.stdout); print('ÉCHEC', n, flush=True); continue
         raw(obs, n, sys.argv[2], reach=.10, info={'tris': TRIS[p]})
         if view:
-            f.dummy.hide_render = True; f.body.modifiers.clear(); low = p in ('jeans', 'wide', 'cargo', 'skirt', 'leggings'); shot(os.path.join(view, n + '.png'), (0, 0, .55 if low else f.J[2][2] + .02), 2.5, 28, 6, (560, 640), 10)
+            f.dummy.hide_render = f.bust.hide_render = f.nohand.hide_render = True; f.body.modifiers.clear(); low = p in ('jeans', 'wide', 'cargo', 'skirt', 'leggings'); shot(os.path.join(view, n + '.png'), (0, 0, .55 if low else f.J[2][2] + .02), 2.5, 28, 6, (560, 640), 10)
         print('FAIT', n, round(time.time() - t), 's', flush=True)

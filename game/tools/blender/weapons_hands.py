@@ -252,7 +252,7 @@ def glove(H, q, place, r, wrist, elbow, side, seed, det):
     up = A([0, 1., 0])
     for k, name in enumerate(FING[:4]):
         c = CH[name]; wd = [8.0, 8.4, 7.8, 6.3][k]
-        for j in (0, 1, 2):
+        for j in (0, 1):
             u = nz(c[j + 1] - c[j]); lat = nz(np.cross(u, up)); n = nz(np.cross(lat, u)); L = np.linalg.norm(c[j + 1] - c[j]); mid = c[j] + u * L * (.60 if j == 0 else .52 if j == 1 else .40)
             pad('trim' if j < 2 else 'dark', mid, u, lat, n, L * (.24 if j == 0 else .27 if j == 1 else .27), wd * (.80 if j < 2 else .62), 1.25 if j < 2 else .5, 1 + 3 * k + j, (6, 5), 5 if j < 2 else 3, .55)
             if j == 0: pad('metal', mid + u * L * .02, u, lat, n, L * .085, wd * .26, 2.25, 1 + 3 * k, (4, 4), 6, .15)
@@ -282,7 +282,7 @@ def glove(H, q, place, r, wrist, elbow, side, seed, det):
 
     # avant-bras : manchette, sangle, manche plissée et bracelet technique
     Z = place(H.lbs(A([[4., 0, -4], [4, 0, -30], [40, 0, -4], [4, 20, -4]]), np.eye(16)[[0] * 4], q), r); w0 = Z[0]; ax0 = nz(Z[1] - Z[0]); tx = nz(Z[2] - Z[0]); wrist = w0 + ax0 * 14; el = A(elbow, float); rng = np.random.default_rng(seed)
-    n = 26; L = np.linalg.norm(el - wrist); path = lambda s_: (1 - s_) ** 2 * wrist + 2 * s_ * (1 - s_) * (wrist + ax0 * L * .20) + s_ * s_ * el
+    n = 26; L = np.linalg.norm(el - wrist); path = lambda s_: (1 - s_) ** 2 * wrist + 2 * s_ * (1 - s_) * (wrist + ax0 * L * .27) + s_ * s_ * el
     rs = lambda s_: 26.5 + 13.5 * s_ ** .8
 
     def sleeve(slot, s0, s1, m_, fn, seg=n, close=True):
@@ -294,12 +294,12 @@ def glove(H, q, place, r, wrist, elbow, side, seed, det):
         F = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(m_ - 1) for j in range(seg)]; out.append((slot, A(V, 'f4'), F))
     lip = lambda t, h_, e=.12: h_ * min(1, t / e, (1 - t) / e) ** .5 if 0 < t < 1 else -2.
     sleeve('leather', -.10, .10, 11, lambda t, s_, th: 27.2 + (1.2 * math.sin(t * 22) * math.sin(math.pi * t)))
-    sleeve('clothB', -.035, .045, 6, lambda t, s_, th: 27.6 + lip(t, 2.3) + (.35 * math.cos(th * 34)))
+    sleeve('clothB', -.012, .045, 6, lambda t, s_, th: 27.6 + lip(t, 2.3) + (.35 * math.cos(th * 34)))
     ph = rng.uniform(0, 6.28, 6)
     def fold(t, s_, th):
         x = s_ * L; env = .35 + .65 * math.exp(-t * 2.4); f_ = math.sin(x / 7.2 + 1.5 * math.sin(th + ph[0]) + .7 * math.sin(2 * th + ph[1])); g_ = math.sin(x / 12.5 - 1.9 * math.sin(th + ph[2]) + ph[3]); hh = 1 - abs(f_) ** .62
         return rs(s_) + 3.2 + env * (5.2 * hh - 1.8 + 1.9 * g_) + 1.0 * math.sin(3 * th + ph[4] + x / 30) - (4.5 * (1 - t / .025) if t < .025 else 0) + 1.6 * math.exp(-((t - .045) / .02) ** 2)
-    sleeve('clothA', .075, 1.0, 34, fold, 28)
+    sleeve('clothA', .088, 1.0, 34, fold, 28)
     # bracelet : deux coques rapportées sur la manche, visibles du joueur
     def shell(slot, s0, s1, a0, a1, off, th_, m_=7, k_=9):
         V, F = [], []
@@ -363,7 +363,7 @@ def families(H):
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); H = Hand(sys.argv[1]); data = {}
     for key, (q, r, place, elbow, side) in families(H).items():
-        g = orient(glove(H, q, place, r, None, elbow, side, 3, 4400 if side > 0 else 3600)); print(key, sum(len(f) - 2 for _, _, F in g for f in F), 'triangles')
+        g = orient(glove(H, q, place, r, None, elbow, side, 3, 3900 if side > 0 else 3300)); print(key, sum(len(f) - 2 for _, _, F in g for f in F), 'triangles')
         for i, (slot, V, F) in enumerate(g):
             T = A([(f[0], f[k], f[k + 1]) for f in F for k in range(1, len(f) - 1)], 'u2'); data[f'{key}/{i:03d}/{slot}/v'] = np.round(V * 64).astype('i2'); data[f'{key}/{i:03d}/{slot}/f'] = T
     np.savez_compressed(sys.argv[2], **data)

@@ -1,15 +1,15 @@
 """Corps de référence : bases humaines réalistes de Blender Studio (CC0, « Human Base Meshes » 1.4.1), mises aux
 proportions des deux squelettes du jeu et pesées sur leurs 24 os.  python bodies.py <bundle.blend> <sortie.blend>"""
 import struct
-from kit import *
+from cloth import *
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 CHILD = {0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 8: 9, 9: 10, 10: 11, 12: 13, 13: 14, 14: 15, 16: 17, 17: 18, 18: 19, 20: 21, 21: 22, 22: 23}
 # Articulations relevées sur les bases (côté gauche ; le droit est symétrique).
 MARK = dict(
-    B=dict(src='GEO-body_male_realistic', girth=1.055, spine=[(0, -.01, .90), (0, -.015, .99), (0, -.01, 1.10), (0, 0, 1.23), (0, .005, 1.385), (0, -.02, 1.47), (0, -.04, 1.684)],
+    B=dict(src='GEO-body_male_realistic', girth=1.0, limb=.94, spine=[(0, -.01, .90), (0, -.015, .99), (0, -.01, 1.10), (0, 0, 1.23), (0, .005, 1.385), (0, -.02, 1.47), (0, -.04, 1.684)],
            arm=[(.04, .01, 1.335), (.185, .02, 1.335), (.315, .045, 1.09), (.395, -.035, .875)], leg=[(.095, -.005, .845), (.14, .01, .46), (.175, .05, .085), (.225, -.075, .02)]),
-    A=dict(src='GEO-body_female_realistic', girth=1.02, spine=[(0, -.01, .87), (0, -.015, .96), (0, -.01, 1.07), (0, 0, 1.19), (0, .0, 1.345), (0, -.025, 1.43), (0, -.045, 1.641)],
+    A=dict(src='GEO-body_female_realistic', girth=1.0, limb=1.0, spine=[(0, -.01, .87), (0, -.015, .96), (0, -.01, 1.07), (0, 0, 1.19), (0, .0, 1.345), (0, -.025, 1.43), (0, -.045, 1.641)],
            arm=[(.035, .005, 1.30), (.165, .015, 1.30), (.275, .04, 1.055), (.36, -.03, .86)], leg=[(.09, 0, .82), (.125, .01, .455), (.125, .045, .085), (.16, -.08, .02)]))
 
 
@@ -78,6 +78,8 @@ def build(R, blend, level=1):
             m.levels = m.render_levels = m.sculpt_levels = level
     apply(ob); ob.data.materials.clear(); ob.data.materials.append(mat('skin'))
     S, T = source(R), rigs()[R]
+    for a in (18, 22):                             # pied à plat : la cheville du squelette est plus haute que celle du corps
+        T[a][2] = S[a][2]; d, e = (T[a + 1] - T[a])[:2], (S[a + 1] - S[a])[:2]; T[a + 1] = T[a] + np.r_[d / np.linalg.norm(d) * np.linalg.norm(e), S[a + 1][2] - S[a][2]]
     n = len(ob.data.vertices)
     if WEIGHTS and len(WEIGHTS[0]) == n:
         W = WEIGHTS[0]
@@ -96,12 +98,16 @@ def build(R, blend, level=1):
             continue
         a, c, a2, c2 = S[b], tail(S, b), T[b], tail(T, b); d, d2 = c - a, c2 - a2; l = np.linalg.norm(d); k = np.linalg.norm(d2) / l
         if b in (5, 11, 15, 19, 23):
-            k = g
-        u = d / l; r = rot(d, d2) if b >= 9 and b != 12 else np.eye(3)
+            k = MARK[R]['girth']
+        u = d / l; r = rot(d, d2) if b >= 9 and b not in (12, 18, 19, 22, 23) else np.eye(3)
+        if b in (18, 19, 22, 23):
+            r = rot((c - a) * (1, 1, 0), (c2 - a2) * (1, 1, 0)); k = MARK[R]['girth']
         if b in (0, 1, 2, 3, 4, 5, 8, 12):
             a2 = a2 * (0 if b < 6 else 1, 1, 1); u = np.array([0, 0, 1.]) if b < 6 else u
-        X = P - a; ax = X @ u; Y = (X - ax[:, None] * u) * g + ax[:, None] * u * k
+        g = MARK[R]['limb' if b in (8, 9, 10, 12, 13, 14) else 'girth']; X = P - a; ax = X @ u; Y = (X - ax[:, None] * u) * g + ax[:, None] * u * k
         Q += W[:, b:b + 1] * (Y @ r.T + a2)
+    c = T[16][2] - .045; m = np.clip(1.6 - np.sqrt((Q[:, 0] / .055) ** 2 + ((Q[:, 2] - c) / .075) ** 2), 0, 1) * (np.abs(Q[:, 1]) < .16)
+    Q = smooth(Q, neighbours(me), 60, .5, 1 - m)   # entrejambe neutre : ces corps ne servent qu'à porter des vêtements
     me.vertices.foreach_set('co', Q.astype('f4').ravel()); me.update()
     # échelle au sol : semelles à zéro
     lo = Q[:, 2].min(); print(R, 'sol', round(lo, 4), 'taille', round(Q[:, 2].max() - lo, 3))

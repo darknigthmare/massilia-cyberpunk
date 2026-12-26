@@ -57,8 +57,10 @@ def spoke(b, rows, n, slot='rim', phase=0., m=1):
         for e in range(m): b.add((V, F), slot, R=euler(math.degrees(phase + i * 2 * math.pi / n)))
 
 
-def wheel(style):
-    r, w = .34, .115; b = Bag(); rim = .70 * r; tyre(b, w, r, rim); rimbase(b, w, r, rim); brake(b, r, w); valve(b, w, r, rim)
+def wheel(style, lite=False):
+    """lite : roue de secours, sans frein ni sculptures fines."""
+    r, w = .34, .115; b = Bag(); rim = .70 * r; tyre(b, w, r, rim, 2 if lite else 4, 18 if lite else 44); rimbase(b, w, r, rim)
+    if not lite: brake(b, r, w); valve(b, w, r, rim)
     if style == 0:   # cinq branches dédoublées, tournées
         for s in (-1, 1): spoke(b, [(.10 * r, w * .52, .030 * r, .07 * r, s * .035 * r), (.30 * r, w * .60, .024 * r, .055 * r, s * .060 * r), (.52 * r, w * .70, .020 * r, .045 * r, s * .095 * r), (.675 * r, w * .72, .028 * r, .05 * r, s * .135 * r)], 5)
         hub(b, w, r, w * .56)

@@ -393,21 +393,34 @@ def sdpoly(P, poly):
 
 
 def sdline(P, line):
-    P = A3(P); A = A3(line); d = np.full(len(P), 1e9)
+    """Distance signée à une polyligne (signe : côté de la ligne)."""
+    P = A3(P); A = A3(line); best = np.full(len(P), 1e9); out = np.zeros(len(P))
     for a, b in zip(A[:-1], A[1:]):
-        e = b - a; w = P - a; t = clamp((w @ e) / (e @ e + 1e-18)); q = w - t[:, None] * e; d = np.minimum(d, (q * q).sum(1))
-    return np.sqrt(d)
+        e = b - a; L = np.sqrt(e @ e) + 1e-12; w = P - a; t = clamp((w @ e) / L ** 2); q = w - t[:, None] * e; d = np.sqrt((q * q).sum(1)); s = (w[:, 0] * e[1] - w[:, 1] * e[0]) / L
+        k = d - 1e-6 * np.abs(s); m = k < best; best[m] = k[m]; out[m] = np.where(s[m] < 0, -1, 1) * d[m]
+    return out
+
+
+def thin(poly):
+    """Finesse d'un contour : taille de maille utile pour le découper proprement."""
+    P = A3(poly); x, y = P.T; a = abs((x * np.roll(y, -1) - y * np.roll(x, -1)).sum()) / 2; return float(clamp(1.7 * a / np.linalg.norm(P - np.roll(P, -1, 0), axis=1).sum(), .010, .08))
+
+
+def tag(fn, fine):
+    fn.fine = fine; return fn
 
 
 class Chart:
     """Plan de travail posé sur une peau : coordonnées 2D → point et normale."""
 
-    def __init__(self, V, N, F, fn, keep):
-        self.fn = fn; uv = fn(V); c = V[F].mean(1); k = keep(c, unit(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])))
+    def __init__(self, V, N, F, fn, keep, mir=False):
+        self.mir = mir; self.fn = fn; uv = fn(V); c = V[F].mean(1); k = keep(c, unit(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])))
         self.F = F[k]; self.V, self.N = V, N; self.uv = uv
         self.tree = BVHTree.FromPolygons([(float(a), float(b), 0.) for a, b in uv], self.F.tolist(), all_triangles=True)
 
     def at(self, a, b, lift=0.):
+        if self.mir and a < 0:   # autre côté de la voiture
+            p, n = self.at(-a, b, lift); return p * [-1, 1, 1], n * [-1, 1, 1]
         h = self.tree.ray_cast(Vector((a, b, 1)), Vector((0, 0, -1)), 3)
         if h[0] is None:
             h = self.tree.find_nearest(Vector((a, b, 0)))
@@ -467,19 +480,21 @@ class Skin:
 
     def cut(self, fn, level=0.):
         """Ajoute des sommets sur la ligne fn = level."""
-        P, F = self.P, self.F; f = fn(P) - level; f[np.abs(f) < 2e-5] = 0
+        P, F = self.P, self.F; f = fn(P) - level; f[np.abs(f) < 1.5e-4] = 0
         if self.free is None:
             self.free = np.ones(len(P), bool)
         # un sommet encore libre tout proche de la ligne y glisse : pas de triangle aiguille
-        E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); E = E[f[E[:, 0]] * f[E[:, 1]] < 0]
+        E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); E = E[(f[E[:, 0]] * f[E[:, 1]] < 0) & (np.abs(f[E[:, 0]] - f[E[:, 1]]) < 2.2 * np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1))]
         if len(E):
             E = np.unique(E, axis=0); E = np.concatenate([E, E[:, ::-1]]); a, b = E.T; t = f[a] / (f[a] - f[b]); ok = (t < .3) & self.free[a] & ((P[a, 0] > 0) | (P[b, 0] == 0) | (not self.half)) & (np.abs(f[b]) < 5)
             a, b, t = a[ok], b[ok], t[ok]; o = np.lexsort((t, a)); a, b, t = a[o], b[o], t[o]; _, i = np.unique(a, return_index=True); a, b, t = a[i], b[i], t[i][:, None]
             q = lerp(P[a], P[b], t); fm = fn(q) - level
             for _ in range(2):
                 t = clamp(t[:, 0] + fm / np.where(np.abs(f[a] - f[b]) < 1e-9, 1, f[a] - f[b]), 0, .4)[:, None]; q = lerp(P[a], P[b], t); fm = fn(q) - level
-            k = np.abs(fm) < 1e-4; a, b, t, q = a[k], b[k], t[k], q[k]; self.N[a] = unit(lerp(self.N[a], self.N[b], t)); P[a] = q; self.free[a] = False; f = fn(P) - level; f[np.abs(f) < 1.2e-4] = 0
+            k = np.abs(fm) < 1e-4; a, b, t, q = a[k], b[k], t[k], q[k]; self.N[a] = unit(lerp(self.N[a], self.N[b], t)); P[a] = q; self.free[a] = False; f = fn(P) - level; f[np.abs(f) < 1.5e-4] = 0
         s = np.sign(f).astype(int)[F]; hit = (s.min(1) < 0) & (s.max(1) > 0)
+        for i in range(3):   # saut du champ (bout de ligne, bord de zone) : pas une vraie traversée
+            j = (i + 1) % 3; hit &= ~((s[:, i] * s[:, j] < 0) & (np.abs(f[F[:, i]] - f[F[:, j]]) >= 2.2 * np.linalg.norm(P[F[:, i]] - P[F[:, j]], axis=1)))
         if not hit.any():
             return
         T, s = F[hit], s[hit]; keep = F[~hit]
@@ -506,6 +521,25 @@ class Skin:
             m, n = mid(z, u), mid(v, z); q = np.linalg.norm(self.P[m] - self.P[v], axis=1) < np.linalg.norm(self.P[n] - self.P[u], axis=1)
             out += [np.stack([z, m, n], 1), np.where(q[:, None], np.stack([m, u, v], 1), np.stack([m, u, n], 1)), np.where(q[:, None], np.stack([m, v, n], 1), np.stack([n, u, v], 1))]
         self.F = np.concatenate(out)
+
+    def refine(self, fn, size):
+        """Coupe en deux les arêtes plus longues que `size` au voisinage de fn = 0."""
+        for _ in range(6):
+            P, F = self.P, self.F; T = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); E, inv = np.unique(np.sort(T, 1), axis=0, return_inverse=True); inv = inv.reshape(-1).reshape(3, -1).T
+            m = P[E].mean(1); L = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1); mark = (L > size * 1.35) & (np.abs(fn(m)) < .55 * L + size * .3)
+            if not mark.any():
+                return
+            if self.free is None: self.free = np.ones(len(P), bool)
+            # arête la plus longue d'abord, pour garder des triangles bien formés
+            l3 = L[inv]; far = np.argmax(l3, 1); any_ = mark[inv].any(1); mark[inv[np.arange(len(F)), far][any_]] = True
+            new = np.full(len(E), -1); new[mark] = len(P) + np.arange(mark.sum()); a, b = E[mark].T
+            self.P = np.concatenate([P, m[mark]]); self.N = unit(np.concatenate([self.N, self.N[a] + self.N[b]])); self.free = np.r_[self.free, self.free[a] | self.free[b]]
+            out = []; M = new[inv]; c = (M >= 0).sum(1); out.append(F[c == 0])
+            for k in range(3):   # une arête coupée
+                q = (c == 1) & (M[:, k] >= 0); f, n = F[q], M[q, k]; u, v, w = f[:, k], f[:, (k + 1) % 3], f[:, (k + 2) % 3]; out += [np.stack([u, n, w], 1), np.stack([n, v, w], 1)]
+                q = (c == 2) & (M[:, k] < 0); f = F[q]; u, v, w = f[:, k], f[:, (k + 1) % 3], f[:, (k + 2) % 3]; n1, n2 = M[q, (k + 1) % 3], M[q, (k + 2) % 3]; out += [np.stack([w, n2, n1], 1), np.stack([u, v, n1], 1), np.stack([u, n1, n2], 1)]
+            q = c == 3; f, m3 = F[q], M[q]; out += [np.stack([f[:, 0], m3[:, 0], m3[:, 2]], 1), np.stack([f[:, 1], m3[:, 1], m3[:, 0]], 1), np.stack([f[:, 2], m3[:, 2], m3[:, 1]], 1), m3]
+            self.F = np.concatenate(out)
 
     def shape(self, fn):
         """Déplace la surface de base : fn(P, N) → décalage."""
@@ -535,21 +569,26 @@ class Skin:
         F = self.F; E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); k = np.sort(E, 1); _, inv, c = np.unique(k, axis=0, return_inverse=True, return_counts=True)
         E = E[c[inv.reshape(-1)] == 1]; f = np.abs(fn(self.P)); return E[(f[E] < tol).all(1)]
 
-    def op(self, fn, knots, slots, dir=None):
-        self.ops.append((fn, knots, slots, dir))
+    def op(self, fn, knots, slots, dir=None, band=False):
+        self.ops.append((fn, knots, slots, dir, band))
 
     def groove(self, fn, w=.0030, depth=.016, b=.0038, slot='dark'):
-        self.op(lambda P: np.abs(fn(P)), [(w, -depth), (w + b, 0)], [slot, None])
+        self.op(fn, [(-w - b, 0), (-w, -depth), (w, -depth), (w + b, 0)], [None, None, slot, None], None, True)
 
     def bake(self, bag, slot='paint', sym=True):
         """Découpe, creuse, colore, puis verse la peau dans le panier."""
-        for fn, knots, slots, _ in self.ops:
+        for fn, knots, slots, _, band in self.ops:
+            if getattr(fn, 'fine', 1) < .08:
+                self.refine(fn, fn.fine)
+        for fn, knots, slots, _, band in self.ops:
             for f, _h in knots:
                 self.cut(fn, f)
         P, N, F = self.P, self.N, self.F; H = np.zeros(len(P)); D = np.zeros((len(P), 3)); C = P[F].mean(1)
         S = np.full(len(F), SL[slot]) if isinstance(slot, str) else slot(C)
-        for fn, knots, slots, d in self.ops:
-            k = A3([q[0] for q in knots]); h = A3([q[1] for q in knots]); f = fn(P); m = f <= k[-1] + 3e-5; v = np.interp(f, k, h)
+        for fn, knots, slots, d, band in self.ops:
+            k = A3([q[0] for q in knots]); h = A3([q[1] for q in knots]); f = fn(P); m = f <= k[-1] + 2e-4
+            if band: m &= f >= k[0] - 2e-4
+            v = np.interp(f, k, h)
             if d is None:
                 H[m] = v[m]; D[m] = 0
             else:
@@ -566,5 +605,5 @@ class Skin:
             z = v[:, 0] < 1e-6; n[z, 0] = 0; n = unit(n)
         bag.add_done(v, n, f, S, sym=sym)
 
-    def chart(self, fn, keep):
-        return Chart(self.P, self.N, self.F, fn, keep)
+    def chart(self, fn, keep, mir=True):
+        return Chart(self.P, self.N, self.F, fn, keep, mir)

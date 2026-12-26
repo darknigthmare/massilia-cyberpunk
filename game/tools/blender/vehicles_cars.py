@@ -18,9 +18,9 @@ SHAPE['sedan'] = dict(rows=[
     (-1.58, -1.78, 1.015, .985, .715, .930, .940, .985),
     (-1.84, -1.96, .975, .955, .735, .910, .890, .945),
     (-2.00, -2.06, .965, .945, .715, .860, .830, .885),
-], front=dict(A=2.10, bow=.15, prow=.52, up=.10, low=.10), rear=dict(A=-2.12, bow=.13, prow=.78, up=.03, low=.12), sill=(.215, .1565, .29), bowtop=.10, crease=dict(belt=.55, top=.45, sill=.6))
+], front=dict(A=2.10, bow=.15, prow=.52, up=.10, low=.10), rear=dict(A=-2.12, bow=.13, prow=.78, up=.03, low=.12), sill=(.215, .1565, .29), bowtop=.10, crease=dict(belt=.55, top=.45, sill=.9))
 
-SEC = [(0, .90), (.13, .968), (.38, .980), (.63, 1.0), (.85, .985)]
+SEC = [(0, .93), (.13, .968), (.38, .980), (.63, 1.0), (.85, .985)]
 
 
 def body_cage(d, hw):
@@ -92,7 +92,11 @@ def shell(d, hw, box, level=3):
 
 def only(fn, keep):
     """Champ limité à une zone de la carrosserie."""
-    return lambda P: np.where(keep(P), fn(P), 9.)
+    return tag(lambda P: np.where(keep(P), fn(P), 9.), getattr(fn, 'fine', 1))
+
+
+def poly2(coord, poly):
+    return tag(lambda P: sdpoly(coord(P), poly), thin(poly))
 
 
 class Body:
@@ -111,6 +115,7 @@ class Body:
         for s, n in ((1, 'fs'), (-1, 'rs')):
             q = c[(-c[:, 1] * s > (self.A if s > 0 else -self.B) * .55) ]; q = q[np.argsort(q[:, 2])]; zz = np.linspace(q[0, 2], q[-1, 2], 40)
             ff = np.array([max((-q[:, 1] * s)[np.abs(q[:, 2] - z) < .035], default=0) for z in zz])
+            ff = np.convolve(np.pad(ff, 3, 'edge'), np.array([1, 2, 3, 4, 3, 2, 1]) / 16, 'valid')
             setattr(self, n, lambda P, zz=zz, ff=ff, s=s: np.c_[P[:, 0] + .8 * np.maximum(0, np.interp(P[:, 2], zz, ff) + P[:, 1] * s), P[:, 2]])
 
     # --- lignes
@@ -129,24 +134,24 @@ class Body:
         return P[:, 0] > .5 * self.hw
 
     def in_side(self, poly):
-        return only(lambda P: sdpoly(self.side(P), poly), self.sideK)
+        return only(poly2(self.side, poly), self.sideK)
 
     def in_top(self, poly, z):
-        return only(lambda P: sdpoly(self.top(P), poly), lambda P: P[:, 2] > z)
+        return only(poly2(self.top, poly), lambda P: P[:, 2] > z)
 
     def in_front(self, poly):
-        return only(lambda P: sdpoly(self.fs(P), poly), lambda P: -P[:, 1] > self.A * .55)
+        return only(poly2(self.fs, poly), lambda P: -P[:, 1] > self.A * .55)
 
     def in_rear(self, poly):
-        return only(lambda P: sdpoly(self.rs(P), poly), lambda P: -P[:, 1] < self.B * .55)
+        return only(poly2(self.rs, poly), lambda P: -P[:, 1] < self.B * .55)
 
-    def line(self, pts, where='side', z=.3):
+    def line(self, pts, where='side', z=.3, fine=.05):
         c, k = {'side': (self.side, self.sideK), 'top': (self.top, lambda P: P[:, 2] > z), 'front': (self.fs, lambda P: -P[:, 1] > self.A * .55), 'rear': (self.rs, lambda P: -P[:, 1] < self.B * .55)}[where]
-        return only(lambda P: sdline(c(P), pts), k)
+        return only(tag(lambda P: sdline(c(P), pts), fine), k)
 
     def charts(self):
-        s = self.skin; B, A = self.B, self.A; self.P0 = s.P.copy()
-        self.cs = s.chart(self.side, lambda c, n: (n[:, 0] > .2) & (c[:, 0] > .4 * self.hw))
+        s = self.skin; B, A = self.B, self.A; self.base = BVHTree.FromPolygons(s.P.tolist(), s.F.tolist(), all_triangles=True)
+        self.cs = s.chart(self.side, lambda c, n: (n[:, 0] > .2) & (c[:, 0] > .4 * self.hw), False)
         self.ct = s.chart(self.top, lambda c, n: n[:, 2] > .15)
         self.cf = s.chart(self.fs, lambda c, n: (n[:, 1] < .3) & (-c[:, 1] > A * .55) & (n[:, 2] > -.75) & (n[:, 2] < .85))
         self.cr = s.chart(self.rs, lambda c, n: (n[:, 1] > -.3) & (-c[:, 1] < B * .55) & (n[:, 2] > -.75) & (n[:, 2] < .85))
@@ -183,9 +188,9 @@ class Body:
         self.skin.shape(fn or self.bulge); self.unroll(); self.charts(); self.skin.slim(ratio)
 
     def open_arches(self, lip=.0, cover=None):
-        base = self.P0; hw = self.hw
+        tree = self.base
         for f, wr, R, xin, rad, front in self.arch:
-            fn = lambda P, rad=rad, xin=xin: np.maximum(rad(P), xin - P[:, 0]); self.skin.hole(fn)
+            fn = lambda P, rad=rad, xin=xin: np.maximum(rad(P), xin - P[:, 0]); self.skin.refine(fn, .035); self.skin.hole(fn)
             E = self.skin.border(rad); P = self.skin.P; N = self.skin.N; b = self.bag; a, c = E.T
             # retour de tôle, puis garde-boue nervuré et joue intérieure
             I = np.array([-1, 0, 0.]); rd = P * [0, 1, 1] - [0, -f, wr]; rd[:, 2] = np.maximum(rd[:, 2], 0); rd = unit(rd)
@@ -193,12 +198,14 @@ class Body:
             V = np.concatenate([q0, q1, q2]); F = np.concatenate([np.stack([a, a + k, c + k], 1), np.stack([a, c + k, c], 1), np.stack([a + k, a + 2 * k, c + 2 * k], 1), np.stack([a + k, c + 2 * k, c + k], 1)])
             F = F[:, ::-1]; u, inv = np.unique(F, return_inverse=True); b.add((V[u], inv.reshape(-1, 3)), cover or 'trim', sym=True)
             n = 26; t = np.linspace(0, math.pi, n + 1); xo = P[np.unique(E)][:, 0].max(); rr = R + .010; low = np.concatenate([[-1], np.arange(n + 1), [n + 1]])
-            ny = np.concatenate([[1], np.cos(t), [-1]]); nz = np.concatenate([[0], np.sin(t), [0]]); lows = [base[(np.abs(-base[:, 1] - f - e * rr) < .10) & (base[:, 0] < .75 * hw), 2].min() + .004 - wr for e in (1, -1)]
-            zz = np.concatenate([[lows[0]], np.sin(t) * rr, [lows[1]]])
-            xs = np.linspace(xin, xo - .012, 9); G = []
-            for i, x in enumerate(xs):
-                e = .007 if i % 2 else 0.; G.append(np.c_[np.full(n + 3, x), -f + ny * (rr + e), wr + zz + nz * e])
-            G = np.array(G); V = G.reshape(-1, 3); F = grid_faces(len(xs), n + 3); m = V[F].mean(1); nn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+            ny = np.concatenate([[1], np.cos(t), [-1]]); nz = np.concatenate([[0], np.sin(t), [0]]); zz = np.concatenate([[0], np.sin(t) * rr, [0]])
+            eb = P[np.unique(E)]; ta = np.arctan2(np.maximum(eb[:, 2] - wr, 0), -eb[:, 1] - f); o = np.argsort(ta); xe = np.interp(t, ta[o], eb[o, 0]); xe = np.concatenate([[xe[0]], xe, [xe[-1]]]) - .012; G = []
+            for i in range(9):
+                e = .007 if i % 2 else 0.; x = lerp(xin, np.maximum(xe, xin + .05), i / 8)
+                for q, sg in ((0, 1), (-1, -1)):   # le bas du garde-boue suit le dessous de caisse
+                    h = tree.ray_cast(Vector((min(x[q], xe[q] - .03), -f + sg * rr, -1)), Vector((0, 0, 1))); zz[q] = min((h[0][2] if h[0] else wr) + .004 - wr, 0)
+                G.append(np.c_[x, -f + ny * (rr + e), wr + zz + nz * e])
+            G = np.array(G); V = G.reshape(-1, 3); F = grid_faces(9, n + 3); m = V[F].mean(1); nn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
             if np.einsum('ij,ij->i', nn, m - [0, -f, wr]).sum() > 0: F = F[:, ::-1]
             b.add((V, F), 'dark', sym=True)
             W = G[0]; c0 = np.array([xin, -f, wr]); V = np.concatenate([W, [c0]]); i = np.arange(len(W)); F = np.stack([np.full(len(W), len(W)), i, (i + 1) % len(W)], 1)
@@ -335,15 +342,15 @@ class Car(Body):
         base = self.in_side(poly); C = sorted(cuts); self.glass(base)
         for f, lean in C:  # montant noir affleurant entre deux vitres
             z0 = self.zat(9, f); d = lambda P, f=f, lean=lean, z0=z0: np.abs(-P[:, 1] - f + (P[:, 2] - z0) * lean) - pil / 2
-            fn = lambda P, d=d, base=base: np.maximum(d(P), base(P) + .001); self.skin.op(fn, [(-.0035, -.0015), (-.0012, -.006), (.0035, -.0035)], ['trim', 'dark', 'glass'])
+            fn = tag(lambda P, d=d, base=base: np.maximum(d(P), base(P) + .001), .03); self.skin.op(fn, [(-.0035, -.0015), (-.0012, -.006), (.0035, -.0035)], ['trim', 'dark', 'glass'])
         self.base_dlo = base
 
     def door(self, poly, clip=True, top_ok=False):
         fn = self.in_side(poly)
-        g = fn
+        g = lambda P: fn(P)
         if clip:
             arcs = [(rad, R) for f, wr, R, xin, rad, front in self.arch]; g = lambda P: np.maximum.reduce([fn(P)] + [-(rad(P) - .055) for rad, R in arcs])
-        d = getattr(self, 'base_dlo', None); h = (lambda P: np.where(d(P) > .018, g(P), 9.)) if d is not None and not top_ok else g
+        d = getattr(self, 'base_dlo', None); h = (tag(lambda P: np.where((d(P) > .018) & (P[:, 2] < self.zat(9, -P[:, 1]) + .03), g(P), 9.), .05)) if d is not None and not top_ok else tag(g, .05)
         self.skin.groove(h)
 
     def handle(self, f, z, w=.085, slot='metal'):
@@ -360,7 +367,7 @@ class Car(Body):
         L0, L1 = a + self.R + .06, c - self.R - .06; m, h = (L0 + L1) / 2, (L1 - L0) / 2
         b.add(rbox((w, h, .018), .008), 'trim', (0, -m, z - .006))
         for t in np.linspace(-.8, .8, 5): b.add(rbox((w * .92, .018, .008), .004), 'metal', (0, -m - t * h, z - .026))
-        for f in (a, c): b.add(rbox((self.hw * .30, self.R * .95, .02), .01), 'dark', (0, -f, z + .012)); b.add(rod((-self.s['wx'] + .15, -f, self.s['wr'] * .8), (self.s['wx'] - .15, -f, self.s['wr'] * .8), .028, 10), 'metal')
+        for f in (a, c): b.add(rbox((self.hw * .30, self.R * .6, .02), .01), 'dark', (0, -f, z + .025)); b.add(rod((-self.s['wx'] + .15, -f, self.s['wr'] * .8), (self.s['wx'] - .15, -f, self.s['wr'] * .8), .028, 10), 'metal')
 
     def wiper(self, piv, tip, field=None):
         """Essuie-glace posé sur le pare-brise (plan de dessus)."""
@@ -374,70 +381,20 @@ class Car(Body):
     def tailpanel(self, poly, amber=None, white=None, depth=.006, slot='tail'):
         self.skin.op(self.in_rear(poly), [(-.006, -depth), (-.0008, -depth - .006), (.0008, -.007), (.006, 0)], [slot, 'dark', 'dark', None])
         for q, s in ((amber, 'amber'), (white, 'white')):
-            if q is not None: self.skin.op(self.in_rear(q), [(-.003, -depth), (0, -depth - .004), (.003, -depth)], [s, 'dark', 'dark'])
+            if q is not None: self.bar(q, .013, s, 'rear', -depth - .001, .004)
 
 
 def car(kind):
-    s = SPEC[kind]; d = SHAPE[s.get('shape', kind)]; c = Car(s, d); STYLE[kind](c); c.skin.bake(c.bag, c.s.get('paint', 'paint')); return c.bag
+    s = SPEC[kind]; d = SHAPE[s.get('shape', kind)]; c = Car(s, d); STYLE[kind](c); c.open_arches(); c.underside(); c.skin.bake(c.bag, c.s.get('paint', 'paint')); return c.bag
 
 
 SPEC, STYLE = {}, {}
 
 
 def spec(kind, xm, box, hw, wr, wheels, ww=.23, inn=.125, **k):
+    """Hors tout en X avec rétroviseurs ; (arrière, avant, bas, haut) de la caisse ; demi-largeur ; roues. Cotes relevées sur l'ancien paquet."""
     SPEC[kind] = dict(mx=xm, box=(hw, *box), hw=hw, wr=wr, ww=ww, wx=hw - inn, wheels=[(f, wr, i == 0) for i, f in enumerate(wheels)], **k)
 
 
-# (hors tout en X avec rétroviseurs), (arrière, avant, bas, haut), demi-largeur de caisse, rayon et axes des roues : relevés sur l'ancien paquet
-spec('sedan', 1.062, (-2.129, 2.094, .1565, 1.4255), .92, .34, (1.34, -1.34))
-
-
-def sedan(c):
-    c.arches(.020, .11)
-    crest = lambda f: np.interp(f, [-2.1, -1.3, .3, 1.5, 2.1], [.80, .815, .775, .72, .66])
-    c.skin.cut(lambda P: P[:, 2] - crest(-P[:, 1]))
-    def sculpt(P, N):
-        o = c.bulge(P, N); f, z = -P[:, 1], P[:, 2]; side = smooth(.6, .8, P[:, 0]); d = z - crest(f); mid = smooth(-1.25, -.7, f) * smooth(1.2, .7, f)
-        o[:, 0] += side * (.013 * np.exp(-np.abs(d) / .045) * smooth(-2.05, -1.6, f) * smooth(2.0, 1.4, f) - .020 * mid * np.exp(-((z - .50 - .10 * (f + 1) / 2) / .11) ** 2)); return o
-    c.settle(sculpt)
-    # vitrages : pare-brise et toit d'un seul tenant, lunette, baie latérale
-    fw = np.linspace(0, 1, 7); L = c.L
-    c.dlo(-1.50, .92, [(-.33, .10)], top=.036)
-    xs = c.xat
-    A = [(xs(11, f) - .035, f) for f in np.linspace(.95, -.92, 12)]; cow = [(x, 1.00 - .10 * (x / .7) ** 2) for x in np.linspace(0, A[0][0], 6)[:-1]]; hd = [(x, -.955 + .0 * x) for x in np.linspace(A[-1][0], 0, 4)[1:]]
-    P = np.array(cow + A + hd); P = np.concatenate([P, [(-.2, P[-1][1]), (-.2, P[0][1])]]); c.glass(c.in_top(P, .85))
-    ban = [(x, .03 - .05 * x * x) for x in np.linspace(-.1, .62, 8)]; c.skin.op(only(lambda P: sdline(c.top(P), ban) - .035, lambda P: (P[:, 2] > .85) & (P[:, 0] < xs(11, .03) - .045)), [(-.0012, -.0035), (.0012, -.0055), (.003, -.0035)], ['dark', 'dark', 'glass'])
-    A = [(xs(11, f) - .04, f) for f in np.linspace(-1.07, -1.72, 8)]; P = np.array([(-.2, -1.05), (0, -1.05)] + A + [(x, -1.765 - .03 * (1 - (x / .66) ** 2)) for x in np.linspace(A[-1][0] - .02, 0, 5)] + [(-.2, -1.795)]); c.glass(c.in_top(P, .85))
-    # ouvrants
-    zb = c.g + .115
-    c.door(fillet([(-.335, zb), (.80, zb), (.90, .55), (.86, 1.2), (-.40, 1.2)], [.05, .10, .2, 0, 0], 6))
-    c.door(fillet([(-1.30, zb), (-.335, zb), (-.40, 1.2), (-1.32, 1.2), (-1.36, .8)], [.04, .05, 0, 0, .1], 6))
-    c.handle(-.02, .815); c.handle(-1.0, .845)
-    hd = [(xs(11, f) * .97 + .01, f) for f in np.linspace(1.03, 1.88, 9)]; c.skin.groove(c.line(hd + [(x, 1.93 - .16 * (x / .7) ** 2) for x in np.linspace(hd[-1][0] - .03, -.1, 6)], 'top', .55))
-    dk = [(.60, -1.80), (.62, -1.95), (.60, -2.2)]; c.skin.groove(c.line(dk, 'top', .88)); c.skin.groove(c.line([(.62, 1.2), (.60, .80), (.52, .74), (.36, .72), (.34, .56), (-.1, .56)], 'rear'))
-    c.skin.groove(c.line([(1.72, .30), (1.66, .60), (1.60, .72)])); c.skin.groove(c.line([(-1.74, .34), (-1.80, .60), (-1.84, .72)]))
-    c.skin.groove(only(lambda P: np.hypot(-P[:, 1] + 1.40, P[:, 2] - .90) - .052, c.sideK), .0016, .009, .003)
-    c.rocker(lambda f: c.g + .062 + .10 * smooth(-1.6, -2.1, f) + .03 * smooth(1.6, 2.1, f))
-    # face avant : lame continue, optiques effilées, prise basse alvéolée, veines verticales
-    c.lamp(fillet([(.40, .565), (.92, .590), (1.13, .655), (1.06, .672), (.70, .640), (.42, .600)], .008, 3), [(.66, .606, .019), (.735, .613, .019), (.81, .621, .019)], [[(.42, .585), (.60, .612), (.86, .642), (1.09, .662)]], .05, w=.007)
-    c.skin.op(c.in_front([(-.2, .578), (.36, .578), (.36, .594), (-.2, .594)]), [(-.003, -.010), (0, -.004), (.004, 0)], ['dark', 'dark', None], (0, 1, 0)); c.bar([(0, .586), (.355, .586)], .008, 'neon', lift=-.007)
-    c.intake(fillet([(-.2, .285), (.46, .285), (.54, .40), (.47, .43), (-.2, .43)], [0, .03, .03, .03, 0], 4), .08, 'nid', .046)
-    c.intake(fillet([(.66, .27), (.76, .28), (.82, .47), (.73, .45)], .015, 4), .07, 'lames', .045)
-    c.cf.put(c.bag, plate(), 0, .50, None, .002)
-    for a in (.22, .56): c.cf.put(c.bag, puck(), a, .475 if a < .5 else .50, None, .001, sym=True)
-    c.cf.put(c.bag, puck(.02, 'lens'), 0, .357, None, -.02)
-    # face arrière : bandeau lumineux, diffuseur à dérives
-    c.tailpanel(fillet([(-.2, .835), (.62, .835), (.93, .80), (1.10, .815), (1.0, .872), (.62, .880), (-.2, .880)], [0, 0, .01, .01, .01, 0, 0], 3), fillet([(.80, .826), (.96, .815), (1.0, .828), (.80, .842)], .004, 2), fillet([(.36, .841), (.50, .841), (.50, .853), (.36, .853)], .003, 2))
-    c.bar([(0, .866), (.62, .866), (1.0, .850)], .006, 'tail', 'rear', -.004, .008)
-    c.intake(fillet([(-.2, .33), (.60, .33), (.66, .42), (.58, .455), (-.2, .455)], [0, .03, .03, .03, 0], 4), .09, 'lames', .07, end='rear', lift=-.05)
-    for x in (0, .14, .28, .42): c.bag.add(prism(fillet([(-.11, -.07), (.06, -.09), (.075, .06), (-.09, .06)], .008, 2), .004, .0015), 'trim', (x, 1.97, .375), np.stack([[0, 1, 0], [0, 0, 1], [1, 0, 0]], 1), sym=x > 0)
-    c.cr.put(c.bag, plate(), 0, .64, None, .0); c.bar([(.0, .715), (.25, .715)], .012, 'trim', 'rear', 0, .012)
-    for a in (.25, .60): c.cr.put(c.bag, puck(), a, .51, None, .001, sym=True)
-    c.bar([(.70, .50), (.86, .52)], .018, 'tail', 'rear', -.001, .004)
-    c.mirrors(.76, .925); c.wiper((-.10, 1.03), (.50, .66)); c.wiper((-.62, .90), (-.08, .76))
-    c.ct.put(c.bag, lidar(.8), 0, .02, None, .0, up=(0, -1, 0)); c.ct.put(c.bag, shark(.8), 0, -1.0, None, .0, up=(0, 1, 0))
-    c.cs.put(c.bag, puck(.016, 'lens'), 1.03, .68, None, .001, sym=True); c.cs.strip(c.bag, [(1.02, .745), (1.16, .738)], .010, .003, 'amber', .0, sym=True)
-    c.open_arches(); c.underside()
-
-
-STYLE['sedan'] = sedan
+def curve(p, n=5):
+    return catmull(p, n)
