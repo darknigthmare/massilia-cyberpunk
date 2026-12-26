@@ -30,3 +30,7 @@ test('discreet display: news is shown, then rests; alerts and data credits never
 test('client faces: existing drawings, one client each',()=>{const v=Object.values(W.FACE);assert.equal(new Set(v).size,v.length);const ids=new Set(W.CONTRACTS.map(c=>c.id));for(const [k,f] of Object.entries(W.FACE)){assert(ids.has(k));assert(fs.existsSync(path.join(__dirname,'../../art/illustrations',f+'.webp')),f);}
   const P=JSON.parse(fs.readFileSync(path.join(__dirname,'../../art/prompts.json'),'utf8')).items;for(const c of W.CONTRACTS){const p=P.find(i=>i.id==='client-'+c.id.toLowerCase());assert.equal(p?.npc,c.who);}});
 test('another body gesture can take the jump key first',()=>assert(Array.isArray(M.before)));
+test('arrivée en mer : reportée sur le sol sec le plus proche, avec de la marge',()=>{
+  const O=require('../../src/v79/outdoor-runtime.js'),quai=(x,z)=>x>30&&Math.abs(z)<40,p=O.dryNear({x:0,z:0},quai);
+  assert(p&&quai(p.x-1.5,p.z)&&Math.hypot(p.x,p.z)<35,JSON.stringify(p));assert.equal(O.dryNear({x:0,z:0},()=>false),null);
+});

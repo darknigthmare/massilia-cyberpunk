@@ -29,7 +29,9 @@
   function sleeve(paper,torso){if(PAPER[paper])return {id:paper,...PAPER[paper]};if(torso)return {id:torso,main:MAIN[X.hash('manche/'+torso)%MAIN.length],band:[.2,.72,.7],cuff:[.08,.09,.1]};return {id:null,main:[.20,.25,.29],band:null,cuff:[.13,.16,.18]};}
   /* Coque contre coque : le skiff est repoussé hors du cercle et glisse le long, sans rester collé. */
   function fend(s,b,r,dt,free){let dx=s.x-b.x,dz=s.z-b.z,d=hypot(dx,dz);if(d>=r)return false;if(d<.01){dx=cos(s.h);dz=-sin(s.h);d=1;}/* choc de face : on dévie toujours du même côté */const f=(-dx*sin(s.h)-dz*cos(s.h))/d,k=f>.97?.12:0,x=b.x+(dx/d+cos(s.h)*k)*r,z=b.z+(dz/d-sin(s.h)*k)*r;if(free(x,z)){s.x=x;s.z=z;}s.v*=1-min(.5,1.1*dt);s.hit=(s.hit||0)+1;return true;}
-  const API={version:'0.79.0',FLAG,T,RACE,SEA,PAPER,normalize,ladders,onRoof,course,clear,limitOf,skiffStep,fend,sleeve,inside,edge,mode:()=>null};root.__SOMA_OUTDOOR79__=API;if(node){module.exports=API;return;}
+  /* Point d'arrivée d'une cellule tombé en mer (digue du J4) : on arrive sur le sol sec le plus proche, pas à la nage. */
+  const dryNear=(from,dry,max=170)=>{for(let r=2;r<=max;r+=2)for(let i=0;i<24;i++){const x=from.x+cos(i*PI/12)*r,q=from.z+sin(i*PI/12)*r;if(dry(x,q)&&dry(x+1.5,q)&&dry(x-1.5,q)&&dry(x,q+1.5)&&dry(x,q-1.5))return {x,z:q};}return null;};
+  const API={version:'0.79.0',FLAG,dryNear,T,RACE,SEA,PAPER,normalize,ladders,onRoof,course,clear,limitOf,skiffStep,fend,sleeve,inside,edge,mode:()=>null};root.__SOMA_OUTDOOR79__=API;if(node){module.exports=API;return;}
 
   const G=X.G,cam=()=>X.soma()?.camera,zone=()=>X.soma()?.zone,S=X.S,T56=()=>root.__SOMA_TERRAIN56__,calm=()=>!!S()?.settings?.reduceMotion,store=X.store(FLAG,normalize);
   let a=null,prone=null,made=new Map(),race=null,hint='';
@@ -60,8 +62,9 @@
     else if(o.k==='down'){a={mode:'climb',l:o.l,y:o.l.top-1.2,zone:z.id,t:0};c.yaw=atan2(-o.l.nx,-o.l.nz);}
     else if(o.k==='rope'){a={mode:'rope',l:a.l,x:o.x,z:o.z,h:o.h,y:a.l.top,top:a.l.top,from:{x:c.x,z:c.z},zone:z.id,t:0};X.say(T.onRope,2.5);}
     return true;}
+  function ashore(z,c){const s=z.spawn;if(!s||hypot(c.x-s.x,c.z-s.z)>.6)return false;const p=dryNear(s,(x,q)=>abs(x)<z.w/2-3&&abs(q)<z.h/2-3&&land(z,x,q)&&ground(z,x,q)>.6);if(!p)return false;z.spawn={...s,...p};c.x=p.x;c.z=p.z;c.y=ground(z,p.x,p.z)+EYE;return true;}
   /* Entrer dans l'eau en marchant : passé la frange mouillée, on nage. */
-  function wadeIn(){const c=cam(),z=zone(),h=real(z)&&!S()?.driving?ground(z,c.x,c.z):null;if(h===null||h>.1||c.y>h+EYE+.35||!wide(z,c.x,c.z,.6))return false;a={mode:'swim',shore:{x:c.x,z:c.z},zone:z.id,t:0,v:.6};ev('dive');splash();return true;}
+  function wadeIn(){const c=cam(),z=zone(),h=real(z)&&!S()?.driving?ground(z,c.x,c.z):null;if(h===null||h>.1||c.y>h+EYE+.35||!wide(z,c.x,c.z,.6))return false;if(ashore(z,c))return false;a={mode:'swim',shore:{x:c.x,z:c.z},zone:z.id,t:0,v:.6};ev('dive');splash();return true;}
   const ev=k=>root.dispatchEvent(new CustomEvent('soma79:outdoor',{detail:{kind:k}})),splash=()=>ev('splash');
   function keysOf(){const K=G('keys')||new Set(),h=(...n)=>n.some(k=>K.has(k));return {f:(h('KeyW','ArrowUp')?1:0)-(h('KeyS','ArrowDown')?1:0),s:(h('KeyD')?1:0)-(h('KeyA')?1:0),t:(h('KeyA','ArrowLeft')?1:0)-(h('KeyD','ArrowRight')?1:0),fast:h('ShiftLeft','ShiftRight')};}
   /* Pied sur le toit mesuré s'il est chargé, sinon sur le toit plat supposé. */

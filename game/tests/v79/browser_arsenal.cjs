@@ -196,12 +196,12 @@ const WEAPON='bx-silex';
     await step('event-rescue-paid-once',async()=>{
       await zoneTo('station-exterior');
       const o=await A(()=>{const X=window.__SOMA_ARSENAL79__;X.forceEvent('secours');return X.current();});
-      await page.waitForTimeout(900);
+      await page.waitForFunction(()=>window.__SOMA_ARSENAL79__.points().some(p=>p.type==='arsenal79Civils'),null,{timeout:30000});
       const pts=await A(()=>window.__SOMA_ARSENAL79__.points());
       assert(pts.some(p=>p.type==='arsenal79Civils'),JSON.stringify(pts));
       await A(()=>window.__SOMA_ARSENAL79__.rescue('civils'));await page.waitForTimeout(400);
       const d=await dialogue();await shot('event-rescue');await click('Les conduire');
-      await page.waitForTimeout(900);
+      await page.waitForFunction(()=>window.__SOMA_ARSENAL79__.points().some(p=>p.type==='arsenal79Abri'),null,{timeout:30000});
       const r=await A(()=>{const X=window.__SOMA_ARSENAL79__,s=window.__SOMA__.state,cam=window.__SOMA__.camera,abri=X.points().find(p=>p.type==='arsenal79Abri');
         const c0=s.credits;cam.x=abri.x;cam.z=abri.z;X.rescue('abri');const c1=s.credits;X.rescue('abri');
         return {abri,paid:c1-c0,again:s.credits-c1,events:X.record().events};});

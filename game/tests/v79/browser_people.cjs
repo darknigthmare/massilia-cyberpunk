@@ -135,7 +135,11 @@ for(let i=2;i<process.argv.length;i+=2){
       return {record:r,after:again.choices};
     });
     await step('A-lina-exchange-proposal-accepted-and-travel',async()=>{
-      await A.enter('V52-MC-W05-S00');await A.view('P03','A-vue-lina');
+      await A.enter('V52-MC-W05-S00');
+      // The centre of this cell is open sea: the player must arrive on dry ground, not swimming.
+      assert.equal(await pa.evaluate(()=>window.__SOMA_OUTDOOR79__.mode()),null);
+      assert(await pa.evaluate(()=>{const S=window.__SOMA__;return window.__SOMA_TERRAIN56__.ground(S.zone,S.camera.x,S.camera.z)>.3;}),'arrival on dry ground');
+      await A.view('P03','A-vue-lina');
       await A.faceAndPress('P03',/Lina Azur/);await A.title(/Lina Azur/);
       await A.click('Proposer mon aide');await A.title(/Rétablir les traversées/);
       await A.click('Échange de service');await A.title(/Rétablir les traversées/);
