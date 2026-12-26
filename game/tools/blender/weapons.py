@@ -15,7 +15,7 @@ ARMS = {**weapons_short.ARMS, **weapons_long.ARMS, **weapons_melee.ARMS}
 
 
 # armes à bobines, lunettes ou ailettes nombreuses : tours moins fins pour tenir 42 000 triangles
-FINE = {'sniper': .85, 'arc': .68, 'bx-if-longue-vue': .64, 'bx-sodium': .72, 'alt-etoile': .6, 'bx-orage': .62, 'brasier': .85, 'bx-mistral-l': .85}
+FINE = {'sniper': .85, 'arc': .68, 'bx-if-longue-vue': .64, 'bx-sodium': .72, 'alt-etoile': .6, 'bx-orage': .62, 'brasier': .64, 'bx-mistral-l': .64, 'bx-mole-support': .85}
 
 
 def build(name):

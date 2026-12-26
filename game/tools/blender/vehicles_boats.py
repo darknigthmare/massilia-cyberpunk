@@ -189,8 +189,8 @@ def tug():
     B.rail(-A * .90, -A * .40, .55); [B.fender(q, .44, .20, .082) for q in (-3.0, -1.85, -.70, .45, 1.60)]
     # bourrelet d'étrave
     S = []
-    for a in np.linspace(-1, 1, 25): q = A * (1 - .20 * abs(a) ** 1.6); zz = B.sheer(q) - .22; S.append((math.copysign(B.half(q, zz), a) * (abs(a) > .02) , min(q, B.stem(zz)) + .02, zz))
-    b.add(tube(S, .135, 14), 'tyre'); [b.add(ring(.138, .012, 16, 6), 'dark', S[i], frame(A3(S[i + 1]) - A3(S[i - 1]))) for i in range(2, 23, 2)]
+    for a in np.linspace(-1, 1, 25): q = A * (1 - .20 * abs(a) ** 1.6); zz = B.sheer(q) - .22; S.append((math.copysign(B.half(q, zz) + .05, a) * (abs(a) > .02), min(q, B.stem(zz)) + .055, zz))
+    b.add(tube(S, .112, 14), 'tyre'); [b.add(ring(.115, .012, 16, 6), 'dark', S[i], frame(A3(S[i + 1]) - A3(S[i - 1]))) for i in range(2, 23, 2)]
     # tuyautages et lance incendie
     b.add(tube([(.85, 1.60, z), (.85, 1.62, z + .35), (.60, 1.64, z + .42), (-.60, 1.64, z + .42), (-.85, 1.62, z + .35), (-.85, 1.60, z)], .022, 9, 4), 'tail'); b.add(rod((0, .10, top), (0, .10, top + .22), .045, 14), 'tail'); b.add(rod((0, .06, top + .26), (0, .52, top + .36), .034, 12, .024), 'tail'); b.add(disc(.05, .07, .01, 14), 'metal', (0, .10, top + .26), RX); return b
 
@@ -202,7 +202,7 @@ def ferry():
     # pont supérieur : garde-corps, bancs, tente solaire
     X = lambda f: 1.72; Y = lambda f: t - .02; B.rail(-3.75, -.35, .68, y=Y, x=X, n=5); [b.add(tube([(-1.72, -3.75, t + h), (1.72, -3.75, t + h)], r, 9, 2), 'metal') for h, r in ((.66, .016), (.43, .008), (.21, .008))]; [b.add(rod((x, -3.75, t - .02), (x, -3.75, t + .66), .013, 9), 'metal') for x in (-.86, 0, .86)]; b.add(rbox((1.55, 1.75, .006), .002), 'trim', (0, -1.98, t + .004))
     for f in (-3.15, -2.35, -1.55):
-        for s in (-1, 1): [b.add(rbox((.62, .036, .014), .006), 'wood', (s * .86, f + e * .085, t + .30)) for e in (-1.5, -.5, .5, 1.5)]; [b.add(rbox((.62, .010, .034), .005), 'wood', (s * .86, f - .20 - i * .025, t + .42 + i * .085), euler(16)) for i in range(3)]; [b.add(tube([(s * .86 + e * .50, f + .14, t), (s * .86 + e * .50, f + .14, t + .28), (s * .86 + e * .50, f - .15, t + .28), (s * .86 + e * .50, f - .27, t + .62)], .015, 8, 4), 'metal') for e in (-1, 1)]; [b.add(rod((s * .86 + e * .50, f - .14, t), (s * .86 + e * .50, f - .14, t + .28), .015, 8), 'metal') for e in (-1, 1)]
+        for s in (-1, 1): [b.add(rbox((.62, .050, .014), .006), 'wood', (s * .86, f + e * .085, t + .30)) for e in (-1.4, 0, 1.4)]; [b.add(rbox((.62, .010, .034), .005), 'wood', (s * .86, f - .20 - i * .025, t + .42 + i * .085), euler(16)) for i in range(3)]; [b.add(tube([(s * .86 + e * .50, f + .14, t), (s * .86 + e * .50, f + .14, t + .28), (s * .86 + e * .50, f - .15, t + .28), (s * .86 + e * .50, f - .27, t + .62)], .015, 8, 4), 'metal') for e in (-1, 1)]; [b.add(rod((s * .86 + e * .50, f - .14, t), (s * .86 + e * .50, f - .14, t + .28), .015, 8), 'metal') for e in (-1, 1)]
     for s in (-1, 1): [b.add(tube([(s * 1.60, f, t), (s * 1.60, f, t + .95), (s * 1.48, f, t + 1.12), (0, f, t + 1.20)], .024, 10, 5), 'metal') for f in (-3.55, -2.0, -.48)]
     for i in range(4):
         for s in (-1, 1): f = -3.12 + i * .74; q, M = A3([s * .72, f, t + 1.205]), euler(0, 3.4 * s, 0); b.add(rbox((.66, .345, .014), .005), 'metal', q, M); b.add(rbox((.64, .325, .004), .001), 'glass', q + M @ A3([0, 0, .013]), M); [b.add(rbox((.0025, .325, .001), .0004), 'metal', q + M @ A3([u, 0, .0175]), M) for u in np.linspace(-.48, .48, 6)]

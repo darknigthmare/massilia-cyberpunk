@@ -197,9 +197,9 @@ class Arm:
         s._fin(s.r_lathe([(-1 * d, r), (h * .55 * d, r), (h * d, r * .80), (h * d, hexa), (h * .1 * d, hexa * .92), (h * .1 * d, 0)], c, ax, n, slot), 0)
         ob = s.obs[-1]; ob.data.set_sharp_from_angle(angle=rad(38))
 
-    def screws(s, pts, x, r=2.1, slot='metal'):
+    def screws(s, pts, x, r=2.1, slot='metal', sym=True):
         for z, y in pts:
-            for e in ((1, -1) if x > 0 else (1,)): s.screw(e * abs(x), y, z, r, 'x', slot, e)
+            for e in ((1, -1) if sym else (1 if x > 0 else -1,)): s.screw(e * abs(x), y, z, r, 'x', slot, e)
 
     def pin(s, x, y, z, r=2.4, slot='metal'):
         for e in (1, -1): s.lathe(slot, [(-2 * e, r), (.7 * e, r), (.7 * e, r * .45), (.25 * e, r * .3), (.25 * e, 0)], (e * x, y, z), 'x', 14, .25)

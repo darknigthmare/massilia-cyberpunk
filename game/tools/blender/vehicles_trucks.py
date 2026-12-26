@@ -149,7 +149,7 @@ def industrial():
     b.add(rbox((w, .020, .30), .01), 'dark', (0, m - l + .02, 1.24)); [b.add(rbox((w * .92, .010, .020), .005), 'metal', (0, m - l + .045, 1.06 + i * .09)) for i in range(5)]
     # grue articulée repliée au-dessus du plateau
     y = -(c.back - .34); A = 'amber'; b.add(rbox((.46, .22, .10), .02), 'dark', (0, y, 1.0)); b.add(lathe([(.23, 0), (.23, .06), (.19, .10), (.17, .55), (.20, .60), (.20, .68), (1e-6, .70)], 28), A, (0, y, 1.08)); [b.merge(bolt(.014, .008), (math.cos(a) * .205, y + math.sin(a) * .205, 1.145)) for a in np.arange(10) * math.pi / 5]
-    p0, p1, p2 = A3((0, y + .02, 1.76)), A3((0, y + 1.05, 2.60)), A3((0, m + l - .42, 2.12))
+    p0, p1, p2 = A3((0, y + .02, 1.76)), A3((0, y + 1.05, 2.71)), A3((0, m + l - .42, 2.12))
     def beam(a, e, h, w_, sl, tp=.8):
         d = unit(e - a); R = np.stack([[1, 0, 0], np.cross(d, [1, 0, 0]), d], 1).astype('f8'); L = np.linalg.norm(e - a); q = fillet([(-w_, -h), (w_, -h), (w_, h), (-w_, h)], w_ * .35, 3); b.add(loft([np.c_[q * k, np.full(len(q), z * L)] for z, k in ((-.03, .9), (0, 1), (.5, .97), (.97, tp), (1.0, tp * .92))]), sl, a, R); return R
     beam(p0, p1, .115, .085, A); beam(p1, p2, .085, .068, A); beam(lerp(p1, p2, .55), lerp(p1, p2, 1.22), .055, .044, 'metal', .95); tip = lerp(p1, p2, 1.22)

@@ -311,6 +311,7 @@
   /* ---- dialogues des clients ---- */
   const STYLE=['Une minute, je change. Voilà : même tête, autre humeur.','Le Passage Hikari prête ses portants. Dites-moi si la couleur tient sous les néons.','Bonne idée. On ne vient pas ici pour se ressembler deux jours de suite.'];API.STYLE=STYLE;API.changeLook=changeLook;API.dressed=()=>R.people.map(p=>({id:p.actor,...p.wear}));
   API.wear=(actor,look)=>{const p=R.people.find(q=>q.actor===actor);if(p)dress(p,look);return !!p;};
+  API.holds=z=>!!kindOf(z)&&setting()!=='native'&&R.failed!==kindOf(z);
   API.talk=n=>{const c=BY[n?.places79Guest];if(!c)return false;R.talk=n.id;const P=places(),A=arcade(),tip=A?.get?.(c.tip[0]);
     const say=k=>P.dialogue(c.name,[k==='tip'?c.tip[1]:c.lines[k]],[
       ...(k===1?[]:[{label:'Parler de sa tenue',action:()=>setTimeout(()=>{R.talk=n.id;say(1);},0)}]),

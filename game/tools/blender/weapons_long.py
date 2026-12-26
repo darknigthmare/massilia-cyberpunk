@@ -252,7 +252,9 @@ def heavy(w, cuts=None, slot='paint', y1=50, back='slab', handle=True, second='t
     """Base commune : gros boîtier, poignée de portage, crosse."""
     w.ext(slot, [(-122, 8, 5), (92, 8), (98, 14, 3), (98, y1 - 8, 4), (84, y1), (-100, y1), (-122, y1 - 14, 5)], 26, 0, 1, 2, (6, 7), cuts() if cuts else None); w.ext('trim', [(-120, 9), (50, 9), (46, -16), (-60, -16), (-66, -4, 4), (-116, -2, 4)], 13.6, 0, .9, 2, (1.6, 2)); w.pin(13.6, -11, .5, 2.8); w.screws([(-104, 3), (-22, -5), (36, -5)], 13.6, 2.8); w.screws([(-108, 18), (-108, 32), (86, 18)], 26, 3); w.grip(); w.trigger(style=1)
     if handle:
-        w.tube('dark', [(0, y1 - 4, -30), (0, y1 + 34, -22), (0, y1 + 42, -8), (0, y1 + 43, 60), (0, y1 + 34, 74), (0, y1 - 4, 82)], 6, 14, 7); w.tube('trim', [(0, y1 + 43, 0), (0, y1 + 43.4, 26), (0, y1 + 43, 54)], 8.6, 16, 14); [w.torus('dark', (0, y1 + 43, 4 + i * 6.6), 8.4, 1.1, 'z', 18, 6) for i in range(8)]; w.box('trim', (0, y1 + 1, -30), (10, 4, 10), 1, 2); w.box('trim', (0, y1 + 1, 80), (10, 4, 10), 1, 2)
+        # poignée de portage rabattue sur le flanc : l'axe de visée reste libre
+        g = lambda t, z: (14 + 34 * t, y1 - 4 + 18 * math.sin(t * 1.6), z)
+        w.tube('dark', [g(0, -38), g(.7, -32), g(1, -16), g(1.04, 56), g(.7, 72), g(0, 78)], 6, 14, 7); w.tube('trim', [g(1, -4), g(1.02, 22), g(1.04, 50)], 8.6, 16, 14); [w.torus('dark', g(1.02, i * 6.6), 8.4, 1.1, 'z', 18, 6) for i in range(8)]; w.both(lambda e: w.box('trim', (14, y1 + 1, 20 + e * 57), (8, 4, 10), 1, 2)); w.rail(-96, 84, y1 - .4, w=8.4, pitch=12); w.holo(-12, y1 - .4, 0)
     w.stock(back, second, z0=-120, y=24, z1=-288)
 
 
@@ -271,7 +273,7 @@ def brasier(w):
     # Fournaise portative : manchon rougeoyant percé, coffre latéral, radiateur.
     heavy(w, back='frame', cuts=lambda: [w.para(-70 + i * 13, 32, 3, 9, 4, 3, e * 26.8, 1) for i in range(7) for e in (1, -1)]); w.both(lambda e: w.box('neon', (e * 23.6, 32, -30), (.6, 7, 46), .3)); foreh(w, cuts=lambda: [w.para(118 + i * 14, 26, 3, 6, 3, 3, e * 27.8, 1) for i in range(5) for e in (1, -1)])
     w.lathe('dark', [(0, 20), (4, 24), (150, 22), (156, 17), (156, 12), (0, 12)], (0, 18, 192), 'z', 32, .8, 2, [w._rotbox((0, 18, 212 + i * 24), (40, 4.4, 8), a + 30 * (i % 2)) for i in range(6) for a in (0, 60, 120)], True); w.lathe('neon', [(0, 0), (0, 9.6), (148, 9.6), (148, 0)], (0, 18, 194), 'z', 18, 0); w.barrel(330, 452, 10, 18, 'metal', 6); w.brake(436, 18, 16, 44, 'dark', 3)
-    w.ext('trim', [(-18, 10, 5), (78, 10, 5), (78, -72, 9), (-18, -72, 9)], 21, -50, 1.1, 2, (4, 5), [w.para(30, -30, 34, 24, 0, 2.4, -71.5, 5)]); [w.box('dark', (-70.6, -48 + i * 12, 30), (1.4, 2.6, 28), .7, 1) for i in range(4)]; w.box('neon', (-71.4, 2, 30), (.6, 1.2, 20), .3); w.screws([(-9, 1), (69, 1), (-9, -62), (69, -62)], -71, 3); belt(w); w.bipod(350, 4, 80); w.hands('grip', 'foreh', 146); return (0, 18, 480)
+    w.ext('trim', [(-18, 10, 5), (78, 10, 5), (78, -72, 9), (-18, -72, 9)], 21, -50, 1.1, 2, (4, 5), [w.para(30, -30, 34, 24, 0, 2.4, -71.5, 5)]); [w.box('dark', (-70.6, -48 + i * 12, 30), (1.4, 2.6, 28), .7, 1) for i in range(4)]; w.box('neon', (-71.4, 2, 30), (.6, 1.2, 20), .3); w.screws([(-9, 1), (69, 1), (-9, -62), (69, -62)], -71, 3, sym=False); belt(w); w.bipod(350, 4, 80); w.hands('grip', 'foreh', 146); return (0, 18, 480)
 
 
 @arm('bx-mole-support')
@@ -279,7 +281,7 @@ def mole(w):
     # Jetée de béton : tout en masse, canon à ailettes longues, coffre bas.
     heavy(w, lambda: [w.para(-10, 30, 70, 8, 6, 2.6, e * 26.6, 2) for e in (1, -1)], y1=52); w.both(lambda e: [w.box('metal', (e * 24, 30, -64 + i * 18), (1.4, 6, 5.6), .7, 1) for i in range(7)]); foreh(w, 'trim', cuts=lambda: [w.r_box((e * 28, 14, 116 + i * 11), (1.6, 14, 2.4)) for i in range(6) for e in (1, -1)])
     w.barrel(190, 540, 12, 20, 'metal', 6.4); [w._fin(w._bar((17 * math.cos(math.radians(a)), 20 + 17 * math.sin(math.radians(a)), 300), a, 6, 1.5, 104, 'dark'), .5, 1) for a in range(0, 360, 40)]; w.rings('trim', 200, 400, 5, 20, 21.6, 2.2, k=8); w.brake(520, 20, 18, 42, 'dark', 1); w.ext('trim', [(402, 6), (426, 6), (422, 46, 4), (406, 46, 4)], 12, 0, .9, 2, (2, 2.4)); w.ext('dark', [(406, 45), (420, 45), (416, 60, 1), (410, 60, 1)], 2.2, 0, .5, 1)
-    w.ext('trim', [(-14, 12, 4), (92, 12, 4), (86, -84, 6), (-8, -84, 6)], 24, -52, 1.2, 2, (4, 5), [w.para(40, -40 + i * 22, 36, 6, 0, 2.6, -76.4, 2) for i in range(3)]); w.tube('metal', [(-52, 12, 6), (-52, 26, 10), (-52, 26, 66), (-52, 12, 72)], 3, 10, 6); w.screws([(-4, 3), (82, 3), (0, -76), (78, -76)], -76, 3); belt(w, 30); w.rings('neon', 98, 98.1, 1, 20, 15, 1.2); w.led(-90, -30, 14, 26, 1.3)
+    w.ext('trim', [(-14, 12, 4), (92, 12, 4), (86, -84, 6), (-8, -84, 6)], 24, -52, 1.2, 2, (4, 5), [w.para(40, -40 + i * 22, 36, 6, 0, 2.6, -76.4, 2) for i in range(3)]); w.tube('metal', [(-52, 12, 6), (-52, 26, 10), (-52, 26, 66), (-52, 12, 72)], 3, 10, 6); w.screws([(-4, 3), (82, 3), (0, -76), (78, -76)], -76, 3, sym=False); belt(w, 30); w.rings('neon', 98, 98.1, 1, 20, 15, 1.2); w.led(-90, -30, 14, 26, 1.3)
     w.bipod(420, 2, 100, 44); w.mark('second', [[(-92 + i * 11, 41), (-86 + i * 11, 41), (-81 + i * 11, 46), (-87 + i * 11, 46)] for i in range(8)], 24.6, True); w.hands('grip', 'foreh', 146); return (0, 20, 562)
 
 
@@ -308,7 +310,6 @@ def orage(w):
 def mistral_l(w):
     # Souffle chaud : deux bouteilles ambrées, lance ventilée, veilleuse bleue.
     heavy(w, back='wire', cuts=lambda: [w.para(-86 + i * 9, 32, 2, 9, 4, 3, e * 26.8, .8) for i in range(6) for e in (1, -1)]); w.both(lambda e: w.plate('second', [(-24, 16, 2), (76, 16, 2), (82, 40, 2), (-14, 40, 4)], e * 25, 1.8)); w.lathe('white', [(0, 13), (-1.6, 13), (-1.6, 11), (0, 11)], (-26.6, 28, 30), 'x', 28, .3, 1, None, True); w.box('tail', (-28, 31, 33), (.4, .7, 7), .2, rot=('x', -40)); foreh(w, 'trim', cuts=lambda: [w.para(122 + i * 15, 14, 3, 14, 5, 3, e * 27.8, 1) for i in range(4) for e in (1, -1)])
-    None
     for e in (1, -1):
         x = e * 43; w.cell(-52, 26, 4, 17.2, x, 'amber', 'second', win=0); w.lathe('second', [(0, 0), (4, 10), (12, 16), (22, 18), (28, 18), (28, 14), (0, 0)][:-1] + [(28, 0)], (x, 4, -76), 'z', 28, .3); w.lathe('second', [(0, 0), (0, 18), (8, 18), (18, 16), (26, 10), (30, 0)], (x, 4, 18), 'z', 28, .3); w.rings('metal', -50, 24, 2, 4, 18.4, 1.8, x, 1.6); w.lathe('metal', [(0, 0), (0, 7), (8, 7), (8, 5), (16, 5), (16, 0)], (x, 4, 44), 'z', 16, .4); w.box('trim', (e * 28, 12, -12), (6, 6, 34), 1, 2); w.tube('dark', [(x, 4, 58), (x - e * 1, 2, 78), (e * 33, 4, 92), (e * 26, 10, 104)], 3.2, 10, 5)
     w.barrel(190, 330, 13, 20, 'metal', 8); w.lathe('dark', [(0, 15), (8, 21), (20, 23), (110, 23), (118, 20), (118, 16), (0, 14)], (0, 20, 322), 'z', 32, .8, 2, [w._rotbox((0, 20, 350 + i * 26), (40, 4, 8), a + 30 * (i % 2)) for i in range(3) for a in (0, 60, 120)], True); w.rings('gold', 204, 310, 6, 20, 13.8, 1.8); w.tube('metal', [(0, -4, 196), (0, -12, 230), (0, -12, 400), (0, -4, 436)], 3.6, 10, 12); w.lathe('metal', [(0, 5.4), (16, 5.4), (16, 3.6), (0, 3.6)], (0, -3, 430), 'z', 16, .4, 1, None, True); w.lathe('blue', [(0, 3), (8, 2.4), (18, 0)], (0, -3, 440), 'z', 12, 0)

@@ -7,7 +7,7 @@ import kit
 import vehicles_cars as cars, vehicles_styles, vehicles_trucks as trucks, vehicles_bikes as bikes, vehicles_air as air, vehicles_boats as boats, vehicles_wheels as wheels
 
 MODELS = {}
-for k in cars.STYLE: MODELS[k] = (lambda k=k: cars.car(k), dict(ground=0, reach=.35, rays=32, info=dict(tris=50000, seams=[])))
+for k in cars.STYLE: MODELS[k] = (lambda k=k: cars.car(k), dict(ground=0, reach=.35, rays=32, info=dict(tris=48500, seams=[])))
 for k in trucks.TRUCKS: MODELS[k] = (lambda k=k: trucks.build(k), dict(ground=0, reach=.45, rays=32, info=dict(tris=52000, seams=[])))
 for k, f in bikes.BIKES.items(): MODELS[k] = (f, dict(ground=0, reach=.22, rays=32, info=dict(tris=48000, seams=[])))
 for k in air.AIR: MODELS[k] = (lambda k=k: air.build(k), dict(ground=0, reach=.35, rays=32, info=dict(tris=52000, seams=[])))
