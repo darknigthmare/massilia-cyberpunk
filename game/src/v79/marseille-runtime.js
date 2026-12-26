@@ -19,7 +19,7 @@
   const cells=new Map();let clock=0,over=null,far=null,bay=null,manifest=null,asked=false;
   const image=async(name)=>{const r=await fetch(DIR+name);if(!r.ok)throw Error('photo absente : '+name);return createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});};
   /* Le canal de transparence de la photo dit au moteur où est le sable : 255 partout, 127 sur une plage, bord adouci. */
-  function sand(im,list){if(!list.length)return im;const w=im.width,h=im.height,cv=()=>new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true}),a=cv(),m=cv();a.drawImage(im,0,0);im.close?.();m.filter='blur(5px)';for(const g of list){const p=new Path2D();for(const r of g){r.forEach(([x,y],i)=>i?p.lineTo(x*w,y*h):p.moveTo(x*w,y*h));p.closePath();}m.fill(p,'evenodd');}
+  function sand(im,list){if(!list.length)return im;const w=im.width,h=im.height,cv=()=>new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true}),a=cv(),m=cv();a.drawImage(im,0,0);im.close?.();m.filter='blur(5px)';for(const g of list){const p=new Path2D();for(const r of g){r.forEach(([x,y],i)=>i?p.lineTo(x*w,y*h):p.moveTo(x*w,y*h));p.closePath();}m.lineWidth=w*14/250;m.lineJoin='round';m.strokeStyle='rgba(0,0,0,.45)';m.stroke(p);m.fill(p,'evenodd');}
     const d=a.getImageData(0,0,w,h),k=m.getImageData(0,0,w,h).data;for(let i=3;i<k.length;i+=4)d.data[i]=255-(k[i]>>1);return d;}
   /* Fonds marins : chargés au premier besoin, même quand le moteur de ville est coupé (la nage les lit). */
   let dived=false;const tide=()=>{if(!dived){dived=true;(async()=>{const q=await fetch(DIR+'mer.json.gz');if(!q.ok)throw Error('profondeurs absentes');bay=C.bay(await new Response(q.body.pipeThrough(new DecompressionStream('gzip'))).json());})().catch(err);}return bay;};
