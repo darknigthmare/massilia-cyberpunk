@@ -359,6 +359,8 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Finitions** (`skin-runtime`, Pause → carnet → Finitions) : 33 finitions pour les armes et les véhicules possédés, 18 motifs dessinés par formule. 23 s’achètent en crédits du jeu, 10 se méritent. Aspect seul : dégâts, visée et prix ne changent pas. Ni argent réel ni tirage. Une voiture sur vingt-cinq en porte une dans la rue. État : `state.flags.skin79`.
 - **Armes alternatives** : douze armes hors bible (`alt-…`), à l'Armurerie, chacune avec un défaut assumé. `WEAPON_DEFS` garde les 21 armes de la bible.
 - **Correction** : les armes de la bible s'affichaient en blocs, car l'ancienne silhouette passait devant le modèle sculpté. La silhouette ne sert plus qu'au rendu d'origine. Le corps des armes est en acier teinté ; la couleur vive reste sur les parties lumineuses.
+- **Rivage** : l'eau suit la pente au lieu d'un escalier ; la frange au bord des plages est du sable.
+- **Coiffures** : les coiffures sculptées localement sont ramenées à la taille et à la place du crâne de chaque tête stylée (elles flottaient au-dessus). Le liseré blanc des contours de peau et de tissu est supprimé.
 - Validation : `node --test game/tests/v79/skin.test.cjs game/tests/v79/city.test.cjs`, `node game/tests/v79/browser_skin.cjs`.
 
 ## Sons synthétisés (`v79_audio`)
