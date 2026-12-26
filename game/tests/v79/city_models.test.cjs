@@ -56,3 +56,9 @@ test('skiff: carries whoever the game puts on the water, same boat for the same 
 test('garments: a hanging coat tail follows the hips and legs, never a forearm',()=>{
   for(const k of ['A-coat','B-coat']){const m=P.people.meshes[k],v=P.people.data.v,D=new DataView(v.buffer,v.byteOffset);let low=0;for(let i=m.v[0];i<m.v[0]+m.v[1];i++){const o=i*16,at=j=>m.o[j]+D.getUint16(o+j*2,true)/65535*m.s[j];if(at(1)>.7||Math.abs(at(0))>.2)continue;low++;for(const [j,w] of [[v[o+11],v[o+13]],[v[o+12],255-v[o+13]]])assert(w<8||j<9||j>15,k+' joint '+j);}assert(low>50,k);}
 });
+test('sculpted hair is fitted to the skull of every styled head',()=>{
+  const M=require('../../src/v79/city-models.js'),E=require('../../src/v79/venue-engine.js'),LK=require('../../src/v79/venue-look.js'),fs=require('node:fs'),path=require('node:path'),D=path.join(__dirname,'../../art/models'),load=n=>{const b=fs.readFileSync(path.join(D,n));return E.parseModel(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));};
+  const rigs=load('city-people.s79').rigs;for(const n of LK.MODELS){const h=M.headOf(load(n+'.s79'));for(const k in rigs){const rig=rigs[k],a=M.jointAt(rig.inverse,rig.head),I=M.fitHair(rig,h),J=h.skel.inverse,o=rig.head*12;
+    // sommet du crâne de sculpture → sommet du crâne d'accueil (17,7 cm au-dessus de l'articulation), à 1,5 cm près
+    const p=[a[0],a[1]+.228,a[2]+.018],q=[0,1,2].map(r=>I[o+r*4]*p[0]+I[o+r*4+1]*p[1]+I[o+r*4+2]*p[2]+I[o+r*4+3]),w=[h.headAt[0],h.headAt[1]+.177,h.headAt[2]+h.capZ],e=[0,1,2].map(r=>J[o+r*4]*w[0]+J[o+r*4+1]*w[1]+J[o+r*4+2]*w[2]+J[o+r*4+3]);
+    assert(Math.hypot(...q.map((v,i)=>v-e[i]))<.015,n+' '+k);}}});

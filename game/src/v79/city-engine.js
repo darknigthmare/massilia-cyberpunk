@@ -219,9 +219,9 @@ vec3 litMat(Mat m,vec3 p,vec3 n,vec3 ng,vec3 V,float occ,out float refl){float n
  else if(m.wrap>0.)w=max((vec3(nl)+m.wrap*vec3(1.,.42,.28))/(1.+m.wrap*vec3(1.,.42,.28)),vec3(0.));
  vec3 amb=(n.y>0.?mix(ambMid,ambUp,n.y):mix(ambMid,ambDn,-n.y))*sky*occ;float gl=clamp(dot(n,normalize(gd+vec3(0.,.12,0.)))*.95+.34,.05,1.25);vec3 Bm=beams(p,n);
  vec3 L=d/PI*kl*w+d*amb+d/PI*(E*gl*mix(.5,1.,occ)+Bm);
- if(m.wrap>.3&&cv>.12&&soft>.5&&keyD.y>0.){float th=pow(max(dot(V,keyD),0.),3.)*smoothstep(.12,.7,cv);if(th>.01)L+=sqrt(d)*vec3(1.,.24,.10)*keyE*shadow(p+keyD*.12,ng)*th*.05;}L+=d*m.sheen*pow(1.-nv,3.)*(amb*1.6+E*.12+kl*w*.12);
+ if(m.wrap>.3&&cv>.12&&soft>.5&&keyD.y>0.){float th=pow(max(dot(V,keyD),0.),3.)*smoothstep(.12,.7,cv);if(th>.01)L+=sqrt(d)*vec3(1.,.24,.10)*keyE*shadow(p+keyD*.12,ng)*th*.05;}L+=d*m.sheen*pow(1.-max(nv,.12),3.)*(amb*1.6+E*.12+kl*w*.12);
  vec3 h=normalize(keyD-V);float nh=max(dot(n,h),0.),vh=max(dot(h,-V),0.),a=max(m.rough*m.rough,.004);L+=kl*max(nl,0.)*ggx(nh,a)*.25*mix(f0,vec3(1.),pow(1.-vh,5.))/mix(1.,max(nv,.25),m.metal);
- vec3 R=reflect(V,n);float F=fres(m.spec,nv)*mix(1.,.35,m.rough);L+=envAt(R,m.rough,E)*mix(vec3(F),f0*(1.-.35*m.rough)+vec3(pow(1.-nv,5.)*.4),m.metal)*mix(.4,1.,occ);
+ vec3 R=reflect(V,n);/* peau et tissu : le rasant ne devient pas miroir, sinon un liseré blanc souligne la mâchoire et les manches */float F=fres(m.spec,m.wrap>.05?max(nv,.3):nv)*mix(1.,.35,m.rough);L+=envAt(R,m.rough,E)*mix(vec3(F),f0*(1.-.35*m.rough)+vec3(pow(1.-nv,5.)*.4),m.metal)*mix(.4,1.,occ);
  if(m.coat>0.){float Fc=fres(.045,nv)*m.coat;L*=1.-Fc;L+=envAt(reflect(V,ng),.04,E)*Fc*mix(.35,1.,occ);L+=kl*max(dot(ng,keyD),0.)*ggx(max(dot(ng,h),0.),.012)*.25*fres(.045,vh)*m.coat;}
  refl=0.;return L+m.em;}
 `;

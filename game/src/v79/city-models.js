@@ -192,7 +192,7 @@
       const headPiece=(id,ranges,tint,shift=0)=>{const h=heads.get(id);if(h&&ranges[0]?.[1])P.push({head:true,id,ranges,tint:tintOf(h,tint,look.full?look.full.dye:look.dye,look.full?.hair||look.hair,shift,look.full?.color),set:bones(id+'/'+shift.toFixed(4),h.skel.inverse,shift)});};
       if(look.full){const by=new Map();for(const l of [0,1,2])LK.pieces(look.full,id=>heads.get(id).m,l).forEach((q,i)=>{const k=i;(by.get(k)||by.set(k,{id:q.id,ranges:[],tint:q.tint,shift:q.shift||0}).get(k)).ranges.push(q.range);});for(const q of by.values())headPiece(q.id,q.ranges,q.tint,q.shift);return;}
       const F=look.face&&heads.get(look.face)?.m,local=LOCAL_HAIR.includes(look.hair),Hm=!local&&look.hair&&heads.get(look.hair)?.m,skin=LK.linear(look.skin),dye=look.dye?LK.linear(look.dye.root):null,shiftHair=F?F.front-rig.front:0;
-      for(const q of look.items){const hairish=/-(crop|curls|bun|cap|beanie|phones|visor|mask)$/.test(q.mesh);P.push({mesh:q.mesh,pal:q.pal,near:NEAR_ONLY.test(q.mesh),set:hairish&&F?bones('coiffe',rig.inverse,shiftHair):own()});}
+      for(const q of look.items){const hairish=/-(phones|visor|mask)$/.test(q.mesh),hair=/-(crop|curls|bun|cap|beanie)$/.test(q.mesh);P.push({mesh:q.mesh,pal:q.pal,near:NEAR_ONLY.test(q.mesh),set:hair&&F?bones('coiffure/'+look.face,fitHair(rig,heads.get(look.face))):hairish&&F?bones('coiffe',rig.inverse,shiftHair):own()});}
       if(!F)return;const all=(m,i)=>m.parts.map(p=>p[i]);headPiece(look.face,all(F,1),{skin,hair:dye||null,ref:F.look});
       if(local||Hm&&look.hair!==look.face){headPiece(look.face,[F.cap],{skin,hair:local&&dye?dye.map(v=>v*.3):dye,ref:F.look});headPiece(look.face,[F.capFront],{skin,hair:local||LK.HAIRDOS[look.hair]?.open?skin:dye,ref:F.look});}
       if(Hm)headPiece(look.hair,all(Hm,2),{skin,hair:dye,ref:Hm.look},F.front-Hm.front);
@@ -313,8 +313,14 @@
     return {begin,vehicle,person,robot,animal,weapon,creature,beast,tram,door,smoke,sparks,afloat,take,look:S.look,get hand(){return S.hand&&S.hand.n===S.n?S.hand:null;},reset(){S.state.clear();looks.clear();},get size(){return S.state.size;},get dt(){return S.dt;}};
   }
   /* Tête prête à l'emploi : squelette, position de la tête au repos, sommet et longueur de la chevelure. Ne garde pas les sommets. */
-  function headOf(m){const o=m.head*12,I=m.data.inverse,headAt=[0,1,2].map(c=>-(I[o+c]*I[o+3]+I[o+4+c]*I[o+7]+I[o+8+c]*I[o+11])),[a,n]=m.parts.at(-1)[2],Y=[];for(let i=a;i<a+n;i+=3)Y.push(m.boxO[1]+m.data.pos[m.data.index[i]*4+1]/65535*m.boxS[1]);Y.sort((x,y)=>x-y);const hi=Y[Math.floor(Y.length*.985)]??headAt[1]+.2,lo=Y[Math.floor(Y.length*.02)]??headAt[1],{data,...rest}=m;
-    return {m:rest,skel:{parents:m.parents,offsets:data.offsets.slice(),inverse:data.inverse.slice(),hips:m.hips,head:m.head,hipHeight:m.hipHeight},headAt,hairTop:hi-headAt[1],hairLength:Math.max(.12,hi-lo)};}
-  const API=Object.freeze({version:'0.79.0',headOf,OFFROAD:new Set([...AIR,...BOAT]),SLOT,SLOTS,PACKS,BASE,OUTFITS,TOPS,BOTTOMS,LOCAL_HAIR,COATS,palette,wardrobe,cast,hash,unit,lod,place,mul,about,point,between,reach,jointed,stage});
+  /* Articulation de la tête dans la pose de repos. */
+  const jointAt=(I,j)=>{const o=j*12;return [0,1,2].map(c=>-(I[o+c]*I[o+3]+I[o+4+c]*I[o+7]+I[o+8+c]*I[o+11]));};
+  /* Coiffures sculptées ici posées sur une tête stylée : le crâne de sculpture (centre 11,2 cm au-dessus de l'articulation, 1,8 cm devant)
+   * est ramené à la taille et à la place du crâne d'accueil, dans le repère de repos de cette tête. */
+  const SKULL=Object.freeze({scale:.86,from:[0,.112,.018],to:.085});
+  function fitHair(rig,face){const s=SKULL.scale,a=jointAt(rig.inverse,rig.head),t=[0,1,2].map(i=>face.headAt[i]+[0,SKULL.to,face.capZ][i]-s*(a[i]+SKULL.from[i])),I=face.skel.inverse,out=new Float32Array(I.length);for(let r=0;r<I.length;r+=4){out[r]=I[r]*s;out[r+1]=I[r+1]*s;out[r+2]=I[r+2]*s;out[r+3]=I[r]*t[0]+I[r+1]*t[1]+I[r+2]*t[2]+I[r+3];}return out;}
+  function headOf(m){const I=m.data.inverse,headAt=jointAt(I,m.head),C=m.cap?Array.from({length:m.cap[1]},(_,i)=>m.boxO[2]+m.data.pos[m.data.index[m.cap[0]+i]*4+2]/65535*m.boxS[2]-headAt[2]):[0],capZ=(Math.min(...C)+Math.max(...C))/2,[a,n]=m.parts.at(-1)[2],Y=[];for(let i=a;i<a+n;i+=3)Y.push(m.boxO[1]+m.data.pos[m.data.index[i]*4+1]/65535*m.boxS[1]);Y.sort((x,y)=>x-y);const hi=Y[Math.floor(Y.length*.985)]??headAt[1]+.2,lo=Y[Math.floor(Y.length*.02)]??headAt[1],{data,...rest}=m;
+    return {m:rest,skel:{parents:m.parents,offsets:data.offsets.slice(),inverse:data.inverse.slice(),hips:m.hips,head:m.head,hipHeight:m.hipHeight},headAt,capZ,hairTop:hi-headAt[1],hairLength:Math.max(.12,hi-lo)};}
+  const API=Object.freeze({version:'0.79.0',headOf,fitHair,jointAt,OFFROAD:new Set([...AIR,...BOAT]),SLOT,SLOTS,PACKS,BASE,OUTFITS,TOPS,BOTTOMS,LOCAL_HAIR,COATS,palette,wardrobe,cast,hash,unit,lod,place,mul,about,point,between,reach,jointed,stage});
   root.__SOMA_CITY79_MODELS__=API;if(node)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
