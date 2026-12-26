@@ -118,12 +118,17 @@ const CLIP={x:560,y:300,width:600,height:420}; // l'arme est tenue à droite dep
           return {floats:g.v.length,hash:h,drawn:window.__SOMA_COMBAT79__.drawn()};});
       }
       await A(()=>window.__SOMA_CITY79__?.setQuality('moyenne'));await page.waitForFunction(()=>{const s=window.__SOMA_CITY79__?.status();return !s||s.models.ready;},null,{timeout:240000});
+      // Noon, scene frozen by the pause, four frames really drawn after each change.
+      await A(()=>{window.__SOMA__.state.time=12;});await page.waitForTimeout(1500);await A(()=>{paused=true;});
+      const drawn=async()=>{const f=await A(()=>window.__SOMA_CITY79__.status().frames);await page.waitForFunction(f=>window.__SOMA_CITY79__.status().frames>=f+4,f);};
       for(const id of SHOWN){
         await equipWeapon(id);
-        await page.waitForTimeout(500);
+        await drawn();
         png[id]=(await page.screenshot({path:path.join(opts.output,'viewmodel-'+id+'.png'),clip:CLIP})).toString('base64');
       }
+      await drawn();
       const again=(await page.screenshot({clip:CLIP})).toString('base64'); // same weapon, later frame: scene noise
+      await A(()=>{paused=false;});
       if(quality)await A(q=>window.__SOMA_CITY79__.setQuality(q),quality);
       await style.evaluate(n=>n.remove());
       await equipWeapon('bx-silex');await A(()=>{window.__SOMA__.camera.pitch=0;});await page.waitForTimeout(500);await shot('city-silex-in-hand');
