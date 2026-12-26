@@ -374,6 +374,7 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Chargement** : les modèles se chargent dès l'écran titre, avec nouvelle tentative et message en cas d'échec. Pendant l'attente, rien ne s'affiche à la place des anciens blocs.
 - **Refaire** : `python tools/blender/<module>.py` avec le module Python `bpy` 5.3, puis `node tools/v79_blender_pack.cjs <paquet> <dossier .raw>` (paquet npm `meshoptimizer`). Aucun des deux n'est nécessaire pour jouer.
 - **Source** : corps et têtes de base « Human Base Meshes » 1.4.1, Blender Studio, CC0. Aucun visage de personne réelle.
+- Poids : `art/models` passe de 47 à 132 Mo ; 181 Mo de mémoire graphique une fois chargé (relevé sur rendu logiciel).
 - Limites : pas d'images de texture, les matières sont calculées ; vitres opaques, sans habitacle ; coût non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-modeles-blender/README.md`.
 - Validation : `node --test game/tests/v79/city_models.test.cjs game/tests/v79/city.test.cjs`.
 
