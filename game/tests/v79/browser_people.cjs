@@ -52,10 +52,11 @@ for(let i=2;i<process.argv.length;i+=2){
     h.title=async re=>{await page.waitForFunction(s=>new RegExp(s).test(document.getElementById('dialogueTitle')?.textContent||''),re.source);await page.waitForTimeout(350);};
     h.rec=()=>page.evaluate(()=>window.__SOMA_PEOPLE79__.record());
     // Face a named actor (or a point) from ~1.4 m on a free spot, then press the real E key.
+    // Both skip points over the sea: a player put there starts to swim until they climb out.
     // Wide view of the actor from ~4 m (capture), before walking up to it.
     h.view=async(id,name)=>{await page.waitForFunction(id=>window.__SOMA__.zone.actors.some(a=>a.id==='people79-'+id),id);
       await page.evaluate(id=>{const S=window.__SOMA__,z=S.zone,t=z.actors.find(a=>a.id==='people79-'+id);
-        for(const d of [4,3.2,5,2.6])for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=t.x+Math.sin(a)*d,y=t.z+Math.cos(a)*d;if(S.blockedIn(z.id,x,y,.36))continue;
+        for(const d of [4,3.2,5,2.6])for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=t.x+Math.sin(a)*d,y=t.z+Math.cos(a)*d;if(S.blockedIn(z.id,x,y,.36)||window.__SOMA_TERRAIN56__?.ground?.(z,x,y)<.3)continue;
           S.camera.x=x;S.camera.z=y;S.camera.yaw=Math.atan2(t.x-x,t.z-y);S.camera.pitch=-.08;return;}},id);
       await page.waitForTimeout(2500);await h.shot(name);};
     h.faceAndPress=async(id,expect)=>{
@@ -63,7 +64,7 @@ for(let i=2;i<process.argv.length;i+=2){
       // Cells finish building progressively (the runtime moves a person whose spot gets closed): retry.
       const handle=await page.waitForFunction(id=>{const S=window.__SOMA__,z=S.zone,t=z.actors.find(a=>a.id===id||a.id==='people79-'+id)||z.interactables.find(o=>o.id===id);
         if(!t)return false;
-        for(const d of [1.3,1.8,2.4])for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=t.x+Math.sin(a)*d,y=t.z+Math.cos(a)*d;if(S.blockedIn(z.id,x,y,.36))continue;
+        for(const d of [1.3,1.8,2.4])for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=t.x+Math.sin(a)*d,y=t.z+Math.cos(a)*d;if(S.blockedIn(z.id,x,y,.36)||window.__SOMA_TERRAIN56__?.ground?.(z,x,y)<.3)continue;
           S.camera.x=x;S.camera.z=y;S.camera.yaw=Math.atan2(t.x-x,t.z-y);S.camera.pitch=0;
           const n=S.nearest?.();if(n&&(n.ref===t))return {label:n.label,d,x,y};}
         return false;},id,{timeout:45000,polling:1000});

@@ -58,14 +58,14 @@ const WEAPON='bx-silex';
     await step('boot-native-installation',async()=>{
       await page.goto(opts.url,{waitUntil:'domcontentloaded'});await ready();
       const o=await A(()=>{const X=window.__SOMA_ARSENAL79__,s=X.snapshot();
-        return {snap:s,bx:WEAPONS.filter(w=>w.id.startsWith('bx-')).length,total:WEAPONS.length,
+        return {snap:s,bx:WEAPONS.filter(w=>w.id.startsWith('bx-')).length,alt:X.ALT_DEFS.filter(d=>WEAPONS.some(w=>w.id===d.id)).length,total:WEAPONS.length,
           v30:X.WEAPON_DEFS.every(w=>window.__SOMA_V30__.weapons.includes(w.name)),
           equipment:X.PROTECTION_IDS.concat(X.DEVICE_DEFS.map(d=>d.id)).every(id=>V27_EQUIPMENT[id]&&V27_EQUIPMENT_IDS.has(id)),
           boat:VEHICLE_MODELS.boat.map(r=>r[1]),brands:Object.keys(VEHICLE_BRANDS).filter(b=>X.BRAND_DEFS[b]).length,
           groups:window.__SOMA_CODEX79__.groups().map(g=>g.id),pages:window.__SOMA_CODEX79__.pages()};});
       assert.equal(o.snap.newPersistenceDomain,false);assert.deepEqual(o.snap.errors,[]);
       for(const k of ['weapons','equipment','vehicles','material','object','codex','canon','netrun'])assert.equal(o.snap.installed[k],true,k);
-      assert.equal(o.bx,21);assert.equal(o.total,35);assert.equal(o.v30,true);assert.equal(o.equipment,true);
+      assert.equal(o.bx,21);assert.equal(o.alt,12);assert.equal(o.total,47);assert.equal(o.v30,true);assert.equal(o.equipment,true);
       assert(o.boat.includes('Darse S1'));assert.equal(o.brands,10);assert(o.groups.includes('fabricants'));
       for(const p of ['arsenal-armes','arsenal-vehicules','arsenal-garde-robe','arsenal-evenements','arsenal-escouades','arsenal-styles','arsenal-corps','arsenal-builds'])assert(o.pages.includes(p),p);
       return o;
