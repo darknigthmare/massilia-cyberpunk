@@ -48,6 +48,13 @@ class Beast(Arm):
         if not bev: ob.data.set_sharp_from_angle(angle=.85)
         return ob
 
+    def r_lathe(s, prof, c=(0, 0, 0), ax='z', n=24, slot='dark', bore=False, ph=0.):
+        """Profil ouvert : on le referme (anneau ou bouchon) pour que les faces soient toujours tournées dehors."""
+        if not bore:
+            a, b = prof[0][1] > 1e-4, prof[-1][1] > 1e-4; bore = a and b
+            if a != b: prof = [(prof[0][0], 0)] + list(prof) if a else list(prof) + [(prof[-1][0], 0)]
+        return super().r_lathe(prof, c, ax, n, slot, bore, ph)
+
     @contextmanager
     def bone(s, j):
         o, s.j = s.j, j; yield; s.j = o
@@ -163,11 +170,28 @@ class Beast(Arm):
         return s.skinmesh(V.tolist(), F, NN.tolist(), sl, W_, 'poil')
 
     # ---------------------------------------------------- sortie
-    def done(s, goal=20000):
-        s._lighten(goal)
-        for ob in s.obs:  # petites pièces : un seul pan de biseau
+    def _slim(s, goal):
+        """Tient le budget : un seul pan de biseau, puis arêtes vives sur les pièces de plus en plus grandes."""
+        def count(ob): return sum(len(p.vertices) - 2 for p in ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)
+        n = {ob: count(ob) for ob in s.obs}; big = lambda ob: max(ob.dimensions); obs = sorted(s.obs, key=big); top = big(obs[-1])
+        def swap(ob, f): f(ob); n[ob] = count(ob)
+        def one(ob):
             for m in ob.modifiers:
-                if m.type == 'BEVEL' and max(ob.dimensions) < 90: m.segments = 1
+                if m.type == 'BEVEL': m.segments = 1
+        def bare(ob):
+            for m in [m for m in ob.modifiers if m.type == 'BEVEL']: ob.modifiers.remove(m)
+            ob.data.set_sharp_from_angle(angle=rad(35))
+        for ob in obs:
+            if big(ob) < 90 or sum(n.values()) > goal: swap(ob, one)
+        for ob in obs:
+            if sum(n.values()) <= goal or big(ob) > top * .11: break
+            if any(m.type == 'BEVEL' for m in ob.modifiers): swap(ob, bare)
+        t = sum(n.values()); rich = [ob for ob in obs if n[ob] > 110 and ob.name.split('.')[0] not in ('poil', 'plume', 'peau')]; h = sum(n[ob] for ob in rich)
+        if t > goal * 1.02:
+            for ob in rich: m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = max(.5, 1 - (t - goal) / h)
+
+    def done(s, goal=20000):
+        s._lighten(goal); s._slim(goal)
         dg = bpy.context.evaluated_depsgraph_get(); t = 0
         for ob in s.obs:
             me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); ob.modifiers.clear(); ob.data = me; t += sum(len(p.vertices) - 2 for p in me.polygons)

@@ -225,7 +225,14 @@ vec3 litMat(Mat m,vec3 p,vec3 n,vec3 ng,vec3 V,float occ,out float refl){float n
  if(m.coat>0.){float Fc=fres(.045,nv)*m.coat;L*=1.-Fc;L+=envAt(reflect(V,ng),.04,E)*Fc*mix(.35,1.,occ);L+=kl*max(dot(ng,keyD),0.)*ggx(max(dot(ng,h),0.),.012)*.25*fres(.045,vh)*m.coat;}
  refl=0.;return L+m.em;}
 `;
-  const RIG_FS=H+UTIL+SKY+HAZE+LIT+SHADE+`
+  /* Lunette : la vue déjà rendue, prise avant l'arme, agrandie dans la lentille arrière. `scopeP` : largeur, hauteur, rayon à l'écran, ouverture. */
+  const SCOPE_FS=`uniform sampler2D scopeT;uniform vec4 scopeP;
+vec4 scoped(vec4 c){vec2 s=(gl_FragCoord.xy/scopeP.xy-.5)*vec2(scopeP.x/scopeP.y,1.);float r=length(s)/scopeP.z,e=fwidth(s.x);vec2 u=.5+s*(1.+.10*r*r)/2.6*vec2(scopeP.y/scopeP.x,1.);
+ vec3 L=vec3(texture(scopeT,u+(u-.5)*.004).r,texture(scopeT,u).g,texture(scopeT,u-(u-.5)*.004).b)*vec3(.93,1.,.97);
+ vec2 a=abs(s)/scopeP.z;float thin=step(min(abs(s.x),abs(s.y)),e*.75)*step(.05,max(a.x,a.y)),bar=step(min(a.x,a.y),.014)*step(.52,max(a.x,a.y)),mil=step(abs(fract(max(a.x,a.y)*10.)-.5),.06)*step(min(a.x,a.y),.03)*step(max(a.x,a.y),.52);
+ L=mix(L,vec3(.004),max(max(thin,bar),mil)*.9);float dotK=smoothstep(e*2.6,e*1.2,length(s));L=mix(L,vec3(3.2,.25,.12),dotK);
+ return vec4(mix(c.rgb,L*smoothstep(1.02,.80,r),scopeP.w),1.);}`;
+  const RIG_FS=H+UTIL+SKY+HAZE+LIT+SHADE+SCOPE_FS+`
 in vec3 wp,vn,lp,ln;in float ao;flat in int slot;layout(location=0) out vec4 o;layout(location=1) out vec4 g1;uniform vec4 pal[24],seam[8],lamps;uniform float seamN,wear,kind,cut,flashK,seed,fade,weapon,flipK;
 `+X_.MATTER+X_.FINISH+`
 float n3(vec3 p){return texture(noise,p).g;}
@@ -272,7 +279,7 @@ void main(){if(flipK>.5&&wp.y<.03)discard;if(fade>0.&&fract(52.9829189*fract(dot
  dirt=clamp(dirt,0.,.85);m.c=mix(m.c,vec3(.17,.145,.115),dirt*.7);m.rough=mix(m.rough,.9,dirt);m.coat*=1.-dirt;
  float up=smoothstep(-.2,.8,ng.y),w=wet*wetK*(.45+.55*up);if(slot==17||slot==18||slot==19||slot==16||slot==21||slot<=2&&P.w>1.5&&P.w<19.){m.c*=1.-.38*w;m.rough=mix(m.rough,.38,w*.6);}else{m.rough=mix(m.rough,min(m.rough,.22),w*.7);if(kind>.5&&rain>.05&&near>.0){vec3 d=vec3(q.xz*23.,floor(time*2.+n3(q*3.)*4.)*.13);float b=smoothstep(.66,.74,n3(d));n=normalize(n+(vec3(n3(d+.02),.5,n3(d+.05))-.5)*b*1.6*rain*near);}}
  float rf;vec3 L=litMat(m,wp,n,ng,V,occ,rf);if(flashK>.5)L+=m.c*vec3(1.,.62,.28)*nit.w*1.6*smoothstep(-.02,.25,q.z)*max(.2,ng.y*.4+.6);
- vec3 col=L*expo;float T=hazeT(wp);col=col*T+hazeC(V*dist)*(1.-T);o=vec4(min(col,vec3(900.)),1.);g1=vec4(0.,.49,n.xz*.5+.5);}`;
+ vec3 col=L*expo;float T=hazeT(wp);col=col*T+hazeC(V*dist)*(1.-T);o=vec4(min(col,vec3(900.)),1.);g1=vec4(0.,.49,n.xz*.5+.5);if(slot==23&&scopeP.w>0.){o=scoped(o);g1.r=0.;}}`;
   const HUMAN_VS=H+`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in uvec4 aJ;layout(location=4) in vec4 aW;uniform mat4 vp;uniform vec3 boxO,boxS;uniform vec4 bones[72],root[3];out vec3 wp,vn,H;out vec2 U;
 void main(){vec3 p=boxO+aP*boxS;H=p;U=aU;vec4 r0=vec4(0.),r1=r0,r2=r0;for(int i=0;i<4;i++){int j=int(aJ[i])*3;float w=aW[i];r0+=bones[j]*w;r1+=bones[j+1]*w;r2+=bones[j+2]*w;}vec4 q=vec4(p,1.);q=vec4(dot(r0,q),dot(r1,q),dot(r2,q),1.);wp=vec3(dot(root[0],q),dot(root[1],q),dot(root[2],q));
  vec3 n=vec3(dot(r0.xyz,aN),dot(r1.xyz,aN),dot(r2.xyz,aN));vn=vec3(dot(root[0].xyz,n),dot(root[1].xyz,n),dot(root[2].xyz,n));gl_Position=vp*vec4(wp,1.);}`;
@@ -502,7 +509,10 @@ void main(){/* Air brûlant : seul le lointain ondule, davantage près du sol ; 
       // 2. ville native, puis objets mobiles.
       g.enable(g.CULL_FACE);g.cullFace(g.BACK);const pc=P('city'),pl=Mesh.planes(vp);use(pc,{...common,vp,dyn:0,shCast:1});const [nt,ft]=drawCells(f.cells,pl,eye,pc,3);stats.nearTriangles=nt;stats.fullTriangles=ft;
       if(dyn.count){set(pc,'photoK',-1);set(pc,'dyn',1);set(pc,'off',[0,0]);g.vertexAttrib4f(3,0,0,0,0);g.bindVertexArray(dyn.vao);g.drawArrays(g.TRIANGLES,0,dyn.count);stats.draws++;}
-      if(f.models){g.bindBuffer(g.ARRAY_BUFFER,null);drawBlobs(f.models.blobs,vp,eye);const [mt,ms]=drawRigs(f.models.list,pl,{...common,shLift:.03,vp,baseT:13,nrmT:14,maskT:7,weapon:0},null);stats.modelTriangles=mt;stats.models=ms;}
+      if(f.models){g.bindBuffer(g.ARRAY_BUFFER,null);drawBlobs(f.models.blobs,vp,eye);const all=f.models.list,sc=all.find(q=>q.scope),vals={...common,shLift:.03,vp,baseT:13,nrmT:14,maskT:7,weapon:0,scopeT:13,scopeP:[w,h,1,0]};let [mt,ms]=drawRigs(sc?all.filter(q=>q!==sc):all,pl,vals,null);
+        if(sc){const at=T.main||T.res;g.bindFramebuffer(g.READ_FRAMEBUFFER,at.f);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,T.merge.f);g.readBuffer(g.COLOR_ATTACHMENT0);g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT,g.NEAREST);g.bindFramebuffer(g.FRAMEBUFFER,at.f);bind(13,g.TEXTURE_2D,T.merge.t);
+          mt+=drawRigs([sc],pl,{...vals,scopeP:[w,h,sc.scope[0]/Math.tan(f.fov/2)/2,Math.min(1,sc.scope[1]*1.5)]},null)[0];ms++;bind(13,g.TEXTURE_2D,overview?.t||null);}
+        stats.modelTriangles=mt;stats.models=ms;}
       if(sea&&top.on){g.disable(g.CULL_FACE);drawSea(f,common,vp,pl,true);g.enable(g.CULL_FACE);}
       stats.triangles=stats.seaTriangles+nt+stats.farTriangles+(stats.modelTriangles||0)+dyn.count/3;
       if(T.main){g.bindFramebuffer(g.READ_FRAMEBUFFER,T.main.f);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,T.res.f);g.readBuffer(g.COLOR_ATTACHMENT0);g.drawBuffers([g.COLOR_ATTACHMENT0,g.NONE]);g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT,g.NEAREST);g.readBuffer(g.COLOR_ATTACHMENT1);g.drawBuffers([g.NONE,g.COLOR_ATTACHMENT1]);g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT,g.NEAREST);g.bindFramebuffer(g.FRAMEBUFFER,T.res.f);g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);}

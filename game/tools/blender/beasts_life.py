@@ -67,7 +67,7 @@ def dog(w):
         x, y, z = C.T; q = noise(C / 26, 3) * 14; back = (y > 528 + q - 26 * np.cos(z / 90)) & (z < 250) & (z > -330) & (y < 640); tip = (z < -440 + q); mask = (z > 480 + q * .7) & (y > 660); neck = (y > 625 + q) & (z < 345) & (z > 200); bib = (z > 205 + q) & (y < 565 + q) & (y > 395) & (np.abs(x) < 40 + q); sock = y < 64 + q; lip = (z > 440) & (np.abs(y - 652 - (z - 470) * -.02) < 2.8)
         return np.where(lip, 'dark', np.where(bib | sock, 'white', np.where(back | tip | mask | neck, 'second', 'paint')))
     fur = lambda P: pelt(P, flow, 15, np.where((P[:, 2] > 400) | (P[:, 1] < 90), .5, 2.4), 1)
-    f, W, _ = body(w, {0: torso, 1: fore(1), 2: fore(-1), 3: hind(1), 4: hind(-1), 5: head, 6: tail}, 8, 11000, coat, 30, 26, [fur])
+    f, W, _ = body(w, {0: torso, 1: fore(1), 2: fore(-1), 3: hind(1), 4: hind(-1), 5: head, 6: tail}, 8, 9800, coat, 30, 26, [fur])
     def dens(P):
         x, y, z = P.T; tail_ = (z < -300) & (y > 500); ruff = (z > 195) & (y > 400) & (z < 335); breech = (z < -215) & (y > 300) & (y < 470); belly = (y < 425) & (y > 330) & (z > -120) & (z < 170); top = (y > 555) & (z < 220) & (z > -260); return np.where(z > 392, 0, np.where(y < 290, 0, .22 + .7 * tail_ + .7 * ruff + .6 * breech + .5 * belly + .25 * top)).clip(0, 1)
     def size(P): x, y, z = P.T; L = 34 + 22 * ((z < -300) & (y > 500)) + 16 * ((z > 195) & (y > 400)) + 10 * ((z < -215) & (y > 300) & (y < 470)) - 14 * (y < 300); return L, L * .105

@@ -11,10 +11,13 @@ function readPack(file){const b=fs.readFileSync(file),n=b.readUInt32LE(4),h=JSON
 const BUDGET={vehicles:{lods:[1,.22,.05],tris:42000,error:.0026,share:.8},weapons:{lods:[1,.3,.06],tris:32000,error:.0016},people:{lods:[1,.28,.07],tris:14000,error:.0045},creatures:{lods:[1,.25,.06],tris:24000,error:.0015},beasts:{lods:[1,.25,.06],tris:24000,error:.0015}};
 /* Provenance écrite dans le manifeste. */
 const NOTE='Modèles de la ville construits localement sous Blender par les scripts de tools/blender, puis assemblés par tools/v79_blender_pack.cjs ; quelques modèles restent issus de tools/v79_sculpt.cjs. Sans IA ni service payant. Corps et têtes de base : « Human Base Meshes » 1.4.1, Blender Studio, CC0, remodelés ; aucun visage ne représente une personne réelle. Véhicules, robots, animaux, armes et vêtements fictifs.';
+/* Hauteur de l'œil en visée : axe de la lunette, milieu du viseur ouvert, ou guidon. `glass` : rayon et recul de la lentille arrière. */
+function sightOf(m,scope){const L=[];for(let i=0;i<m.s.length;i++)if(m.s[i]===23)L.push([m.p[i*3],m.p[i*3+1],m.p[i*3+2]]);const f=v=>+v.toFixed(4);if(!L.length)return {};
+  const z=Math.min(...L.map(p=>p[2])),R=L.filter(p=>p[2]<z+.008),y=R.map(p=>p[1]),a=Math.min(...y),b=Math.max(...y);if((a+b)/2<.03)return {};return {sight:f((a+b)/2),...(scope?{glass:[f((b-a)/2),f(z)]}:{})};}
 module.exports={readRaw,readPack,BUDGET,NOTE};
 if(require.main===module)(async()=>{await MO.MeshoptSimplifier.ready;MO.MeshoptSimplifier.useExperimentalFeatures=true;
   const [pack,src]=process.argv.slice(2).filter(a=>!a.startsWith('--')),dest=process.argv.find(a=>a.startsWith('--out='))?.slice(6)||dir,name=`city-${pack}.s79`,old=readPack(path.join(dir,name)),got=new Map(old.meshes.map(m=>[m.name,m])),B=BUDGET[pack];
-  for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.raw')).sort()){const {h,ao,m}=readRaw(path.join(src,f)),prev=got.get(h.name),{o,s,lods,...keep}=prev?.meta||{},{tris,strands,...info}=h.info;got.set(h.name,K.pack(h.name,m,ao,{...B,...(tris?{tris:Math.round(tris*(B.share||1))}:{}),strands,info:{...keep,...info}}));}
+  for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.raw')).sort()){const {h,ao,m}=readRaw(path.join(src,f)),prev=got.get(h.name),{o,s,lods,...keep}=prev?.meta||{},{tris,strands,...info}=h.info;got.set(h.name,K.pack(h.name,m,ao,{...B,...(tris?{tris:Math.round(tris*(B.share||1))}:{}),strands,info:{...keep,...info,...(pack==='weapons'?sightOf(m,info.scope):{})}}));}
   const out=K.write(path.join(dest,name),old.kind,[...got.values()].map(q=>({...q,v:Buffer.from(q.v),ix:Buffer.from(q.ix)})),old.extra);if(dest!==dir)return;
   const mf=path.join(dir,'manifest.json'),man=JSON.parse(fs.readFileSync(mf,'utf8'));man.files[name]={bytes:out.length,sha256:crypto.createHash('sha256').update(out).digest('hex')};man.sculpted.note=NOTE;fs.writeFileSync(mf,JSON.stringify(man,null,1)+'\n');
 })().catch(e=>{console.error(e);process.exit(1);});

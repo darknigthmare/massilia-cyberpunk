@@ -105,6 +105,8 @@
 
   /* ---- scène : une image, une liste ----
    * packs : { vehicles, people, creatures, weapons } analysés ; heads : Map id → { m, tint }. `begin` puis un appel par objet, puis `take`. */
+  /* Hauteur du guidon des armes sans optique. */
+  const IRON=Object.freeze({pistol:.041,pacifier:.041,'bx-gabian-9':.041,'bx-craie-p7':.041,'bx-silex':.041,'bx-veilleur':.041,shotgun:.056,'alt-planier':.056});
   function stage({packs,clips,heads}){
     const S={list:[],beams:[],blobs:[],t:0,dt:0,eye:[0,0,0],night:0,calm:false,state:new Map(),n:0,far:1};
     const looks=new Map(),V=packs.vehicles?.meshes||{},C=packs.creatures?.meshes||{},Z=packs.beasts?.meshes||{},A=packs.weapons?.meshes||{},H=packs.people?.meshes||{},rigs=packs.people?.rigs||{};
@@ -307,9 +309,9 @@
     function weapon(id,cam,o){const m=A[id];if(!m)return null;const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),f=[sy*cp,sp,cy*cp],r=[-cy,0,sy],u=[-sy*sp,cp,-cy*sp],re=(Number(o.recoil)||0)*.035,k=S.calm?0:1,mem=memory('main',cam.x,cam.z,cam.yaw);mem.walk+=S.dt*clamp(mem.speed,0,5)*3.1;const sw=clamp(mem.speed/3,0,1)*k,bx=Math.sin(mem.walk)*.006*sw,by=-Math.abs(Math.cos(mem.walk))*.007*sw+Math.sin(S.t*1.4)*.0012*k;
       /* États de l'arme fournis par le jeu, tous facultatifs : visée, sortie, course, rechargement, coup, lame, examen, enrayage. */
       const E=v=>{v=clamp(Number(v)||0,0,1);return v*v*(3-2*v);},ads=E(o.ads),draw=E(o.draw),run=E(o.sprint)*(1-ads),rl=clamp(Number(o.reload)||0,0,1),load=rl>0?Math.sin(Math.PI*Math.min(1,(1-rl)*1.12))**.7||0:0,seat=rl>0?Math.max(0,1-Math.abs((1-rl)-.72)*14):0,cutK=clamp(Number(o.blade)||0,0,1),swing=cutK>0?Math.sin((1-cutK)*Math.PI):0,look2=clamp(Number(o.inspect)||0,0,1),insp=look2>0?Math.min(1,Math.sin(look2*Math.PI)*1.6):0,jam=o.jammed?1:0,side=o.side<0?-1:1,sway=1-ads*.75;
-      const right=(.135+bx*sway)*(1-ads)*side-swing*.13+run*.02,upK=-.135+by*sway+ads*(m.scope?.030:.045)-draw*.26-load*.055+seat*.018-run*.045+insp*.045,ahead=.30-re*(1-ads*.35)-ads*.045+swing*.13-load*.03-insp*.05;
+      const right=(.135+bx*sway)*(1-ads)*side-swing*.13+run*.02,upK=-.135*(1-ads)+by*sway-ads*(m.sight||(IRON[id]||.09))-draw*.26-load*.055+seat*.018-run*.045+insp*.045,ahead=.30-re*(1-ads*.35)-ads*(IRON[id]===.041?-.11:.045)+swing*.13-load*.03-insp*.05;
       const at3=[0,1,2].map(i=>[cam.x,cam.y,cam.z][i]+f[i]*ahead+r[i]*right+u[i]*upK),M=mul(basis(r,u,f,at3),mul(mul(rotX(-re*3.2*(1-ads*.4)+draw*1.05+load*-.32+run*.42+swing*.35+insp*-.12),rotY(-.035*(1-ads)+run*.62-swing*1.1+insp*(.55*Math.sin(look2*TAU)))),rotZ(load*.62+seat*.1+run*.16+insp*.9*Math.sin(look2*TAU)-swing*.7+jam*(.34+Math.sin(S.t*22)*.02*k)+Math.sin(mem.walk*.5)*.012*sw*sway)));
-      push('weapons',id,0,M,IDENT,weaponPal(id,o.color||'#5a6a70',o.skin),{x:at3,r:1.2,hand:1,flash:o.muzzle>0?1:0,...(o.skin?{fin:[o.skin.k,26,1,.5]}:{})});
+      push('weapons',id,0,M,IDENT,weaponPal(id,o.color||'#5a6a70',o.skin),{x:at3,r:1.2,hand:1,...(m.glass&&ads>.6?{scope:[m.glass[0]/Math.max(.05,ahead+m.glass[1]),(ads-.6)/.4]}:{}),flash:o.muzzle>0?1:0,...(o.skin?{fin:[o.skin.k,26,1,.5]}:{})});
       if(o.casing>0&&!S.calm&&Z.casing){const c=clamp(o.casing,0,1),q=1-c,p=[0,1,2].map(i=>at3[i]+f[i]*.10+r[i]*(.05+q*.42)*side+u[i]*(.05+q*.34-q*q*.75));push('beasts','casing',0,mul(at(p),mul(mul(rotX(q*19),rotZ(q*13)),[1,0,0,0, 0,1,0,0, 0,0,1,0])),IDENT,propPal('casing',''),{x:p,r:.4,robot:1,ghost:1});}
       S.hand={p:point(M,[0,-.13,-.075]),side,n:S.n};return point(M,m.tip||[0,.02,.3]);}
     function take(){S.beams.sort((a,b)=>a.at-b.at);return {list:S.list,beams:S.beams.slice(0,6),blobs:S.blobs};}

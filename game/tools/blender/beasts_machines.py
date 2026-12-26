@@ -46,7 +46,7 @@ def mleg(w, a, b, c, j, r, A, B, ax='x', up=(0, 0, 1), foot='claw', glow=None, s
 
 # ------------------------------------------------------------------ bipèdes de garde
 def biped(w, heavy):
-    K = 1.22 if heavy else 1
+    K = 1.22 if heavy else 1; w.q = .62
     with w.within(Matrix.Scale(K, 4)):
         # bassin et taille
         w.limb('second', (0, 872, 0), (0, 1008, 0), [(0, 0, 62, 60, 24), (.35, 0, 96, 84, 36), (.75, 0, 132, 92, 40), (1, 0, 118, 80, 36)], (0, 0, 1), 3, 2, 3, lambda: [w.r_box((0, 95, 70), (34, 18, 40)), w.r_box((0, 0, 92), (200, 200, 1.4))])
@@ -165,10 +165,10 @@ def quad(w, hostile):
         for e in (1, -1): w.lathe('dark', [(0, 0), (0, 13), (200, 11), (205, 17), (246, 17), (250, 14), (250, 7), (230, 7), (230, 0)], (e * 92, y - 150, 100), 'z', 18, 1); w.box('trim', (e * 92, y - 146, 30), (24, 26, 84), 5, 2); w.cable([(e * 92, y - 150, -50), (e * 60, y - 170, -90), (e * 30, y - 120, -110)], 9, 'metal', 0)
 
 
-machine('drone', 23000)(lambda w: quad(w, False)); machine('droneHostile', 23000)(lambda w: quad(w, True))
+machine('drone', 19000)(lambda w: quad(w, False)); machine('droneHostile', 20000)(lambda w: quad(w, True))
 
 
-@machine('service', 22000)
+@machine('service', 20000)
 def service(w):
     # Serveur de terrasse : caisson arrondi, deux roues, plateau porté, tête expressive.
     up = (0, 0, 1)
@@ -207,7 +207,7 @@ def service(w):
         w.box('second', (0, 1130, -10), (20, 6, 70), 4, 2)
 
 
-@machine('turret', 21000)
+@machine('turret', 18500)
 def turret(w):
     # Tourelle de quai : trépied ancré, couronne, double canon, caissons à bandes.
     w.lathe('second', [(0, 0), (0, 300), (30, 330), (120, 340), (170, 300), (190, 230), (230, 200), (560, 176), (600, 210), (680, 216), (700, 190), (780, 176), (800, 150), (800, 0)], (0, 86, 0), 'y', 44, 4, 2); w.lathe('tail', [(-10, 338), (-7, 346), (7, 346), (10, 338)], (0, 168, 0), 'y', 44, 0, bore=True); w.lathe('metal', [(0, 170), (0, 206), (18, 206), (24, 196), (24, 170)], (0, 868, 0), 'y', 40, 2, bore=True)
@@ -234,7 +234,7 @@ def turret(w):
 
 # ------------------------------------------------------------------ crabes
 def crab(w, hull):
-    i = 0
+    i = 0; w.q = .6
     for e in (1, -1):
         for z in (-260, 0, 260):
             n = 1 + i * 2; f = lambda: mleg(w, (340, 500, z), (660, 600, z * 1.7), (800, 0, z * 2), n, 50, 'second', 'paint', 'z', (0, 1, 0))
@@ -246,7 +246,7 @@ def crab(w, hull):
     for k in range(5): a = .55 + k * .30; F.sym(lambda e: F.cap((e * 370 * math.cos(a), 556, 320 * math.sin(a)), (e * (424 + 14 * (k % 2)) * math.cos(a), 562, 366 * math.sin(a)), 26, 6, 26))
     F.add(lambda P: np.abs(P[:, 1] - 530) - 5.5 + 200 * (np.hypot(P[:, 0] / 418, P[:, 2] / 352) < .86), (-500, 500, -400), (500, 560, 400), 5, True)
     F.bump(lambda P: smooth(570, 620, P[:, 1]) * (5 * noise(P / 46, 3) + 1.6 * noise(P / 15, 5)) - 7 * np.exp(-((np.abs(P[:, 0]) - 118 - 40 * np.cos(P[:, 2] / 120)) / 9) ** 2) * (P[:, 1] > 600) - 6 * np.exp(-((P[:, 2] + 30 + np.abs(P[:, 0]) * .25) / 9) ** 2) * (P[:, 1] > 600))
-    w.flesh(F, 17, 4400, lambda C: np.where(C[:, 1] < 536, 'trim', np.where((noise(C / 40, 6) > .5) & (C[:, 1] > 640), 'second', 'paint')), 0)
+    w.flesh(F, 17, 2900, lambda C: np.where(C[:, 1] < 536, 'trim', np.where((noise(C / 40, 6) > .5) & (C[:, 1] > 640), 'second', 'paint')), 0)
     w.pair(lambda e: (vents(w, 'metal', (150, 420, 0), 5, 0, 0, 74, (70, 9, 22), 3), w.box('dark', (120, 430, 0), (130, 26, 200), 14, 2), w.box('neon', (330, 531, 0), (56, 3.4, 90), 1.5))); w.box('head', (0, 584, 340), (118, 12, 14), 4, 3); w.box('trim', (0, 584, 326), (134, 24, 18), 6, 2); w.box('tail', (0, 588, -344), (96, 10, 12), 4, 2)
     def stalk(e):
         with w.within(aim((118, 660, 226), (150, 812, 296))): w.lathe('dark', [(0, 0), (0, 32), (16, 27), (22, 17), (130, 14), (150, 24), (150, 0)], (0, 0, 0), 'z', 18, 1.5); w.rings('trim', 40, 116, 4, 0, 17, 3.4)
@@ -261,8 +261,8 @@ def crab(w, hull):
             w.lathe('metal', [(0, 0), (0, 54), (18, 58), (30, 54), (30, 0)], (360, 420, 646), 'z', 26, 2)
             if hull:
                 w.lathe('trim', [(0, 0), (0, 70), (24, 110), (30, 122), (104, 122), (112, 112), (112, 0)], (360, 420, 676), 'z', 36, 3, 2); w.lathe('amber', [(104, 92), (104, 108), (118, 106), (118, 94)], (360, 420, 676), 'z', 36, 1, bore=True)
-                for r, m in ((40, 10), (66, 16), (88, 22)):
-                    for k in range(m): a = k * tau / m; w.box('dark', (360 + r * math.cos(a), 420 + r * math.sin(a), 800), (5, 5, 20), 1.5)
+                for r, m in ((44, 8), (82, 15)):
+                    for k in range(m): a = k * tau / m; w.lathe('dark', [(0, 11), (34, 8), (38, 0)], (360 + r * math.cos(a), 420 + r * math.sin(a), 786), 'z', 6, 0)
                 w.cable([(330, 500, 560), (300, 540, 660), (340, 530, 720)], 12, 'dark', 2)
             else:
                 C = Field(30); C.ell((362, 420, 752), (88, 66, 118)).cap((404, 420, 810), (412, 420, 910), 48, 32, 30).cap((412, 420, 910), (372, 420, 1004), 32, 9, 20)
@@ -283,7 +283,7 @@ def crab(w, hull):
         w.pair(lambda e: w.ram((150, 690, 40), (180, 766, 50), 14))
 
 
-machine('crab', 25000)(lambda w: crab(w, False)); machine('hullCrab', 25000)(lambda w: crab(w, True))
+machine('crab', 23500)(lambda w: crab(w, False)); machine('hullCrab', 23500)(lambda w: crab(w, True))
 
 
 # ------------------------------------------------------------------ quadrupèdes porteurs et gardiens
