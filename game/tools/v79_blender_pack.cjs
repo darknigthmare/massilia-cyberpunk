@@ -9,10 +9,12 @@ function readPack(file){const b=fs.readFileSync(file),n=b.readUInt32LE(4),h=JSON
   return {kind,extra,meshes:Object.entries(meshes).map(([name,{v,i,...meta}])=>({name,meta,v:b.subarray(V+v[0]*16,V+(v[0]+v[1])*16),ix:b.subarray(I+i[0]*2,I+(i[0]+i[1])*2)}))};}
 /* Triangles des trois niveaux ; `error` : écart admis, en part de la taille du modèle. */
 const BUDGET={vehicles:{lods:[1,.22,.05],tris:42000,error:.0026,share:.8},weapons:{lods:[1,.3,.06],tris:32000,error:.0016},people:{lods:[1,.28,.07],tris:14000,error:.0045},creatures:{lods:[1,.25,.06],tris:24000,error:.0015},beasts:{lods:[1,.25,.06],tris:24000,error:.0015}};
-module.exports={readRaw,readPack,BUDGET};
+/* Provenance écrite dans le manifeste. */
+const NOTE='Modèles de la ville construits localement sous Blender par les scripts de tools/blender, puis assemblés par tools/v79_blender_pack.cjs ; quelques modèles restent issus de tools/v79_sculpt.cjs. Sans IA ni service payant. Corps et têtes de base : « Human Base Meshes » 1.4.1, Blender Studio, CC0, remodelés ; aucun visage ne représente une personne réelle. Véhicules, robots, animaux, armes et vêtements fictifs.';
+module.exports={readRaw,readPack,BUDGET,NOTE};
 if(require.main===module)(async()=>{await MO.MeshoptSimplifier.ready;MO.MeshoptSimplifier.useExperimentalFeatures=true;
   const [pack,src]=process.argv.slice(2).filter(a=>!a.startsWith('--')),dest=process.argv.find(a=>a.startsWith('--out='))?.slice(6)||dir,name=`city-${pack}.s79`,old=readPack(path.join(dir,name)),got=new Map(old.meshes.map(m=>[m.name,m])),B=BUDGET[pack];
   for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.raw')).sort()){const {h,ao,m}=readRaw(path.join(src,f)),prev=got.get(h.name),{o,s,lods,...keep}=prev?.meta||{},{tris,strands,...info}=h.info;got.set(h.name,K.pack(h.name,m,ao,{...B,...(tris?{tris:Math.round(tris*(B.share||1))}:{}),strands,info:{...keep,...info}}));}
   const out=K.write(path.join(dest,name),old.kind,[...got.values()].map(q=>({...q,v:Buffer.from(q.v),ix:Buffer.from(q.ix)})),old.extra);if(dest!==dir)return;
-  const mf=path.join(dir,'manifest.json'),man=JSON.parse(fs.readFileSync(mf,'utf8'));man.files[name]={bytes:out.length,sha256:crypto.createHash('sha256').update(out).digest('hex')};fs.writeFileSync(mf,JSON.stringify(man,null,1)+'\n');
+  const mf=path.join(dir,'manifest.json'),man=JSON.parse(fs.readFileSync(mf,'utf8'));man.files[name]={bytes:out.length,sha256:crypto.createHash('sha256').update(out).digest('hex')};man.sculpted.note=NOTE;fs.writeFileSync(mf,JSON.stringify(man,null,1)+'\n');
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -277,6 +277,6 @@
    "city-vehicles.s79",
    "city-weapons.s79"
   ],
-  "note": "Modèles de la ville sculptés localement par tools/v79_sculpt.cjs : champs de distance déterministes, sans IA ni service. Véhicules, robots, animaux, armes et vêtements fictifs."
+  "note": "Modèles de la ville construits localement sous Blender par les scripts de tools/blender, puis assemblés par tools/v79_blender_pack.cjs ; quelques modèles restent issus de tools/v79_sculpt.cjs. Sans IA ni service payant. Corps et têtes de base : « Human Base Meshes » 1.4.1, Blender Studio, CC0, remodelés ; aucun visage ne représente une personne réelle. Véhicules, robots, animaux, armes et vêtements fictifs."
  }
 }

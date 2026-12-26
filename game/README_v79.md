@@ -235,11 +235,11 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - **Mer** (lot 18) : houle et clapot calculés d’après le vent de la météo, plus calmes près des quais, plus forts au large. Reflet du ciel et des nuages, éclat du soleil et de la lune, écume, sillages, impacts de pluie, couleur selon la distance à la rive. En qualité moyenne et haute, les façades, lumières et bateaux visibles à l’écran s’y reflètent. Le maillage se resserre près de la caméra.
   - Emplacement de l’eau : plans d’eau OSM, et relief source plat au niveau zéro. Aucune profondeur n’est connue ni inventée : la couleur dépend de la distance à la rive, pas d’une bathymétrie.
   - Le jeu place parfois des personnages sur l’eau ; une barque fictive les porte. Elle n’a ni collision ni effet de jeu.
-- **Modèles sculptés** (lot 18) : 4 paquets dans `art/models/city-*.s79`, trois niveaux de détail, produits par `tools/v79_sculpt.cjs` à partir de formes mathématiques. Aucun service payant, aucune IA générative pour ces paquets.
-  - **Habitants** : 20 tenues composées de pièces séparées (hauts, bas, chaussures, sacs, accessoires), couleurs accordées, 12 carnations. Les têtes et coiffures reprennent les personnages déjà présents dans `art/models`. Même identité, même apparence.
+- **Modèles sculptés** : 5 paquets dans `art/models/city-*.s79`, trois niveaux de détail. D'abord tirés de formes mathématiques (lot 18, `tools/v79_sculpt.cjs`), refaits sous Blender au lot 29 (plus bas). Aucun service payant, aucune IA générative pour ces paquets.
+  - **Habitants** : 20 tenues composées de pièces séparées (hauts, bas, chaussures, sacs, accessoires), couleurs accordées, 12 carnations. Visages et coiffures : lot 29. Même identité, même apparence.
   - **Véhicules** (39 modèles fictifs) : vitres, jantes, phares éclairant la route la nuit, gyrophares, conducteurs sur les motos. **Robots, animaux, armes** : modèles articulés ; l’arme tenue suit les mains.
   - Les positions, tailles de collision, visées et dégâts restent ceux du jeu. Marqueurs de personnage, barre de panique et halo d’élite sont conservés. Si un paquet manque ou échoue, le modèle d’origine s’affiche.
-  - Refaire un paquet : `node tools/v79_sculpt.cjs <people|vehicles|creatures|weapons>` (met à jour `manifest.json`).
+  - Refaire un paquet : voir le lot 29. `tools/v79_sculpt.cjs` écraserait un paquet refait sous Blender par sa version du lot 18.
 - **Qualité** : menu Pause › « Rendu de la ville » : automatique, haute, moyenne, basse, rendu d’origine. L’automatique suit le temps de trame ; sur un rendu logiciel, ou après une erreur, le rendu natif reprend la main. État : `state.flags.city79`. API de test : `window.__SOMA_CITY79__` (`status`, `setQuality`, `settle`, `lodCheck`).
 - Mise en scène, pas relevé : date solaire fixe, clarté de la lune renforcée, halo urbain, forme des nuages, luminance des fenêtres, textures de façade.
 - Limites : aucune mesure sur une vraie carte graphique. La construction d’une cellule voisine reste faite par le jeu d’origine sur le fil principal et peut encore provoquer un à-coup. Le mobilier urbain garde ses modèles simples. Vêtements sans simulation de tissu : un pan ample peut se plier sèchement quand le bras se lève. Volumes lointains à toit plat, sans ouvertures réelles.
@@ -362,6 +362,19 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Rivage** : l'eau suit la pente au lieu d'un escalier ; la frange au bord des plages est du sable.
 - **Coiffures** : les coiffures sculptées localement sont ramenées à la taille et à la place du crâne de chaque tête stylée (elles flottaient au-dessus). Le liseré blanc des contours de peau et de tissu est supprimé.
 - Validation : `node --test game/tests/v79/skin.test.cjs game/tests/v79/city.test.cjs`, `node game/tests/v79/browser_skin.cjs`.
+
+### Lot 29 — modèles refaits sous Blender
+
+- **Habitants** : corps, vêtements, chaussures et accessoires remodelés ; dix visages sculptés (cinq par gabarit) avec globes oculaires, iris, cils, lèvres et sourcils ; huit coupes faites de mèches, avec mèches colorées. Teint, yeux, lèvres, coupe et couleurs se combinent ; même identité, même apparence. Les personnages stylés des salles d'arcade gardent leurs modèles.
+- **Armes** : 47 modèles et les mains gantées de la vue à la première personne.
+- **Véhicules** : 32 véhicules, bateaux compris, plus roues et rotor. Cotes à environ 4 % des anciennes, roues comprises, sauf le rotor (7 %).
+@@BST@@
+- **Anciens lieux et intérieurs** : ils passent aussi par le moteur de la ville (lumière, matières, modèles). Plafond, murs d'enceinte et tubes lumineux y sont un décor sans collision. Leur mobilier reste fait de volumes simples. Le cyberespace et les salles d'arcade gardent leur propre rendu.
+- **Chargement** : les modèles se chargent dès l'écran titre, avec nouvelle tentative et message en cas d'échec. Pendant l'attente, rien ne s'affiche à la place des anciens blocs.
+- **Refaire** : `python tools/blender/<module>.py` avec le module Python `bpy` 5.3, puis `node tools/v79_blender_pack.cjs <paquet> <dossier .raw>` (paquet npm `meshoptimizer`). Aucun des deux n'est nécessaire pour jouer.
+- **Source** : corps et têtes de base « Human Base Meshes » 1.4.1, Blender Studio, CC0. Aucun visage de personne réelle.
+- Limites : pas d'images de texture, les matières sont calculées ; vitres opaques, sans habitacle ; coût non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-modeles-blender/README.md`.
+- Validation : `node --test game/tests/v79/city_models.test.cjs game/tests/v79/city.test.cjs`.
 
 ## Sons synthétisés (`v79_audio`)
 

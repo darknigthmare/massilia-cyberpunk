@@ -261,7 +261,7 @@ void main(){if(flipK>.5&&wp.y<.03)discard;if(fade>0.&&fract(52.9829189*fract(dot
   else{vec3 other=pal[35-slot].rgb;vec2 f=vec2(abs(ln.z)>abs(ln.x)?q.x:q.z,q.y);
    if(t>2.5&&t<3.5){float s=abs(fract(f.y*17.)-.5),w=fwidth(f.y*17.)+.03;m.c=mix(m.c,other,smoothstep(.2+w,.2-w,s)*(1.-smoothstep(.3,.8,w)));}
    else if(t>3.5&&t<4.5){vec2 g=abs(fract(f*12.)-.5),w=fwidth(f*12.)+.03;vec2 s=smoothstep(.18+w,.18-w,g)*(1.-smoothstep(.3,.8,w));m.c=mix(m.c,other,(s.x+s.y)*.36);}
-   float k=weaveH(q,t);m.c*=1.+.16*k*fine;m.c*=.84+.3*n3(q*4.+seed);if(t>1.5&&t<2.5)m.c*=.9+.24*n3(vec3(q.x*60.,q.y*5.,q.z*60.));
+   vec3 wq=fwidth(q);float k=weaveH(q,t)*(1.-smoothstep(.45,1.5,max(wq.x,max(wq.y,wq.z))*900.));/* s'efface avant de moirer */m.c*=1.+.16*k*fine;m.c*=.84+.3*n3(q*4.+seed);if(t>1.5&&t<2.5)m.c*=.9+.24*n3(vec3(q.x*60.,q.y*5.,q.z*60.));
    n=normalize(n+(vec3(n3(q*17.),n3(q*17.+.3),n3(q*17.+.6))-.5)*.20*near);n=normalize(n+vec3(dFdx(k),dFdy(k),0.)*.12*fine);}}
  else if(slot==19){m.rough=.42;m.spec=.045;m.coat=.18;m.c*=.75+.5*n3(q*12.);n=normalize(n+(vec3(n3(q*42.),n3(q*42.+.3),n3(q*42.+.6))-.5)*.22*near);}
  else if(slot==20){m.rough=.8;}

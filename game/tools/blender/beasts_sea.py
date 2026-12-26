@@ -62,7 +62,7 @@ def eel(w):
     n = 9; z = lambda i: 620 - i * 190; r = lambda q: 78 - 6 * math.exp(-((q - 500) / 90) ** 2) if q > 480 else max(9, 80 * max(.0, (q + 1115) / 1595) ** .52)
     F = Field(22); zs = np.linspace(640, -1100, 40); R = np.array([r(q) for q in zs])
     F.add(lambda P: np.maximum((np.sqrt((P[:, 0] / .86) ** 2 + P[:, 1] ** 2) - np.interp(-P[:, 2], -zs, R)) * .8, np.maximum(P[:, 2] - 640, -1100 - P[:, 2])), (-80, -88, -1108), (80, 88, 650)); F.ell((0, 6, 706), (62, 56, 108), 40).ell((0, -14, 745), (50, 34, 84), 24).ell((0, 26, 690), (50, 44, 80), 24)
-    F.cap((-70, -16, 800), (70, -16, 800), 4, 4, 4, cut=True).cap((-64, -14, 762), (64, -14, 762), 3, 3, 4, cut=True); F.sym(lambda e: F.ell((e * 45, 30, 752), (15, 14, 16), 6, cut=True))
+    F.cap((-70, -20, 822), (70, -20, 822), 12, 12, 5, cut=True).cap((-70, -17, 790), (70, -17, 790), 6, 6, 4, cut=True).cap((-70, -13, 756), (70, -13, 756), 3.6, 3.6, 4, cut=True); F.sym(lambda e: F.ell((e * 45, 30, 752), (15, 14, 16), 6, cut=True))
     F.add(lambda P: np.maximum(np.maximum(np.abs(P[:, 0]) - 3.4, P[:, 1] - np.interp(-P[:, 2], -zs, R) - 44 * smooth(470, 330, P[:, 2]) * (.8 + .2 * np.sin(P[:, 2] / 21)) * smooth(-1118, -1000, P[:, 2])), np.maximum(-P[:, 1], P[:, 2] - 420)) * .7, (-8, 0, -1115), (8, 135, 470), 9)
     F.add(lambda P: np.maximum(np.maximum(np.abs(P[:, 0]) - 3, -P[:, 1] - np.interp(-P[:, 2], -zs, R) - 26 * smooth(100, -60, P[:, 2]) * (.8 + .2 * np.sin(P[:, 2] / 19))), np.maximum(P[:, 1], P[:, 2] - 40)) * .7, (-8, -110, -1115), (8, 0, 100), 9)
     F.bump(lambda P: -2.6 * np.exp(-(((P[:, 2] - 620) % 190 - 95) / 5.) ** 2) * (P[:, 2] < 560) + 1.0 * np.sin(P[:, 2] / 7 + np.abs(P[:, 1]) / 9) * (P[:, 1] < 70) * (P[:, 2] < 600))
