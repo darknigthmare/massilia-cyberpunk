@@ -317,7 +317,7 @@ class Car(Body):
 
     def intake(self, poly, depth=.07, pattern='lames', pitch=.026, slot='trim', end='front', lift=-.026, w=.006, frame_=None):
         front = end == 'front'; ch = self.cf if front else self.cr; self.pocket((self.in_front if front else self.in_rear)(poly), depth, (0, 1, 0) if front else (0, -1, 0), rim=.008)
-        P = A3(poly); lo, hi = P.min(0), P.max(0); fld = lambda q: sdpoly(np.abs(q) * [1, 1] if False else np.c_[np.abs(q[:, 0]), q[:, 1]], poly) + .002; L = []
+        P = A3(poly); lo, hi = P.min(0), P.max(0); fld = lambda q: sdpoly(np.c_[np.abs(q[:, 0]), q[:, 1]], poly) + .002; L = []
         if pattern == 'lames':
             n = max(1, int((hi[1] - lo[1]) / pitch)); L = [[(max(lo[0], 0), lerp(lo[1], hi[1], (i + .5) / n)), (hi[0], lerp(lo[1], hi[1], (i + .5) / n))] for i in range(n)]
         elif pattern == 'barreaux':

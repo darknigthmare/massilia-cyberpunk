@@ -29,27 +29,31 @@
     ['pin d’Alep','#2f4a3c','#b9a77c','#2f302a','#1f201c','#b3ab97','#443122'],['mistral','#7d93a8','#dfe4e6','#39424c','#262d34','#d5d9db','#3c342e']].map(Object.freeze));
   const TROOPS=Object.freeze({rifle:'#5a5745',sniper:'#6d6a50',medic:'#7d8583',netrunner:'#453a5c',blade:'#5e3a36'});
   const TOPS=Object.freeze({tee:3,shirt:2.4,hoodie:2.4,jacket:2.6,coat:1.2,blazer:1.8}),BOTTOMS=Object.freeze({jeans:3.2,wide:2,cargo:2,skirt:1.6,leggings:.7});
-  const LOCAL_HAIR=Object.freeze(['crop','curls','bun']),JOBS=Object.freeze([[/répar|mainten|dock|chantier|quai|technic|ouvri/i,'hivis'],[/pâtiss|cuisin|marchand|barista|tenanc|fleur|artisan|coutur/i,'apron'],[/juriste|avocat|dirig|cadre|médiat|délégu|régiss|contact/i,'blazer']]);
+  /* Coupes sculptées sur le crâne commun ; `second` : mèches colorées. */
+  const CUTS=Object.freeze({A:{bob:1.3,long:1.7,tail:1.2,bun:1.1,curls:1.2,crop:.7,locs:.8,buzz:.25},B:{crop:2,curls:1.3,buzz:1.3,locs:1,bun:.45,tail:.4,long:.3,bob:.2}}),IRIS=Object.freeze(['#2c170c','#3b2212','#4c2f18','#2c170c','#6a4b24','#4d5a33','#48626e','#3c4a56']),VISAGES=5;
+  const LOCAL_HAIR=Object.freeze(Object.keys(CUTS.A)),JOBS=Object.freeze([[/répar|mainten|dock|chantier|quai|technic|ouvri/i,'hivis'],[/pâtiss|cuisin|marchand|barista|tenanc|fleur|artisan|coutur/i,'apron'],[/juriste|avocat|dirig|cadre|médiat|délégu|régiss|contact/i,'blazer']]);
   const weighted=(r,o)=>{const e=Object.entries(o);let t=r()*e.reduce((s,q)=>s+q[1],0);for(const [k,w] of e)if((t-=w)<=0)return k;return e[0][0];};
   /* Compose un personnage. `from` : têtes déjà chargées ; `kind` : habitant, police ou l'un des rôles adverses. */
   function wardrobe(seed,{from=LK.MODELS,kind='habitant',unitType='',role='',accent=null,main=null}={}){
-    const r=rng('ville/'+seed),neon=LK.LIGHTS[Math.floor(r()*LK.LIGHTS.length)],faces=from.filter(f=>LK.FACES.includes(f));
-    const rig=r()<.5?'A':'B',strong=faces.filter(f=>['ouji','yuki','kimono-futuriste','emi'].includes(f)),face=pick(r,rig==='B'&&strong.length?strong:faces)||null,skin=pick(r,LK.SKINS)[1],out={rig,face,hair:null,skin,dye:null,scale:.955+.09*r(),items:[],name:'',full:null,weapon:null};
+    const r=rng('ville/'+seed),neon=LK.LIGHTS[Math.floor(r()*LK.LIGHTS.length)];
+    const rig=r()<.5?'A':'B',skin=pick(r,LK.SKINS)[1],out={rig,face:null,hair:null,skin,dye:null,scale:.955+.09*r(),items:[],name:'',full:null,weapon:null};
     const add=(mesh,pal,x)=>out.items.push({mesh:rig+'-'+mesh,pal:palette({skin,...pal},x)});
+    /* Visage sculpté : cinq physionomies par gabarit, teint, iris, lèvres et sourcils assortis. */
+    const visage=()=>{const n=1+Math.floor(r()*VISAGES),s=[1,3,5].map(i=>parseInt(skin.slice(i,i+2),16)/255),made=rig==='A'&&r()<.34,lip=pick(r,[[.62,.12,.17],[.50,.14,.24],[.72,.30,.28],[.36,.09,.14]]),k=made?.55:0,root=out.dye?.family==='naturel'?out.dye.root:'#2a1c14';out.face=null;out.visage=n;add('face'+n,{paint:s.map((v,i)=>v*[.80,.58,.58][i]*(1-k)+lip[i]*k),eye:pick(r,IRIS),white:'#d9d4cb',dark:'#0c0908',glass:'#050505',hair:root},{white:1});};
     if(kind==='habitant'&&r()<.24){const bodies=from.filter(b=>LK.BODIES.includes(b));if(bodies.length){out.full=LK.visitor(seed,from);out.scale=.98+.05*r();out.name='boutique '+out.full.name;return out;}}
     const o=pick(r,OUTFITS),dyes=LK.DYES.filter(d=>(r()<.72?['naturel']:['naturel','sombre','vif','pastel']).includes(d.family)&&LK.matches(d,o));out.dye=pick(r,dyes.length?dyes:LK.DYES.filter(d=>d.family==='naturel'));out.name=o[0];
-    const hairs=from.filter(h=>LK.HAIRDOS[h]&&!LK.HAIRDOS[h].for&&(LK.HAIRDOS[h].open||h===face)),hair={hair:out.dye.root};
+    const hair={hair:out.dye.root,second:out.dye.second||out.dye.root},locks={second:5};
     if(kind!=='habitant'){
       const P=kind==='police',mediator=P&&unitType==='médiation',dress=P?{clothA:mediator?'#b9c6c9':'#1b2a3c',clothB:mediator?'#24465e':'#2f4f74',trim:'#161c23',dark:'#0f1318',leather:'#16171a',neon:mediator?'#7be0d8':'#4aa3ff'}:{clothA:TROOPS[role]||main||'#4a4a44',clothB:accent||'#8a3a2a',trim:'#1b1d20',dark:'#0e0f11',leather:'#19181a',neon:accent||'#ff6a3a'};
       const hard=P?unitType==='intervention':role!=='netrunner'&&role!=='medic';out.scale=1.1; // même gabarit que les volumes d'impact du jeu
       add(P&&unitType==='enquête'?'coat':mediator?'hivis':'armour',mediator?{...dress,clothA:'#c5a11f',clothB:'#24303c',white:'#e6e8e6'}:dress,{clothA:1});add('cargo',dress,{clothA:2});add('boots',dress);add('gloves',dress);
       if(role==='netrunner'||role==='medic')add('backpack',role==='medic'?{...dress,clothB:'#2f7a54'}:{...dress,clothB:'#3a2458'});
-      if(hard){add('helmet',dress);out.face=null;}else{add('neck');if(P)add('cap',{...dress,...hair});else add('visor',dress);if(!P)add('mask',dress);out.hair='crop';add('crop',hair);}
+      if(hard)add('helmet',dress);else{visage();if(P)add('cap',{...dress,...hair});else add('visor',dress);if(!P)add('mask',dress);out.hair='crop';add('crop',hair,locks);}
       if(!P)out.weapon={rifle:'rifle',sniper:'sniper',netrunner:'pistol',medic:'smg',blade:'blade',heavy:'shotgun'}[role]||'rifle';
       return out;}
     const job=JOBS.find(([re])=>re.test(role))?.[1],cloth={clothA:o[1],clothB:o[2],leather:o[6],neon,trim:'#24272b'},weave=r()<.2?3+Math.floor(r()*2):0;
     let top=job==='hivis'?'hivis':job==='blazer'?'blazer':weighted(r,TOPS),bottom=weighted(r,rig==='A'?BOTTOMS:{...BOTTOMS,skirt:.12,leggings:.15});if(top==='coat'&&bottom==='skirt')bottom='wide';if(bottom==='leggings'&&!['hoodie','coat'].includes(top))top='hoodie';
-    if(top==='tee')add('arms');else add('arms');add('neck');
+    add('arms');visage();
     add(top,top==='hivis'?{...cloth,clothA:'#c8641e',clothB:'#26384c',white:'#e9ece9'}:cloth,{clothA:weave&&(top==='shirt'||top==='tee'||top==='coat')?weave:top==='hoodie'?1:top==='jacket'?0:2,clothB:1});
     const low={clothA:o[3],clothB:o[4],leather:o[6]};add(bottom,low,{clothA:2,clothB:1});if(bottom==='skirt')add('leggings',{...low,clothB:o[4]},{clothB:1});
     if(r()<.68)add('sneakers',{clothB:o[5],clothA:r()<.5?'#d8d5cc':o[4],sole:r()<.7?'#dedbd2':'#1d1e20',neon});else add('boots',{leather:o[6],sole:'#1a1919'});
@@ -58,10 +62,9 @@
     const bag=r();if(bag<.2)add('backpack',{clothB:o[3],trim:'#1c1f23',neon});else if(bag<.38)add('satchel',{...cloth,clothB:o[2]});
     // Coiffure : chevelure d'un autre modèle, coupe locale, ou couvre-chef posé sur une coupe courte.
     const hat=r()<.17?pick(r,['cap','beanie']):null;
-    if(hat){out.hair='crop';add('crop',hair);add(hat,{clothA:o[2],clothB:o[3],...hair},{clothA:hat==='beanie'?1:2,clothB:1});}
-    else if(rig==='B'&&r()<.5||!hairs.length){out.hair=pick(r,LOCAL_HAIR);add(out.hair,hair);}
-    else out.hair=pick(r,hairs);
-    if(LOCAL_HAIR.includes(out.hair)&&!hat&&r()<.12)add('phones',{clothB:o[1],neon});
+    if(hat){out.hair='crop';add('crop',hair,locks);add(hat,{clothA:o[2],clothB:o[3],...hair},{clothA:hat==='beanie'?1:2,clothB:1});}
+    else{out.hair=weighted(r,CUTS[rig]);add(out.hair,hair,locks);}
+    if(['crop','curls','buzz','bob','long'].includes(out.hair)&&!hat&&r()<.12)add('phones',{clothB:o[1],neon});
     const eyes=r();if(eyes<.1)add('visor',{neon});else if(eyes<.17)add('mask',{clothB:o[2]},{clothB:1});
     return out;
   }

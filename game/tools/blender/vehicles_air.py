@@ -37,7 +37,7 @@ def ductset(c, slot='second', glow='neon', arms=5):
     P = [(ri + .006, -h * .86), (ri, -h * .55), (ri, h * .30), (ri + w * .07, h * .72), (ri + w * .24, h * .98), (ri + w * .46, h), (ri + w * .72, h * .74), (ri + w * .93, h * .34), (ro, -h * .05), (ri + w * .97, -h * .36), (ri + w * .78, -h * .70), (ri + w * .45, -h * .95), (ri + w * .16, -h)]
     n = 72
     for i, f in enumerate(fs):
-        q = Bag(); q.add(lathe(P[1:9][::1] if False else P[2:9], n), slot); q.add(lathe([P[8], P[9], P[10]], n), 'paint'); q.add(lathe([P[10], P[11], P[12], P[0], P[1], P[2]], n), 'trim')
+        q = Bag(); q.add(lathe(P[2:9], n), slot); q.add(lathe([P[8], P[9], P[10]], n), 'paint'); q.add(lathe([P[10], P[11], P[12], P[0], P[1], P[2]], n), 'trim')
         q.add(lathe([(ro - .001, -h * .10), (ro + .0025, -h * .08), (ro + .0025, h * .01), (ro - .001, h * .03)], n), 'dark'); q.add(ring(ri - .001, .0035 * k, n, 6), glow, (0, 0, h * .30)); q.add(ring(ri + w * .47, .0022, n, 5), 'dark', (0, 0, h * 1.0))
         for a in np.arange(12) * math.pi / 6 + .26: q.add(cap(.007 * k, .004, .001, 6), 'metal', (math.cos(a) * (ri + w * .62), math.sin(a) * (ri + w * .62), h * .865), frame((math.cos(a) * .55, math.sin(a) * .55, 1)))
         for a in np.arange(6) * math.pi / 3 + .52: q.add(rbox((w * .17, .0016, .003), .0008), 'dark', (math.cos(a) * (ri + w * .42), math.sin(a) * (ri + w * .42), h * .985), euler(0, 0, math.degrees(a)))
@@ -56,7 +56,7 @@ def skids(c, x, f0, f1, zt, z0=.018, r=.026, slot='trim'):
     for s in (-1, 1):
         b.add(tube([(s * x, -f0 + .02, z0 + r), (s * x, -f1 + .30, z0 + r), (s * x, -f1 + .10, z0 + r + .02), (s * x, -f1, z0 + r + .11)], r, 12, 6), 'metal'); b.add(rod((s * x, -f1, z0 + r + .11), (s * x, -f1 - .012, z0 + r + .125), r * 1.1, 12), 'dark'); b.add(rbox((r * .8, (f1 - f0) * .30, .006), .002), 'dark', (s * x, -(f0 + f1) / 2, z0 + .004)); b.add(rbox((.055, .16, .008), .004), slot, (s * (x - .01), -(f0 + f1) / 2 - .05, z0 + r * 2 + .06)); [b.add(rbox((.010, .010, .035), .003), 'dark', (s * (x - .01), -(f0 + f1) / 2 - .05 + e * .12, z0 + r * 2 + .025)) for e in (-1, 1)]
     for t in (.24, .74):
-        f = lerp(f0, f1, t); P = catmull([(-x, -f, z0 + r), (-x * .88, -f, lerp(z0, zt, .62)), (-x * .45, -f, zt), (x * .45, -f, zt), (x * .88, -f, lerp(z0, zt, .62)), (x, -f, z0 + r)], 6); b.add(sweep(P, [(np.cos(a) * .034, np.sin(a) * .016) for a in np.arange(12) * math.pi / 6], (0, 0, 1) if False else np.array([(p[0] * .8, 0, 1.) for p in P])), slot); [b.add(disc(r * 1.35, .045, .008, 14), 'dark', (s * x, -f, z0 + r), euler(90)) for s in (-1, 1)]
+        f = lerp(f0, f1, t); P = catmull([(-x, -f, z0 + r), (-x * .88, -f, lerp(z0, zt, .62)), (-x * .45, -f, zt), (x * .45, -f, zt), (x * .88, -f, lerp(z0, zt, .62)), (x, -f, z0 + r)], 6); b.add(sweep(P, [(np.cos(a) * .034, np.sin(a) * .016) for a in np.arange(12) * math.pi / 6], np.array([(p[0] * .8, 0, 1.) for p in P])), slot); [b.add(disc(r * 1.35, .045, .008, 14), 'dark', (s * x, -f, z0 + r), euler(90)) for s in (-1, 1)]
 
 
 def leg(c, x, f, zt, z0=.0, wheel_=False):
@@ -92,7 +92,7 @@ def airnose(c, kind, zl):
         for u in (.42, .74): c.cf.put(c.bag, projector(.040), u * xm, zl, None, .004, sym=True); c.cf.put(c.bag, ring(.058, .0045, 30, 6), u * xm, zl, 'head', .006, sym=True)
         c.bar(curve(f((0, zl + .07), (.6, zl + .085), (1.05, zl + .11))), .010, 'head')
     else:
-        q = f((0, zl - .02), (.98, zl + .02), (1.04, zl + .085), (0, zl + .055)); q[0, 0] = q[-1, 0] = -.2; c.panel(c.in_front(fillet(q, [0, .02, .02, 0], 3)), 'trim', -.004); c.bar(curve(f((0, zl + .018), (.5, zl + .032), (.98, zl + .058))), .013, 'head', lift=-.003); [c.cf.put(c.bag, projector(.017), u * xm, zl + .028 * u, None, .0, sym=True) for u in (.55, .70)] if False else None
+        q = f((0, zl - .02), (.98, zl + .02), (1.04, zl + .085), (0, zl + .055)); q[0, 0] = q[-1, 0] = -.2; c.panel(c.in_front(fillet(q, [0, .02, .02, 0], 3)), 'trim', -.004); c.bar(curve(f((0, zl + .018), (.5, zl + .032), (.98, zl + .058))), .013, 'head', lift=-.003)
     a = f((0, zl - .20), (.50, zl - .19), (.62, zl - .10), (0, zl - .11)); a[0, 0] = a[-1, 0] = -.2; c.intake(fillet(a, [0, .02, .02, 0], 3), .06, 'nid' if kind == 'anneaux' else 'lames', .030 if kind != 'anneaux' else .045)
     for u, z in ((.80, zl - .12), (.28, zl - .045)): c.cf.put(c.bag, puck(.013), u * xm, z, None, .0, sym=True)
 
@@ -128,8 +128,8 @@ def airtaxi():
 def airsedan():
     c = hull('airSedan', dict(W=[(2.633, .36), (2.25, .52), (1.75, .64), (1.30, .70), (.75, .90), (.15, 1.0), (-.45, .97), (-1.0, .80), (-1.456, .68), (-2.0, .62), (-2.58, .50)], Z=[(2.633, .60), (2.2, .70), (1.75, .79), (1.2, .95), (.7, 1.10), (.05, 1.17), (-.55, 1.15), (-1.2, 1.03), (-1.8, .90), (-2.58, .82)], belt=[(2.633, .50), (1.6, .61), (.5, .68), (-1., .73), (-2.58, .72)], xk=.62, drop=.09, crease=dict(belt=.75)), [(-2.58, .64), (0, .54), (2.6, .43)], .018)
     canopy(c, 1.86, -.85, -1.30, [(-.05, .14)], top=.045, bow=.16); doors(c, [1.10, -.05], zb=.36, lean=.08, r=.07); c.handle(.06, .615, .06); airnose(c, 'bande', .44); airtail(c, .655); ductset(c, 'trim'); details(c, [(-1.95, .0, .28, .18)], [(-1.42, .22, .08, .16)])
-    b = c.bag; wing(b, [(0, -1.75, .84, .62), (0, -1.98, 1.05, .42), (0, -2.12, 1.262, .27)], 'second', lift=(1, 0, 0), t=.09, sym=False) if False else fin(b, [(-1.72, .84, .62), (-1.95, 1.05, .43), (-2.10, 1.262, .28)], 'second'); wing(b, [(.24, -2.02, .78, .36), (.58, -2.14, .80, .27), (.86, -2.24, .845, .17)], 'paint')
-    leg(c, .46, .82, .30); leg(c, .46, -.86, .30); c.bag.add(lidar(.6).arrays()[0:0] if False else rbox((.03, .05, .012), .005), 'dark', (0, -1.98, .765)); return c
+    b = c.bag; fin(b, [(-1.72, .84, .62), (-1.95, 1.05, .43), (-2.10, 1.262, .28)], 'second'); wing(b, [(.24, -2.02, .78, .36), (.58, -2.14, .80, .27), (.86, -2.24, .845, .17)], 'paint')
+    leg(c, .46, .82, .30); leg(c, .46, -.86, .30); c.bag.add(rbox((.03, .05, .012), .005), 'dark', (0, -1.98, .765)); return c
 
 
 def fin(b, st, slot='second', t=.10, x=0., cant=0.):
@@ -143,7 +143,7 @@ def fin(b, st, slot='second', t=.10, x=0., cant=0.):
 def airvan():
     c = hull('airVan', dict(W=[(2.992, .46), (2.5, .62), (2.05, .68), (1.475, .68), (.95, .80), (.35, 1.0), (-.5, 1.0), (-1.10, .80), (-1.652, .68), (-2.25, .68), (-2.92, .60)], Z=[(2.992, .74), (2.6, .86), (2.15, 1.04), (1.6, 1.28), (1.1, 1.42), (.3, 1.47), (-1.0, 1.46), (-1.9, 1.40), (-2.5, 1.28), (-2.92, 1.18)], belt=[(2.992, .60), (2.2, .70), (1., .82), (-1., .86), (-2.92, .88)], xk=.72, drop=.12, crease=dict(belt=.4, top=.45)), [(-2.92, .74), (0, .62), (2.9, .50)])
     canopy(c, 2.42, 1.10, -2.10, [(.86, .06), (-.30, .0), (-1.28, .0)], top=.075); d = fillet([(-.62, .38), (.80, .38), (.76, 3), (-.62, 3)], [.08, .08, 0, 0], 5); slab(c, d); c.handle(.62, .80, .06); c.cs.strip(c.bag, [(-1.40, .84), (-.66, .84)], .022, .010, 'metal', .0, .12, sym=True)
-    airnose(c, 'anneaux', .55); airtail(c, .80); ductset(c, 'second'); details(c, [(.2, .0, .30, .34)], [(-1.55, .26, .12, .20), (-2.05, .26, .12, .16)], -.45); c.skin.groove(c.in_rear(fillet([(-.42, .60), (.42, .60), (.38, 1.10), (-.38, 1.10)], .05, 4)), .0025, .010, .003) if False else None
+    airnose(c, 'anneaux', .55); airtail(c, .80); ductset(c, 'second'); details(c, [(.2, .0, .30, .34)], [(-1.55, .26, .12, .20), (-2.05, .26, .12, .16)], -.45)
     b = c.bag; wing(b, [(.34, -2.30, 1.06, .50), (.80, -2.42, 1.08, .36), (1.12, -2.50, 1.11, .26)], 'paint'); [fin(b, [(-2.44, 1.10, .36), (-2.58, 1.28, .27), (-2.66, 1.44, .18)], 'second', x=s * 1.10, cant=0) for s in (-1, 1)]; skids(c, .78, -1.45, 1.50, .27, r=.030); return c
 
 

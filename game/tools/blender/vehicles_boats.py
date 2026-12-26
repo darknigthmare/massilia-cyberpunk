@@ -153,7 +153,7 @@ class Boat:
 
 
 def RS_x(a):
-    c, s = math.cos(a), math.sin(a); return np.stack([[1, 0, 0], [0, -s, c], [0, c, s]], 1) * [1, 1, 1] if False else np.stack([[1, 0, 0], [0, c, s], [0, -s, c]], 1)
+    c, s = math.cos(a), math.sin(a); return np.stack([[1, 0, 0], [0, c, s], [0, -s, c]], 1)
 
 
 def liferaft(b, x, f, z, k=1.):
@@ -162,20 +162,20 @@ def liferaft(b, x, f, z, k=1.):
 
 def boat():
     B = Boat('boat'); b, A, hw = B.b, B.A, B.hw; z = B.deck(-.5); H = B.house(-1.20, .42, .68, z - .02, 1.93, 'paint', .24); B.windows(H, 1.46, .23, 3); B.fronts(H, 1.46, .23, 3); B.doorp(H['back'](.12, 1.22), .25, .62)
-    [B.pane(H['side'](s, .10, .86), .10, .10, .09, frame_='metal') for s in (-1, 1)]; B.navlights(H, .06, 1.80); B.lifebuoy(H['side'](1, -1.0, 1.02), .15) if False else B.lifebuoy(H['back'](-.42, 1.30), .15)
+    [B.pane(H['side'](s, .10, .86), .10, .10, .09, frame_='metal') for s in (-1, 1)]; B.navlights(H, .06, 1.80); B.lifebuoy(H['back'](-.42, 1.30), .15)
     B.rail(.45, A * .90, .56); B.windlass(A * .66); B.anchor(.80, .8); B.cleat(hw * .80, -A * .82, B.zt + .05); B.cleat(.30, A * .62, B.deck(A * .62) + .02); [B.cleat(B.half(f, B.sheer(f)) - .035, f, B.sheer(f) + .045, .8) for f in (-.2,)]
     for f in (-1.75, -.40, 1.0): B.fender(f - .0, .36, .13, .052)
-    top = H['top']; B.mast(-.55, top - .01, 3.11, 1, .40); B.radar(-.12, top, .75); b.add(rbox((.26, .36, .012), .006), 'dark', (.0, -.72, top + .005)) if False else None; B.searchlight(.40, .10, top, .8, False); [b.add(tube([(s * .60, -1.05, top - .03), (s * .60, -1.02, top + .05), (s * .60, -.20, top + .05), (s * .60, -.17, top - .03)], .012, 8, 3), 'metal') for s in (-1, 1)]; b.add(rod((-.42, -.95, top - .02), (-.42, -1.0, top + 1.0), .006, 6, .003), 'white')
+    top = H['top']; B.mast(-.55, top - .01, 3.11, 1, .40); B.radar(-.12, top, .75); B.searchlight(.40, .10, top, .8, False); [b.add(tube([(s * .60, -1.05, top - .03), (s * .60, -1.02, top + .05), (s * .60, -.20, top + .05), (s * .60, -.17, top - .03)], .012, 8, 3), 'metal') for s in (-1, 1)]; b.add(rod((-.42, -.95, top - .02), (-.42, -1.0, top + 1.0), .006, 6, .003), 'white')
     # hors-bord : capot, embase, presse
     f = -A - .12; b.add(crisp([(f + .16, 1.10, .78, .10, .4, .8, .9), (f + .10, 1.18, .74, .145, .4, .82, .9), (f - .05, 1.20, .72, .155, .4, .8, .9), (f - .13, 1.12, .74, .12, .4, .8, .9)], 5, .03), 'dark'); b.add(sweep([(.152, f + .10, .90), (.162, f - .05, .90)], flat(.05, .004), (1, 0, 0)), 'second', sym=True); b.add(rbox((.156, .15, .006), .002), 'neon', (0, f, .80)); b.add(spindle([(f + .05, 0, .30, .05, .42, 4), (f - .02, 0, .30, .055, .42, 4), (f - .09, 0, .30, .03, .42, 4)], 16), 'trim'); b.add(rbox((.10, .06, .07), .015), 'metal', (0, -A - .03, .70)); b.add(rbox((.09, .13, .008), .003), 'trim', (0, f - .02, .02)); b.add(rod((0, f + .08, -.32), (0, f - .12, -.32), .05, 16, .038), 'trim'); [b.add(prism(fillet([(.02, -.03), (.13, -.06), (.15, .02), (.03, .035)], .015, 3), .006, .002), 'metal', (0, f - .11, -.32), euler(90) @ euler(0, 0, a) @ euler(20)) for a in (0, 120, 240)]; b.add(tube([(.05, -A + .05, .74), (.10, -A + .20, .66), (.20, -A + .30, B.deck(-A) + .05)], .016, 8, 5), 'dark')
     # bancs, caisses de marée, casiers, cordage
     zd = B.deck(-A * .7) + .03; B.crate(-.62, -1.75, zd, rot=4); B.crate(-.60, -1.76, zd + .29, (.21, .21, .12), rot=-7); B.crate(.62, -2.15, zd, (.20, .26, .13), 'amber', -3); B.coil(.45, -1.55, zd, .15, 5); B.hatch(0, -2.0, zd - .005, .24, .30); B.hatch(0, 1.05, B.deck(1.05) + .02, .24, .24)
-    b.merge(plate(.18, .05), (0, -A - .004, .46), RB) if False else None; b.add(rbox((.10, .10, .012), .004), 'metal', (0, A * .985 - .03, B.sheer(A) + .055)); return b
+    b.add(rbox((.10, .10, .012), .004), 'metal', (0, A * .985 - .03, B.sheer(A) + .055)); return b
 
 
 def tug():
     B = Boat('tug', 'trim', .30); b, A, hw = B.b, B.A, B.hw; z = B.deck(0); H = B.house(-1.18, 1.42, .95, z - .02, 2.12, 'paint', .26, .22); B.windows(H, 1.62, .20, 4, .10); B.fronts(H, 1.62, .20, 3, False); B.doorp(H['back'](.38, 1.40), .27, .64); B.lifebuoy(H['back'](-.45, 1.45), .19); G = B.house(-.10, 1.30, .74, H['top'] - .02, 3.32, 'white', -.14, .14, .02, .12, 'paint', False)
-    B.windows(G, 2.86, .30, 3); B.fronts(G, 2.86, .30, 3); B.doorp(G['back'](0, 2.72), .24, .50); b.add(sweep([(-.76, 1.36, 2.47), (.76, 1.36, 2.47)], flat(.03, .010), (0, 1, 0)), 'second') if False else None; B.navlights(G, 1.0, 3.18)
+    B.windows(G, 2.86, .30, 3); B.fronts(G, 2.86, .30, 3); B.doorp(G['back'](0, 2.72), .24, .50); B.navlights(G, 1.0, 3.18)
     t = H['top']; X = lambda f: .97; B.rail(-1.18, -.20, .60, y=lambda f: t - .02, x=X, n=2); b.add(tube([(-.97, -1.18, t + .58), (.97, -1.18, t + .58)], .016, 9, 2), 'metal'); b.add(tube([(-.97, -1.18, t + .30), (.97, -1.18, t + .30)], .009, 7, 2), 'metal')
     # cheminée carénée, échappements, manches à air
     b.add(loft([np.c_[oval(30, 2.8)[:, 0] * .27 * k, -.78 + oval(30, 2.8)[:, 1] * .33 * k - .10 * (zz - t), np.full(30, zz)] for zz, k in ((t - .02, 1.05), (t + .5, 1.0), (3.30, .97), (3.36, .92))]), 'second'); b.add(loft([np.c_[oval(30, 2.8)[:, 0] * .272, -.78 + oval(30, 2.8)[:, 1] * .333 - .10 * (zz - t), np.full(30, zz)] for zz in (2.92, 3.10)], False, False), 'paint'); [b.add(tube([(x, -.92, 3.30), (x, -.94, 3.50), (x, -1.02, 3.64)], .055, 14, 5), 'dark') for x in (-.10, .10)]; [b.add(rbox((.004, .16, .008), .002), 'dark', (s * .284, -.83, 2.42 + i * .04)) for s in (-1, 1) for i in range(8)]
@@ -185,7 +185,7 @@ def tug():
     zd = B.deck(-A * .5) + .03; f = -1.95; b.add(rbox((.55, .42, .02), .006), 'dark', (0, f, zd + .015)); b.add(rod((-.42, f, zd + .34), (.42, f, zd + .34), .10, 20), 'metal'); t_ = np.linspace(0, 1, 420); b.add(tube(np.c_[-.36 + .72 * t_, f + np.cos(t_ * 2 * math.pi * 17) * .165, zd + .34 + np.sin(t_ * 2 * math.pi * 17) * .165], .021, 5), 'wood')
     for s in (-1, 1): b.add(disc(.27, .018, .006, 34), 'amber', (s * .42, f, zd + .34), RX); b.add(prism(fillet([(f - .28, zd), (f + .28, zd), (f + .10, zd + .46), (f - .10, zd + .46)], .04, 3), .022, .006), 'dark', (s * .50, 0, 0), RS); b.add(rod((s * .52, f, zd + .34), (s * .60, f, zd + .34), .07, 16), 'metal')
     b.add(tube([(-.98, -2.75, zd), (-.96, -2.80, zd + .72), (-.75, -2.82, zd + .92), (.75, -2.82, zd + .92), (.96, -2.80, zd + .72), (.98, -2.75, zd)], .055, 12, 5), 'metal'); b.add(rod((0, -2.12, zd + .42), (0, -3.95, B.zt + .06), .021, 8), 'wood'); [B.bollard(.62, q, B.deck(q) + .02, 1.1) for q in (-3.35,)]; B.bollard(.42, 2.55, B.deck(2.55) + .02, 1.1); B.windlass(3.0); B.anchor(.95, 1.1)
-    b.add(rod((-.25, -A + .03, B.zt + .05), (.25, -A + .03, B.zt + .05), .06, 14), 'metal'); B.hatch(-.55, -2.95, zd, .26, .26); B.coil(.70, -2.6, zd, .20, 5); B.hatch(0, 1.95, B.deck(1.95) + .02, .30, .24); [liferaft(b, .62, -.86, t - .02, .85)] if False else None
+    b.add(rod((-.25, -A + .03, B.zt + .05), (.25, -A + .03, B.zt + .05), .06, 14), 'metal'); B.hatch(-.55, -2.95, zd, .26, .26); B.coil(.70, -2.6, zd, .20, 5); B.hatch(0, 1.95, B.deck(1.95) + .02, .30, .24)
     B.rail(-A * .90, -A * .40, .55); [B.fender(q, .44, .20, .082) for q in (-3.0, -1.85, -.70, .45, 1.60)]
     # bourrelet d'étrave
     S = []
@@ -198,7 +198,7 @@ def tug():
 def ferry():
     B = Boat('ferry', 'trim', .26); b, A, hw = B.b, B.A, B.hw; z = B.deck(0); H = B.house(-3.75, 3.18, 1.74, z - .02, 2.50, 'paint', .40, .30, .02, .10); B.windows(H, 1.80, .36, 9, .06, .16); B.fronts(H, 1.80, .36, 5); B.doorp(H['back'](.62, 1.62), .32, .66); B.doorp(H['back'](-.62, 1.62), .32, .66); B.lifebuoy(H['back'](0, 1.65), .20); G = B.house(-.10, 2.52, 1.10, H['top'] - .02, 3.68, 'white', .46, .22, .03, .11, 'white', False)
     B.windows(G, 3.18, .27, 4); B.fronts(G, 3.18, .27, 4); B.doorp(G['back'](0, 3.12), .28, .48); B.navlights(G, 1.75, 3.50); t = H['top']
-    for s in (-1, 1): p, R = H['side'](s, 0, 1.20, .002); b.add(prism(fillet([(-3.6, -.05), (2.9, -.05), (2.84, .05), (-3.6, .05)] if s > 0 else [(-2.9, -.05), (3.6, -.05), (3.6, .05), (-2.84, .05)], .01, 2), .003, .001, False, 0), 'white', p, R); [B.lifebuoy(H['side'](s, f, 1.13), .15) for f in (-2.9, 1.9)] if False else None
+    for s in (-1, 1): p, R = H['side'](s, 0, 1.20, .002); b.add(prism(fillet([(-3.6, -.05), (2.9, -.05), (2.84, .05), (-3.6, .05)] if s > 0 else [(-2.9, -.05), (3.6, -.05), (3.6, .05), (-2.84, .05)], .01, 2), .003, .001, False, 0), 'white', p, R)
     # pont supérieur : garde-corps, bancs, tente solaire
     X = lambda f: 1.72; Y = lambda f: t - .02; B.rail(-3.75, -.35, .68, y=Y, x=X, n=5); [b.add(tube([(-1.72, -3.75, t + h), (1.72, -3.75, t + h)], r, 9, 2), 'metal') for h, r in ((.66, .016), (.43, .008), (.21, .008))]; [b.add(rod((x, -3.75, t - .02), (x, -3.75, t + .66), .013, 9), 'metal') for x in (-.86, 0, .86)]; b.add(rbox((1.55, 1.75, .006), .002), 'trim', (0, -1.98, t + .004))
     for f in (-3.15, -2.35, -1.55):
@@ -210,13 +210,11 @@ def ferry():
     n = [(-.9 + i * .18, 'neon') for i in range(11)]; p, R = H['front'](0, 2.32, .012); b.add(rbox((1.10, .075, .012), .005), 'dark', p, R); [b.add(rbox((.055 if i % 3 else .075, .030 if i % 2 else .038, .003), .002), 'neon', p + R @ A3([x, 0, .013]), R) for i, (x, _) in enumerate(n)]
     # bande lumineuse de coque, portes d'embarquement, échelle, hublots
     b.add(sweep([(B.half(f, .62) + .004, f, .62) for f in np.linspace(-A * .92, A * .70, 40)], flat(.040, .008), (1, .1, 0)), 'neon', sym=True)
-    for s in (-1, 1):
-        for f in (-2.6, 1.2): B.doorp(H['side'](s, f, 1.66, .012), .36, .74) if False else None
     for f in np.linspace(-3.0, 2.4, 7): zz = .36; b.add(ring(.095, .016, 24, 7), 'metal', (B.half(f, zz) + .004, f, zz), RX, sym=True); b.add(disc(.092, .005, .001, 22), 'glass', (B.half(f, zz), f, zz), RX, sym=True)
     B.rail(A * .55, A * .92, .62); B.rail(-A * .97, -A * .64, .62); B.windlass(4.35); B.anchor(.95, 1.1); B.bollard(.60, 3.85, B.deck(3.85) + .02); B.bollard(1.05, -5.45, B.deck(-5.4) + .02); [B.fender(f, .40, .17, .068) for f in (-4.6, -2.05, .10, 1.80)]
     # échelle vers le pont supérieur, coffres, passerelle repliée
-    x = 1.30; zd = B.deck(-4) + .03; [b.add(rod((x + e * .22, -4.45, zd), (x + e * .22, -3.80, t + .62), .020, 10), 'metal') for e in (-1, 1)]; [b.add(rbox((.21, .07, .010), .004), 'trim', (x, lerp(-4.42, -3.86, i / 7), lerp(zd + .16, t - .05, i / 7))) for i in range(8)]; [b.add(rblock((.42, .20, .19), .03, 4), 'white', (q, -4.25, zd + .20)) for q in (-1.05,)]; b.add(rbox((.422, .202, .003), .001), 'dark', (-1.05, -4.25, zd + .30)); B.hatch(0, -5.0, zd, .34, .34); B.coil(-.55, -5.35, zd, .20, 5); B.hatch(0, 3.72, B.deck(3.72) + .02, .30, .26) if False else None
-    b.add(rbox((.36, .035, .74), .012), 'metal', (-1.15, -A + .13, zd + .76)); [b.add(rbox((.33, .012, .010), .003), 'dark', (-1.15, -A + .172, zd + .15 + i * .12)) for i in range(11)]; b.add(rbox((.55, .06, .11), .02), 'dark', (0, -A - .005, .42)) if False else None; return b
+    x = 1.30; zd = B.deck(-4) + .03; [b.add(rod((x + e * .22, -4.45, zd), (x + e * .22, -3.80, t + .62), .020, 10), 'metal') for e in (-1, 1)]; [b.add(rbox((.21, .07, .010), .004), 'trim', (x, lerp(-4.42, -3.86, i / 7), lerp(zd + .16, t - .05, i / 7))) for i in range(8)]; [b.add(rblock((.42, .20, .19), .03, 4), 'white', (q, -4.25, zd + .20)) for q in (-1.05,)]; b.add(rbox((.422, .202, .003), .001), 'dark', (-1.05, -4.25, zd + .30)); B.hatch(0, -5.0, zd, .34, .34); B.coil(-.55, -5.35, zd, .20, 5)
+    b.add(rbox((.36, .035, .74), .012), 'metal', (-1.15, -A + .13, zd + .76)); [b.add(rbox((.33, .012, .010), .003), 'dark', (-1.15, -A + .172, zd + .15 + i * .12)) for i in range(11)]; return b
 
 
 BOATS = dict(boat=boat, tug=tug, ferry=ferry); BOX = dict(boat=(1.158, 2.9385, -3.1718, -.507, 3.121), tug=(1.649, 4.2353, -4.234, -.510, 5.029), ferry=(2.191, 6.143, -6.136, -.508, 5.222))

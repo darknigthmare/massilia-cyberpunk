@@ -13,12 +13,12 @@
    "sha256": "4a6cc5eebe320d35bcf1d1c3e0ae2606146792654680d36892e082235f1289e2"
   },
   "city-people.s79": {
-   "bytes": 15938256,
-   "sha256": "be1d17e7b7594896374bb4f5960484c76160a2e7c9f5d1650cf46529585619e8"
+   "bytes": 25368984,
+   "sha256": "d4df241e47f7a6a0f22976539111f1e26b2c16f7152fcf39d3dfb99c903c8345"
   },
   "city-vehicles.s79": {
-   "bytes": 10385984,
-   "sha256": "7ee8bcdd248221dff597805d7293e40bd5cd716fe4d083e9132be0daa442fc0b"
+   "bytes": 36966784,
+   "sha256": "662f089f963d6275c814df23cfe3dc58413a6d3dd2de7b48a9830c71ebe29712"
   },
   "city-weapons.s79": {
    "bytes": 30865816,

@@ -197,7 +197,7 @@ def beacons(c, f, w=.42, k=1.):
         for s in (-1, 1):
             S = [np.c_[s * x + np.array([-1, -1, 1, 1]) * d * .44 * q, y + np.array([-1, 1, 1, -1]) * .080 * q, np.full(4, h + zz)] for zz, q in ((.013, 1.), (.040, .97), (.050, .84))]; b.add(loft([fillet3(q, .012) for q in S]), sl)
             b.add(rbox((d * .30, .004, .010), .002), 'metal', (s * x, y - .079, h + .026))
-    b.add(rbox((w * .15, .072, .022), .008), 'dark', (0, y, h + .028)); b.add(projector(.019).arrays()[0::2][0:0] if False else disc(.018, .010, .003, 16), 'lens', (0, y - .072, h + .030), euler(90))
+    b.add(rbox((w * .15, .072, .022), .008), 'dark', (0, y, h + .028)); b.add(disc(.018, .010, .003, 16), 'lens', (0, y - .072, h + .030), euler(90))
     return h + .05
 
 
@@ -329,9 +329,7 @@ def limo(c):
     form(c, [(-2.75, .84), (-1.7, .85), (.8, .82), (2.1, .78), (2.7, .74)], .014, .014, flare=.026)
     c.dlo(-1.66, 1.40, [(.42, .04), (-.24, .0), (-1.14, -.06)], top=.040, low=.016, r=(.03, .02)); screen(c, 1.50, .60); backlight(c, -1.34, -1.98, pil=.05); c.glass(c.in_top(fillet([(-.4, .40), (.50, .38), (.50, -.10), (-.4, -.10)], [0, .05, .05, 0], 4), 1.2))
     doors(c, [1.34, .40, -.24, -1.30], lean=.03, r=.04); c.handle(.62, .835); c.handle(-.02, .84); c.handle(-.50, .845); hood(c, 2.50, 1.52, bow=.12, z=.6); flap(c, -2.14, .855, .05, True)
-    c.cs.strip(c.bag, [(2.36, .40), (-2.30, .40)], .016, .006, 'metal', .0, .08, sym=True) if False else None
     for a, b in ((1.30, .43), (.36, -.22), (-.28, -1.14)): c.cs.strip(c.bag, [(a, .365), (b, .365)], .018, .007, 'metal', .001, .08, sym=True)
-    c.cs.strip(c.bag, [(-1.60, .905), (1.36, .868)], .008, .004, 'metal', -.001, .10, sym=True) if False else None
     c.skin.groove(c.line([(.72, -2.03), (.70, -2.20), (.69, -2.8)], 'top', .88)); c.skin.groove(c.line([(.72, .92), (.70, .56), (.62, .52), (-.1, .52)], 'rear')); c.skin.groove(c.line([(2.20, .26), (2.18, .5), (2.24, .72)])); c.skin.groove(c.line([(-2.20, .28), (-2.22, .60)]))
     c.rocker(lambda f: c.g + .080 + .05 * smooth(-2.1, -2.7, f)); nose(c, 'calandre'); tail(c, 'fil'); reartrim(c, (.58, .72), .34); diffuser(c, (0, .18), .60, (0, .3), .035); c.bar(R_(c, (0, .24), (1.0, .24)), .012, 'metal', 'rear')
     common(c, (1.28, .945), .52, -1.30, 1.52, (1.44, .80)); 
@@ -357,7 +355,6 @@ def patrol(c):
     c.skin.groove(c.line([(1.86, .32), (1.84, .6), (1.90, .74)])); c.skin.groove(c.line([(-1.88, .36), (-1.92, .66)])); c.rocker(lambda f: c.g + .11 + .10 * smooth(-1.7, -2.2, f) + .06 * smooth(1.8, 2.2, f))
     nose(c, 'mur'); tail(c, 'pixels'); reartrim(c, (.66, .80), .32); diffuser(c, (0, .20), .62, (0, .25), .05); beacons(c, -.16, .50); pushbar(c, .36, .80, .52, .105)
     common(c, (.80, .985), None, None, 1.10, (1.12, .84), sens=False); c.bag.add(rod((-.46, 1.55, 1.18), (-.46, 1.70, 1.60), .004, 6, .0015), 'dark'); c.ct.put(c.bag, disc(.022, .02, .004, 12), -.46, -1.55, 'trim', .0)
-    c.bag.add(projector(.045).arrays()[0], 'trim') if False else None
 
 
 # ================================================================ tout-terrain : volumes francs, élargisseurs, galerie, secours
@@ -466,9 +463,9 @@ V_('riotVan', 1.269, (-3.239, 2.96, .222, 2.46), 1.13, .43, (1.86, -1.86), dict(
 
 def van(c):
     van_base(c, 1.50, .72, [(-2.4, 1.0), (-1.4, .99), (.5, .97), (1.6, .90), (2.2, .82)], [(.50, .02), (-.66, .02), (-1.36, .02)], (1.10, 1.78, .72, .66, .07), dl=-2.10, top=.07)
-    doors(c, [1.30, .46], lean=.03); slab(c, fillet([(-.68, .27), (.44, .27), (.42, 3), (-.70, 3)], [.06, .06, 0, 0], 4)) if False else doors(c, [.46, -.70], lean=.03); c.handle(.62, .99); c.handle(.28, .995); slider(c, -2.0, -.72, .965)
+    doors(c, [1.30, .46], lean=.03); doors(c, [.46, -.70], lean=.03); c.handle(.62, .99); c.handle(.28, .995); slider(c, -2.0, -.72, .965)
     hood(c, 2.02, 1.46, bow=.12, z=.8); flap(c, -1.92, .86, .06, True); c.skin.groove(c.line([(.82, 1.92), (.84, .60), (.74, .54), (-.1, .54)], 'rear')); c.skin.groove(c.line([(1.84, .28), (1.82, .62), (1.88, .86)])); c.skin.groove(c.line([(-1.86, .30), (-1.88, .62)]))
-    nose(c, 'haut'); tail(c, 'colonne', z=(.92, 1.72), u=(.92, 1.03)); reartrim(c, (.72, .88)); rack(c, -2.0, .35, h=.05, bars=2, x=.72, slot='trim') if False else None
+    nose(c, 'haut'); tail(c, 'colonne', z=(.92, 1.72), u=(.92, 1.03)); reartrim(c, (.72, .88))
     for s in (-1, 1): c.ct.strip(c.bag, [(s * .70, -2.05), (s * .70, .45)], .035, .022, 'trim', .0, .15)
     c.bag.add(loft([np.c_[np.full(12, x), 2.30 + oval(12, 2)[:, 0] * l, 1.925 + h + oval(12, 2)[:, 1] * .014] for x, l, h in [(-.66, .07, -.035), (-.5, .10, 0), (0, .11, .008), (.5, .10, 0), (.66, .07, -.035)]]), 'paint'); c.bar([(0, 1.845), (.16, 1.845)], .012, 'tail', 'rear', .0, .006)
     common(c, (1.26, 1.10), .56, -1.8, 1.52, (1.58, .92), big=True, wl=.56)
@@ -479,8 +476,8 @@ def cargovan(c):
     doors(c, [1.54, .40], lean=.03); c.handle(.58, 1.03); d = fillet([(-.92, .28), (.32, .28), (.31, 1.94), (-.93, 1.94)], .07, 5); c.skin.groove(c.in_side(d)); c.handle(.18, 1.03); slider(c, -2.45, -.98, 1.10)
     armour(c, [([(-.80, 1.26), (.20, 1.26), (.20, 1.80), (-.80, 1.80)], 'paint'), ([(-2.42, 1.26), (-1.06, 1.26), (-1.06, 1.80), (-2.38, 1.80)], 'paint')], .007, False)
     ribs(c, [[(a, 1.35 + i * .12), (e, 1.35 + i * .12)] for a, e in ((-2.32, -1.16), (-.70, .10)) for i in range(4)], .030, .015); c.panel(c.in_side(fillet([(-1.02, .56), (1.02, .56), (1.02, .66), (-1.02, .66)], .02, 3)), 'trim', .010)
-    hood(c, 2.28, 1.70, bow=.12, z=.8); flap(c, 1.28, .82, .05, True); reardoors(c, .52, 1.96, .84, 3, (1.24, 1.78, .10, .70)); c.skin.groove(c.line([(2.06, .28), (2.04, .62), (2.12, .90)])); nose(c, 'haut', pat='nid'); tail(c, 'colonne', z=(.72, 1.30), u=(.92, 1.03)); c.cr.put(c.bag, plate(), .40, .70, None, .004) if False else c.cr.put(c.bag, plate(.24), -.42, .66, None, .003); step(c, .70)
-    z = rack(c, -2.45, .60, h=.075, bars=4, x=.74); [c.bag.add(rod((x, -.45, z + .05), (x, 2.35, z + .05), .026, 10), 'metal' if x < 0 else 'second') for x in (-.42, .30, .37)] if False else None
+    hood(c, 2.28, 1.70, bow=.12, z=.8); flap(c, 1.28, .82, .05, True); reardoors(c, .52, 1.96, .84, 3, (1.24, 1.78, .10, .70)); c.skin.groove(c.line([(2.06, .28), (2.04, .62), (2.12, .90)])); nose(c, 'haut', pat='nid'); tail(c, 'colonne', z=(.72, 1.30), u=(.92, 1.03)); c.cr.put(c.bag, plate(.24), -.42, .66, None, .003); step(c, .70)
+    z = rack(c, -2.45, .60, h=.075, bars=4, x=.74)
     common(c, (1.50, 1.20), .84, None, 1.76, (1.72, 1.0), big=True, wl=.58)
 
 
@@ -489,7 +486,7 @@ def minibus(c):
     for s in (0,): slab(c, fillet([(1.16, .26), (1.88, .26), (1.88, 3), (1.16, 3)], [.05, .05, 0, 0], 4)); c.cs.strip(c.bag, [(1.52, .30), (1.52, 1.10)], .012, .004, 'dark', .0, .1, sym=True)
     doors(c, [2.40, 1.92], lean=.0, r=.04); c.handle(2.06, .98, .06); c.handle(1.32, 1.0, .05); c.panel(c.in_side(fillet([(-2.92, .74), (1.05, .74), (1.05, .86), (-2.92, .86)], .02, 3)), 'second', .001)
     for f in (-.9, -.2, .5): armour(c, [([(f - .30, .34), (f + .30, .34), (f + .30, .64), (f - .30, .64)], 'paint')], .007, False); c.cs.put(c.bag, disc(.016, .004, .001, 14), f + .24, .58, 'metal', .0, sym=True)
-    hood(c, 2.72, 2.60, bow=.17, z=.8) if False else c.skin.groove(c.line([(0, .93), (.78, .93), (.90, .80)], 'front')); nose(c, 'haut'); tail(c, 'colonne', z=(.72, 1.22), u=(.90, 1.02)); reartrim(c, (.62, .78)); c.skin.groove(c.in_rear(fillet([(-.7, .86), (.72, .86), (.72, 1.14), (-.7, 1.14)], .03, 3)))
+    c.skin.groove(c.line([(0, .93), (.78, .93), (.90, .80)], 'front')); nose(c, 'haut'); tail(c, 'colonne', z=(.72, 1.22), u=(.90, 1.02)); reartrim(c, (.62, .78)); c.skin.groove(c.in_rear(fillet([(-.7, .86), (.72, .86), (.72, 1.14), (-.7, 1.14)], .03, 3)))
     for i in range(6): c.bar([(0, .90 + i * .040), (.62, .90 + i * .040)], .020, 'trim', 'rear', .0, .012, step=.08)
     h = c.ct.at(0, 1.96)[0]; b = c.bag; b.add(rbox((.62, .06, .085), .02), 'trim', (0, -1.93, h[2] + .010)); b.add(rbox((.56, .004, .058), .002), 'dark', (0, -1.992, h[2] + .012))
     for i in range(11): b.add(rbox((.018 if i % 3 else .030, .003, .034 if i % 2 else .040), .002), 'neon', (-.45 + i * .09, -1.996, h[2] + .012))
@@ -512,7 +509,7 @@ def service(c):
     c.panel(c.in_side(fillet([(-2.02, .985), (-.06, .985), (-.06, 1.02), (-2.02, 1.02)], .004, 2)), 'second', .001); reardoors(c, .50, 1.80, .78, 3, (1.16, 1.66, .10, .62)); hood(c, 1.86, 1.34, bow=.12, z=.7); flap(c, 1.02, .78, .05, True)
     c.skin.groove(c.line([(1.72, .28), (1.70, .56), (1.76, .80)])); nose(c, 'mur'); tail(c, 'colonne', z=(.66, 1.12), u=(.90, 1.03)); c.cr.put(c.bag, plate(.24), -.40, .62, None, .003); step(c, .62)
     z = rack(c, -2.0, .40, h=.06, bars=4, x=.70, slot='trim'); ladder(c.bag, -.30, -.30, 2.02, z + .055); ladder(c.bag, .34, -.10, 1.80, z + .055, .16, 'metal')
-    c.bag.add(rod((.68, .10, z + .06), (.68, 1.9, z + .06), .045, 14), 'second') if False else None; c.bag.add(disc(.055, .045, .012, 18), 'amber', (0, -.52, c.ct.at(0, .52)[0][2] + .04)); c.bag.add(disc(.062, .014, .004, 18), 'dark', (0, -.52, c.ct.at(0, .52)[0][2] + .006))
+    c.bag.add(disc(.055, .045, .012, 18), 'amber', (0, -.52, c.ct.at(0, .52)[0][2] + .04)); c.bag.add(disc(.062, .014, .004, 18), 'dark', (0, -.52, c.ct.at(0, .52)[0][2] + .006))
     common(c, (1.12, 1.14), None, None, 1.38, (1.40, .92), big=True, wl=.54)
 
 
@@ -555,7 +552,6 @@ def security(c):
     van_base(c, 1.56, 1.02, [(-2.5, 1.10), (-1.4, 1.10), (.6, 1.10), (1.6, 1.04), (2.4, .98)], (), dl=.44, k=.018, dip=.0, p=3.2, clad=.14, top=.10)
     doors(c, [1.36, .42], lean=.0, r=.03); c.handle(.58, 1.10); d = fillet([(-1.02, .40), (.32, .40), (.32, 1.86), (-1.02, 1.86)], .04, 3); c.skin.groove(c.in_side(d)); c.handle(.18, 1.08)
     armour(c, [([(-.92, .50), (.22, .50), (.22, .98), (-.92, .98)], 'paint'), ([(-.92, 1.18), (.22, 1.18), (.22, 1.66), (-.92, 1.66)], 'paint'), ([(-2.40, 1.18), (-1.12, 1.18), (-1.12, 1.66), (-2.36, 1.66)], 'paint'), ([(.54, .50), (.98, .50), (1.14, .98), (.54, .98)], 'paint')])
-    c.glass(c.in_side(fillet([(-.62, 1.40), (-.08, 1.40), (-.08, 1.56), (-.62, 1.56)], .03, 3)), .022, 'metal') if False else None
     for f in (-1.90,): c.pocket(c.in_side(fillet([(f - .24, 1.32), (f + .24, 1.32), (f + .24, 1.62), (f - .24, 1.62)], .02, 3)), .020, (-1, 0, 0)); [c.cs.strip(c.bag, [(f - .22, 1.355 + i * .046), (f + .22, 1.355 + i * .046)], .030, .010, 'trim', -.006, .2, sym=True) for i in range(6)]
     c.panel(c.in_side([(-2.38, 1.03), (.40, 1.03), (.40, 1.08), (-2.38, 1.08)]), 'second', .001); reardoors(c, .56, 1.80, .82, 4, (1.40, 1.60, .22, .62)); hood(c, 2.18, 1.52, bow=.09, z=.8); flap(c, -2.0, .82, .06, True); nose(c, 'mur', pat='barreaux'); tail(c, 'colonne', z=(.72, 1.12), u=(.90, 1.02)); c.cr.put(c.bag, plate(.24), -.42, .72, None, .003); step(c, .74)
     beacons(c, .78, .52); pushbar(c, .38, 1.0, .62, .10, .030, 2); common(c, (1.30, 1.28), None, None, 1.58, (1.60, 1.0), big=True, sens=False, wl=.52)
@@ -571,7 +567,7 @@ def prison(c):
         for s in (-1, 1): [c.cs.put(b, bolt(.008, .004), f + s * .30, z, None, .012, sym=True) for z in (1.60, 1.75, 1.90)]
     ribs(c, [[(f, 1.24), (f, 2.16)] for f in (-2.66, -1.90, -1.14, -.38, .42)], .045, .012); ribs(c, [[(-2.66, 1.40), (.50, 1.40)]], .035, .010); c.panel(c.in_side([(-2.71, .92), (1.72, .92), (1.72, 1.06), (-2.71, 1.06)]), 'second', .001)
     c.panel(c.in_side(fillet([(-1.24, .46), (.60, .46), (.60, .80), (-1.24, .80)], .03, 3)), 'trim', .008); reardoors(c, .60, 2.18, .90, 4, (1.62, 1.92, .16, .66)); [c.cr.strip(b, [(.22 + i * .09, 1.60), (.22 + i * .09, 1.94)], .016, .016, 'metal', .0, .2, sym=True) for i in range(5)]
-    hood(c, 2.62, 1.98, bow=.12, z=.9); nose(c, 'mur', pat='nid'); tail(c, 'colonne', z=(.76, 1.24), u=(.92, 1.03)); c.cr.put(b, plate(.24), -.44, .74, None, .003); step(c, .82); beacons(c, 1.10, .56); roofbox(c, -1.9, -.9, .48, .10, 'trim'); pushbar(c, .40, .78, .56, .06, .026, 1) if False else None
+    hood(c, 2.62, 1.98, bow=.12, z=.9); nose(c, 'mur', pat='nid'); tail(c, 'colonne', z=(.76, 1.24), u=(.92, 1.03)); c.cr.put(b, plate(.24), -.44, .74, None, .003); step(c, .82); beacons(c, 1.10, .56); roofbox(c, -1.9, -.9, .48, .10, 'trim')
     common(c, (1.76, 1.34), None, None, 2.04, (2.02, 1.06), big=True, wl=.60)
 
 
@@ -593,7 +589,7 @@ def riotvan(c):
     b.add(rod((0, -.42, z + .125), (0, -.98, z + .150), .042, 14), 'dark'); b.add(rod((0, -.94, z + .149), (0, -1.02, z + .152), .056, 14), 'metal'); b.merge(projector(.05), (.17, -.55, z + .12), euler(90)); b.add(rbox((.055, .10, .055), .012), 'dark', (.17, -.45, z + .12))
     for f in (-1.0, -2.2): c.ct.put(b, rbox((.34, .26, .030), .012), 0, f, 'paint', .02); c.ct.put(b, rbox((.06, .02, .03), .008), 0, f - .16, 'metal', .06)
     for s in (-1, 1):
-        P, N = c.ct.path([(s * .74, .9), (s * .74, -2.7)], .08, .25); b.add(tube(np.concatenate([[P[0] - N[0] * .09], P, [P[-1] - N[-1] * .09]]), .018, 10), 'trim'); [b.add(rod(p, p - n * .09, .012, 8), 'trim') for p, n in zip(P[3:-2:4], N[3:-2:4])]; [b.merge(projector(.034), (s * (.62 + i * .13), -1.66, 2.36), euler(90)) for i in (0, 1)] if False else None
+        P, N = c.ct.path([(s * .74, .9), (s * .74, -2.7)], .08, .25); b.add(tube(np.concatenate([[P[0] - N[0] * .09], P, [P[-1] - N[-1] * .09]]), .018, 10), 'trim'); [b.add(rod(p, p - n * .09, .012, 8), 'trim') for p, n in zip(P[3:-2:4], N[3:-2:4])]
     common(c, (1.86, 1.50), None, None, 2.14, (2.24, 1.20), big=True, sens=False, wl=.56)
 
 

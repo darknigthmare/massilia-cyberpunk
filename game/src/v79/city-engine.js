@@ -243,6 +243,7 @@ void main(){if(flipK>.5&&wp.y<.03)discard;if(fade>0.&&fract(52.9829189*fract(dot
   if(kind>.5&&seamN>.5&&abs(normalize(ln).x)>.45){float e=1e3;for(int i=0;i<int(seamN);i++){vec2 a=seam[i].xy,b=seam[i].zw,p=q.zy-a,d=b-a;e=min(e,length(p-d*clamp(dot(p,d)/dot(d,d),0.,1.)));}float w=max(fwidth(q.z),fwidth(q.y));float s=smoothstep(.0045+w,.0045,e);m.c*=1.-.86*s;m.coat*=1.-s;occ*=1.-.6*s;n=normalize(n+vec3(0.,.35,0.)*smoothstep(.012+w,.004,e)*(1.-s));}
   if(kind>.5){float k=n3(vec3(q.xz*.9,q.y*.7)+seed);dirt=wear*(smoothstep(.62,.12,q.y)*.75+smoothstep(.55,.8,k)*.4)*(.6+.8*n3(q*5.));float sc=smoothstep(.79,.83,n3(vec3(q.z*2.3,q.y*31.,seed)))*wear*near;m.c=mix(m.c,vec3(.30,.31,.32),sc*.5);m.coat*=1.-sc*.7;}}
  if(fin.x>.5&&(slot==0||kind<.5&&slot==1)){float g=nit.y*mix(.35,.8,lampK)*.8;finish(m,n,q,normalize(ln),V,ao,g,time*(1.-calm),near);dirt*=.4;}
+ if(slot==13&&P.w>.5&&P.w<1.5){/* œil humide */m.rough=.10;m.spec=.04;m.wrap=.25;m.coat=.6;}
  if(slot==3||slot==23){m.c=P.rgb*.5;m.rough=.05;m.spec=kind>.5?.20:.06;m.coat=0.;dirt=wear*.25*smoothstep(.1,.8,n3(q*2.));}
  else if(slot==4||slot==6||slot==14){m.metal=1.;m.rough=slot==6?.3:.24;m.rough+=.2*n3(q*1.7)*near;}
  else if(slot==5){m.rough=.86;m.c*=.8+.5*n3(q*8.);dirt=.35;}
@@ -264,7 +265,7 @@ void main(){if(flipK>.5&&wp.y<.03)discard;if(fade>0.&&fract(52.9829189*fract(dot
    n=normalize(n+(vec3(n3(q*17.),n3(q*17.+.3),n3(q*17.+.6))-.5)*.20*near);n=normalize(n+vec3(dFdx(k),dFdy(k),0.)*.12*fine);}}
  else if(slot==19){m.rough=.42;m.spec=.045;m.coat=.18;m.c*=.75+.5*n3(q*12.);n=normalize(n+(vec3(n3(q*42.),n3(q*42.+.3),n3(q*42.+.6))-.5)*.22*near);}
  else if(slot==20){m.rough=.8;}
- else if(slot==21){float a=n3(vec3(q.x*30.,q.y*7.,q.z*30.));m.c*=.45+.95*a;m.rough=.42;m.spec=.05;m.sheen=.5;m.wrap=.12;n=normalize(n+(vec3(n3(vec3(q.x*70.,q.y*12.,q.z*70.)),.5,n3(vec3(q.z*70.,q.y*12.,q.x*70.)))-.5)*.5*max(near,.2));}
+ else if(slot==21||slot==1&&P.w>4.5&&P.w<5.5){float a=n3(vec3(q.x*30.,q.y*7.,q.z*30.));m.c*=.45+.95*a;m.rough=.42;m.spec=.05;m.sheen=.5;m.wrap=.12;n=normalize(n+(vec3(n3(vec3(q.x*70.,q.y*12.,q.z*70.)),.5,n3(vec3(q.z*70.,q.y*12.,q.x*70.)))-.5)*.5*max(near,.2));}
  else if(slot==22){m.rough=.08;m.spec=.05;}
  if(matK>.5&&near>.02&&(slot==4||slot==6||slot==14||pal[0].w>19.&&slot<3&&fin.x<.5)){/* métal brossé et rayé, au centimètre */vec3 a=abs(ln);vec2 u=(a.x>=a.y&&a.x>=a.z?q.yz:a.y>=a.z?q.xz:q.xy)*(kind>.5?1.6:6.2);vec4 k=texture(matT,vec3(u,7.));n=bent(n,u,(k.rg*2.-1.)*.55*near);m.rough=clamp(m.rough+(k.a-.30)*.9*near,.10,.9);m.c*=mix(1.,.55+.6*k.b,near);}
  if(weapon>.5)m.em*=mix(1.,.22,lampK);/* tenue à 30 cm de l'œil : la nuit, l'exposition s'ouvre et brûlerait les parties lumineuses */

@@ -60,9 +60,9 @@ def base_scalp(f, k, t=.004, low=-.045, fr=.052):
                 a = m
             else:
                 b = m
-        return a
-    E = [edge(i * 4) for i in range(90)]
-    return outward(surface('racines', lambda u, v: k.at(u * 360, 90 + (np.interp(u * 90, range(91), E + E[:1]) - 90) * v, t * min(1, (1 - v) * 9 + .1)), 90, 14, 'hair'), k.c)
+        return a + 1.1 * math.sin(lon * 1.9) * math.sin(lon * .77 + 1) + .8 * math.sin(lon * 4.3)
+    E = [edge(i * 2) for i in range(180)]
+    return outward(surface('racines', lambda u, v: k.at(u * 360, 90 + (np.interp(u * 180, range(181), E + E[:1]) - 90) * v, t * min(1, (1 - v) * 9 + .1)), 180, 14, 'hair'), k.c)
 
 
 def lock(P, W, up, thick=.30, sides=4, twist=0.):
@@ -129,7 +129,7 @@ def H_curls(f, seed=5):
 def H_bun(f, seed=7):
     """Cheveux tirés en arrière, chignon torsadé, petites mèches libres aux tempes."""
     k, rnd = Skull(f), random.Random(seed); m = Mop(); knot = k.at(180, 50, .010)
-    for p in roots(k, .0105, -.045, .052, rnd):
+    for p in roots(k, .0105, -.045, .022, rnd):
         s = 9; a = p; P, U = [], []
         for i in range(s):
             t = i / (s - 1); e = t * t * (3 - 2 * t) * .35 + t * .65; q = a * (1 - e) + knot * e; q = k.lift(q, .0025 + .0045 * math.sin(math.pi * min(1, t + .08)) + .006 * t ** 3); P.append(q); U.append(k.normal(q))
@@ -145,7 +145,114 @@ def H_bun(f, seed=7):
         for i in range(2):
             p = k.at(sd * (74 + i * 7), 12 - i * 9, .002); s = 14; P = [p + np.array([sd * (.004 + .010 * math.sin(t * 2.6)), -.010 * t * (1 - i * .2), -.075 * t * (1 - i * .1)]) for t in np.linspace(0, 1, s)]; P = [k.lift(q, max(.004, k.height(q))) for q in P]; m.add(lock(P, np.interp(np.linspace(0, 1, s), [0, .3, 1], [.5, 1, .1]) * .0036, [k.normal(q) for q in P], .3))
     el = [c - z * .020 + (x * math.cos(a) + y * math.sin(a)) * .021 for a in np.arange(24) * math.pi / 12]; tie_ = tube('élastique', el, .0045, 'hair', 8, True)
-    return [base_scalp(f, k), core, tie_, m.make()]
+    return [base_scalp(f, k, fr=.022), core, tie_, m.make()]
+
+
+def fall(f, k, p, d, end, h, rnd, out=.012, step=.013, guard=.066, stiff=.72):
+    """Mèche longue : suit le crâne, puis tombe, repoussée par le visage et les épaules."""
+    if not hasattr(k, 'body'):
+        k.body = tree_of(f.body)
+    P, U, q = [], [], p.copy()
+    for i in range(48):
+        c = k.height(q); n = k.normal(q)
+        if q[2] > k.c[2] - .055 and c < h:
+            q = k.lift(q, h)
+        if q[2] < k.c[2] + .030 and -(q[1] - k.c[1]) > .045 and abs(q[0]) < guard:   # dégage le visage
+            q[0] = math.copysign(guard, q[0] if abs(q[0]) > 1e-4 else rnd.choice([-1, 1]))
+        if q[2] < k.c[2] - .050:
+            b = k.body.find_nearest(Vector(q)); v = q - np.array(b[0]); s = v @ np.array(b[1])
+            if s < out:
+                q = q + np.array(b[1]) * (out - s)
+        if len(P) > 3 and q[2] < k.c[2] - .060 and q[2] > P[-1][2] - step * .42:   # posée sur l'épaule : la mèche s'arrête
+            break
+        P.append(q.copy()); U.append(unit(n * (1, 1, .35)) if q[2] > k.c[2] - .06 else unit((q[0], (q[1] - k.c[1]) * .9, .02)))
+        if q[2] <= end:
+            break
+        g = stiff if q[2] > k.c[2] + .02 else .45; t = d - n * (d @ n) if q[2] > k.c[2] - .02 else d; d = unit(unit(t) * g + np.array([0, 0, -1.]) * (1 - g)); q = q + d * step
+    return P, U
+
+
+def parted(k, p, side=.022):
+    """Raie de côté : les cheveux partent de part et d'autre."""
+    n = k.normal(p); s = 1. if p[0] > side else -1.; d = np.array([s, .30 * (1 if p[1] > k.c[1] else -.15), -.15]); d -= n * (d @ n); return unit(d)
+
+
+def sheet_hair(f, end, seed, wave=0., width=.0155, step=.0122, out=.012, fringe=False, slim=0., streak=.10, guard=.066):
+    k, rnd = Skull(f), random.Random(seed); a, b = Mop(), Mop()
+    for p in roots(k, step, -.050, .022, rnd):
+        top = p[2] - k.c[2]; front = -(p[1] - k.c[1])
+        if fringe and front > .045 and top > .055 and abs(p[0]) < .058:      # frange droite, au-dessus des sourcils
+            P, U = [], []; q = p.copy(); n = k.normal(q); d = np.array([p[0] * 2.2, -1, 0]); d = unit(d - n * (d @ n))
+            for i in range(9):
+                q = k.lift(q, .006 + .004 * rnd.random()); P.append(q.copy()); U.append(k.normal(q))
+                if q[2] < k.c[2] + .030 + rnd.uniform(-.003, .003):
+                    break
+                n = k.normal(q); d = unit(d - n * (d @ n) + np.array([0, 0, -.35])); q = q + d * .011
+            if len(P) > 2:
+                a.add(lock(P, np.interp(np.linspace(0, 1, len(P)), [0, .3, .85, 1], [.6, 1, .9, .3]) * .0105, U, .22))
+            continue
+        d = parted(k, p); e = end + rnd.uniform(-.018, .012) + slim * abs(p[0]); h = .004 + .010 * float(ss(-.02, .09, top)) + rnd.uniform(0, .004); P, U = fall(f, k, p, d, e, h, rnd, out + rnd.uniform(0, .010), .0105, guard)
+        if len(P) < 4:
+            continue
+        P = np.array(P); n = len(P)
+        for _ in range(3):
+            P[1:-1] = P[1:-1] * .4 + (P[:-2] + P[2:]) * .3
+        t = np.arange(n) * .0105
+        if wave:
+            ph = rnd.uniform(0, 1.2) + p[0] * 14; W_ = np.cross(np.gradient(P, axis=0), U); W_ /= np.linalg.norm(W_, axis=1, keepdims=True) + 1e-9; P = P + (W_ * np.sin(t * 58 + ph)[:, None] * .75 + np.array(U) * np.cos(t * 58 + ph)[:, None] * .6) * wave * ss(.03, .12, t)[:, None]
+        g = np.linspace(0, n - 1, max(6, round(n * (.55 if wave else .42)))); P = np.array([[np.interp(v, range(n), P[:, c]) for c in range(3)] for v in g]); U = [unit([np.interp(v, range(n), [u[c] for u in U]) for c in range(3)]) for v in g]; n = len(P)
+        (b if rnd.random() < streak else a).add(lock(P, np.interp(np.linspace(0, 1, n), [0, .12, .8, 1], [.55, 1, .85, .12]) * width * rnd.uniform(.8, 1.2), U, .24))
+    c = b.make('mèches colorées'); c.data.materials.clear(); c.data.materials.append(mat('second'))
+    return [base_scalp(f, k, fr=.022), a.make(), c]
+
+
+def H_bob(f):
+    """Carré à frange."""
+    return sheet_hair(f, Skull(f).c[2] - .135, 11, fringe=True, guard=.060)
+
+
+def H_long(f):
+    """Longs ondulés, raie de côté."""
+    return sheet_hair(f, Skull(f).c[2] - .275, 13, wave=.0052, width=.0165, step=.0130, out=.030, slim=.35)
+
+
+def H_tail(f, seed=17):
+    """Queue-de-cheval haute."""
+    k, rnd = Skull(f), random.Random(seed); m, b = Mop(), Mop(); knot = k.at(180, 38, .012); z = k.normal(knot)
+    for p in roots(k, .0100, -.048, .022, rnd):
+        s = 9; P, U = [], []
+        for i in range(s):
+            t = i / (s - 1); q = p * (1 - t) + knot * t; q = k.lift(q, .0025 + .0045 * math.sin(math.pi * min(1, t + .08)) + .008 * t ** 3); P.append(q); U.append(k.normal(q))
+        m.add(lock(P, np.interp(np.linspace(0, 1, s), [0, .2, .8, 1], [.8, 1, .75, .5]) * .0125 * rnd.uniform(.85, 1.15), U, .22))
+    x = np.array([1., 0, 0]); c = knot + z * .012
+    for i in range(150):
+        a, r = rnd.uniform(0, 6.28), math.sqrt(rnd.random()); e = np.array([math.cos(a) * r, 0, math.sin(a) * r]); L = rnd.uniform(.17, .25); s = 13; P, U = [], []
+        for j in range(s):
+            t = j / (s - 1); g = .010 + .026 * math.sin(math.pi * min(1, t * .9 + .05)) * (1 - .35 * t); q = c + z * (.050 * math.sin(min(1, t * 1.7) * 1.57)) + np.array([0, .012 * t, -L * t * t * .9 - .02 * t]) + np.array([e[0] * g, e[2] * g * .7, e[2] * g * .3]) + x * .005 * math.sin(t * 9 + a); P.append(q); U.append(unit(np.array([e[0], .4 + e[2], .2])))
+        (b if rnd.random() < .22 else m).add(lock(P, np.interp(np.linspace(0, 1, s), [0, .2, .8, 1], [.4, 1, .8, .1]) * .0095, U, .3))
+    y = unit(np.cross(z, x)); el = tube('élastique', [c + (x * math.cos(a) + y * math.sin(a)) * .0125 for a in np.arange(24) * math.pi / 12], .0042, 'dark', 8, True); w = b.make('mèches colorées'); w.data.materials.clear(); w.data.materials.append(mat('second'))
+    return [base_scalp(f, k, fr=.022), el, m.make(), w]
+
+
+def H_locs(f, seed=19):
+    """Locks épaisses, quelques bagues."""
+    k, rnd = Skull(f), random.Random(seed); m, b, rings = Mop(), Mop(), []; prof = 5
+    for p in roots(k, .0170, -.048, .022, rnd):
+        d = parted(k, p, 0.) if p[1] < k.c[1] + .02 else unit(np.array([p[0] * 3, 1., -.2])); P, U = fall(f, k, p, d, k.c[2] - rnd.uniform(.115, .165), .0075, rnd, .016, .0190, .070); n = len(P)
+        if n < 4:
+            continue
+        P = np.array(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); V = []; R = np.interp(np.linspace(0, 1, n), [0, .08, .9, 1], [.6, 1, .95, .35]) * rnd.uniform(.0050, .0062)
+        for i in range(n):
+            u = unit(U[i] - T[i] * (U[i] @ T[i])); w = np.cross(T[i], u); r = R[i] * (1 + .10 * math.sin(i * 2.4 + p[0] * 90)); V += [P[i] + (u * math.cos(a) + w * math.sin(a)) * r for a in np.arange(prof) * 2 * math.pi / prof + i * .35]
+        F = [(i * prof + j, i * prof + (j + 1) % prof, (i + 1) * prof + (j + 1) % prof, (i + 1) * prof + j) for i in range(n - 1) for j in range(prof)] + [tuple(range(n * prof - prof, n * prof))]; (b if rnd.random() < .14 else m).add((V, F))
+        if rnd.random() < .16:
+            i = n - 4; u = unit(U[i] - T[i] * (U[i] @ T[i])); w = np.cross(T[i], u); rings.append(tube('bague', [P[i] + (u * math.cos(a) + w * math.sin(a)) * R[i] * 1.15 for a in np.arange(12) * math.pi / 6], .0016, 'gold', 6, True))
+    w = b.make('mèches colorées'); w.data.materials.clear(); w.data.materials.append(mat('second')); return [base_scalp(f, k, fr=.022), m.make('locks'), w] + rings
+
+
+def H_buzz(f):
+    """Coupe rase."""
+    k = Skull(f); return [base_scalp(f, k, .0022, fr=.022)]
 
 
 def dome(k, low, t, slot, ny=28, nx=96, disp=lambda lon, v: 0., thick=.0025, squash=1., name='calotte'):
@@ -429,9 +536,9 @@ def H_satchel(f):
 
 
 WEAR = {n[2:]: g for n, g in list(globals().items()) if n.startswith('H_')}
-TRI = dict(crop=16000, curls=20000, bun=17000, cap=15000, beanie=17000, visor=3500, phones=4500, mask=4000, helmet=12000, sneakers=13000, boots=14000, backpack=11000, satchel=6000)
-STRANDS = dict.fromkeys(('crop', 'curls', 'bun', 'cap', 'beanie'), [1, .5, .12])
-ON_HEAD = ('crop', 'curls', 'bun', 'cap', 'beanie', 'visor', 'phones', 'mask', 'helmet')
+TRI = dict(bob=20000, long=26000, tail=20000, locs=17000, buzz=2400, crop=16000, curls=20000, bun=17000, cap=15000, beanie=17000, visor=3500, phones=4500, mask=4000, helmet=12000, sneakers=13000, boots=14000, backpack=11000, satchel=6000)
+STRANDS = dict.fromkeys(('crop', 'curls', 'bun', 'cap', 'beanie', 'bob', 'long', 'tail', 'locs'), [1, .5, .12])
+ON_HEAD = ('bob', 'long', 'tail', 'locs', 'buzz', 'crop', 'curls', 'bun', 'cap', 'beanie', 'visor', 'phones', 'mask', 'helmet')
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[3:] if not a.startswith('--')]; view = next((a[6:] for a in sys.argv if a.startswith('--vue=')), None)

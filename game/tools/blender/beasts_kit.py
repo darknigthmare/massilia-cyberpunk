@@ -40,10 +40,13 @@ mixv = lambda a, b, t: tuple(p + (q - p) * t for p, q in zip(a, b))
 
 class Beast(Arm):
     def __init__(s, seed=7):
-        super().__init__(); s.j = 0; s.rng = np.random.default_rng(seed); WK.wrong = _wrong
+        super().__init__(); s.q = .8; s.j = 0; s.rng = np.random.default_rng(seed); WK.wrong = _wrong
 
     # ---------------------------------------------------- os et repères
-    def _fin(s, ob, *a, **k): ob = super()._fin(ob, *a, **k); ob['j'] = s.j; return ob
+    def _fin(s, ob, bev, *a, **k):
+        ob = super()._fin(ob, bev, *a, **k); ob['j'] = s.j
+        if not bev: ob.data.set_sharp_from_angle(angle=.85)
+        return ob
 
     @contextmanager
     def bone(s, j):
@@ -67,22 +70,22 @@ class Beast(Arm):
 
     def hub(s, c, ax, r, hw, slot='trim', cap='metal', bolts=6, n=28, glow=None):
         """Articulation motorisée : tambour, couvercles, boulons ; centrée sur c, axe ax."""
-        b = min(r * .10, 2.5); s.lathe(slot, [(-hw, 0), (-hw, r * .9), (-hw * .86, r), (-hw * .30, r), (-hw * .24, r * .93), (hw * .24, r * .93), (hw * .30, r), (hw * .86, r), (hw, r * .9), (hw, 0)], c, ax, n, b * .4)
+        s.lathe(slot, [(-hw, 0), (-hw, r * .88), (-hw * .84, r), (-hw * .28, r), (-hw * .22, r * .93), (hw * .22, r * .93), (hw * .28, r), (hw * .84, r), (hw, r * .88), (hw, 0)], c, ax, n, 0)
         i = 'xyz'.index(ax)
         for e in (1, -1):
-            q = list(c); q[i] += e * hw; s.lathe(cap, [(0, r * .74), (e * r * .10, r * .68), (e * r * .10, r * .34), (e * r * .02, r * .30), (e * r * .02, 0), (0, 0)], q, ax, n, b * .3)
-            if glow: s.lathe(glow, [(0, r * .84), (e * r * .03, r * .84), (e * r * .03, r * .78), (0, r * .78)], q, ax, n, 0, bore=True)
+            q = list(c); q[i] += e * hw
+            if ax == 'x' and e < 0: s.lathe(cap, [(0, r * .7), (e * r * .08, r * .62), (e * r * .08, 0)], q, ax, 12, 0); continue
+            s.lathe(cap, [(0, r * .74), (e * r * .10, r * .67), (e * r * .10, r * .34), (e * r * .02, r * .28), (e * r * .02, 0)], q, ax, n, 0)
+            if glow: s.lathe(glow, [(0, r * .84), (e * r * .03, r * .84), (e * r * .03, r * .77), (0, r * .77)], q, ax, n, 0)
             for k in range(bolts):
-                a = k * tau / bolts; p = list(q); u, v = [t for t in range(3) if t != i]; p[u] += r * .51 * math.cos(a); p[v] += r * .51 * math.sin(a); p[i] += e * r * .10
-                s.lathe('dark', [(0, r * .085), (e * r * .05, r * .075), (e * r * .05, 0), (0, 0)], p, ax, 8, 0)
+                a = k * tau / bolts; p = list(q); u, v = [t for t in range(3) if t != i]; p[u] += r * .51 * math.cos(a); p[v] += r * .51 * math.sin(a); p[i] += e * r * .10; s.lathe('dark', [(0, r * .085), (e * r * .05, r * .075), (e * r * .05, 0)], p, ax, 6, 0)
 
     def ram(s, a, b, r, t=.55, slot='trim', rod='metal'):
         """Vérin : corps, presse-étoupe, tige polie, chapes."""
         L = (Vector(b) - Vector(a)).length
         with s.within(aim(a, b)):
-            s.lathe(slot, [(0, 0), (0, r * .8), (r * .4, r), (L * t - r * .6, r), (L * t - r * .5, r * 1.18), (L * t, r * 1.18), (L * t + r * .3, r * .7), (L * t + r * .3, 0)], (0, 0, 0), 'z', 16, r * .1); s.lathe(rod, [(L * t, 0), (L * t, r * .52), (L, r * .52), (L, 0)], (0, 0, 0), 'z', 14, 0)
-            for z in (0, L): s.lathe(rod, [(-r * .7, 0), (-r * .7, r * .95), (r * .7, r * .95), (r * .7, 0)], (0, 0, z), 'x', 14, r * .12)
-            s.torus(rod, (0, 0, r * 1.4), r * .98, r * .13, 'z', 16, 5)
+            s.lathe(slot, [(0, 0), (0, r * .8), (r * .4, r), (L * t - r * .6, r), (L * t - r * .5, r * 1.18), (L * t, r * 1.18), (L * t + r * .3, r * .7), (L * t + r * .3, 0)], (0, 0, 0), 'z', 12, 0); s.lathe(rod, [(L * t, 0), (L * t, r * .52), (L, r * .52)], (0, 0, 0), 'z', 8, 0)
+            for z in (0, L): s.lathe(rod, [(-r * .7, 0), (-r * .7, r * .95), (r * .7, r * .95), (r * .7, 0)], (0, 0, z), 'x', 8, 0)
 
     def limb(s, slot, a, b, st, up=(0, 0, 1), bev=2, seg=2, arc=2, cuts=None, ang=24):
         """Carter le long de a→b : st = (avancée 0..1, décalage y, demi-largeur, demi-hauteur, arrondi)."""
@@ -161,7 +164,11 @@ class Beast(Arm):
 
     # ---------------------------------------------------- sortie
     def done(s, goal=20000):
-        s._lighten(goal); dg = bpy.context.evaluated_depsgraph_get(); t = 0
+        s._lighten(goal)
+        for ob in s.obs:  # petites pièces : un seul pan de biseau
+            for m in ob.modifiers:
+                if m.type == 'BEVEL' and max(ob.dimensions) < 90: m.segments = 1
+        dg = bpy.context.evaluated_depsgraph_get(); t = 0
         for ob in s.obs:
             me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); ob.modifiers.clear(); ob.data = me; t += sum(len(p.vertices) - 2 for p in me.polygons)
             if not ob.get('w') and ob.get('j'): ob.vertex_groups.new(name=str(ob['j'])).add(list(range(len(me.vertices))), 1, 'REPLACE')

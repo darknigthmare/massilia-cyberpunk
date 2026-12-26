@@ -41,7 +41,7 @@ def cab(kind, style):
         c.lamp(fillet(fr((.60, .61), (.96, .61), (.98, .80), (.60, .80)), .03, 4), [], [], .03, shelf=0); c.bar(fr((.62, .835), (1.02, .835)), .014, 'head', lift=.0)
     a = fr((0, .52), (.50, .52), (.54, .66), (0, .66)); a[0, 0] = a[-1, 0] = -.2
     if st != 1: c.intake(fillet(a, [0, .02, .02, 0], 3), .05, 'barreaux', .055)
-    c.cf.put(c.bag, plate(), 0, .80 if st != 1 else .565, None, .002); c.skin.groove(c.in_front(np.array([(-3, .88), (3, .88), (3, .2), (-3, .2)]))) if False else None; c.skin.groove(c.line(fr((0, 1.33), (1.0, 1.33)) if st else fr((0, 1.325), (1.0, 1.325)), 'front'))
+    c.cf.put(c.bag, plate(), 0, .80 if st != 1 else .565, None, .002); c.skin.groove(c.line(fr((0, 1.33), (1.0, 1.33)) if st else fr((0, 1.325), (1.0, 1.325)), 'front'))
     zr = lambda f: g + .10 + 0 * f; c.rocker(zr)
     # essuie-glaces, pare-soleil, feux de gabarit, marchepieds creusés
     for x0, x1 in ((-.16, .30), (.42, .84), (-.74, -.30)):
@@ -59,7 +59,7 @@ def cab(kind, style):
         x0, z0 = W * .90, H - .34; f = F - .44; ex = xm - .055
         b.add(tube([(s_ * x0, -f, z0), (s_ * lerp(x0, ex, .6), -f - .05, z0 + .03), (s_ * ex, -f - .06, z0 - .02), (s_ * ex, -f - .06, z0 - .12)], .020, 10, 4), 'trim'); b.add(blob((.050, .06, .15), 2, .35), 'trim', (s_ * ex, -f - .05, z0 - .26)); b.add(disc(.024, .006, .002, 16), 'lens', (s_ * ex, -f + .012, z0 - .18), euler(-90)); b.add(rbox((.034, .004, .07), .003), 'glass', (s_ * ex, -f + .010, z0 - .29))
         b.add(tube([(s_ * (W + .000), -(back + .50), 1.20), (s_ * (W + .045), -(back + .50), 1.24), (s_ * (W + .035), -(back + .50), 1.90), (s_ * (W - .02), -(back + .50), 1.95)], .013, 8, 4), 'metal')
-    b.add(lidar(1.1).arrays()[0:0] if False else disc(.05, .03, .01, 20), 'dark', (0, -F + .62, H + .02)); b.merge(lidar(.9), (0, -F + .62, H + .045)); c.ct.put(b, shark(1.), .45, back + .4, None, .0, up=(0, 1, 0))
+    b.add(disc(.05, .03, .01, 20), 'dark', (0, -F + .62, H + .02)); b.merge(lidar(.9), (0, -F + .62, H + .045)); c.ct.put(b, shark(1.), .45, back + .4, None, .0, up=(0, 1, 0))
     for x in (.30, .42): b.add(lathe([(.012, 0), (.014, .20), (.030, .30), (.042, .34), (.038, .342), (.01, .30)], 16), 'metal', (x * -1, -F + .95 - .0, H + .045), euler(90)); b.add(rbox((.02, .02, .03), .005), 'dark', (-x, -F + .92, H + .02))
     return c
 
@@ -82,7 +82,7 @@ def chassis(c, bed=1.0, tank='h2'):
     # ailes arrière en arc
     R = wr + .07; L = sorted(wh[1:]); ya, yb = L[0], L[-1]; t1 = np.radians(np.linspace(200, 90, 12)); t2 = np.radians(np.linspace(90, -20, 12)); arc = [(ya + math.cos(t) * R, wr + math.sin(t) * R) for t in t1] + [(yb + math.cos(t) * R, wr + math.sin(t) * R) for t in t2]
     top = bed - .075; arc = [(f, min(zz, top)) for f, zz in arc]
-    for s in (-1, 1): b.add(sweep([(s * wx, -f, zz) for f, zz in arc], flat(.33, .012, .3), None if False else np.array([(0, -(f - np.clip(f, ya, yb)) * 1., max(zz - wr, .02)) for f, zz in arc])), 'trim'); b.add(rbox((.16, .006, .17), .003), 'tyre', (s * wx, -(ya - R - .015), .40))
+    for s in (-1, 1): b.add(sweep([(s * wx, -f, zz) for f, zz in arc], flat(.33, .012, .3), np.array([(0, -(f - np.clip(f, ya, yb)) * 1., max(zz - wr, .02)) for f, zz in arc])), 'trim'); b.add(rbox((.16, .006, .17), .003), 'tyre', (s * wx, -(ya - R - .015), .40))
     # flanc : réservoirs, coffres, garde-corps
     a, d = wh[0] - wr - .20, L[-1] + wr + .22; mid, h = (a + d) / 2, (a - d) / 2
     if h > .25:
