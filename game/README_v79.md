@@ -368,7 +368,8 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Habitants** : corps, vêtements, chaussures et accessoires remodelés ; dix visages sculptés (cinq par gabarit) avec globes oculaires, iris, cils, lèvres et sourcils ; huit coupes faites de mèches, avec mèches colorées. Teint, yeux, lèvres, coupe et couleurs se combinent ; même identité, même apparence. Les personnages stylés des salles d'arcade gardent leurs modèles.
 - **Armes** : 47 modèles et les mains gantées de la vue à la première personne.
 - **Véhicules** : 32 véhicules, bateaux compris, plus roues et rotor. Cotes à environ 4 % des anciennes, roues comprises, sauf le rotor (7 %).
-@@BST@@
+- **Robots, drones, animaux, objets** : 44 modèles, du garde articulé au tram, du chat au poulpe de service, et les objets tenus par les passants. Écarts de cotes sous 12 cm.
+- **Visée** : hausse, viseur ouvert ou lunette au centre de l'image ; une vraie lunette agrandit 2,6 fois la vue déjà rendue, réticule compris. Dégâts, portée et dispersion inchangés.
 - **Anciens lieux et intérieurs** : ils passent aussi par le moteur de la ville (lumière, matières, modèles). Plafond, murs d'enceinte et tubes lumineux y sont un décor sans collision. Leur mobilier reste fait de volumes simples. Le cyberespace et les salles d'arcade gardent leur propre rendu.
 - **Chargement** : les modèles se chargent dès l'écran titre, avec nouvelle tentative et message en cas d'échec. Pendant l'attente, rien ne s'affiche à la place des anciens blocs.
 - **Refaire** : `python tools/blender/<module>.py` avec le module Python `bpy` 5.3, puis `node tools/v79_blender_pack.cjs <paquet> <dossier .raw>` (paquet npm `meshoptimizer`). Aucun des deux n'est nécessaire pour jouer.

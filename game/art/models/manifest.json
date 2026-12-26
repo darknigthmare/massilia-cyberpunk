@@ -5,12 +5,12 @@
  "note": "Personnages adultes fictifs d'après les planches de mode du projet (mode-*, portraits) et quatre peluches originales ; volumes, squelettes et animations générés par IA (Meshy), simplifiés localement. Chaque personnage est découpé en corps, visage et coiffure interchangeables ; masques de teinte (peau, cheveux, deux tissus) calculés localement.",
  "files": {
   "city-beasts.s79": {
-   "bytes": 2008512,
-   "sha256": "4b5356cd63f10e8bf0388df354ecf43e8429cfddeacc37cb3a46a461caecb049"
+   "bytes": 9658360,
+   "sha256": "178a2432eb21710be9f89bb3785af0f2a919d485903d52b0ab34c04e9c16c36e"
   },
   "city-creatures.s79": {
-   "bytes": 877804,
-   "sha256": "4a6cc5eebe320d35bcf1d1c3e0ae2606146792654680d36892e082235f1289e2"
+   "bytes": 4979232,
+   "sha256": "a44aaf5ab730408cc8928806697d81aa480e7c6f351a818a56c130ac79277540"
   },
   "city-people.s79": {
    "bytes": 25368984,
