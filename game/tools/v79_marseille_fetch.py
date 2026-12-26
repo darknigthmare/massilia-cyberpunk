@@ -52,11 +52,12 @@ def features(kind,b,path):
     save(path,json.dumps({'type':'FeatureCollection','features':out,'matched':page['numberMatched']}).encode());print(path.name,len(out),flush=True)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--cache',type=Path,required=True);p.add_argument('--grid',type=int,nargs=4,default=(-6,6,-6,6));p.add_argument('--workers',type=int,default=4);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--cache',type=Path,required=True);p.add_argument('--grid',type=int,nargs=4,default=(-6,6,-6,6));p.add_argument('--workers',type=int,default=4);p.add_argument('--only',type=Path,help='JSON : liste des cellules à prendre dans la grille');a=p.parse_args();only=set(json.loads(a.only.read_text())) if a.only else None
     x0,x1,y0,y1=a.grid;raw=a.cache;raw.mkdir(parents=True,exist_ok=True);jobs=[];side=int((CELL+2*MARGIN)*2)
     for y in range(y0,y1+1):
         for x in range(x0,x1+1):
             i=cell_id(x,y)
+            if only is not None and i not in only:continue
             for k in ('MNS','MNT'):jobs.append((LIDAR.format(k),bounds(x,y,MARGIN),side,side,'image/geotiff',raw/f'{i}.{k.lower()}.tif'))
             jobs.append(('ORTHOIMAGERY.ORTHOPHOTOS.IRC',bounds(x,y,MARGIN),side,side,'image/png',raw/f'{i}.irc.png'))   # proche infrarouge : reconnaît la végétation
             jobs.append(('ORTHOIMAGERY.ORTHOPHOTOS.BDORTHO',bounds(x,y),ORTHO,ORTHO,'image/png',raw/f'{i}.ortho.png'))

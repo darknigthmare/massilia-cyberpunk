@@ -72,3 +72,8 @@ __pycache__/
 /game/data/v79/BUILD_REPORT.json
 /game/data/v79/VIEWER_BUILD_REPORT.json
 /game/data/v79/LAUNCH_CACHE.json
+
+# Régions de Marseille préparées sur cette machine (tools/v79_marseille_commune.py).
+/game/art/marseille/local/*
+!/game/art/marseille/local/regions.json
+/game/.commune/

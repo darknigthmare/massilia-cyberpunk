@@ -7,7 +7,7 @@ renderer, and on any failure, the native renderer draws. The only state is the c
 no storage key, no save domain. Geometry comes from the cells, OSM records and IGN terrain already in the page."""
 from build_v68 import replace_once
 
-MODULES = ('city-sky', 'city-mesh', 'city-water', 'city-models', 'city-moves', 'city-life', 'city-engine', 'city-runtime')
+MODULES = ('city-sky', 'city-mesh', 'city-matter', 'city-water', 'city-models', 'city-moves', 'city-life', 'city-engine', 'city-runtime')
 SCRIPT_IDS = tuple('soma-v79-' + name for name in MODULES)
 OWNERS = ('soma-v65-performance-core', 'soma-v54-runtime', 'soma-v79-venue-runtime', 'soma-v79-world')
 ANCHORS = ('renderer.drawSigns', 'function currentFovRadians(', 'function drawFX(', 'function currentWeather(',

@@ -1,10 +1,10 @@
-/* SOMA v79 — banc de mesure : le joueur mesure le jeu sur sa propre machine, là où il se trouve. Trois réglages du rendu de la ville,
+/* SOMA v79 — banc de mesure : le joueur mesure le jeu sur sa propre machine, là où il se trouve. Quatre réglages du rendu de la ville,
  * un tour de caméra chacun, puis un tableau et un réglage conseillé. Rien n'est envoyé : le texte peut être copié. La position, la vue
  * et le réglage d'avant sont rendus à la fin, même en cas d'arrêt. Aucun état enregistré. */
 (function(root){
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,X=root.__SOMA_SPACES79__||(node?require('./spaces-runtime.js'):null),{tr,tf}=X;
-  const PLAN=Object.freeze({list:Object.freeze(['basse','moyenne','haute']),warm:3,time:10,settle:45});
+  const PLAN=Object.freeze({list:Object.freeze(['basse','moyenne','haute','ultra']),warm:3,time:10,settle:45});
   const T={button:tr('Mesurer cet ordinateur','Measure this computer'),title:tr('Mesure de cet ordinateur','This computer, measured'),busy:tr('Pas de mesure en alerte, au volant, dans l’eau ou en hauteur.','No measure while wanted, driving, in the water or up high.'),city:tr('La mesure se fait dehors, dans la ville réelle.','The measure is done outside, in the real city.'),run:tf('Mesure {0}/{1} · réglage {2} · {3} s — Échap pour arrêter','Measure {0}/{1} · setting {2} · {3} s — Escape to stop'),wait:tf('Mesure {0}/{1} · réglage {2} · préparation — Échap pour arrêter','Measure {0}/{1} · setting {2} · getting ready — Escape to stop'),
     row:tf('{0} : {1} images par seconde en moyenne ; 95 % des images en moins de {2} ms ; pire : {3} ms','{0}: {1} frames per second on average; 95% of frames under {2} ms; worst: {3} ms'),fail:tf('{0} : non mesuré ({1})','{0}: not measured ({1})'),best:tf('Réglage conseillé : {0}.','Suggested setting: {0}.'),none:tr('Aucun réglage ne tient 30 images par seconde ici. Le rendu d’origine sera plus fluide.','No setting holds 30 frames per second here. The original rendering will be smoother.'),soft:tr('Attention : ce navigateur dessine sans carte graphique. Activez l’accélération matérielle.','Warning: this browser draws without a graphics card. Turn on hardware acceleration.'),cap:tr('La fréquence de l’écran limite le résultat : une carte rapide ne peut pas le dépasser.','The screen refresh rate caps the result: a fast card cannot exceed it.'),local:tr('Rien n’a été envoyé. Copiez le texte pour le partager vous-même.','Nothing was sent. Copy the text to share it yourself.'),use:tf('Prendre « {0} »','Use “{0}”'),copy:tr('Copier le résultat','Copy the result'),copied:tr('Résultat copié.','Result copied.'),noCopy:tr('Copie refusée par le navigateur.','Copy refused by the browser.'),close:tr('Fermer','Close'),kick:tr('Mesure locale','Local measure'),stopped:tr('Mesure arrêtée. Vos réglages sont rendus.','Measure stopped. Your settings are back.')};
   /* t : durées d'image en ms. Les moyennes se font sur le temps, pas sur les images, sinon les à-coups disparaissent. */
@@ -14,7 +14,7 @@
   const API={version:'0.79.0',T,PLAN,summary,advise,running:()=>false};root.__SOMA_BENCH79__=API;if(node){module.exports=API;return;}
 
   let run=null,result=null,bar=null;const min=Math.min;const city=()=>root.__SOMA_CITY79__,cam=()=>X.soma().camera,G=X.G;
-  function label(q){return ({basse:tr('Basse','Low'),moyenne:tr('Moyenne','Medium'),haute:tr('Haute','High')})[q]||q;}
+  function label(q){return ({basse:tr('Basse','Low'),moyenne:tr('Moyenne','Medium'),haute:tr('Haute','High'),ultra:tr('Ultra','Ultra')})[q]||q;}
   function begin(plan=PLAN){if(run)return false;const s=X.S(),z=X.soma()?.zone,c=cam();if(!z?.v52CellId||!z.static||!city()){X.say(T.city,4);return false;}if((Number(s.police?.level)||0)>0||s.driving||root.__SOMA_OUTDOOR79__?.mode?.()){X.say(T.busy,4);return false;}
     root.closeModals?.();run={plan,i:0,phase:'warm',t:0,frames:[],rows:[],last:0,zone:z.id,keep:{quality:city().status().quality,x:c.x,z:c.z,yaw:c.yaw,pitch:c.pitch}};city().setQuality(plan.list[0]);hud();requestAnimationFrame(frame);return true;}
   function next(row){run.rows.push(row);run.i++;if(run.i>=run.plan.list.length)return end(true);Object.assign(run,{phase:'warm',t:0,frames:[]});city().setQuality(run.plan.list[run.i]);}

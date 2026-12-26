@@ -7,7 +7,7 @@ from pathlib import Path
 
 from build_v68 import replace_once
 
-MODULES = ('marseille-core', 'marseille-runtime', 'marseille-autour-runtime', 'marseille-rue', 'marseille-commerce')
+MODULES = ('marseille-core', 'marseille-runtime', 'marseille-autour-runtime', 'marseille-rue', 'marseille-commerce', 'shop-runtime')
 SCRIPT_IDS = tuple('soma-v79-' + name for name in MODULES)
 DATA = Path(__file__).resolve().parents[1] / 'data/v79/marseille-heights.json'
 OWNERS = ('soma-v59-fidelity-runtime', 'soma-v69-height-references', 'soma-v68-building-renderer')
@@ -36,7 +36,13 @@ READ = '(async t=>await window.__SOMA_AUTOUR79__?.imported(t)??t)(await %s.text(
 IMPORTS = (("const text=await file.text();parseImport37(text)", "const text=await " + READ % 'file' + ";parseImport37(text)"),
            ("if(f)importText(await f.text())", "if(f)importText(await " + READ % 'f' + ")"),
            ("if(file)importText(await file.text())", "if(file)importText(await " + READ % 'file' + ")"))
-WINDOWS += (CACHE, BASE, POINTS, RESUME, *IMPORTS)
+# Raccords de voirie : chaque arrivée de cellule relisait toutes les voies de toutes les cellules. Une cellule lue ne change plus : ses bords sont retenus.
+SEAMS = ("function seamCandidates(record,side){\n if(!record?.boundsL93||!record.v53Validated)return[];",
+         "const seams79=new WeakMap(),made79=new WeakMap();function seamCandidates(record,side){if(!record||typeof record!=='object')return[];let m=seams79.get(record);if(!m)seams79.set(record,m={});return m[side]||=seamsOf79(record,side);}\n"
+         "function seamsOf79(record,side){\n if(!record?.boundsL93||!record.v53Validated)return[];")
+SYNTH = ("if(!a?.v53Validated||!b?.v53Validated||isSynthetic(a)!==isSynthetic(b))return[];",
+         "const made=r=>{let v=made79.get(r);if(v===undefined)made79.set(r,v=isSynthetic(r));return v;};if(!a?.v53Validated||!b?.v53Validated||made(a)!==made(b))return[];")
+WINDOWS += (CACHE, BASE, POINTS, RESUME, SEAMS, SYNTH, *IMPORTS)
 
 
 def patch_html(html, scripts):
