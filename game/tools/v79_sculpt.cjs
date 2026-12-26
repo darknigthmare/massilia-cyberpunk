@@ -86,13 +86,15 @@ function occlusion(m,D,{reach=.12,ground=null}={}){const o=[],G=[[0,0],[.75,0],[
 
 /* ---------------- niveaux de détail et écriture ---------------- */
 const MO=require('meshoptimizer');
-function finish(name,parts,h,{lods=[1,.3,.09],tris=6000,error=.02,skin=null,reach=.12,ground=null,info={},scale=1}={}){
-  const m=meshParts(parts,h),ao=occlusion(m,m.D,{reach,ground}),P=new Float32Array(m.p),n=P.length/3,A=new Float32Array(n*4);for(let i=0;i<n;i++){A[i*4]=m.n[i*3];A[i*4+1]=m.n[i*3+1];A[i*4+2]=m.n[i*3+2];A[i*4+3]=ao[i];}
+function finish(name,parts,h,o={}){const m=meshParts(parts,h);return pack(name,m,occlusion(m,m.D,{reach:o.reach??.12,ground:o.ground??null}),o);}
+/* m : positions, normales, matières, os et indices ; `lods` : parts de `tris`. */
+function pack(name,m,ao,{lods=[1,.3,.09],tris=6000,error=.02,skin=null,info={}}={}){
+  const P=new Float32Array(m.p),n=P.length/3,A=new Float32Array(n*4);for(let i=0;i<n;i++){A[i*4]=m.n[i*3];A[i*4+1]=m.n[i*3+1];A[i*4+2]=m.n[i*3+2];A[i*4+3]=ao[i];}
   let idx=new Uint32Array(m.idx);const L=[];let from=idx;const full=idx.length/3;
   for(let l=0;l<lods.length;l++){const want=Math.max(24,Math.floor(tris*lods[l]))*3;let r=from;if(from.length>want)[r]=MO.MeshoptSimplifier.simplifyWithAttributes(from,P,3,A,4,[.9,.9,.9,.3],null,want,[error*.35,error*2,error*9][l],l===2?['Prune']:[]);L.push(MO.MeshoptEncoder.reorderMesh?r:r);from=r;}
-  const map=new Int32Array(n).fill(-1);let c=0;const order=[];for(const l of L)for(const i of l)if(map[i]<0){map[i]=c++;order.push(i);}if(c>65535)throw Error(name+' : trop de sommets '+c);
+  const map=new Int32Array(n).fill(-1);let c=0;const order=[];for(const l of L)for(const i of l)if(map[i]<0){map[i]=c++;order.push(i);}if(c>65535){if(tris<4000)throw Error(name+' : trop de sommets '+c);return pack(name,m,ao,{lods,tris:Math.floor(tris*.85),error,skin,info});}
   const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const i of order)for(let q=0;q<3;q++){lo[q]=Math.min(lo[q],P[i*3+q]);hi[q]=Math.max(hi[q],P[i*3+q]);}const s=hi.map((v,q)=>Math.max(v-lo[q],1e-4)),v=Buffer.alloc(c*16);
-  order.forEach((i,k)=>{const b=k*16;for(let q=0;q<3;q++){v.writeUInt16LE(Math.round((P[i*3+q]-lo[q])/s[q]*65535),b+q*2);v.writeInt8(Math.round(clamp(m.n[i*3+q],-1,1)*127),b+8+q);}v[b+6]=m.s[i];v[b+7]=Math.round(ao[i]*255);const w=skin?skin(P[i*3],P[i*3+1],P[i*3+2],m.s[i],m.j[i]):[m.j[i],0,1];v[b+11]=w[0];v[b+12]=w[1];v[b+13]=Math.round(w[2]*255);});
+  order.forEach((i,k)=>{const b=k*16;for(let q=0;q<3;q++){v.writeUInt16LE(Math.round((P[i*3+q]-lo[q])/s[q]*65535),b+q*2);v.writeInt8(Math.round(clamp(m.n[i*3+q],-1,1)*127),b+8+q);}v[b+6]=m.s[i];v[b+7]=Math.round(ao[i]*255);const w=m.w?m.w(i):skin?skin(P[i*3],P[i*3+1],P[i*3+2],m.s[i],m.j[i]):[m.j[i],0,1];v[b+11]=w[0];v[b+12]=w[1];v[b+13]=Math.round(w[2]*255);});
   const at=[];let len=0;for(const l of L){at.push([len,l.length]);len+=l.length;}const ix=Buffer.alloc(len*2);let k=0;for(const l of L)for(const i of l)ix.writeUInt16LE(map[i],2*k++);
   console.log(name.padEnd(22),'maillage',String(full).padStart(7),'→',L.map(l=>l.length/3).join('/'),'tri ·',c,'sommets');
   return {name,v,ix,meta:{o:lo.map(q=>+q.toFixed(5)),s:s.map(q=>+q.toFixed(5)),lods:at,...info}};
@@ -104,7 +106,7 @@ function write(file,kind,meshes,extra={}){
   head.blocks.v=['u8',push(vs),vs.length];head.blocks.i=['u16',push(is),is.length/2];const j=Buffer.from(JSON.stringify(head)),pad=(4-(8+j.length)%4)%4,h=Buffer.alloc(8);h.write('S79M',0,'latin1');h.writeUInt32LE(j.length,4);
   const out=Buffer.concat([h,j,Buffer.alloc(pad),...data]);require('node:fs').writeFileSync(file,out);console.log(file,out.length,'octets',meshes.length,'modèles');return out;
 }
-module.exports={clamp,mix,hyp,sub,add,dot,lerp3,F,grow,union,sphere,ball,cone,chain,box,cyl,torus,poly2,curve,extrude,smin,smooth,any,cut,both,off,shell,half,sym,warp,spin,move,bump,meshParts,occlusion,finish,write};
+module.exports={clamp,mix,hyp,sub,add,dot,lerp3,F,grow,union,sphere,ball,cone,chain,box,cyl,torus,poly2,curve,extrude,smin,smooth,any,cut,both,off,shell,half,sym,warp,spin,move,bump,meshParts,occlusion,finish,pack,write};
 
 /* Exécution : les modèles sont répartis sur quelques fils ; le résultat ne dépend pas de leur nombre. */
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),dir=path.join(__dirname,'../art/models');

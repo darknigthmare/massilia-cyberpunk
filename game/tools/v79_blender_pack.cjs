@@ -1,0 +1,18 @@
+'use strict';
+/* Maillages faits sous Blender (tools/blender, fichiers .raw) → paquet .s79 du jeu, avec niveaux de détail.
+ * node tools/v79_blender_pack.cjs <paquet> <dossier .raw> [--out=dossier] [--budget=paquet.json]
+ * Les modèles du paquet existant sans .raw correspondant sont gardés à l'octet près ; `info` complète leurs réglages. */
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),K=require('./v79_sculpt.cjs'),MO=require('meshoptimizer'),dir=path.join(__dirname,'../art/models');
+function readRaw(file){const b=fs.readFileSync(file),n=b.readUInt32LE(0),h=JSON.parse(b.subarray(4,4+n));let at=4+n;const f=(T,k)=>{const a=new T(b.buffer.slice(b.byteOffset+at,b.byteOffset+at+k*4));at+=k*4;return a;},v=h.v;
+  const p=f(Float32Array,v*3),nn=f(Float32Array,v*3),ao=f(Float32Array,v),j=f(Float32Array,v*3),s=f(Uint32Array,v),idx=f(Uint32Array,h.i);return {h,ao,m:{p,n:nn,s,idx,w:i=>[j[i*3],j[i*3+1],j[i*3+2]]}};}
+function readPack(file){const b=fs.readFileSync(file),n=b.readUInt32LE(4),h=JSON.parse(b.subarray(8,8+n)),at=8+n+(4-(8+n)%4)%4,V=at+h.blocks.v[1],I=at+h.blocks.i[1],{kind,meshes,blocks,...extra}=h;
+  return {kind,extra,meshes:Object.entries(meshes).map(([name,{v,i,...meta}])=>({name,meta,v:b.subarray(V+v[0]*16,V+(v[0]+v[1])*16),ix:b.subarray(I+i[0]*2,I+(i[0]+i[1])*2)}))};}
+/* Triangles des trois niveaux ; `error` : écart admis, en part de la taille du modèle. */
+const BUDGET={vehicles:{lods:[1,.22,.05],tris:52000,error:.0012},weapons:{lods:[1,.25,.06],tris:42000,error:.0012},people:{lods:[1,.28,.07],tris:14000,error:.0015},creatures:{lods:[1,.25,.06],tris:24000,error:.0015},beasts:{lods:[1,.25,.06],tris:24000,error:.0015}};
+module.exports={readRaw,readPack,BUDGET};
+if(require.main===module)(async()=>{await MO.MeshoptSimplifier.ready;MO.MeshoptSimplifier.useExperimentalFeatures=true;
+  const [pack,src]=process.argv.slice(2).filter(a=>!a.startsWith('--')),dest=process.argv.find(a=>a.startsWith('--out='))?.slice(6)||dir,name=`city-${pack}.s79`,old=readPack(path.join(dir,name)),got=new Map(old.meshes.map(m=>[m.name,m])),B=BUDGET[pack];
+  for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.raw')).sort()){const {h,ao,m}=readRaw(path.join(src,f)),prev=got.get(h.name),{o,s,lods,...keep}=prev?.meta||{},{tris,...info}=h.info;got.set(h.name,K.pack(h.name,m,ao,{...B,...(tris?{tris}:{}),info:{...keep,...info}}));}
+  const out=K.write(path.join(dest,name),old.kind,[...got.values()].map(q=>({...q,v:Buffer.from(q.v),ix:Buffer.from(q.ix)})),old.extra);if(dest!==dir)return;
+  const mf=path.join(dir,'manifest.json'),man=JSON.parse(fs.readFileSync(mf,'utf8'));man.files[name]={bytes:out.length,sha256:crypto.createHash('sha256').update(out).digest('hex')};fs.writeFileSync(mf,JSON.stringify(man,null,1)+'\n');
+})().catch(e=>{console.error(e);process.exit(1);});

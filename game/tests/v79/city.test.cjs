@@ -69,6 +69,7 @@ test('light grid: energy near the source, on its lit side, none out of reach',()
 test('quality: normalised flag, adaptive ladder steps down, never comes back from native, never flaps',()=>{
   assert.deepEqual(City.normalize({quality:'extrême'}),{v:1,quality:'auto'});assert.deepEqual(City.normalize({quality:'haute',x:1}),{v:1,quality:'haute'});
   assert.equal(City.adapt(4,45,0).step,3);assert.equal(City.adapt(0,1,0).step,0);assert.equal(City.adapt(1,99,0).step,0);assert.equal(City.adapt(3,8,2).step,3,'held after a drop');assert.equal(City.adapt(3,8,0).step,4);assert.equal(City.adapt(City.LADDER.length-1,5,0).step,City.LADDER.length-1);
+  assert.equal(City.adapt(1,99,0,1).step,1,'real graphics card: never the block renderer');assert.equal(City.LADDER[0][0],'native');assert(City.LADDER.slice(1).every(([q])=>q!=='native'));
   for(const [q] of City.LADDER)assert(q==='native'||Engine.QUALITY[q]);
 });
 test('contracts: no storage, no save domain, no parent anchor, no gameplay write',()=>{

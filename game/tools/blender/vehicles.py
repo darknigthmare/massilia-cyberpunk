@@ -1,0 +1,21 @@
+"""Massilia v0.79 : véhicules, roues et rotor sous Blender.
+python vehicles.py <dossier .raw> [noms…]   (sans nom : tout le paquet ; un nom = un modèle ; sortie déterministe)
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kit
+import vehicles_cars as cars, vehicles_wheels as wheels
+
+MODELS = {}
+for k in cars.STYLE: MODELS[k] = (lambda k=k: cars.car(k), dict(ground=0, reach=.35, rays=32, info=dict(tris=64000, seams=[])))
+for i in (0, 1, 2): MODELS[f'wheel{i}'] = (lambda i=i: wheels.wheel(i), dict(reach=.5, rays=32, info=dict(tris=11000)))
+
+
+def main(folder, names):
+    for n in names or MODELS:
+        kit.reset(); fn, opt = MODELS[n]; bag = fn(); lo, hi = bag.bounds(); print(n, 'x', lo[0].round(3), hi[0].round(3), 'avant', (-hi[1]).round(3), (-lo[1]).round(3), 'z', lo[2].round(3), hi[2].round(3))
+        kit.raw([bag.object(n)], n, folder, **opt)
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]; main(a[0], a[1:])

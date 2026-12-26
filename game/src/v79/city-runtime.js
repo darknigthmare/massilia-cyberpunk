@@ -7,10 +7,11 @@
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,Sky=root.__SOMA_CITY79_SKY__||(node?require('./city-sky.js'):null),Mesh=root.__SOMA_CITY79_MESH__||(node?require('./city-mesh.js'):null),Water=root.__SOMA_CITY79_WATER__||(node?require('./city-water.js'):null),Models=root.__SOMA_CITY79_MODELS__||(node?require('./city-models.js'):null),EN=root.__SOMA_VENUE79_ENGINE__||(node?require('./venue-engine.js'):null),Engine=root.__SOMA_CITY79_ENGINE__||(node?require('./city-engine.js'):null);
   const FLAG='city79',QUALITIES=Object.freeze(['auto','native','basse','moyenne','haute','ultra']),LABEL=Object.freeze({auto:'Automatique',native:'Rendu d’origine',basse:'Basse',moyenne:'Moyenne',haute:'Haute',ultra:'Ultra (carte graphique puissante)'});
-  const LADDER=Object.freeze([['native',1],['basse',.65],['basse',.85],['basse',1],['moyenne',.8],['moyenne',1],['haute',1]].map(Object.freeze)),CELL=250;
+  const LADDER=Object.freeze([['native',1],['basse',.5],['basse',.65],['basse',.85],['basse',1],['moyenne',.8],['moyenne',1],['haute',1]].map(Object.freeze)),CELL=250;
   const normalize=raw=>({v:1,quality:QUALITIES.includes(raw?.quality)?raw.quality:'auto'});
   /* Une décision par fenêtre de mesure. Descendu au rendu natif, on n'en remonte pas tout seul. */
-  function adapt(step,ms,hold){if(ms>30&&step>0)return {step:step-1,hold:hold+2};if(step>0&&ms<14&&step<LADDER.length-1&&hold<=0)return {step:step+1,hold:0};return {step,hold:Math.max(0,hold-.25)};}
+  /* `low` : palier le plus bas permis. Sur une vraie carte graphique, jamais le rendu d'origine en blocs. */
+  function adapt(step,ms,hold,low=0){if(ms>30&&step>low)return {step:step-1,hold:hold+2};if(step>0&&ms<14&&step<LADDER.length-1&&hold<=0)return {step:step+1,hold:0};return {step,hold:Math.max(0,hold-.25)};}
   /* Brume du rendu natif (panneaux, créatures) équivalente à la portée visuelle du moteur. */
   const nativeFog=vis=>Math.min(.05,3.6/vis);
   function displayTone(c){return c.map(v=>{const x=Math.max(0,v)*1.55*.6;return Math.pow(Math.min(1,(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14)),1/2.2);});}
@@ -23,7 +24,7 @@
 
   /* ================= navigateur ================= */
   const G=n=>{try{return (0,eval)(n);}catch{return undefined;}},soma=()=>root.__SOMA__,S=()=>soma()?.state,V52=()=>root.__SOMA_V52__,PERF=()=>root.__SOMA_PERF65__,TERR=()=>root.__SOMA_TERRAIN56__;
-  const R={engine:null,on:false,failed:null,errors:[],step:4,hold:0,frames:[],soft:false,installed:false,wx:null,state:null,last:0,time:0,epoch:0,packed:new Map(),lights:new Map(),job:null,far:{todo:null,done:0,buildings:0,revision:null},grid:{G:null,key:'',at:null,job:null},ms:{pack:0,packMax:0,far:0,grid:0},light:null,lightAt:0,skipped:0,avoided:0,median:null,shown:0};
+  const R={engine:null,on:false,failed:null,errors:[],step:5,hold:0,frames:[],soft:false,installed:false,wx:null,state:null,last:0,time:0,epoch:0,packed:new Map(),lights:new Map(),job:null,far:{todo:null,done:0,buildings:0,revision:null},grid:{G:null,key:'',at:null,job:null},ms:{pack:0,packMax:0,far:0,grid:0},light:null,lightAt:0,skipped:0,avoided:0,median:null,shown:0};
   const EMPTY=new Float32Array(0),err=e=>{const t=String(e?.message||e);if(R.errors.length<12&&!R.errors.includes(t))R.errors.push(t);};
   const setting=()=>normalize(S()?.flags?.[FLAG]).quality,plan=()=>{const q=setting();return q==='auto'?LADDER[R.step]:[q,1];};
   const real=z=>!!z?.v52District&&!z.indoor&&!!root.__SOMA_V53_CORE__?.isSourceDeclared(z.v50Record);
@@ -134,7 +135,7 @@
   }
   const BOATS=new Set(['boat','tug','ferry']);
   const wakes=z=>(z.vehicles||[]).filter(v=>BOATS.has(v.kind)&&Math.abs(v.speed||0)>.6).slice(0,6).map(v=>[v.x,v.z,v.heading||0,Math.abs(v.speed)]);
-  function measure(ms){const f=R.frames;f.push(ms);if(f.length<60)return;f.sort((a,b)=>a-b);R.median=f[30];R.frames=[];if(setting()!=='auto'||document.hidden)return;const n=adapt(R.step,R.median,R.hold);R.hold=n.hold;if(n.step!==R.step){R.step=n.step;sync(true);}}
+  function measure(ms){const f=R.frames;f.push(ms);if(f.length<60)return;f.sort((a,b)=>a-b);R.median=f[30];R.frames=[];if(setting()!=='auto'||document.hidden)return;const n=adapt(R.step,R.median,R.hold,R.soft?0:1);R.hold=n.hold;if(n.step!==R.step){R.step=n.step;sync(true);}}
   const STOP={};
   function install(){
     const r=G('renderer'),P=PERF();if(R.installed||!r||!root.__SOMA_V79__?.ready||!P?.compose||typeof r.drawSigns!=='function'||!V52()?.zones||!root.__SOMA_V54__?.ready&&!root.__SOMA_V55__?.ready)return false;
