@@ -120,7 +120,7 @@ const CLIP={x:560,y:300,width:600,height:420}; // l'arme est tenue à droite dep
       await A(()=>window.__SOMA_CITY79__?.setQuality('moyenne'));await page.waitForFunction(()=>{const s=window.__SOMA_CITY79__?.status();return !s||s.models.ready;},null,{timeout:240000});
       // Noon, scene frozen by the pause, four frames really drawn after each change.
       await A(()=>{window.__SOMA__.state.time=12;});await page.waitForTimeout(1500);await A(()=>{paused=true;});
-      const drawn=async()=>{const f=await A(()=>window.__SOMA_CITY79__.status().frames);await page.waitForFunction(f=>window.__SOMA_CITY79__.status().frames>=f+4,f);};
+      const drawn=async()=>{const f=await A(()=>window.__SOMA_CITY79__.status().frames);await page.waitForFunction(f=>{window.__SOMA_PERF65__.gate.invalidate();return window.__SOMA_CITY79__.status().frames>=f+4;},f);};
       for(const id of SHOWN){
         await equipWeapon(id);
         await drawn();
