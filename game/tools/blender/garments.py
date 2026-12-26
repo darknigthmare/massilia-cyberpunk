@@ -83,7 +83,7 @@ def neckhole(f, ob, r=.078, up=0.):
     c = np.array([0, f.J[4][1] - .012]); R = np.array([r, r * 1.02]) * (1 if f.big else .90); g = lambda P: np.linalg.norm((P[:, :2] - c) / R, axis=1) - 1
     z0 = f.neck - .11; P = coords(ob); k = (g(P) < 0) & (P[:, 2] > z0)
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if k[v.index]], context='VERTS')
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if len(v.link_faces) == 0], context='VERTS'); bm.to_mesh(ob.data); bm.free()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if len(v.link_faces) == 0], context='VERTS'); biggest(bm); bm.to_mesh(ob.data); bm.free()
     P = coords(ob); N = normals(ob); e = boundary(ob.data) & (g(P) < .5) & (P[:, 2] > z0)
     for i in np.nonzero(e)[0].tolist():
         q = (P[i, :2] - c) / R; t = q / np.linalg.norm(q) * R + c - P[i, :2]; n = N[i]; P[i, :2] += t; P[i, 2] -= (n[0] * t[0] + n[1] * t[1]) / n[2] if abs(n[2]) > .35 else 0
@@ -282,10 +282,15 @@ def refine(ob, t=.0035, levels=1, sm=1):
 
 
 # ------------------------------------------------------------------ hauts
+def under(f, P):
+    """Sous la mâchoire : le col ne garde jamais un morceau de menton ou de cou."""
+    return ~((P[:, 2] > f.neck + .055) & (np.abs(P[:, 0]) < .14))
+
+
 def top(f, name, sleeve=1.0, ease=.02, belly=.012, arm=.006, length=0., slack=.075, bend=.12, frames=30, neck=0., relax=26, slot='clothA', hold_hem=True, tight=.0, neckw=.0, tension=12, body=None):
     J, big = f.J, f.big; hemz = f.low - length
     def keep(P, W):
-        ok = (W[:, [5, 6, 7]].sum(1) < .6) & (P[:, 2] > hemz - .03) & ~((W[:, 16:24].sum(1) > .75) & (P[:, 2] < f.crotch - .02))
+        ok = (W[:, [5, 6, 7]].sum(1) < .6) & under(f, P) & (P[:, 2] > hemz - .03) & ~((W[:, 16:24].sum(1) > .75) & (P[:, 2] < f.crotch - .02))
         for s in (1, -1):
             c, d = f.upper(s, sleeve * 2) if sleeve < .5 else f.wrist(s, (sleeve - .5) * 2)
             side = (P[:, 0] * s > .1) & (W[:, [9, 10, 11] if s > 0 else [13, 14, 15]].sum(1) > .3); ok &= ~(side & (((P - c) @ d) > .02))
@@ -548,7 +553,7 @@ def tie(f):
     T = tree_of(f.dummy); z1, z0 = f.neck - .012, f.J[1][2] + .06; Z = np.linspace(z1, z0, 40); C, N = onto(T, [(0, z) for z in Z], FRONT, .022)
     for _ in range(14):
         C[1:-1] = C[1:-1] * .5 + (C[:-2] + C[2:]) * .25; N[1:-1] = N[1:-1] * .5 + (N[:-2] + N[2:]) * .25
-    w = np.interp(Z, [z0, z0 + .05, z1 - .05, z1 - .03, z1], [.010, .062, .034, .024, .036]); return [f.pose(ribbon('cravate', C, N, w, .004, 'neon', sect=[(-1, -.5), (-1, .3), (0, 1.2), (1, .3), (1, -.5)]))]
+    w = np.interp(Z, [z0, z0 + .05, z1 - .05, z1 - .03, z1], [.010, .062, .034, .024, .036]); return [f.pose(ribbon('cravate', C, N, w, .004, 'clothB', sect=[(-1, -.5), (-1, .3), (0, 1.2), (1, .3), (1, -.5)])), f.pose(ribbon('fil', C[6:], N[6:], .0045, .002, 'neon', lift=.0045))]
 
 
 def collar_back(f, o, slot):
@@ -603,7 +608,7 @@ def G_coat(f):
 
 def top_flat(f, name, sleeve, ease, z):
     """Haut non drapé, coupé à la hauteur z, à prolonger."""
-    keep = lambda P, W: (W[:, [5, 6, 7]].sum(1) < .6) & (P[:, 2] > z - .03) & ~((W[:, 16:24].sum(1) > .8) & (P[:, 2] < f.crotch))
+    keep = lambda P, W: (W[:, [5, 6, 7]].sum(1) < .6) & under(f, P) & (P[:, 2] > z - .03) & ~((W[:, 16:24].sum(1) > .8) & (P[:, 2] < f.crotch))
     cuts = [((0, 0, z), (0, 0, -1), lambda p: abs(p[0]) < .3 and p[2] < z + .09)]
     for s in (1, -1):
         c, d = f.wrist(s, (sleeve - .5) * 2); cuts.append((tuple(c), tuple(d), (lambda c, d: lambda p: (np.linalg.norm(np.cross(np.array(p) - c, d)) < .085) and (np.array(p) - c) @ d > -.05)(c, d)))
@@ -624,13 +629,13 @@ def G_hivis(f):
     v = top(f, 'gilet', .97, .026, .012, .0, -.03, .045, .6, 22, tension=18); P = coords(v)
     for s in (1, -1):
         c = f.J[9 if s > 0 else 13] + np.array([-.012 * s, 0, 0]); bm = bmesh.new(); bm.from_mesh(v.data); bmesh.ops.bisect_plane(bm, geom=[g for g in list(bm.verts) + list(bm.edges) + list(bm.faces) if all(q.co.x * s > .08 for q in ([g] if isinstance(g, bmesh.types.BMVert) else g.verts))], plane_co=c, plane_no=(s * .93, 0, -.10), clear_outer=True); bm.to_mesh(v.data); bm.free()
-    refine(v, .004); clear_of(v, a, .007); put(v, smooth(coords(v), neighbours(v.data), 4)); clear_of(v, a, .006); opening(f, v, .004, .055, f.J[2][2], f.neck + .06); hem(v, .004); shade(v, 60); T = tree_of(v); k = f.k; J = f.J; out = [a] + cu + [v]
+    refine(v, .004); clear_of(v, a, .010); put(v, smooth(coords(v), neighbours(v.data), 4)); clear_of(v, a, .009); opening(f, v, .004, .055, f.J[2][2], f.neck + .06); hem(v, .004); shade(v, 60); T = tree_of(v); k = f.k; J = f.J; out = [a] + cu + [v]
     for z in (J[1][2] - .01, J[2][2] + .0):
         C, M = girdle(T, z, .03, 2 * math.pi - .03, 120, closed=False, sm=4)
-        out.append(f.pose(ribbon('bande', C, M, .046, .0022, 'white', lift=.001), v))
+        out.append(f.pose(ribbon('bande', C, M, .046, .0022, 'white', lift=.0045), v))
     for s in (1, -1):
         for side in (FRONT, BACK):
-            q = line(T, (s * .105 * k, J[2][2] + .02), (s * .085 * k, f.neck - .035), side, .042, .0022, 'white', lift=.001); out.append(f.pose(q, v))
+            q = line(T, (s * .105 * k, J[2][2] + .02), (s * .085 * k, f.neck - .035), side, .042, .0022, 'white', lift=.0045); out.append(f.pose(q, v))
     out += zipper(f, v, .0, f.low + .05, J[2][2], tape='trim') + pocket(f, v, -.10 * k, J[3][2] - .03, .07, .10, 'clothA', True, puff=.010, button='metal'); h = ray(T, .10 * k, J[3][2] - .02, FRONT)
     if h:
         r = facing(h[1]); out += [f.pose(block('radio', h[0] + h[1] * .016, (.048, .026, .085), 'trim', .006, r), v), f.pose(tube('antenne', [h[0] + h[1] * .018 + np.array([.014, 0, .04]), h[0] + h[1] * .02 + np.array([.014, 0, .115])], .004, 'trim'), v)]
@@ -695,14 +700,14 @@ def waistband(f, o, slot, w=.038, lift=0., belt=None):
     L = max((q for q in loops(o)), key=lambda q: q[:, 2].mean()); Q = ring(L, 110)
     for _ in range(4):
         Q = Q * .5 + (np.roll(Q, 1, 0) + np.roll(Q, -1, 0)) * .25
-    c = Q.mean(0); N = Q - c; N[:, 2] = 0; N /= np.linalg.norm(N, axis=1, keepdims=True); out = [f.pose(ribbon('ceinture', Q + np.array([0, 0, -w * .45 + lift]), N, w, .0035, slot, True), o)]
+    c = Q.mean(0); N = Q - c; N[:, 2] = 0; N /= np.linalg.norm(N, axis=1, keepdims=True); out = [f.pose(ribbon('ceinture', Q + np.array([0, 0, -w * .45 + lift]), N, w, .0035, slot, True, lift=.003), o)]
     if belt:
-        out.append(f.pose(ribbon('ceinturon', Q + N * .0035 + np.array([0, 0, -w * .45 + lift]), N, w * .82, .0035, belt, True), o))
+        out.append(f.pose(ribbon('ceinturon', Q + N * .0065 + np.array([0, 0, -w * .45 + lift]), N, w * .82, .0035, belt, True), o))
         for i in (8, 27, 46, 64, 83, 102):          # passants
-            p, n = Q[i] + np.array([0, 0, -w * .45 + lift]), N[i]; out.append(f.pose(block('passant', p + n * .006, (.011, .006, w * 1.22), slot, .0022, facing(n)), o))
+            p, n = Q[i] + np.array([0, 0, -w * .45 + lift]), N[i]; out.append(f.pose(block('passant', p + n * .009, (.011, .006, w * 1.22), slot, .0022, facing(n)), o))
         p, n = Q[0] + np.array([0, 0, -w * .45 + lift]), N[0]; r = facing(n)
         for dx, dz, sx, sz in ((0, .017, .048, .006), (0, -.017, .048, .006), (.022, 0, .006, .040), (-.022, 0, .006, .040), (0, 0, .005, .034)):
-            out.append(f.pose(block('boucle', p + n * .009 + np.array(r.col[0]) * dx + np.array([0, 0, dz]), (sx, .005, sz), 'metal', .0018, r), o))
+            out.append(f.pose(block('boucle', p + n * .012 + np.array(r.col[0]) * dx + np.array([0, 0, dz]), (sx, .005, sz), 'metal', .0018, r), o))
     return out
 
 
@@ -882,7 +887,7 @@ def G_cyberarm(f):
 
 
 PIECES = {n[2:]: g for n, g in list(globals().items()) if n.startswith('G_')}
-TRIS = dict(arms=9000, gloves=11000, neck=2600, cyberarm=16000, tee=11000, shirt=17000, hoodie=20000, jacket=21000, coat=22000, blazer=20000, hivis=22000, armour=26000, apron=8000, jeans=17000, wide=14000, cargo=20000, skirt=14000, leggings=9000)
+TRIS = dict(arms=9000, gloves=9000, neck=2200, cyberarm=13000, tee=10000, shirt=14000, hoodie=16000, jacket=17000, coat=18000, blazer=16000, hivis=17000, armour=21000, apron=7000, jeans=12000, wide=11000, cargo=15000, skirt=12000, leggings=7000)
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[3:] if not a.startswith('--')]; view = next((a[6:] for a in sys.argv if a.startswith('--vue=')), None)

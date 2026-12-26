@@ -266,15 +266,15 @@ def glove(H, q, place, r, wrist, elbow, side, seed, det):
     for j in (1, 2):
         u = nz(c[j + 1] - c[j]); n = nz(A([.55, .8, -.1]) - (A([.55, .8, -.1]) @ u) * u); pad('trim' if j == 1 else 'dark', c[j] + u * (15 if j == 1 else 12), u, np.cross(u, n), n, 9 if j == 1 else 7, 7, 1.2 if j == 1 else .5, 13 + j, (6, 6), 4, .5)
 
-    def seam(slot, pts, rad, step=4.2, lift=.35):
+    def seam(slot, pts, rad, step=6.5, lift=.35):
         """Cordon de couture posé sur le gant, entraîné par la pose."""
         pts = A(pts, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]; S = np.linspace(0, d[-1], max(3, int(d[-1] / step))); L = np.stack([np.interp(S, d, pts[:, i]) for i in range(3)], 1); C, Nn = [], []
         for p in L:
             co, no, _, _ = skin_t.find_nearest(Vector(p)); C.append(A(co) + A(no) * (SKIN + lift)); Nn.append(A(no))
         w = H.pick(A(C)); C = place(H.lbs(A(C), w, q), r); N2 = place(H.lbs(A(C) * 0 + A([A(x) for x in L]) + A(Nn) * 5, w, q), r); V, F = [], []
         for i in range(len(C)):
-            tg = nz(C[min(i + 1, len(C) - 1)] - C[max(i - 1, 0)]); a = N2[i] - C[i]; a = nz(a - (a @ tg) * tg); b = np.cross(tg, a); V += [C[i] + rad * (a * math.cos(t) + b * math.sin(t)) for t in np.arange(4) * math.tau / 4]
-        F = [(i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j) for i in range(len(C) - 1) for j in range(4)]; out.append((slot, A(V, 'f4'), F))
+            tg = nz(C[min(i + 1, len(C) - 1)] - C[max(i - 1, 0)]); a = N2[i] - C[i]; a = nz(a - (a @ tg) * tg); b = np.cross(tg, a); V += [C[i] + rad * (a * math.cos(t) + b * math.sin(t)) for t in np.arange(3) * math.tau / 3]
+        F = [(i * 3 + j, i * 3 + (j + 1) % 3, i * 3 + 3 + (j + 1) % 3, i * 3 + 3 + j) for i in range(len(C) - 1) for j in range(3)]; out.append((slot, A(V, 'f4'), F))
     for k, name in enumerate(FING[:4]):
         c = CH[name]
         for sg in (-1, 1): seam('dark', [c[j] + A([sg * 9., -1.5, 0]) for j in range(1, 4)][:2] + [c[2] + (c[3] - c[2]) * .7 + A([sg * 8., -1, 0])], .42)
@@ -363,7 +363,7 @@ def families(H):
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); H = Hand(sys.argv[1]); data = {}
     for key, (q, r, place, elbow, side) in families(H).items():
-        g = orient(glove(H, q, place, r, None, elbow, side, 3, 3900 if side > 0 else 3300)); print(key, sum(len(f) - 2 for _, _, F in g for f in F), 'triangles')
+        g = orient(glove(H, q, place, r, None, elbow, side, 3, 3700 if side > 0 else 3100)); print(key, sum(len(f) - 2 for _, _, F in g for f in F), 'triangles')
         for i, (slot, V, F) in enumerate(g):
             T = A([(f[0], f[k], f[k + 1]) for f in F for k in range(1, len(f) - 1)], 'u2'); data[f'{key}/{i:03d}/{slot}/v'] = np.round(V * 64).astype('i2'); data[f'{key}/{i:03d}/{slot}/f'] = T
     np.savez_compressed(sys.argv[2], **data)

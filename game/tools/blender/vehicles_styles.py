@@ -377,7 +377,7 @@ def rover(c):
     c.panel(c.in_side(fillet([(-.74, .47), (.72, .47), (.76, .60), (-.76, .60)], .02, 3)), 'trim', .010)
     c.pocket(c.in_side(fillet([(1.02, .90), (1.24, .90), (1.24, .97), (1.02, .97)], .01, 3)), .02, (-1, 0, 0)); [c.cs.strip(c.bag, [(1.04, .915 + i * .02), (1.22, .915 + i * .02)], .006, .012, 'trim', -.015, .05, sym=True) for i in range(3)]
     c.skin.groove(c.line([(.80, 1.80), (.82, .66), (.74, .62), (-.1, .62)], 'rear')); c.skin.groove(c.line([(2.0, .50), (2.0, .95)])); c.rocker(lambda f: c.g + .13 + .16 * smooth(1.7, 2.1, f) + .16 * smooth(-1.7, -2.1, f))
-    nose(c, 'mur', pat='nid'); tail(c, 'colonne', z=(.80, 1.14), u=(.88, 1.02)); reartrim(c, (.66, .80), .30); b = c.bag; z = rack(c, -1.80, .20, h=.085, bars=5, slot='trim', x=.66)
+    nose(c, 'mur', pat='nid'); tail(c, 'colonne', z=(.80, 1.14), u=(.88, 1.02)); reartrim(c, (.66, .80), .30); b = c.bag; z = rack(c, -1.80, .20, h=.045, bars=5, slot='trim', x=.66)
     b.add(rbox((.50, .035, .042), .010), 'trim', (0, -.26, z + .03)); [b.merge(projector(.036), (x, -.298, z + .03), euler(90)) for x in (-.40, -.24, -.08, .08, .24, .40)]
     b.add(rbox((.18, .13, .095), .02), 'second', (-.36, 1.25, z + .105)); b.add(rbox((.17, .12, .008), .004), 'trim', (-.36, 1.25, z + .19)); [b.add(rbox((.014, .135, .098), .004), 'dark', (-.36 + x, 1.25, z + .105)) for x in (-.10, .10)]
     b.add(rbox((.42, .010, .13), .006), 'metal', (.18, .85, z + .022), euler(90)); [b.add(rbox((.40, .006, .006), .002), 'dark', (.18, .74 + i * .036, z + .034)) for i in range(7)]
@@ -539,10 +539,16 @@ def medevac(c):
 
 
 def armour(c, plates, z_b=.018):
-    """Plaques rapportées boulonnées sur le flanc : épaisseur, chanfrein, vis."""
+    """Plaques rapportées, cintrées sur le flanc : chant chanfreiné, vis à chaque coin."""
     for q, slot in plates:
-        P = ccw(q); c.panel(c.in_side(fillet(q, .018, 2)), slot, z_b)
-        for a in inset(P, .040): c.cs.put(c.bag, bolt(.010, .005), *a, None, z_b, sym=True)
+        A, B, C, D = A3(q); w = np.linalg.norm(B - A); h = np.linalg.norm(D - A); pt = lambda u, v: lerp(lerp(A, B, u), lerp(D, C, u), v); e = .012
+        us = np.r_[0, 0, e / w, np.linspace(0, 1, max(4, int(w / .10)))[1:-1], 1 - e / w, 1, 1]; vs = np.r_[0, 0, e / h, np.linspace(0, 1, max(3, int(h / .10)))[1:-1], 1 - e / h, 1, 1]; V = []
+        for i, u in enumerate(us):
+            for j, v in enumerate(vs):
+                o = i in (0, len(us) - 1) or j in (0, len(vs) - 1); m = i in (1, len(us) - 2) or j in (1, len(vs) - 2); p, n = c.cs.at(*pt(u, v), 0.); V.append(p + n * (-.010 if o else z_b - .006 if m else z_b))
+        F = grid_faces(len(us), len(vs)); V = np.array(V); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]).sum(0); c.bag.add((V, F if n[0] > 0 else F[:, ::-1]), slot, sym=True, angle=30)
+        for u in (.03 / w, 1 - .03 / w):
+            for v in (.03 / h, .5, 1 - .03 / h): c.cs.put(c.bag, bolt(.010, .005), *pt(u, v), None, z_b, sym=True)
 
 
 def security(c):
@@ -586,7 +592,8 @@ def riotvan(c):
     beacons(c, 1.30, .62); z = c.ct.at(0, .3)[0][2]; b.add(disc(.36, .030, .010, 36), 'trim', (0, -.30, z + .02)); b.add(lathe([(.30, .03), (.30, .10), (.26, .15), (.18, .175), (1e-6, .18)], 32), 'paint', (0, -.30, z)); [b.merge(bolt(.012, .006), (math.cos(a) * .325, -.30 + math.sin(a) * .325, z + .052)) for a in np.arange(12) * math.pi / 6]
     b.add(rod((0, -.42, z + .125), (0, -.98, z + .150), .042, 14), 'dark'); b.add(rod((0, -.94, z + .149), (0, -1.02, z + .152), .056, 14), 'metal'); b.merge(projector(.05), (.17, -.55, z + .12), euler(90)); b.add(rbox((.055, .10, .055), .012), 'dark', (.17, -.45, z + .12))
     for f in (-1.0, -2.2): c.ct.put(b, rbox((.34, .26, .030), .012), 0, f, 'paint', .02); c.ct.put(b, rbox((.06, .02, .03), .008), 0, f - .16, 'metal', .06)
-    for s in (-1, 1): b.add(tube([(s * .80, -.9, z + .01), (s * .80, -.85, z + .09), (s * .80, 2.6, z + .09), (s * .80, 2.7, z + .01)], .018, 8, 3), 'trim'); [b.merge(projector(.034), (s * (.62 + i * .13), -1.66, 2.36), euler(90)) for i in (0, 1)] if False else None
+    for s in (-1, 1):
+        P, N = c.ct.path([(s * .74, .9), (s * .74, -2.7)], .08, .25); b.add(tube(np.concatenate([[P[0] - N[0] * .09], P, [P[-1] - N[-1] * .09]]), .018, 10), 'trim'); [b.add(rod(p, p - n * .09, .012, 8), 'trim') for p, n in zip(P[3:-2:4], N[3:-2:4])]; [b.merge(projector(.034), (s * (.62 + i * .13), -1.66, 2.36), euler(90)) for i in (0, 1)] if False else None
     common(c, (1.86, 1.50), None, None, 2.14, (2.24, 1.20), big=True, sens=False, wl=.56)
 
 

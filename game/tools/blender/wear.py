@@ -68,12 +68,12 @@ def base_scalp(f, k, t=.004, low=-.045, fr=.052):
 def lock(P, W, up, thick=.30, sides=4, twist=0.):
     """Mèche : ruban bombé à section fermée, effilé."""
     P = np.asarray(P); n = len(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; V, F = [], []
-    prof = [(-1, 0), (-.42, .75), (.42, .75), (1, 0), (0, -.35)][:sides + 1]
+    prof = [(-1, 0), (.06, .85), (1, 0)]
     m = len(prof)
     for i in range(n):
         nn = up[i] - T[i] * (up[i] @ T[i]); nn = unit(nn); b = np.cross(T[i], nn); a = twist * i / n; b, nn = b * math.cos(a) + nn * math.sin(a), nn * math.cos(a) - b * math.sin(a)
         V += [P[i] + b * x * W[i] / 2 + nn * y * W[i] * thick for x, y in prof]
-    F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m)] + [tuple(range(m))[::-1], tuple(range((n - 1) * m, n * m))]
+    F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m)]
     return V, F
 
 
@@ -106,12 +106,12 @@ def comb(k, p, whorl, part=0.):
 
 def H_crop(f, short=False, seed=3):
     k, rnd = Skull(f), random.Random(seed); m = Mop(); whorl = k.at(165, 62)
-    for p in roots(k, .0068 if not short else .0078, -.045, .052, rnd):
-        top = float(ss(-.01, .075, p[2] - k.c[2])); d = comb(k, p, whorl, .02); n = k.normal(p); d = unit(d + np.cross(n, d) * rnd.uniform(-.22, .22) + np.cross(n, d) * .5 * math.sin(p[0] * 55 + p[1] * 38) * top); L = (.024 + .040 * top) * rnd.uniform(.8, 1.2) * (.55 if short else 1); lift = (.004 + .010 * top) * rnd.uniform(.6, 1.35) * (.4 if short else 1); P, U = [], []; q = p.copy(); s = 7
+    for p in roots(k, .0074 if not short else .0092, -.045, .052, rnd):
+        top = float(ss(-.01, .075, p[2] - k.c[2])); d = comb(k, p, whorl, .02); n = k.normal(p); d = unit(d + np.cross(n, d) * rnd.uniform(-.22, .22) + np.cross(n, d) * .5 * math.sin(p[0] * 55 + p[1] * 38) * top); L = (.024 + .040 * top) * rnd.uniform(.8, 1.2) * (.55 if short else 1); lift = (.004 + .010 * top) * rnd.uniform(.6, 1.35) * (.4 if short else 1); P, U = [], []; q = p.copy(); s = 5
         fr_ = float(ss(.03, .08, -(p[1] - k.c[1]))) * top
         for i in range(s):
             t = i / (s - 1); h = .0022 + lift * math.sin(math.pi * min(1, t * .8 + .06)) + .010 * fr_ * t * t * (0 if short else 1); P.append(k.lift(q, h)); U.append(k.normal(q)); q = q + d * L / (s - 1); dn = k.normal(q); d = unit(d - dn * (d @ dn) + np.array([0, 0, -.10]))
-        m.add(lock(P, np.interp(np.linspace(0, 1, s), [0, .25, .7, 1], [.55, 1, .75, .10]) * (.0088 if not short else .0085) * rnd.uniform(.8, 1.2), U))
+        m.add(lock(P, np.interp(np.linspace(0, 1, s), [0, .25, .7, 1], [.55, 1, .75, .10]) * (.0098 if not short else .0105) * rnd.uniform(.8, 1.2), U))
     return [base_scalp(f, k), m.make()]
 
 
@@ -119,7 +119,7 @@ def H_curls(f, seed=5):
     """Boucles serrées : chaque mèche est un ressort, volume plein."""
     k, rnd = Skull(f), random.Random(seed); m = Mop()
     for p in roots(k, .0128, -.052, .045, rnd):
-        n = k.normal(p); g = unit(n + np.array([0, 0, -.45]) + np.array([rnd.uniform(-.45, .45) for _ in range(3)])); a = unit(np.cross(g, (0, 0, 1.) if abs(g[2]) < .9 else (1., 0, 0))); b = np.cross(g, a); L = rnd.uniform(.034, .052) * (.72 + .28 * float(ss(-.05, .05, p[2] - k.c[2]))); R = rnd.uniform(.0075, .0110); turns = rnd.uniform(1.7, 2.5); ph = rnd.uniform(0, 6.28); s = 22; P, U = [], []
+        n = k.normal(p); g = unit(n + np.array([0, 0, -.45]) + np.array([rnd.uniform(-.45, .45) for _ in range(3)])); a = unit(np.cross(g, (0, 0, 1.) if abs(g[2]) < .9 else (1., 0, 0))); b = np.cross(g, a); L = rnd.uniform(.034, .052) * (.72 + .28 * float(ss(-.05, .05, p[2] - k.c[2]))); R = rnd.uniform(.0075, .0110); turns = rnd.uniform(1.7, 2.5); ph = rnd.uniform(0, 6.28); s = 13; P, U = [], []
         for i in range(s):
             t = i / (s - 1); an = ph + t * turns * 2 * math.pi; r = R * (.35 + .65 * math.sin(math.pi * min(1, t * .75 + .15))); c = p + g * L * t + np.array([0, 0, -.012 * t * t]); q = c + (a * math.cos(an) + b * math.sin(an)) * r; P.append(k.lift(q, max(.002, k.height(q)))); U.append(a * math.cos(an) + b * math.sin(an))
         m.add(lock(P, np.interp(np.linspace(0, 1, s), [0, .2, .75, 1], [.6, 1, .85, .12]) * .0084, U, .42))
@@ -130,13 +130,13 @@ def H_bun(f, seed=7):
     """Cheveux tirés en arrière, chignon torsadé, petites mèches libres aux tempes."""
     k, rnd = Skull(f), random.Random(seed); m = Mop(); knot = k.at(180, 50, .010)
     for p in roots(k, .0105, -.045, .052, rnd):
-        s = 14; a = p; P, U = [], []
+        s = 9; a = p; P, U = [], []
         for i in range(s):
             t = i / (s - 1); e = t * t * (3 - 2 * t) * .35 + t * .65; q = a * (1 - e) + knot * e; q = k.lift(q, .0025 + .0045 * math.sin(math.pi * min(1, t + .08)) + .006 * t ** 3); P.append(q); U.append(k.normal(q))
         m.add(lock(P, np.interp(np.linspace(0, 1, s), [0, .2, .8, 1], [.8, 1, .75, .5]) * .0125 * rnd.uniform(.85, 1.15), U, .22))
     c = knot + k.normal(knot) * .026; z = k.normal(knot); x = unit(np.cross(z, (0, 0, 1.))); y = np.cross(z, x)
     for i in range(46):                              # chignon : brins enroulés
-        R, r = .021, .0175; ph, q0, wind = rnd.uniform(0, 6.28), rnd.uniform(0, 6.28), rnd.choice([1.15, 1.3, .9]); s = 20; P, U = [], []
+        R, r = .021, .0175; ph, q0, wind = rnd.uniform(0, 6.28), rnd.uniform(0, 6.28), rnd.choice([1.15, 1.3, .9]); s = 13; P, U = [], []
         for j in range(s):
             t = j / (s - 1); a = ph + t * 4.2; b = q0 + t * wind * 2.4; o = (x * math.cos(a) + y * math.sin(a)); rr = r * rnd.uniform(.985, 1.015); P.append(c + o * (R + rr * math.cos(b)) + z * rr * math.sin(b) * .92); U.append(o * math.cos(b) + z * math.sin(b))
         m.add(lock(P, np.interp(np.linspace(0, 1, s), [0, .15, .85, 1], [.2, 1, 1, .15]) * .0105, U, .30))
@@ -429,7 +429,8 @@ def H_satchel(f):
 
 
 WEAR = {n[2:]: g for n, g in list(globals().items()) if n.startswith('H_')}
-TRI = dict(crop=24000, curls=30000, bun=20000, cap=18000, beanie=20000, visor=4500, phones=6000, mask=5500, helmet=17000, sneakers=20000, boots=22000, backpack=16000, satchel=9000)
+TRI = dict(crop=16000, curls=20000, bun=17000, cap=15000, beanie=17000, visor=3500, phones=4500, mask=4000, helmet=12000, sneakers=13000, boots=14000, backpack=11000, satchel=6000)
+STRANDS = dict.fromkeys(('crop', 'curls', 'bun', 'cap', 'beanie'), [1, .5, .12])
 ON_HEAD = ('crop', 'curls', 'bun', 'cap', 'beanie', 'visor', 'phones', 'mask', 'helmet')
 
 if __name__ == '__main__':
@@ -443,7 +444,7 @@ if __name__ == '__main__':
         if p in ON_HEAD:
             for o in obs:
                 f.pose(o, fixed=HEAD)
-        raw(obs, n, sys.argv[2], reach=.05 if p in ON_HEAD else .08, info={'tris': TRI[p]})
+        raw(obs, n, sys.argv[2], reach=.05 if p in ON_HEAD else .08, info={'tris': TRI[p], **({'strands': STRANDS[p]} if p in STRANDS else {})})
         if view:
             f.dummy.hide_render = f.bust.hide_render = f.nohand.hide_render = True
             if p in ON_HEAD:

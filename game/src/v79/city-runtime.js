@@ -78,20 +78,26 @@
     const p=Mesh.farCell(farItems(q.v50Record,heights(q),o[0],o[1]));R.engine.addFar(q.v52CellId,p);F.done++;F.buildings+=p.buildings;const ms=performance.now()-t;R.ms.far+=ms;R.ms.farMax=Math.max(R.ms.farMax||0,ms);}
 
   /* ---- modèles : chargés une fois, versés un par image ; le rendu natif des objets reste en place tant qu'ils manquent ---- */
-  const FILES='art/models/',Life=root.__SOMA_CITY79_LIFE__,X={watch:Life.watch(),now:0,trams:new Map(),driving:null,stage:null,packs:{},heads:new Map(),clips:null,queue:[],asked:false,token:0,failed:null,at:0,drawn:0,hooked:false};
+  const FILES='art/models/',Life=root.__SOMA_CITY79_LIFE__,X={watch:Life.watch(),now:0,trams:new Map(),driving:null,stage:null,packs:{},heads:new Map(),clips:null,queue:[],asked:false,token:0,failed:null,at:0,drawn:0,hooked:false,tries:0,again:0,since:0};
   const picture=src=>new Promise((ok,ko)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>ko(Error('image absente : '+src));i.src=src;}),binary=n=>fetch(FILES+n+'.s79').then(q=>{if(!q.ok)throw Error('modèle absent : '+n);return q.arrayBuffer();}).then(b=>EN.parseModel(b));
   const shrink=(im,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return c;};
-  function dropModels(){X.token++;X.stage=null;X.packs={};X.heads=new Map();X.clips=null;X.queue=[];X.asked=false;X.done=false;X.failed=null;}
-  async function askModels(){X.asked=true;const token=++X.token,live=()=>X.token===token,small=plan()[0]==='basse';
+  function dropModels(){X.token++;X.stage=null;X.packs={};X.heads=new Map();X.clips=null;X.queue=[];X.asked=false;X.done=false;X.failed=null;X.tries=0;X.again=0;}
+  async function askModels(){X.asked=true;X.since=performance.now();const token=++X.token,live=()=>X.token===token,small=plan()[0]==='basse';
     try{
-      for(const n of Models.PACKS){const m=await binary('city-'+n);if(!live())return;X.queue.push(()=>{R.engine.addPack(n,m);const {data,...head}=m;if(n==='people')for(const k in head.rigs){const q=head.rigs[k];q.inverse=Float32Array.from(q.inverse);q.offsets=Float32Array.from(q.offsets);}X.packs[n]=head;});}
-      const c=await binary('clips');if(!live())return;const o={};for(const [k,q] of Object.entries(c.clips))o[k]={...q,q:c.data['q_'+k],p:c.data['p_'+k],length:(q.frames-1)/q.fps};X.queue.push(()=>{X.clips=root.__SOMA_CITY79_MOVES__.extend(o,X.packs.people.rigs.A);X.stage=Models.stage({packs:X.packs,clips:X.clips,heads:X.heads});});
+      const all=new Map(['clips',...Models.PACKS.map(n=>'city-'+n)].map(n=>{const q=binary(n);q.catch(()=>{});return [n,q];}));
+      for(const n of Models.PACKS){const m=await all.get('city-'+n);if(!live())return;X.queue.push(()=>{R.engine.addPack(n,m);const {data,...head}=m;if(n==='people')for(const k in head.rigs){const q=head.rigs[k];q.inverse=Float32Array.from(q.inverse);q.offsets=Float32Array.from(q.offsets);}X.packs[n]=head;});}
+      const c=await all.get('clips');if(!live())return;const o={};for(const [k,q] of Object.entries(c.clips))o[k]={...q,q:c.data['q_'+k],p:c.data['p_'+k],length:(q.frames-1)/q.fps};X.queue.push(()=>{X.clips=root.__SOMA_CITY79_MOVES__.extend(o,X.packs.people.rigs.A);X.stage=Models.stage({packs:X.packs,clips:X.clips,heads:X.heads});});
       for(const id of Models.cast('jour '+(S()?.day||1),small?4:7)){const [m,base,detail,mask]=await Promise.all([binary(id),picture(FILES+id+'-base.webp'),picture(FILES+id+'-detail.webp'),picture(FILES+id+'-mask.webp')]);if(!live())return;const e=small?512:1024;
         X.queue.push(()=>{R.engine.addPerson(id,m,[shrink(base,e,e),shrink(detail,512,512),shrink(mask,1024,512)]);X.heads.set(id,Models.headOf(m));});}
       X.queue.push(()=>{X.done=true;});
-    }catch(e){err(e);if(live())X.failed=String(e?.message||e);}
+    }catch(e){err(e);if(live()){X.failed=String(e?.message||e);X.again=performance.now()+2500*(++X.tries);}}
   }
-  function modelWork(){if(!X.asked&&!X.failed)askModels();const f=X.queue.shift();if(f)try{f();}catch(e){err(e);X.failed=String(e?.message||e);X.stage=null;X.queue=[];}}
+  /* Pendant le chargement, rien plutôt que les anciennes silhouettes en blocs ; elles ne restent que si les fichiers manquent vraiment. */
+  const loading=()=>R.on&&!X.done&&(!X.failed||X.tries<4);
+  function retry(){if(X.failed&&X.again&&X.tries<4&&performance.now()>X.again){const t=X.tries;for(const n of Object.keys(X.packs))R.engine.removePack(n);dropModels();X.tries=t;askModels();}}
+  function notice(){const lost=R.on&&X.failed&&X.tries>=4,text=lost?'Modèles 3D introuvables. Lancez le jeu avec LANCER_JEU.cmd ; le dossier art doit rester à côté du jeu.':loading()&&performance.now()-X.since>1500?'Chargement des modèles 3D…':'';let el=document.getElementById('city79-notice');if(!text){el?.remove();return;}
+    if(!el){el=document.createElement('div');el.id='city79-notice';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;bottom:7%;transform:translateX(-50%);z-index:40;max-width:min(620px,86vw);padding:8px 14px;background:rgba(2,7,11,.82);border-left:3px solid #35d6e6;color:#d9f5f2;font:13px/1.4 monospace;pointer-events:none';document.body.append(el);}if(el.textContent!==text)el.textContent=text;}
+  function modelWork(){retry();if(!X.asked&&!X.failed)askModels();const f=X.queue.shift();if(f)try{f();}catch(e){err(e);X.failed=String(e?.message||e);X.again=performance.now()+2500*(++X.tries);X.stage=null;X.queue=[];}}
   const has=k=>R.on&&X.stage&&!X.failed&&!!X.packs[k]&&(k!=='people'||X.heads.size>2);
   const SEA=.02; // m NGF : altitude sous laquelle le relief source, plat, est le plan d'eau
   function hookModels(){if(X.hooked)return;X.hooked=true;
@@ -108,18 +114,18 @@
       for(const q of root.__SOMA_WORLD79__?.aquatics?.()||[]){const y=level2(q.x,q.z);if(y!==null)X.stage.creature(q.beast,q,y+(q.kind==='jelly'?.02:q.kind==='mussels'?0:-.12),{});}
       for(const q of X.watch.fallen(z.robots,z,X.now)){const y=level2(q.x,q.z);if(y!==null&&off(q.x,q.z)<limit('robot',105)&&!root.__SOMA_VISUALS37__?.handles?.(q)&&!q.v27ICE)X.stage.robot(q,y,X.watch.state(q,X.now));}}
     const prep=q=>({charge:!!root.__SOMA_COMBAT75__?.isPreparing?.(q)||!!root.__SOMA_COMBAT76__?.isPreparing?.(q),soin:!!root.__SOMA_COMBAT_SUPPORT74__?.isPreparing?.(q),reseau:!!root.__SOMA_NETRUNNER72__?.isPreparing?.(q)});
-    wrapGeo('actorGeo',(g,n)=>{if(!has('people')||!n)return false;const d=off(n.x,n.z);if(d>(n.name||n.characterId||n.police?170:limit('actor',92)))return true;const y=level(n.x,n.z);if(y===null)return true;
+    wrapGeo('actorGeo',(g,n)=>{if(!has('people')||!n)return loading();const d=off(n.x,n.z);if(d>(n.name||n.characterId||n.police?170:limit('actor',92)))return true;const y=level(n.x,n.z);if(y===null)return true;
       const talk=!!G('activeDialogue')&&d<3.2;const sea=y<=SEA;if(!X.stage.person(n,sea?y+X.stage.afloat(n.id,n.x,n.z,y,n.heading||0):y,{talk,afloat:sea,act:n.v42Neutralized?'down':n.people79State==='abri'?'cower':n.people79State==='sur place'?'look':n.panic>0?undefined:n.act79||undefined,trade:n.v22Job||n.job||n.role||''}))return false;
       if(n.characterId)mark(g,n,()=>{g.box(n.x,2.32,n.z,.32,.06,.06,accent());g.box(n.x,2.18,n.z,.06,.32,.06,accent());});if(n.panic>0)mark(g,n,()=>g.box(n.x,2.2,n.z,.08,.4,.08,[1,.2,.15]));return true;});
-    wrapGeo('vehicleGeo',(g,v)=>{if(!has('vehicles')||!v)return false;const own=v.id===S().driving,now=G('v44CurrentVehicle')?.()===v;if(!own&&!now&&!v.dispatch&&off(v.x,v.z)>(v.air79t?460:limit('vehicle',155)*1.3))return true;
+    wrapGeo('vehicleGeo',(g,v)=>{if(!has('vehicles')||!v)return loading();const own=v.id===S().driving,now=G('v44CurrentVehicle')?.()===v;if(!own&&!now&&!v.dispatch&&off(v.x,v.z)>(v.air79t?460:limit('vehicle',155)*1.3))return true;
       const land=T.activeFor(soma().zone)&&!Models.OFFROAD.has(v.kind)&&!G('isFlyingVehicleKind')?.(v.kind),pose=land?T.poseVehicle(v):null;if(land&&!pose)return true;const deck=pose&&pose.height<=SEA?{...pose,height:pose.height+X.stage.afloat(v.id,v.x,v.z,pose.height,v.heading||0,2.3)}:pose;return X.stage.vehicle(v,deck,{driven:own||now,skin:root.__SOMA_SKIN79__?.forCar?.(v)||null});});
-    wrapGeo('robotGeo',(g,q)=>{if(!has('creatures')||!q||q.v26BossId||root.__SOMA_VISUALS37__?.handles?.(q)||q.v32Enemy&&!has('people'))return false;if(!q.hostile&&!q.dispatch&&off(q.x,q.z)>limit('robot',105))return true;const y=level(q.x,q.z);if(y===null)return true;const lift=y<=SEA&&q.kind!=='policeDrone'&&q.v32Role!=='drone'?X.stage.afloat(q.id,q.x,q.z,y,q.heading||0,1.15):0;if(!X.stage.robot(q,y+lift,X.watch.state(q,X.now,q.v32Enemy?prep(q):{})))return false;
+    wrapGeo('robotGeo',(g,q)=>{if(loading()&&!q?.v26BossId&&!root.__SOMA_VISUALS37__?.handles?.(q)&&!(has('creatures')&&(!q?.v32Enemy||has('people'))))return true;if(!has('creatures')||!q||q.v26BossId||root.__SOMA_VISUALS37__?.handles?.(q)||q.v32Enemy&&!has('people'))return false;if(!q.hostile&&!q.dispatch&&off(q.x,q.z)>limit('robot',105))return true;const y=level(q.x,q.z);if(y===null)return true;const lift=y<=SEA&&q.kind!=='policeDrone'&&q.v32Role!=='drone'?X.stage.afloat(q.id,q.x,q.z,y,q.heading||0,1.15):0;if(!X.stage.robot(q,y+lift,X.watch.state(q,X.now,q.v32Enemy?prep(q):{})))return false;
       if(q.v32Enemy&&(q.v32Elite||q.v32Role==='boss'))mark(g,q,()=>g.cyl(q.x,2.3,q.z,.42,.04,[1.3,.4,.12],18));return true;});
-    wrapGeo('animalGeo',(g,a)=>{if(!has('creatures')||!a)return false;if(off(a.x,a.z)>limit('animal',68))return true;const y=level(a.x,a.z);return y===null||X.stage.animal(a,y<=SEA&&a.kind!=='gull'?y+X.stage.afloat(a.id,a.x,a.z,y,a.heading||0,.7):y);});
+    wrapGeo('animalGeo',(g,a)=>{if(!has('creatures')||!a)return loading();if(off(a.x,a.z)>limit('animal',68))return true;const y=level(a.x,a.z);return y===null||X.stage.animal(a,y<=SEA&&a.kind!=='gull'?y+X.stage.afloat(a.id,a.x,a.z,y,a.heading||0,.7):y);});
     const hand=()=>{const v=G('v28VM')||{},a=G('v29Anim')||{};return {ads:v.ads,draw:v.draw,sprint:v.sprint,reload:v.reload,blade:v.blade,inspect:a.inspectDuration?a.inspectLeft/a.inspectDuration:0,casing:a.casing,jammed:!!root.__SOMA_V30__?.getState?.()?.durability?.[G('WEAPONS')?.[S().weapon]?.name]?.jammed,side:G('v28State')?.()?.view?.weaponSide==='left'?-1:1};};
-    wrapGeo('weaponGeo',g=>{/* pendant le chargement du modèle : mains vides plutôt que l'ancien bloc plein écran */if(!has('weapons'))return R.on&&!X.failed;const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{...hand(),recoil:Number(G('recoil'))||0,muzzle,color:w.col||w.c,skin:root.__SOMA_SKIN79__?.worn?.('arm',w.id)||null});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
+    wrapGeo('weaponGeo',g=>{/* pendant le chargement du modèle : mains vides plutôt que l'ancien bloc plein écran */if(!has('weapons'))return loading();const w=G('WEAPONS')?.[S().weapon],muzzle=Number(G('muzzle'))||0;if(!w)return false;const tip=X.stage.weapon(w.id,cam(),{...hand(),recoil:Number(G('recoil'))||0,muzzle,color:w.col||w.c,skin:root.__SOMA_SKIN79__?.worn?.('arm',w.id)||null});if(!tip)return false;if(muzzle>0)g.box(tip[0]-.02,tip[1]-.02,tip[2]-.02,.05,.05,.05,[1.6,1.05,.4]);return true;});
     // Les deux barres claires posées devant les phares par la vue extérieure font double emploi avec les optiques du modèle.
-    const object=T.vehicleObject;if(typeof object==='function')T.vehicleObject=function(g,v,fn){return has('vehicles')?true:object.call(this,g,v,fn);};
+    const object=T.vehicleObject;if(typeof object==='function')T.vehicleObject=function(g,v,fn){return has('vehicles')||loading()?true:object.call(this,g,v,fn);};
   }
 
   /* ---- image ---- */
@@ -172,7 +178,9 @@
     const w=R.wx,gust=.65+.35*Math.sin(t*.37)+.25*Math.sin(t*1.13);A.rain.g.gain.setTargetAtTime(w.rain*.05,t,1.2);A.drum.g.gain.setTargetAtTime(w.rain*.035,t,1.2);A.wind.g.gain.setTargetAtTime(Math.min(.11,Math.pow(w.wind/19,1.6)*.1)*gust,t,.6);A.wind.l.frequency.setTargetAtTime(240+w.wind*16*gust,t,.8);
     const slot=Math.floor(R.time/6.5);if(w.storm>.5&&slot!==A.slot&&Sky.lightning(R.time,w.storm)>.02){A.slot=slot;A.strikes++;const at=t+.9+Math.random()*2.6,s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain();s.buffer=A.noise;l.type='lowpass';l.frequency.setValueAtTime(420,at);l.frequency.exponentialRampToValueAtTime(60,at+3.2);g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.42,at+.09);g.gain.exponentialRampToValueAtTime(.0001,at+3.8);s.loop=true;s.connect(l).connect(g).connect(A.out);s.start(at);s.stop(at+4);}
   }
-  function tick(){if(!R.installed&&!install())return;syncOption();try{sound();}catch(e){err(e);}}
+  function tick(){if(!R.installed&&!install())return;syncOption();
+    // Dès l'écran d'accueil : les modèles sont prêts avant la première image de la rue.
+    if(!R.on&&wanted()&&!X.done){modelWork();R.engine.restore(G('renderer').vao);}notice();try{sound();}catch(e){err(e);}}
   API.setQuality=setQuality;API.ownsBeasts=()=>has('beasts');
   /* Termine d'un coup le travail étalé (captures et tests) ; le jeu n'en a pas besoin. */
   API.drawsWeapons=()=>!!R.on&&!X.failed;

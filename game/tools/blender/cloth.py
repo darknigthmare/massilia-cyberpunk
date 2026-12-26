@@ -54,21 +54,8 @@ def boundary(me):
     return out
 
 
-def shell(body, name, keep, ease, relax=12, slot='clothA', cuts=()):
-    """Copie la zone `keep(P,W)` du corps et l'écarte de `ease(P,W)` mètres ; `cuts` : plans (point, normale) de coupe nette."""
-    ob = link(body.copy()); ob.data = body.data.copy(); ob.name = name; ob.data.materials.clear(); ob.data.materials.append(mat(slot))
-    P, W, N = coords(ob), weights(ob), normals(ob); K = keep(P, W)
-    e = ease(P, W); E = neighbours(ob.data)
-    e = smooth(np.repeat(np.where(K, e, e)[:, None], 3, 1), E, 8)[:, 0]
-    N = smooth(N, E, 6); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
-    Q = P + N * e[:, None]
-    put(ob, smooth(Q, E, relax, hold=None))
-    bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not K[v.index]], context='VERTS')
-    for (co, no, side) in cuts:
-        pick = [g for g in list(bm.verts) + list(bm.edges) + list(bm.faces) if side is None or all(side(v.co) for v in ([g] if isinstance(g, bmesh.types.BMVert) else g.verts))]
-        bmesh.ops.bisect_plane(bm, geom=pick, plane_co=co, plane_no=no, clear_outer=True, dist=1e-5)
-    # garde le plus grand morceau, sans éclats
+def biggest(bm):
+    """Garde le plus grand morceau d'un seul tenant, sans éclats."""
     bm.verts.ensure_lookup_table(); seen, best = set(), []
     for v in bm.verts:
         if v in seen:
@@ -84,6 +71,23 @@ def shell(body, name, keep, ease, relax=12, slot='clothA', cuts=()):
         if len(isl) > len(best):
             best = isl
     keepv = set(best); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in keepv], context='VERTS')
+
+
+def shell(body, name, keep, ease, relax=12, slot='clothA', cuts=()):
+    """Copie la zone `keep(P,W)` du corps et l'écarte de `ease(P,W)` mètres ; `cuts` : plans (point, normale) de coupe nette."""
+    ob = link(body.copy()); ob.data = body.data.copy(); ob.name = name; ob.data.materials.clear(); ob.data.materials.append(mat(slot))
+    P, W, N = coords(ob), weights(ob), normals(ob); K = keep(P, W)
+    e = ease(P, W); E = neighbours(ob.data)
+    e = smooth(np.repeat(np.where(K, e, e)[:, None], 3, 1), E, 8)[:, 0]
+    N = smooth(N, E, 6); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+    Q = P + N * e[:, None]
+    put(ob, smooth(Q, E, relax, hold=None))
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not K[v.index]], context='VERTS')
+    for (co, no, side) in cuts:
+        pick = [g for g in list(bm.verts) + list(bm.edges) + list(bm.faces) if side is None or all(side(v.co) for v in ([g] if isinstance(g, bmesh.types.BMVert) else g.verts))]
+        bmesh.ops.bisect_plane(bm, geom=pick, plane_co=co, plane_no=no, clear_outer=True, dist=1e-5)
+    biggest(bm)
     bm.to_mesh(ob.data); bm.free(); ob.data.update()
     return ob
 

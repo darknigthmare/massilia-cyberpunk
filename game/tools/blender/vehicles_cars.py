@@ -103,7 +103,7 @@ class Body:
     """Une carrosserie en cours : peau, repères 2D et panier de pièces."""
 
     def __init__(self, spec, d):
-        self.s = spec; self.d = d; self.hw = spec['hw']; self.bag = Bag(); x, b, f, z0, z1 = spec['box']; self.A, self.B, self.g, self.H = f, b, z0, z1
+        self.s = spec; self.d = d; self.hw = spec['hw']; self.bag = Bag(); x, b, f, z0, z1 = spec['box']; self.A, self.B, self.g, self.H = f, b, z0, z1; m = (f + b) / 2; self.fl, self.rl = lerp(m, f, .55), lerp(m, b, .55)
         self.skin, self.L = shell(d, self.hw, (x, -f, -b, z0, z1)); self.wh = spec['wheels']; self.R = spec['wr'] + spec.get('gap', .045)
         self.side = lambda P: np.c_[-P[:, 1], P[:, 2]]
         self.top = lambda P: np.c_[P[:, 0], -P[:, 1]]
@@ -113,7 +113,7 @@ class Body:
     def unroll(self):
         P = self.skin.P; c = P[P[:, 0] == 0]
         for s, n in ((1, 'fs'), (-1, 'rs')):
-            q = c[(-c[:, 1] * s > (self.A if s > 0 else -self.B) * .55) ]; q = q[np.argsort(q[:, 2])]; zz = np.linspace(q[0, 2], q[-1, 2], 40)
+            q = c[(-c[:, 1] * s > (self.fl if s > 0 else -self.rl))]; q = q[np.argsort(q[:, 2])]; zz = np.linspace(q[0, 2], q[-1, 2], 40)
             ff = np.array([max((-q[:, 1] * s)[np.abs(q[:, 2] - z) < .035], default=0) for z in zz])
             ff = np.convolve(np.pad(ff, 3, 'edge'), np.array([1, 2, 3, 4, 3, 2, 1]) / 16, 'valid')
             setattr(self, n, lambda P, zz=zz, ff=ff, s=s: np.c_[P[:, 0] + .8 * np.maximum(0, np.interp(P[:, 2], zz, ff) + P[:, 1] * s), P[:, 2]])
@@ -140,21 +140,21 @@ class Body:
         return only(poly2(self.top, poly), lambda P: P[:, 2] > z)
 
     def in_front(self, poly):
-        return only(poly2(self.fs, poly), lambda P: -P[:, 1] > self.A * .55)
+        return only(poly2(self.fs, poly), lambda P: -P[:, 1] > self.fl)
 
     def in_rear(self, poly):
-        return only(poly2(self.rs, poly), lambda P: -P[:, 1] < self.B * .55)
+        return only(poly2(self.rs, poly), lambda P: -P[:, 1] < self.rl)
 
     def line(self, pts, where='side', z=.3, fine=.05):
-        c, k = {'side': (self.side, self.sideK), 'top': (self.top, lambda P: P[:, 2] > z), 'front': (self.fs, lambda P: -P[:, 1] > self.A * .55), 'rear': (self.rs, lambda P: -P[:, 1] < self.B * .55)}[where]
+        c, k = {'side': (self.side, self.sideK), 'top': (self.top, lambda P: P[:, 2] > z), 'front': (self.fs, lambda P: -P[:, 1] > self.fl), 'rear': (self.rs, lambda P: -P[:, 1] < self.rl)}[where]
         return only(tag(lambda P: sdline(c(P), pts), fine), k)
 
     def charts(self):
         s = self.skin; B, A = self.B, self.A; self.base = BVHTree.FromPolygons(s.P.tolist(), s.F.tolist(), all_triangles=True)
         self.cs = s.chart(self.side, lambda c, n: (n[:, 0] > .2) & (c[:, 0] > .4 * self.hw), False)
         self.ct = s.chart(self.top, lambda c, n: n[:, 2] > .15)
-        self.cf = s.chart(self.fs, lambda c, n: (n[:, 1] < .3) & (-c[:, 1] > A * .55) & (n[:, 2] > -.75) & (n[:, 2] < .85))
-        self.cr = s.chart(self.rs, lambda c, n: (n[:, 1] > -.3) & (-c[:, 1] < B * .55) & (n[:, 2] > -.75) & (n[:, 2] < .85))
+        self.cf = s.chart(self.fs, lambda c, n: (n[:, 1] < .3) & (-c[:, 1] > self.fl) & (n[:, 2] > -.75) & (n[:, 2] < .85))
+        self.cr = s.chart(self.rs, lambda c, n: (n[:, 1] > -.3) & (-c[:, 1] < self.rl) & (n[:, 2] > -.75) & (n[:, 2] < .85))
 
     # --- opérations
     def glass(self, fn, seal=.017, slot='dark', depth=.0035):
@@ -262,12 +262,17 @@ def lidar(k=1.):
     b.add(lathe([(.050, .040), (.052, .043), (.052, .050), (.046, .055), (1e-6, .057)], 24), 'dark', scale=(k, k, k)); b.add(ring(.0495, .002, 24, 6), 'neon', (0, 0, .0135 * k), scale=(k, k, k)); return b
 
 
+def cap(r, h, b, seg):
+    """Pastille sans dessous."""
+    return lathe([(r, 0), (r, h - b), (r - b, h), (1e-6, h)], seg)
+
+
 def puck(r=.011, slot='dark'):
-    b = Bag(); b.add(disc(r, .003, .001, 14), 'trim'); b.add(disc(r * .62, .004, .001, 12), slot); return b
+    b = Bag(); b.add(cap(r, .003, .001, 12), 'trim'); b.add(cap(r * .62, .0042, .001, 8), slot); return b
 
 
 def bolt(r=.008, h=.004):
-    b = Bag(); b.add(disc(r * 1.35, h * .35, .0006, 12), 'metal'); b.add(disc(r, h, .001, 6), 'metal'); return b
+    b = Bag(); b.add(cap(r * 1.15, h, .0014, 6), 'metal'); return b
 
 
 def plate(w=.26, h=.055, frame='trim'):

@@ -14,8 +14,12 @@ import weapons_long, weapons_melee, weapons_short
 ARMS = {**weapons_short.ARMS, **weapons_long.ARMS, **weapons_melee.ARMS}
 
 
+# armes à bobines, lunettes ou ailettes nombreuses : tours moins fins pour tenir 42 000 triangles
+FINE = {'sniper': .85, 'arc': .68, 'bx-if-longue-vue': .64, 'bx-sodium': .72, 'alt-etoile': .6, 'bx-orage': .62, 'brasier': .85, 'bx-mistral-l': .85}
+
+
 def build(name):
-    reset(); w = Arm(); tip = ARMS[name](w); obs, t = w.done(); return w, obs, t, tip
+    reset(); w = Arm(); w.q = FINE.get(name, 1.); tip = ARMS[name](w); obs, t = w.done(); return w, obs, t, tip
 
 
 if __name__ == '__main__':

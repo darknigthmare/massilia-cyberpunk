@@ -50,9 +50,9 @@ def autonormals(V, F, angle=38., faceN=None):
     w = ar[fb] + 1e-14
     N = np.stack([np.bincount(ca, src[:, q] * w, 3 * m) for q in range(3)], 1)
     N = unit(N)
-    key = np.concatenate([vid[:, None], np.round(N * 250)], 1).astype('i8')
-    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
-    return V[vid[first]], N[first], inv.reshape(-1, 3)
+    key = np.concatenate([vid[:, None], np.round(N * 24 + .137)], 1).astype('i8')   # normales voisines réunies
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1)
+    M = unit(np.stack([np.bincount(inv, N[:, q], len(first)) for q in range(3)], 1)); return V[vid[first]], M, inv.reshape(-1, 3)
 
 
 def frame(axis, up=(0, 0, 1)):
@@ -68,13 +68,34 @@ def euler(rx=0, ry=0, rz=0):
     return np.array((Matrix.Rotation(r[2], 3, 'Z') @ Matrix.Rotation(r[1], 3, 'Y') @ Matrix.Rotation(r[0], 3, 'X')))
 
 
+def hidden(V, F, rays=9):
+    """Faces enfouies : dans toutes les directions, le premier obstacle est vu par son envers."""
+    tree = BVHTree.FromPolygons(V.tolist(), F.tolist(), all_triangles=True); c = V[F].mean(1); n = unit(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])); out = np.zeros(len(F), bool)
+    i = np.arange(rays) + .5; r, a = np.sqrt(i / rays) * .96, i * 2.399963; D = np.stack([r * np.cos(a), r * np.sin(a), np.sqrt(1 - r * r)], 1)
+    up = np.where(np.abs(n[:, 2:3]) < .9, [[0, 0, 1.]], [[1., 0, 0]]); T = unit(np.cross(up, n)); B = np.cross(n, T); W = np.array([(1, 1, 1), (.9, .05, .05), (.05, .9, .05), (.05, .05, .9), (.46, .46, .08), (.08, .46, .46), (.46, .08, .46)]); W /= W.sum(1, keepdims=True); O = (np.einsum('kj,fjc->fkc', W, V[F]) + n[:, None] * 1.5e-4).tolist(); D = [tuple(d) for d in D]
+    for q in range(len(F)):
+        t, b, m = T[q], B[q], n[q]; dirs = [Vector(t * x + b * y + m * z) for x, y, z in D]
+        for o in O[q]:   # une grande face n'est retirée que si tous ses points témoins sont enfouis
+            o = Vector(o); seen = False
+            for d in dirs:
+                h = tree.ray_cast(o, d, 12)
+                if h[3] is None or h[1].dot(d) < 0:
+                    seen = True; break
+            if seen:
+                break
+        else:
+            out[q] = True
+    return out
+
+
 class Bag:
     """Panier de pièces : triangles, matières, normales calculées à la fin."""
 
     def __init__(self):
         self.raw, self.done = [], []
 
-    def add(self, part, slot, at=(0, 0, 0), R=None, scale=None, sym=False, angle=38.):
+    def add(self, part, slot, at=(0, 0, 0), R=None, scale=None, sym=False, angle=47.):
+        if isinstance(part, Soft): angle = 62.
         V, F = part; V = A3(V); F = np.asarray(F, 'i8').reshape(-1, 3)
         if scale is not None:
             V = V * A3(scale)
@@ -123,8 +144,11 @@ class Bag:
         """Déforme toutes les pièces non figées (avant calcul des normales)."""
         self.raw = [(fn(V), F, s, a) for V, F, s, a in self.raw]
 
-    def object(self, name='modele'):
+    def object(self, name='modele', cull=True):
         V, N, F, s = self.arrays()
+        if cull:
+            k = ~hidden(V, F); F, s = F[k], s[k]; print('faces cachées retirées', int((~k).sum()), 'sur', len(k))
+            u, inv = np.unique(F, return_inverse=True); V, N, F = V[u], N[u], inv.reshape(-1, 3)
         me = bpy.data.meshes.new(name)
         me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype('f4').reshape(-1))
         me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.astype('i4').reshape(-1))
@@ -140,6 +164,10 @@ class Bag:
 
 
 # ---------------------------------------------------------------- petites pièces
+class Soft(tuple):
+    """Pièce à chanfreins fondus : faces planes, arêtes lissées, sommets communs."""
+
+
 def rbox(size, r=.004, taper=1.):
     """Boîte de demi-dimensions `size`, arêtes biseautées ; `taper` : échelle du dessus (z+)."""
     s = A3(size); r = min(r, .49 * 2 * s.min()); V = []; idx = {}
@@ -173,7 +201,7 @@ def rbox(size, r=.004, taper=1.):
             for sz in S:
                 t = [idx[sx, sy, sz, a] for a in range(3)]
                 F.append(t if sx * sy * sz > 0 else t[::-1])
-    return orient(np.array(V), np.array(F))
+    return Soft(orient(np.array(V), np.array(F)))
 
 
 def orient(V, F):
@@ -329,9 +357,9 @@ def loft(sections, capa=True, capb=True, closed=True):
     """Peau tendue sur des sections de même nombre de points (parcourues dans le sens direct vues depuis la fin)."""
     S = A3(sections); n, m = S.shape[:2]; F = [grid_faces(n, m, False, closed)]; V = [S.reshape(-1, 3)]
     if capa:
-        V.append(S[:1].mean(1)); c = n * m; i = np.arange(m); F.append(np.stack([np.full(m, c), (i + 1) % m, i], 1))
+        V.append(S[:1].mean(1)); c = n * m; i = np.arange(m); F.append(np.stack([np.full(m, c), i, (i + 1) % m], 1))
     if capb:
-        V.append(S[-1:].mean(1)); c = n * m + (1 if capa else 0); i = np.arange(m) + (n - 1) * m; F.append(np.stack([np.full(m, c), i, (np.arange(m) + 1) % m + (n - 1) * m], 1))
+        V.append(S[-1:].mean(1)); c = n * m + (1 if capa else 0); i = np.arange(m) + (n - 1) * m; F.append(np.stack([np.full(m, c), (np.arange(m) + 1) % m + (n - 1) * m, i], 1))
     V = np.concatenate(V); F = np.concatenate(F)
     c = V[F]; vol = np.einsum('ij,ij->i', c[:, 0] - V.mean(0), np.cross(c[:, 1] - V.mean(0), c[:, 2] - V.mean(0))).sum()
     return V, (F if vol > 0 else F[:, ::-1])
@@ -378,6 +406,18 @@ def blob(size, level=2, crease=0., taper=None):
     F = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
     c = {tuple(sorted((f[i], f[(i + 1) % 4]))): crease for f in F for i in range(4)} if crease else None
     return subdiv(V * A3(size), F, level, c)
+
+
+def rblock(size, r=.02, n=3, taper=None):
+    """Boîte à grands congés : vraies rondeurs de rayon r, faces planes."""
+    s = A3(size); r = min(r, s.min() * .98); V, F, base = [], [], 0
+    ax = lambda h: np.r_[-(h - r) - r * np.tan(np.linspace(1, 0, n + 1) * np.pi / 4), (h - r) + r * np.tan(np.linspace(0, 1, n + 1) * np.pi / 4)]
+    for a in range(3):
+        u, v = (a + 1) % 3, (a + 2) % 3; U, W = ax(s[u]), ax(s[v]); k, m = len(U), len(W)
+        for e in (-1, 1):
+            P = np.zeros((k * m, 3)); P[:, a] = e * s[a]; P[:, u] = np.repeat(U, m); P[:, v] = np.tile(W, k); I = np.clip(P, -(s - r), s - r); V.append(I + unit(P - I) * r); F.append(grid_faces(k, m, flip=e < 0) + base); base += k * m
+    V = np.concatenate(V); F = np.concatenate(F); n_ = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); f = np.einsum('ij,ij->i', n_, V[F].mean(1)) < 0; F[f] = F[f][:, ::-1]
+    return (V if taper is None else taper(V)), F
 
 
 # ---------------------------------------------------------------- champs 2D

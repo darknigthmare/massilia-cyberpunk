@@ -8,11 +8,11 @@ function readRaw(file){const b=fs.readFileSync(file),n=b.readUInt32LE(0),h=JSON.
 function readPack(file){const b=fs.readFileSync(file),n=b.readUInt32LE(4),h=JSON.parse(b.subarray(8,8+n)),at=8+n+(4-(8+n)%4)%4,V=at+h.blocks.v[1],I=at+h.blocks.i[1],{kind,meshes,blocks,...extra}=h;
   return {kind,extra,meshes:Object.entries(meshes).map(([name,{v,i,...meta}])=>({name,meta,v:b.subarray(V+v[0]*16,V+(v[0]+v[1])*16),ix:b.subarray(I+i[0]*2,I+(i[0]+i[1])*2)}))};}
 /* Triangles des trois niveaux ; `error` : écart admis, en part de la taille du modèle. */
-const BUDGET={vehicles:{lods:[1,.22,.05],tris:52000,error:.0012},weapons:{lods:[1,.25,.06],tris:42000,error:.0012},people:{lods:[1,.28,.07],tris:14000,error:.0015},creatures:{lods:[1,.25,.06],tris:24000,error:.0015},beasts:{lods:[1,.25,.06],tris:24000,error:.0015}};
+const BUDGET={vehicles:{lods:[1,.22,.05],tris:52000,error:.0012},weapons:{lods:[1,.25,.06],tris:42000,error:.0012},people:{lods:[1,.28,.07],tris:14000,error:.0045},creatures:{lods:[1,.25,.06],tris:24000,error:.0015},beasts:{lods:[1,.25,.06],tris:24000,error:.0015}};
 module.exports={readRaw,readPack,BUDGET};
 if(require.main===module)(async()=>{await MO.MeshoptSimplifier.ready;MO.MeshoptSimplifier.useExperimentalFeatures=true;
   const [pack,src]=process.argv.slice(2).filter(a=>!a.startsWith('--')),dest=process.argv.find(a=>a.startsWith('--out='))?.slice(6)||dir,name=`city-${pack}.s79`,old=readPack(path.join(dir,name)),got=new Map(old.meshes.map(m=>[m.name,m])),B=BUDGET[pack];
-  for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.raw')).sort()){const {h,ao,m}=readRaw(path.join(src,f)),prev=got.get(h.name),{o,s,lods,...keep}=prev?.meta||{},{tris,...info}=h.info;got.set(h.name,K.pack(h.name,m,ao,{...B,...(tris?{tris}:{}),info:{...keep,...info}}));}
+  for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.raw')).sort()){const {h,ao,m}=readRaw(path.join(src,f)),prev=got.get(h.name),{o,s,lods,...keep}=prev?.meta||{},{tris,strands,...info}=h.info;got.set(h.name,K.pack(h.name,m,ao,{...B,...(tris?{tris}:{}),strands,info:{...keep,...info}}));}
   const out=K.write(path.join(dest,name),old.kind,[...got.values()].map(q=>({...q,v:Buffer.from(q.v),ix:Buffer.from(q.ix)})),old.extra);if(dest!==dir)return;
   const mf=path.join(dir,'manifest.json'),man=JSON.parse(fs.readFileSync(mf,'utf8'));man.files[name]={bytes:out.length,sha256:crypto.createHash('sha256').update(out).digest('hex')};fs.writeFileSync(mf,JSON.stringify(man,null,1)+'\n');
 })().catch(e=>{console.error(e);process.exit(1);});

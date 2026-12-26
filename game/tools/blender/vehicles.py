@@ -4,10 +4,16 @@ python vehicles.py <dossier .raw> [noms…]   (sans nom : tout le paquet ; un no
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
-import vehicles_cars as cars, vehicles_styles, vehicles_wheels as wheels
+import vehicles_cars as cars, vehicles_styles, vehicles_trucks as trucks, vehicles_bikes as bikes, vehicles_air as air, vehicles_boats as boats, vehicles_wheels as wheels
 
 MODELS = {}
 for k in cars.STYLE: MODELS[k] = (lambda k=k: cars.car(k), dict(ground=0, reach=.35, rays=32, info=dict(tris=50000, seams=[])))
+for k in trucks.TRUCKS: MODELS[k] = (lambda k=k: trucks.build(k), dict(ground=0, reach=.45, rays=32, info=dict(tris=52000, seams=[])))
+for k, f in bikes.BIKES.items(): MODELS[k] = (f, dict(ground=0, reach=.22, rays=32, info=dict(tris=48000, seams=[])))
+for k in air.AIR: MODELS[k] = (lambda k=k: air.build(k), dict(ground=0, reach=.35, rays=32, info=dict(tris=52000, seams=[])))
+for k in boats.BOATS: MODELS[k] = (lambda k=k: boats.build(k), dict(ground=-.2, reach=.5, rays=32, info=dict(tris=50000, seams=[], boat=1)))
+MODELS['rotor'] = (air.rotor, dict(reach=.3, rays=32, info=dict(tris=4000)))
+MODELS['wheelBike'] = (bikes.wheelbike, dict(reach=.4, rays=32, info=dict(tris=11000)))
 for i in (0, 1, 2): MODELS[f'wheel{i}'] = (lambda i=i: wheels.wheel(i), dict(reach=.5, rays=32, info=dict(tris=11000)))
 
 

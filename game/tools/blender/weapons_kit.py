@@ -20,7 +20,9 @@ def volume(me):
     return abs(v), [max(p[i] for p in P) - min(p[i] for p in P) for i in range(3)]
 
 
-slot_of = lambda ob: ob.data.materials[0].name if len(ob.data.materials) else '?'
+def wrong(ob):
+    """Aire (mm²) dont la normale lissée s'écarte de la face : trahit un biseau replié."""
+    e = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); me.calc_loop_triangles(); cn = me.corner_normals; a = sum(t.area / 3 for t in me.loop_triangles for i in t.loops if cn[i].vector.dot(t.normal) < .6); e.to_mesh_clear(); return a
 
 
 def fillet(pts, n=3, d=0):
@@ -52,6 +54,7 @@ def inset(pts, d):
 
 class Arm:
     """Une arme en cours de montage : liste d'objets Blender en mm."""
+    q = 1.  # finesse des pièces tournées, baissée pour les armes à bobines
     def __init__(s):
         s.obs = []; s.info = {}
 
@@ -67,22 +70,30 @@ class Arm:
         ob = bpy.data.objects.new(slot, me); bpy.context.scene.collection.objects.link(ob); me.materials.append(mat(slot)); return ob
 
     def _fin(s, ob, bev, seg=2, cuts=None, ang=28):
-        if cuts:
-            c = s._join(cuts); v0, ext0 = volume(ob.data)
-            for solver, own in (('EXACT', False), ('EXACT', True), ('MANIFOLD', False)):
-                m = ob.modifiers.new('c', 'BOOLEAN'); m.object = c; m.operation = 'DIFFERENCE'; m.solver = solver
-                if own: m.use_self = True
-                dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); v1, ext1 = volume(me)
-                if v0 * .15 < v1 < v0 * .99995 and max(abs(p - q) for p, q in zip(ext0, ext1)) < max(4, .15 * max(ext0)): break
-            else: print('  COUPE SUSPECTE', slot_of(ob), v0, v1)
-            if solver != 'EXACT': print('  coupe', solver, slot_of(ob))
-            ob.data = me; bpy.data.objects.remove(c)
-            bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.01); bm.to_mesh(me); bm.free()
-            if len(me.materials) > 1:
-                for p in me.polygons: p.material_index = 0
-        for p in ob.data.polygons: p.use_smooth = True
-        if bev:
-            m = ob.modifiers.new('b', 'BEVEL'); m.width = bev; m.segments = seg; m.limit_method = 'ANGLE'; m.angle_limit = rad(ang); m.harden_normals = True; m.use_clamp_overlap = True; m.miter_outer = 'MITER_ARC' if seg > 1 else 'MITER_SHARP'
+        """Coupe, lisse et biseaute ; garde le calcul booléen dont les normales sont les plus saines."""
+        def finish(o, w):
+            for p in o.data.polygons: p.use_smooth = True
+            o.modifiers.clear()
+            if w: m = o.modifiers.new('b', 'BEVEL'); m.width = w; m.segments = seg; m.limit_method = 'ANGLE'; m.angle_limit = rad(ang); m.harden_normals = True; m.use_clamp_overlap = True; m.miter_outer = 'MITER_SHARP'
+        if not cuts: finish(ob, bev); s.obs.append(ob); return ob
+        c = s._join(cuts); src = ob.data; v0, e0 = volume(src); best = None
+        for solver, own in (('EXACT', False), ('EXACT', True), ('MANIFOLD', False)):
+            ob.data = src; ob.modifiers.clear(); m = ob.modifiers.new('c', 'BOOLEAN'); m.object = c; m.operation = 'DIFFERENCE'; m.solver = solver
+            if own: m.use_self = True
+            dg = bpy.context.evaluated_depsgraph_get(); cut = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); v1, e1 = volume(cut)
+            if not (v0 * .15 < v1 < v0 * .99995 and max(abs(p - q) for p, q in zip(e0, e1)) < max(4, .15 * max(e0))): continue
+            bm = bmesh.new(); bm.from_mesh(cut); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.01); bm.to_mesh(cut); bm.free()
+            for p in cut.polygons: p.material_index = 0
+            for w in (bev, bev * .5):
+                ob.data = cut; finish(ob, w); bad = wrong(ob)
+                if best is None or bad < best[0] - 1: best = (bad, cut, w, solver)
+                if bad < 30: break
+            if best[0] < 30: break
+        bpy.data.objects.remove(c)
+        if best is None: print('  COUPE PERDUE', src.materials[0].name, round(v0)); ob.data = src; finish(ob, bev)
+        else:
+            ob.data = best[1]; finish(ob, best[2])
+            if best[0] >= 60: print('  NORMALES', src.materials[0].name, round(best[0]), best[3], [round(x) for x in ob.bound_box[0]])
         s.obs.append(ob); return ob
 
     def _join(s, obs):
@@ -117,6 +128,7 @@ class Arm:
 
     def r_lathe(s, prof, c=(0, 0, 0), ax='z', n=24, slot='dark', bore=False, ph=0.):
         """Profil (position, rayon) tourné autour de l'axe ; bore : profil fermé sur lui-même (tube)."""
+        if 14 < n <= 40: n = max(14, 2 * round(n * s.q / 2))
         V, F, idx = [], [], []
         def put(t, a, b): return {'z': (c[0] + a, c[1] + b, c[2] + t), 'x': (c[0] + t, c[1] + a, c[2] + b), 'y': (c[0] + a, c[1] + t, c[2] + b)}[ax]
         for t, r in prof:
@@ -141,7 +153,7 @@ class Arm:
 
     def slotc(s, z, y, l, h, hw=60, x=0, lean=0):
         """Coupe oblongue traversant en x."""
-        r = h; k = 4; p = [(l - r + r * math.cos(rad(a)), r * math.sin(rad(a))) for a in np.linspace(-90, 90, k + 1)] + [(-l + r + r * math.cos(rad(a)), r * math.sin(rad(a))) for a in np.linspace(90, 270, k + 1)] if l > r * 1.02 else [(r * math.cos(t), r * math.sin(t)) for t in np.arange(12) * math.tau / 12]
+        r = h; k = 3; p = [(l - r + r * math.cos(rad(a)), r * math.sin(rad(a))) for a in np.linspace(-90, 90, k + 1)] + [(-l + r + r * math.cos(rad(a)), r * math.sin(rad(a))) for a in np.linspace(90, 270, k + 1)] if l > r * 1.02 else [(r * math.cos(t), r * math.sin(t)) for t in np.arange(12) * math.tau / 12]
         c_, s_ = math.cos(rad(lean)), math.sin(rad(lean)); return s.r_ext([(z + a * c_ - b * s_, y + a * s_ + b * c_) for a, b in p], hw, x)
 
     def para(s, z, y, l, h, sl=0, hw=60, x=0, r=1.):
@@ -175,7 +187,7 @@ class Arm:
         """Bobinage hélicoïdal autour de l'axe z."""
         m = int(turns * k); s.tube(slot, [(c[0] + r * math.cos(i * math.tau / k), c[1] + r * math.sin(i * math.tau / k), z0 + (z1 - z0) * i / m) for i in range(m + 1)], w, n, 1e3)
 
-    def torus(s, slot, c, R, r, ax='z', n=24, k=8, sq=1.):
+    def torus(s, slot, c, R, r, ax='z', n=22, k=6, sq=1.):
         prof = [(r * sq * math.sin(a), R + r * math.cos(a)) for a in np.arange(k) * math.tau / k]; return s.lathe(slot, prof, c, ax, n, 0, bore=True)
 
     # -------------------------------------------------------- visserie et détails
@@ -194,7 +206,7 @@ class Arm:
 
     def rail(s, z0, z1, y, w=9.6, slot='dark', pitch=10., x=0):
         """Rail supérieur crénelé, en queue d'aronde."""
-        s._fin(s.r_ext([(z0, y - 3), (z1, y - 3), (z1, y + .4), (z0, y + .4)], w * .74, x, slot=slot), .4, 1); n = int((z1 - z0 - 5) / pitch)
+        s._fin(s.r_ext([(z0, y - 3), (z1, y - 3), (z1, y + 1.3), (z0, y + 1.3)], w * .74, x, slot=slot), .4, 1); n = int((z1 - z0 - 5) / pitch)
         off = (z1 - z0 - n * pitch) / 2; obs = []
         for i in range(n):
             a = z0 + off + i * pitch + 2.4; b = a + pitch - 4.8; V = []
@@ -269,7 +281,7 @@ class Arm:
             a = k * math.tau / 8; p = (r * .95 * math.cos(a), r * .95 * math.sin(a)); s.box(slot, (x + p[0], y + p[1], z0 + l / 2) if ax == 'z' else (x + p[0], z0 + l / 2, y + p[1]), (1.3, 1.3, l * .3) if ax == 'z' else (1.3, l * .3, 1.3), .4)
         for i in range(win): t = l * (.24 + .52 * (i + 1) / (win + 1)); s.torus('metal', (c[0], c[1], c[2] + t) if ax == 'z' else (c[0], c[1] + t, c[2]), r * .97, .8, ax, 24, 6)
 
-    def rings(s, slot, z0, z1, n, y, R, r, x=0, sq=1., k=8):
+    def rings(s, slot, z0, z1, n, y, R, r, x=0, sq=1., k=6):
         for i in range(n): s.torus(slot, (x, y, z0 + (z1 - z0) * i / max(1, n - 1)), R, r, 'z', 24, k, sq)
 
     def pad(s, z, y0, y1, hw=14.6, slot='dark', n=8, t=9):
@@ -312,8 +324,14 @@ class Arm:
 
     def barrel(s, z0, z1, r, y, slot='metal', bore=None, flutes=0, x=0, n=24):
         """Tube lisse ou cannelé, âme sombre visible à la bouche."""
-        b = bore or r * .55; cu = [s.r_lathe([(z0 - z1 + 12, r * .28), (-14, r * .28)], (x + r * 1.08 * math.cos(k * math.tau / flutes), y + r * 1.08 * math.sin(k * math.tau / flutes), z1), 'z', 8) for k in range(flutes)] if flutes else None
-        s.lathe(slot, [(0, r), (z1 - z0, r), (z1 - z0, b), (z1 - z0 - 14, b), (z1 - z0 - 14, 0), (0, 0)], (x, y, z0), 'z', n, .6, 2, cu)
+        b = bore or r * .55; l = z1 - z0
+        if flutes:
+            n = flutes * 8; ob = s.r_lathe([(0, r), (12, r), (17, r - .01), (l - 32, r - .01), (l - 24, r), (l, r), (l, b), (l - 14, b), (l - 14, 0), (0, 0)], (x, y, z0), 'z', n, slot)
+            for v in ob.data.vertices:
+                gx, gy, gz = v.co.x - x, v.co.z - y, -v.co.y - z0
+                if 14 < gz < l - 28 and math.hypot(gx, gy) > r * .9: a = math.atan2(gy, gx); k = 1 - .19 * max(0, math.cos(a * flutes)) ** .5; v.co.x, v.co.z = x + gx * k, y + gy * k
+            s._fin(ob, .5, 1, ang=50); s.obs[-1].data.set_sharp_from_angle(angle=.75)
+        else: s.lathe(slot, [(0, r), (l, r), (l, b), (l - 14, b), (l - 14, 0), (0, 0)], (x, y, z0), 'z', n, .6, 2)
         s.lathe('dark', [(0, 0), (0, b * .98), (.4, b * .98), (.4, 0)], (x, y, z1 - 13.8), 'z', 12, 0)
 
     def brake(s, z, y, r, l=34, slot='dark', kind=0, x=0):
@@ -322,7 +340,7 @@ class Arm:
         c = []
         if kind == 0: c = [s.para(z + l * (.28 + .24 * i), y, l * .055, r * .55, l * .05, r * 2, x) for i in range(3)] + [s.r_box((x, y + r, z + l * (.28 + .24 * i)), (r * .4, r * .5, l * .055)) for i in range(3)]
         if kind == 1: c = [s.para(z + l * .52, y, l * .27, r * .42, 1.5, r * 2, x)] + [s.r_box((x, y + r, z + l * .5), (r * .22, r * .6, l * .3))]
-        if kind == 2: c = [s.r_box((x, y, z + l), (r * 2, r * .16, l * .42), rot=('z', 60 * i)) if False else s._rotbox((x, y, z + l), (r * 2, r * .17, l * .42), 60 * i) for i in range(3)]
+        if kind == 2: c = [s._rotbox((x, y, z + l), (r * 2, r * .17, l * .42), 60 * i) for i in range(3)]
         if kind == 3: c = [s._rotbox((x, y, z + l * .55), (r * 2, r * .14, l * .14), 60 * i) for i in range(3)]
         s.lathe(slot, prof, (x, y, z), 'z', 24, .5, 2, c, True); return z + l
 
@@ -352,7 +370,7 @@ class Arm:
     def holo(s, z, y, style=0, slot='dark', cy=88, reticle='neon'):
         """Viseur ouvert : on voit au travers, dans l'axe de l'œil en visée (y = 88 à 90)."""
         b = y + 4; w, h = ((17, 14.5), (15, 15), (20, 12))[style]
-        s.ext(slot, [(z - 24, b), (z + 26, b), (z + 24, b + 7, 2), (z + 18, cy - h - 3, 4), (z - 16, cy - h - 3, 4), (z - 24, b + 9, 3)], 10.5, 0, .7, 2, (1.5, 2), [s.para(z + 1, (b + cy - h) / 2 + 1, 9, max(2, (cy - h - b) * .22), 1.5)] if cy - h - b > 14 else None)
+        s.ext(slot, [(z - 24, b), (z + 26, b), (z + 24, b + 7, 2), (z + 18, cy - h - 3, 4), (z - 16, cy - h - 3, 4), (z - 24, min(b + 9, cy - h - 6), 3)] if cy - h - b > 14 else [(z - 24, b), (z + 26, b), (z + 24, cy - h - 1), (z - 24, cy - h - 1)], 10.5, 0, .7, 2, (1.5, 2), [s.para(z + 1, (b + cy - h) / 2 + 1, 9, max(2, (cy - h - b) * .22), 1.5)] if cy - h - b > 14 else None)
         for e in (1, -1): s.box('metal', (e * 10.8, b + 4, z - 8), (1.4, 3, 5), .5); s.screw(e * 12, b + 4, z - 8, 2.2, 'x', 'dark', e)
         o = lambda q: [(-w - q, -h - q, 4), (w + q, -h - q, 4), (w + q, h * .55 + q, 5), (w * .62 + q * .6, h + q, 4), (-w * .62 - q * .6, h + q, 4), (-w - q, h * .55 + q, 5)] if style != 1 else [((w + q) * math.cos(a), (h + q) * math.sin(a)) for a in np.arange(24) * math.tau / 24]
         def ring(q0, q1, z0, z1, sl, bev=.5):
@@ -367,7 +385,7 @@ class Arm:
     def scope(s, z, y, l=170, r=15, obj=21, slot='dark', cy=None, tur='trim', style=0):
         """Lunette longue : tube, tambours moletés, colliers, lentilles bombées."""
         c = cy or y + 34; a, b = z - l / 2, z + l / 2; s.info['scope'] = 1
-        s.lathe(slot, [(0, r * 1.18 - 1.5), (0, r * 1.18), (3, r * 1.24), (26, r * 1.24), (30, r * 1.08), (34, r * .94), (l * .40, r * .94), (l * .40 + 2, r * 1.05), (l * .60 - 2, r * 1.05), (l * .60, r * .94), (l - 62, r * .94), (l - 44, obj), (l - 3, obj), (l, obj - .8), (l, obj - 2.4), (l - 9, obj - 3), (l - 9, 0), (5, 0), (5, r * 1.18 - 2.4), (0, r * 1.18 - 1.5)][:-1] + [(0, r * 1.18 - 2.2)], (0, c, a), 'z', 32, .5, 2, None, False) if False else s._scopebody(slot, a, l, r, obj, c)
+        s._scopebody(slot, a, l, r, obj, c)
         for i in range(12): t = rad(30 * i); s._fin(s._bar((r * 1.25 * math.cos(t), c + r * 1.25 * math.sin(t), a + 13), 30 * i, .8, 1.3, 7.5, 'trim'), .3, 1)
         s.lens((0, c, a + 5), r * 1.02, -1); s.lens((0, c, b - 8.5), obj - 3, 1)
         s.torus('neon' if style else 'metal', (0, c, b - 7), obj - 2.9, .45, 'z', 32, 6)
@@ -412,9 +430,22 @@ class Arm:
                 if slot not in ('leather', 'clothA', 'clothB'): me.set_sharp_from_angle(angle=.7)
                 s.obs.append(ob)
 
+    def _lighten(s, goal=40000):
+        """Tient le budget : biseaux à un segment, des plus petites pièces aux plus grandes."""
+        def count(ob): e = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); return sum(len(p.vertices) - 2 for p in e.data.polygons)
+        n = {ob: count(ob) for ob in s.obs}; t = sum(n.values())
+        for ob in sorted(s.obs, key=lambda o: max(o.dimensions)):
+            if t <= goal: break
+            m = next((m for m in ob.modifiers if m.type == 'BEVEL' and m.segments > 1), None)
+            if m: m.segments = 1; k = count(ob); t += k - n[ob]; n[ob] = k
+        for ob in sorted(s.obs, key=lambda o: max(o.dimensions)):
+            if t <= goal or max(ob.dimensions) > 48: break
+            m = next((m for m in ob.modifiers if m.type == 'BEVEL'), None)
+            if m and (n[ob] > 60 if max(ob.dimensions) <= 9 else n[ob] > 400): ob.modifiers.remove(m); ob.data.set_sharp_from_angle(angle=.6); k = count(ob); t += k - n[ob]; n[ob] = k
+
     def done(s):
         """Fige tout et passe en mètres ; rend (objets, triangles)."""
-        dg = bpy.context.evaluated_depsgraph_get(); t = 0
+        s._lighten(); dg = bpy.context.evaluated_depsgraph_get(); t = 0
         for ob in s.obs:
             me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); ob.modifiers.clear(); ob.data = me; ob.scale = (.001,) * 3; t += sum(len(p.vertices) - 2 for p in me.polygons)
         bpy.context.view_layer.update(); return s.obs, t
