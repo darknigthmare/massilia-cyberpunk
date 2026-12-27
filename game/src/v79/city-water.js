@@ -107,8 +107,8 @@ vec3 seaShade(vec3 wp,vec2 p,float h,vec3 V,float dist,out vec4 g){
  L=mix(L,vec3(.78,.80,.80)*(sun*max(dot(n,keyD),0.)+ambUp*.9+E/PI*.9),foam*.86);F*=1.-foam*.92;
  vec3 R=reflect(V,n);R.y=abs(R.y)+sg*.22;R=normalize(R);L=mix(L,skyAt(R,0.)/expo*mix(.72,1.,smoothstep(0.,.3,R.y))+E/PI*.35,F);
  vec3 Hh=normalize(keyD-V);float a2=max(var*1.25,.0009),nh=max(dot(n,Hh),0.),q2=nh*nh*(a2-1.)+1.,FH=.02+.98*pow(1.-max(dot(Hh,-V),0.),5.);if(keyD.y>0.)L+=keyE*sh*min(a2/(PI*q2*q2),900.)*FH/(4.*max(nv,.12))*(1.-foam);
- float fg=hazeT(wp);vec3 col=L*expo*fg+hazeC(V*dist)*(1.-fg);
- vec2 dith=(vec2(ign(gl_FragCoord.xy),ign(gl_FragCoord.yx+9.))-.5)/255.;g=vec4(F*fg,clamp(sg*1.2,.02,.5)+.5,n.xz*.5+.5+dith);return min(col,vec3(900.));}
+ vec3 fg=hazeT(wp);vec3 col=L*expo*fg+hazeC(V*dist)*(1.-fg);
+ vec2 dith=(vec2(ign(gl_FragCoord.xy),ign(gl_FragCoord.yx+9.))-.5)/255.;g=vec4(F*fg.g,clamp(sg*1.2,.02,.5)+.5,n.xz*.5+.5+dith);return min(col,vec3(900.));}
 `;
   const SEA_VS=`layout(location=0) in vec2 aG;layout(location=1) in vec3 aI;uniform mat4 vp;uniform vec3 eye;uniform vec4 terrP;uniform vec2 anchor,off;uniform float close;`+FIELD+`
 out vec3 wp;out vec2 rest;out float hh;void main(){float s=aI.z/${SIDE}.;vec2 o=aI.xy+off,p=aG*s+o;float d=length(vec3(p.x-eye.x,eye.y,p.y-eye.z)),k=clamp((d/aI.z-3.95)/1.,0.,1.);p-=fract(aG*.5)*2.*s*k;

@@ -5,7 +5,7 @@
  * État : `state.flags.city79` (qualité choisie). Aucun domaine de sauvegarde, aucune clé de stockage. */
 (function(root){
   'use strict';
-  const node=typeof module!=='undefined'&&module.exports,Sky=root.__SOMA_CITY79_SKY__||(node?require('./city-sky.js'):null),Mesh=root.__SOMA_CITY79_MESH__||(node?require('./city-mesh.js'):null),Water=root.__SOMA_CITY79_WATER__||(node?require('./city-water.js'):null),Models=root.__SOMA_CITY79_MODELS__||(node?require('./city-models.js'):null),EN=root.__SOMA_VENUE79_ENGINE__||(node?require('./venue-engine.js'):null),Engine=root.__SOMA_CITY79_ENGINE__||(node?require('./city-engine.js'):null);
+  const node=typeof module!=='undefined'&&module.exports,Sky=root.__SOMA_CITY79_SKY__||(node?require('./city-sky.js'):null),Mesh=root.__SOMA_CITY79_MESH__||(node?require('./city-mesh.js'):null),Water=root.__SOMA_CITY79_WATER__||(node?require('./city-water.js'):null),Grass=root.__SOMA_CITY79_GRASS__||(node?require('./city-grass.js'):null),Models=root.__SOMA_CITY79_MODELS__||(node?require('./city-models.js'):null),EN=root.__SOMA_VENUE79_ENGINE__||(node?require('./venue-engine.js'):null),Engine=root.__SOMA_CITY79_ENGINE__||(node?require('./city-engine.js'):null);
   const FLAG='city79',QUALITIES=Object.freeze(['auto','native','basse','moyenne','haute','ultra']),LABEL=Object.freeze({auto:'Automatique',native:'Rendu d’origine',basse:'Basse',moyenne:'Moyenne',haute:'Haute',ultra:'Ultra (carte graphique puissante)'});
   const LADDER=Object.freeze([['native',1],['basse',.5],['basse',.65],['basse',.85],['basse',1],['moyenne',.8],['moyenne',1],['haute',1]].map(Object.freeze)),CELL=250;
   const normalize=raw=>({v:1,quality:QUALITIES.includes(raw?.quality)?raw.quality:'auto'});
@@ -24,7 +24,7 @@
 
   /* ================= navigateur ================= */
   const G=n=>{try{return (0,eval)(n);}catch{return undefined;}},soma=()=>root.__SOMA__,S=()=>soma()?.state,V52=()=>root.__SOMA_V52__,PERF=()=>root.__SOMA_PERF65__,TERR=()=>root.__SOMA_TERRAIN56__;
-  const R={engine:null,on:false,failed:null,errors:[],step:5,hold:0,frames:[],soft:false,installed:false,wx:null,state:null,last:0,time:0,epoch:0,packed:new Map(),lights:new Map(),job:null,far:{todo:null,done:0,buildings:0,revision:null},grid:{G:null,key:'',at:null,job:null},ms:{pack:0,packMax:0,far:0,grid:0},light:null,lightAt:0,skipped:0,avoided:0,median:null,shown:0};
+  const R={engine:null,on:false,failed:null,errors:[],step:5,hold:0,frames:[],soft:false,installed:false,wx:null,state:null,last:0,time:0,epoch:0,packed:new Map(),lights:new Map(),job:null,far:{todo:null,done:0,buildings:0,revision:null},grid:{G:null,key:'',at:null,job:null},ms:{pack:0,packMax:0,far:0,grid:0},light:null,lightAt:0,bursts:[],skipped:0,avoided:0,median:null,shown:0};
   const EMPTY=new Float32Array(0),err=e=>{const t=String(e?.message||e);if(R.errors.length<12&&!R.errors.includes(t))R.errors.push(t);};
   const setting=()=>normalize(S()?.flags?.[FLAG]).quality,plan=()=>{const q=setting();return q==='auto'?LADDER[R.step]:[q,1];};
   const real=z=>!!z?.v52District&&!z.indoor&&!!root.__SOMA_V53_CORE__?.isSourceDeclared(z.v50Record);
@@ -55,7 +55,7 @@
   const stamp=q=>R.packed.get(cid(q)),M79=()=>root.__SOMA_MARSEILLE79__,fresh=q=>{const p=stamp(q);return !!p&&p.a===q.static&&p.n===q.static.length&&p.r===(q.__v65Revision||0)&&p.m===(real(q)&&!!M79()?.get(q));};
   /* Relevés publics de la cellule : toits plats natifs remplacés, arbres et photo ajoutés. */
   const survey=q=>{const c=real(q)&&M79()?.get(q);return c?{c,...M79().swap(q,c)}:null;};
-  function commit(q,p,s){const id=cid(q);R.engine.addCell(id,p);if(s){const m=s.finish();R.engine.addCell('toit/'+id,m.roofs);R.engine.addCell('arbre/'+id,m.trees);R.engine.addPhoto(id,s.c.photo,null,s.c.kept.size>24);R.roofs=m.roofs.triangles;}else forget(id);R.packed.set(id,{a:q.static,n:q.static.length,r:q.__v65Revision||0,m:!!s});R.lights.set(id,{gx:gx(q),gy:gy(q),flat:!real(q),list:p.lights});R.epoch++;}
+  function commit(q,p,s){const id=cid(q);R.engine.addCell(id,p);R.engine.addLawn(id,real(q)?Grass.lawns(p):null);if(s){const m=s.finish();R.engine.addCell('toit/'+id,m.roofs);R.engine.addCell('arbre/'+id,m.trees);R.engine.addPhoto(id,s.c.photo,null,s.c.kept.size>24);R.roofs=m.roofs.triangles;}else forget(id);R.packed.set(id,{a:q.static,n:q.static.length,r:q.__v65Revision||0,m:!!s});R.lights.set(id,{gx:gx(q),gy:gy(q),flat:!real(q),list:p.lights});R.epoch++;}
   const forget=id=>{R.engine.removeCell('toit/'+id);R.engine.removeCell('arbre/'+id);R.engine.removePhoto(id);};
   function packNow(q){const t=performance.now(),s=survey(q);commit(q,Mesh.pack(roofed(PERF().asFloat32(q.static),q),{w:q.w,h:q.h,skip:s?.skip,dry:real(q)?0:closed(q)?2:1}),s);const ms=performance.now()-t;R.ms.pack=ms;R.ms.packMax=Math.max(R.ms.packMax,ms);}
   /* Travail étalé : au plus `budget` ms par image, une tâche à la fois, abandonnée si sa cellule a changé. */
@@ -145,11 +145,15 @@
     if(!fresh(z)&&!R.packed.has(cid(z)))packNow(z);
     const ring=near(z),cells=ring.filter(q=>R.packed.has(cid(q))).flatMap(q=>['','toit/','arbre/'].map(k=>({id:k+cid(q),photo:cid(q),x:(gx(q)-gx(z))*CELL,z:(gy(q)-gy(z))*CELL}))),cp=Math.cos(cam.pitch),g=R.grid.at||[gx(z),gy(z)];
     const N=Sky.LIGHT,ok=R.engine.render({eye:[cam.x+.0007,cam.y,cam.z+.0011]/* au point d'apparition, des sommets tombaient exactement sur le plan de l'œil et leur triangle disparaissait */,dir:[Math.sin(cam.yaw)*cp,Math.sin(cam.pitch),Math.cos(cam.yaw)*cp],fov:G('currentFovRadians')(),time:R.time,dt,light:L,wx,flat:!real(z),dim:shut,turb:Math.min(9,1+14000/wx.vis),flash,snap,cells,farSkip:new Set(cells.map(c=>c.id)),farOff:[-gx(z)*CELL,-gy(z)*CELL],anchor:[gx(z)*CELL,gy(z)*CELL],gridOff:[(g[0]-gx(z))*CELL,(g[1]-gy(z))*CELL],
-      dynamic:dyn?.v||[],scale:plan()[1],calm:calm(),heat:root.__SOMA_STREET79__?.heat?.()||0,contrast:!!s.settings?.highContrast,nit:[N.fenetre,N.neon,N.enseigne,N.phare],cloudKey:1,cloudUnder:[1.2,.72,.95].map(v=>v*L.halo*.02),cloudTiles:calm()?1:2,epoch:R.epoch,wakes:wakes(z),hazeH:id==='fog'?70:420,models:X.stage?X.stage.take():null});
+      dynamic:dyn?.v||[],scale:plan()[1],calm:calm(),heat:root.__SOMA_STREET79__?.heat?.()||0,contrast:!!s.settings?.highContrast,nit:[N.fenetre,N.neon,N.enseigne,N.phare],cloudKey:1,cloudUnder:[1.2,.72,.95].map(v=>v*L.halo*.02),cloudTiles:calm()?1:2,epoch:R.epoch,wakes:wakes(z),live:G('paused')===true?0:dt,jets:jets(z,cam),ground:ground(z),bursts:R.bursts.splice(0),hazeH:id==='fog'?70:420,models:X.stage?X.stage.take():null});
     R.engine.restore(G('renderer').vao);work(z,R.shown<4?1:3);modelWork();R.shown++;return ok;
   }
   const BOATS=new Set(['boat','tug','ferry']);
   const wakes=z=>(z.vehicles||[]).filter(v=>BOATS.has(v.kind)&&Math.abs(v.speed||0)>.6).slice(0,6).map(v=>[v.x,v.z,v.heading||0,Math.abs(v.speed)]);
+  /* Ce qui projette de l'eau : roues au sol en mouvement (demi-voie en m), relief sous la pluie, plongeons. */
+  const jets=(z,c)=>real(z)?(z.vehicles||[]).filter(v=>!v.hidden&&!BOATS.has(v.kind)&&!((v.y||0)>1.5)&&Math.abs(v.speed||0)>4&&Math.hypot(v.x-c.x,v.z-c.z)<70).slice(0,8).map(v=>[v.x,TERR().ground(z,v.x,v.z)??0,v.z,v.heading||0,Math.abs(v.speed),/bike|moto/i.test(v.kind)?.1:.78]):[];
+  const ground=z=>real(z)&&TERR()?.activeFor?.(z)?(x,q)=>TERR().ground(z,x,q):null;
+  root.addEventListener('soma79:outdoor',e=>{const c=G('camera');if(e.detail?.kind==='splash'&&c&&R.bursts.length<4)R.bursts.push([c.x+Math.sin(c.yaw)*.7,.05,c.z+Math.cos(c.yaw)*.7,1]);});
   function measure(ms){const f=R.frames;f.push(ms);if(f.length<60)return;f.sort((a,b)=>a-b);R.median=f[30];R.frames=[];if(setting()!=='auto'||document.hidden)return;const n=adapt(R.step,R.median,R.hold,R.soft?0:1);R.hold=n.hold;if(n.step!==R.step){R.step=n.step;sync(true);}}
   const STOP={};
   function install(){
