@@ -378,6 +378,15 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - Limites : pas d'images de texture, les matières sont calculées ; vitres opaques, sans habitacle ; coût non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-modeles-blender/README.md`.
 - Validation : `node --test game/tests/v79/city_models.test.cjs game/tests/v79/city.test.cjs`.
 
+### Lot 30 — lumière, air et particules
+
+- **Herbe en volume** sur les pelouses déclarées dans OpenStreetMap, autour du joueur, dès « Moyenne ». Les brins sont une interprétation, l'emprise vient de la source.
+- **Particules d'eau** : rives par vent fort, étraves, pneus sur sol mouillé, impacts de pluie, plongeon. Fumées, vapeur et brume de grenade ne sont plus faites de cubes.
+- **Air** : rayons du soleil dans toutes les qualités, lointains colorés par la distance. Réflectances bornées.
+- Ces effets ne changent ni visée, ni collision, ni sauvegarde. Particules arrêtées en pause, absentes en mouvements réduits.
+- Coût relevé sur rendu logiciel : environ 10 à 15 % par image ; non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-lumiere-et-particules/README.md`.
+- Validation : `node --test game/tests/v79/city_spray.test.cjs`.
+
 ## Sons synthétisés (`v79_audio`)
 
 - Neuf signaux courts produits par des oscillateurs Web Audio du navigateur, sans fichier audio. Le signal est choisi en classant le texte des annonces du jeu ; une annonce de Contre-pub ne joue pas de signal propre.
