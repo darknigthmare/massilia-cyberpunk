@@ -144,7 +144,7 @@
     const snap=R.state!==s||!R.wx;if(snap){R.state=s;R.wx=Sky.start(id);}else Sky.advance(R.wx,id,Math.min(1,raw),Math.max(0,R.light?.sun[1]||0)*(1-R.wx.cover));
     const shut=!real(z)&&closed(z),wx=shut?R.calmWx||=Sky.start('clear'):R.wx,L=R.light=shut?Sky.room(Number(s.time)||0):Sky.frame(Number(s.time)||0,R.wx),flash=calm()||shut?0:Sky.lightning(R.time,R.wx.storm);
     if(!fresh(z)&&!R.packed.has(cid(z)))packNow(z);
-    const ring=near(z),cells=ring.filter(q=>R.packed.has(cid(q))).flatMap(q=>['','toit/','arbre/'].map(k=>({id:k+cid(q),photo:cid(q),x:(gx(q)-gx(z))*CELL,z:(gy(q)-gy(z))*CELL}))),cp=Math.cos(cam.pitch),g=R.grid.at||[gx(z),gy(z)];
+    const ring=near(z),cells=ring.filter(q=>R.packed.has(cid(q))).flatMap(q=>(root.__SOMA_CADASTRE79__?.on?.()?['','toit/','arbre/','cad/','ici/']:['','toit/','arbre/']).map(k=>({id:k+cid(q),photo:cid(q),x:(gx(q)-gx(z))*CELL,z:(gy(q)-gy(z))*CELL}))),cp=Math.cos(cam.pitch),g=R.grid.at||[gx(z),gy(z)];
     const N=Sky.LIGHT,ok=R.engine.render({eye:[cam.x+.0007,cam.y,cam.z+.0011]/* au point d'apparition, des sommets tombaient exactement sur le plan de l'œil et leur triangle disparaissait */,dir:[Math.sin(cam.yaw)*cp,Math.sin(cam.pitch),Math.cos(cam.yaw)*cp],fov:G('currentFovRadians')(),time:R.time,dt,light:L,wx,flat:!real(z),dim:shut,turb:Math.min(9,1+14000/wx.vis),flash,snap,cells,farSkip:new Set(cells.map(c=>c.id)),farOff:[-gx(z)*CELL,-gy(z)*CELL],anchor:[gx(z)*CELL,gy(z)*CELL],gridOff:[(g[0]-gx(z))*CELL,(g[1]-gy(z))*CELL],
       dynamic:dyn?.v||[],scale:plan()[1],calm:calm(),heat:root.__SOMA_STREET79__?.heat?.()||0,contrast:!!s.settings?.highContrast,nit:[N.fenetre,N.neon,N.enseigne,N.phare],cloudKey:1,cloudUnder:[1.2,.72,.95].map(v=>v*L.halo*.02),cloudTiles:calm()?1:2,epoch:R.epoch,wakes:wakes(z),live:G('paused')===true?0:dt,jets:jets(z,cam),ground:ground(z),bursts:R.bursts.splice(0),hazeH:id==='fog'?70:420,models:X.stage?X.stage.take():null});
     R.engine.restore(G('renderer').vao);work(z,R.shown<4?1:3);modelWork();R.shown++;return ok;
@@ -199,6 +199,7 @@
   /* Termine d'un coup le travail étalé (captures et tests) ; le jeu n'en a pas besoin. */
   API.drawsWeapons=()=>!!R.on&&!X.failed;
   API.settle=(max=400)=>{const z=soma()?.zone;if(!R.on||!known(z))return false;R.state=null;for(let i=0;i<max;i++){work(z,50);modelWork();if(!R.job&&!R.grid.job&&R.grid.at&&(!real(z)||!R.far.todo?.length)&&near(z).every(fresh))return true;}return false;};
+  API.engine=()=>R.on?R.engine:null; // couches ajoutées (cadastre) : elles passent par `addCell`
   API.hand=()=>R.on&&X.stage?.hand||null;API.models=()=>X.stage; // lecture seule : essais et captures
   /* Contrôle du LOD : hauteurs du volume éloigné comparées aux emprises réellement construites de la cellule courante. */
   API.lodCheck=()=>{const z=soma()?.zone;if(!real(z))return null;const h=heights(z),built=new Map((z.v50Footprints||[]).map(f=>[f.sourceId,f]));let compared=0,max=0,absent=0;

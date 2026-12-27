@@ -37,7 +37,8 @@ def main():
         data=gzip.compress(json.dumps(dict(vector=v,terrain=g,surfaces=s['cell'],roadMetadata=s['roadMetadata'],heights=lines),ensure_ascii=False,separators=(',',':')).encode(),9,mtime=0)
         (a.output/f'{i}.json.gz').write_bytes(data);title=next((q['name'] for q in names if q.get('name')),None)
         cells.append(dict(id=i,gridX=t['gridX'],gridY=t['gridY'],boundsL93=t['boundsL93'],title=title or i,bytes=len(data),survey=survey,sha256=hashlib.sha256(data).hexdigest()))
-    if not cells:raise SystemExit(f'Aucune cellule jouable dans ce bloc : {left}')
+    if not cells:   # pleine mer, falaise sans sentier : bloc vide noté, la suite de la commune continue
+        (a.output/'index.json').write_text(json.dumps(dict(schema='soma-v79/marseille-around/1',left=left,cells=[]),ensure_ascii=False,separators=(',',':'))+'\n');print('bloc sans cellule jouable',left);return
     # relief 5 m d'un seul tenant pour le lointain : décimètres, différences le long des lignes
     import numpy as np
     g0=[t for t in json.loads((a.vectors/'manifest.json').read_text())['tiles'] if inside(t,a.margin)];xs=[t['gridX'] for t in g0];ys=[t['gridY'] for t in g0];x0,y0=min(xs),min(ys);n=(max(xs)-x0+1)*50+1;m=(max(ys)-y0+1)*50+1;H=np.zeros((m,n));K=np.zeros((m,n),bool)

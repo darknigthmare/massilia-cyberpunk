@@ -7,7 +7,7 @@ from pathlib import Path
 
 from build_v68 import replace_once
 
-MODULES = ('marseille-core', 'marseille-runtime', 'marseille-autour-runtime', 'marseille-rue', 'marseille-commerce', 'shop-runtime')
+MODULES = ('marseille-core', 'marseille-runtime', 'marseille-autour-runtime', 'marseille-rue', 'marseille-commerce', 'shop-runtime', 'marseille-cadastre')
 SCRIPT_IDS = tuple('soma-v79-' + name for name in MODULES)
 DATA = Path(__file__).resolve().parents[1] / 'data/v79/marseille-heights.json'
 OWNERS = ('soma-v59-fidelity-runtime', 'soma-v69-height-references', 'soma-v68-building-renderer')

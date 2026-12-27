@@ -15,6 +15,7 @@ réalistes et le monde ouvert existant, puis étendue vers les Bouches-du-Rhône
 | Sol et toits | IGN BD ORTHO 20 cm | photo, ombres du jour de prise de vue atténuées, arbres isolés effacés sous l’arbre 3D |
 | Étages, année, usage | IGN BD TOPO | attributs source, un seul objet par emprise |
 | Existence des bâtiments | DGFiP cadastre | contrôle croisé seulement |
+| Parcelles (section, numéro, contenance, limites) | DGFiP, plan cadastral, format Etalab du 2026-09-01 | affichées à la demande ; limites indicatives, jamais un mur ni un propriétaire |
 | Commerces, terrasses, horaires | OpenStreetMap | position, métier, étage, terrasse et horaires sources ; mur choisi, largeur et dessin de vitrine interprétés |
 | Profondeur de la mer | EMODnet Bathymetry (CC-BY 4.0) | source, maille d'environ 100 m rééchantillonnée ; elle ignore les ports et les criques étroites |
 | Plages de sable | OpenStreetMap (`natural=beach`) | contour source ; grain interprété |

@@ -9,8 +9,9 @@ téléchargement des relevés publics (IGN, DGFiP), découpage OpenStreetMap, vo
 Chaque bloc fini est jouable au prochain démarrage du jeu ; ses données brutes sont alors effacées.
 Rien n'est envoyé : seules des données publiques sont lues, sans compte ni clé. Licence Ouverte 2.0 (IGN, DGFiP), ODbL (OSM).
 
-Une autre commune des Bouches-du-Rhône : --commune 13001 (Aix), 13028 (La Ciotat), 13004 (Arles)… L'extrait OpenStreetMap du
-département est alors téléchargé une fois. Chaque commune s'ajoute aux précédentes.
+Une autre commune : --commune 13002 (Allauch), 13005 (Aubagne), 13022 (Cassis), 13028 (La Ciotat), 13106 (Septèmes)… L'extrait
+installé les couvre : même source que Marseille, on y va à pied. Plus loin (13001 Aix, 13004 Arles), l'extrait du département est
+téléchargé une fois ; --departement force ce choix. Chaque commune s'ajoute aux précédentes.
 
 Il faut Node.js (déjà utilisé par les essais) et Python 3.11 ou plus. Les bibliothèques Python vont dans un environnement à
 part, sous le dossier de travail. `--plan` montre ce qui serait fait, sans rien télécharger.
@@ -74,6 +75,10 @@ def inside(cells,box):
     """Cellules entièrement dans l'emprise ; hors d'elle, la source ne dit rien : elles ne sont pas préparées."""
     if box is None:return set(cells)
     return {c for c in cells if (lambda q:q[0]>=box[0] and q[1]>=box[1] and q[2]<=box[2] and q[3]<=box[3])(bounds(*c))}
+
+def mostly(cells,box):
+    """L'extrait couvre-t-il au moins la moitié de la commune ? Sinon l'extrait départemental la donne entière."""
+    return 2*len(inside(cells,box))>=len(cells)
 
 def wanted(code):
     """Cellules qui touchent la commune."""
@@ -144,7 +149,7 @@ def block(grid,name,out,work,d,known,cells,workers,log,raw=None,keep=False):
     if not (home/'releves/manifest.json').exists():run(log,'v79_marseille_build.py','--cache',raw,'--output',home/'releves','--vectors',d/'vecteurs/tiles','--grid',*wide,'--keep',*grid,'--table',home/'hauteurs.json','--workers',workers)
     shutil.rmtree(made,ignore_errors=True)
     run(log,'v79_marseille_pack.py','--vectors',d/'vecteurs','--surfaces',d/'voirie','--terrain',d/'relief','--surveys',home/'releves','--table',home/'hauteurs.json','--grid',*grid,'--only',only,'--paths','--known',*known,'--output',made)
-    index=read(made/'index.json');index['overview']=overview(grid,made);(made/'index.json').write_text(json.dumps(index,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+    index=read(made/'index.json');index['cells'] and index.update(overview=overview(grid,made));(made/'index.json').write_text(json.dumps(index,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
     if out.exists():shutil.rmtree(out)
     out.parent.mkdir(parents=True,exist_ok=True);shutil.move(made,out)
     if not keep:shutil.rmtree(home)
@@ -152,14 +157,15 @@ def block(grid,name,out,work,d,known,cells,workers,log,raw=None,keep=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--work',type=Path,default=GAME/'.commune',help='dossier de travail (12 Go libres conseillés)');p.add_argument('--commune',default='13055',help='code INSEE : 13001 Aix, 13028 La Ciotat, 13004 Arles…');p.add_argument('--pbf',type=Path,help='extrait OpenStreetMap à utiliser ; par défaut Marseille.osm.pbf pour Marseille, extrait départemental public pour les autres communes');p.add_argument('--grid',type=int,nargs=4,help='x0 x1 y0 y1 : un seul bloc, au lieu de la commune');p.add_argument('--name',help='avec --grid : nom de la région')
+    p.add_argument('--work',type=Path,default=GAME/'.commune',help='dossier de travail (12 Go libres conseillés)');p.add_argument('--commune',default='13055',help='code INSEE : 13002 Allauch, 13028 La Ciotat, 13001 Aix…');p.add_argument('--pbf',type=Path,help='extrait OpenStreetMap à utiliser ; par défaut Marseille.osm.pbf pour les communes qu’il couvre, extrait départemental public sinon');p.add_argument('--departement',action='store_true',help='forcer l’extrait départemental');p.add_argument('--grid',type=int,nargs=4,help='x0 x1 y0 y1 : un seul bloc, au lieu de la commune');p.add_argument('--name',help='avec --grid : nom de la région')
     p.add_argument('--output',type=Path,default=LOCAL);p.add_argument('--block',type=int,default=12);p.add_argument('--workers',type=int,default=max(1,(os.cpu_count() or 2)-1));p.add_argument('--most',type=int,default=0,help='s’arrêter après ce nombre de blocs');p.add_argument('--raw',type=Path,help='avec --grid : relevés déjà téléchargés');p.add_argument('--relief',type=Path,nargs=2,help='raster et reçu déjà prêts');p.add_argument('--keep',action='store_true',help='garder les données brutes');p.add_argument('--plan',action='store_true')
     a=p.parse_args();a.work=a.work.resolve();a.work.mkdir(parents=True,exist_ok=True)
     for f in (a.pbf or PBF,BASE):
         if not f.exists():raise SystemExit(f'{f.name} absent : lancer d’abord « python lancer.py --prepare-only ».')
     if not shutil.which('node'):raise SystemExit('Node.js est nécessaire pour préparer la voirie : https://nodejs.org')
     environment(a.work)
-    if not a.pbf:a.pbf=PBF if a.commune=='13055' else department(a.work)
+    # L'extrait installé déborde de Marseille (Allauch, Aubagne, Cassis, La Ciotat, Septèmes…). Même source que le centre : on y passe à pied sans couture.
+    if not a.pbf:a.pbf=PBF if not a.departement and (a.grid or a.commune=='13055' or mostly(wanted(a.commune),covered(PBF))) else department(a.work)
     shipped=[ART/n/'index.json' for n in read(ART/'regions.json')['regions'] if a.output!=ART or n!=a.name];shipped=[f for f in shipped if f.exists()]
     have={f.name.split('.')[0] for f in (GAME/'data/v69/world/tiles').glob('*.vector.json.gz')}|{c['id'] for f in shipped for c in read(f)['cells']}
     if a.output==LOCAL and not a.grid:have|={c['id'] for f in LOCAL.glob('*/index.json') for c in read(f)['cells']}
@@ -180,8 +186,9 @@ def main():
         say(f'bloc {n+1}/{len(left)} {name} : {len(cells)} cellules');others=[f for f in a.output.glob('*/index.json') if f.parent.name!=name and f not in shipped] if a.output==LOCAL else []
         made=block(grid,name,a.output/name,a.work,d,[*shipped,*others],cells,a.workers,log,a.raw,a.keep)
         if a.output==LOCAL:
-            write(LOCAL/'regions.json',dict(schema=SCHEMA,regions=sorted(f.parent.name for f in LOCAL.glob('*/index.json'))))
+            write(LOCAL/'regions.json',dict(schema=SCHEMA,regions=sorted(f.parent.name for f in LOCAL.glob('*/index.json') if read(f)['cells'])))
             # liste locale : le fichier suivi par Git reste vide dans le dépôt
             subprocess.run(['git','update-index','--skip-worktree','art/marseille/local/regions.json'],cwd=GAME,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) if shutil.which('git') else None
         say(f'  {made} cellules jouables ; {(time.time()-t)/60:.0f} min écoulées, environ {(time.time()-t)/60/(n+1)*(len(left)-n-1):.0f} min restantes')
+    if a.output==LOCAL:run(log,'v79_marseille_cadastre.py','--local','--cache',a.work/'cadastre',*([] if a.commune=='13055' else ['--communes',a.commune]))
 if __name__=='__main__':main()
