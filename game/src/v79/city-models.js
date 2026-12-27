@@ -6,7 +6,8 @@
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,LK=root.__SOMA_VENUE79_LOOK__||(node?require('./venue-look.js'):null),EN=root.__SOMA_VENUE79_ENGINE__||(node?require('./venue-engine.js'):null);
   const SLOT=Object.freeze(Object.fromEntries('paint second trim glass metal tyre rim head tail blue amber dark neon white gold wood skin clothA clothB leather sole hair eye lens'.split(' ').map((k,i)=>[k,i]))),SLOTS=24;
-  const PACKS=Object.freeze(['vehicles','people','creatures','weapons','beasts']),TAU=Math.PI*2;
+  /* `cabins` (habitacles) est facultatif : sans lui, les vitres restent opaques. */
+  const CABINS='cabins',PROPS79='furniture',PACKS=Object.freeze(['vehicles','people','creatures','weapons','beasts']),TAU=Math.PI*2;
   const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return (h^h>>>13)>>>0;},unit=s=>hash(s)/4294967296;
   const rng=seed=>{let s=hash(seed);return ()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};},pick=(r,a)=>a[Math.min(a.length-1,Math.floor(r()*a.length))];
   const clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -109,11 +110,11 @@
   const IRON=Object.freeze({pistol:.041,pacifier:.041,'bx-gabian-9':.041,'bx-craie-p7':.041,'bx-silex':.041,'bx-veilleur':.041,shotgun:.056,'alt-planier':.056});
   function stage({packs,clips,heads}){
     const S={list:[],beams:[],blobs:[],puffs:[],t:0,dt:0,eye:[0,0,0],night:0,calm:false,state:new Map(),n:0,far:1};
-    const looks=new Map(),V=packs.vehicles?.meshes||{},C=packs.creatures?.meshes||{},Z=packs.beasts?.meshes||{},A=packs.weapons?.meshes||{},H=packs.people?.meshes||{},rigs=packs.people?.rigs||{};
+    const looks=new Map(),V=packs.vehicles?.meshes||{},C=packs.creatures?.meshes||{},Z=packs.beasts?.meshes||{},K=()=>packs.cabins?.meshes||{},A=packs.weapons?.meshes||{},H=packs.people?.meshes||{},rigs=packs.people?.rigs||{};
     const IDENT=flat([I34]);
     /* Mémoire d'affichage par objet : vitesse lissée, phases de marche, angle des roues. */
     function memory(id,x,z,yaw){let m=S.state.get(id);if(!m){m={id,x,z,yaw,speed:0,walk:unit(id)*9,spin:0,t:unit(id)*40,mix:1,cur:null,seen:S.n};S.state.set(id,m);}else{const d=Math.hypot(x-m.x,z-m.z),v=S.dt>1e-4?d/S.dt:m.speed;m.speed+=((d>6?0:v)-m.speed)*Math.min(1,S.dt*7);m.yaw=wrap(m.yaw+wrap(yaw-m.yaw)*Math.min(1,S.dt*9));m.x=x;m.z=z;m.seen=S.n;}return m;}
-    function begin(f){S.n++;S.list=[];S.beams=[];S.blobs=[];S.puffs=[];S.fx=0;Object.assign(S,{dt:clamp(f.dt||0,0,.1),eye:f.eye,night:f.night||0,calm:!!f.calm,busy:!!f.busy,rain:f.rain||0});S.t+=S.dt;if(S.n%600===0)for(const [k,m] of S.state)if(S.n-m.seen>600)S.state.delete(k);}
+    function begin(f){S.n++;S.glass=f.glass||0;S.crew=0;S.list=[];S.beams=[];S.blobs=[];S.puffs=[];S.fx=0;Object.assign(S,{dt:clamp(f.dt||0,0,.1),eye:f.eye,night:f.night||0,calm:!!f.calm,busy:!!f.busy,rain:f.rain||0});S.t+=S.dt;if(S.n%600===0)for(const [k,m] of S.state)if(S.n-m.seen>600)S.state.delete(k);}
     const dist=(x,y,z)=>Math.hypot(x-S.eye[0],y-S.eye[1],z-S.eye[2]);
     const push=(pack,name,l,root,bones,pal,x)=>{const q={pack,name,lod:l,root,bones,pal,...x};S.list.push(q);return q;};
     const blob=(M,w,l,k,y=.03)=>S.blobs.push(M[0]*w,M[4]*w,M[8]*w,M[2]*l,M[6]*l,M[10]*l,M[3]+M[1]*y,M[7]+M[5]*y,M[11]+M[9]*y,k);
@@ -133,8 +134,11 @@
       let look=looks.get(key);if(!look){const u=unit('teinte'+v.id);look={pal:palette({paint:v.paint||'#7b828a',second:v.secondary||undefined,rim:u<.3?'#2a2d31':u<.8?'#a5abb2':'#8d7a4f',neon:police?'#4aa3ff':LK.LIGHTS[Math.floor(u*4.99)]},{paint:u>.86&&!police?1:0}),wheel:style??(Number.isFinite(v.wheelStyle)?v.wheelStyle%3:Math.floor(u*2.99)),wear:clamp(Number(v.wear)||.12+.35*unit('usure'+v.id),0,1)};looks.set(key,look);}
       const lit=S.night>.25&&(Math.abs(speed)>.2||driven||v.v44Headlights)||v.v44Headlights?1:0,brake=Number(v.brake)>.1||mem.last!==undefined&&speed<mem.last-.02&&speed>.3?1:0,siren=police&&(v.dispatch||v.siren||v.pursuit)?1:0,beat=S.calm?.5:(S.t*2.6)%1;mem.last=speed;
       const x={x:[M[3],M[7]+1,M[11]],r:boat?6:air||m.s[2]>5?4.5:3,lamps:[lit?1:.06,(brake?1:0)+(lit?.28:.03),siren?beat<.5?1:.04:.06,siren?beat>=.5?1:.04:.1],seams:m.seams||null,wear:look.wear,car:1};
+      /* Vitres claires et habitacle : seulement si le modèle a l'un et l'autre, à portée, et si l'œil n'est pas pris dans la caisse (vue du capot). */
+      const cab=S.glass>0&&m.panes&&L<2?K()[kind]:null,far=Math.min(S.glass,34*(boat||air?1.6:1.35)-2),clear=cab&&!within(M,m)?clamp((far-d)/(far*.3),0,1):0;if(clear>0)x.clear=clear;
       const sk=skin;if(sk){x.fin=[sk.k,1.6,1,.35];if(look.sk!==sk){look.sk=sk;look.skp=palette({paint:sk.pal[0],second:sk.pal[1],rim:'#2a2d31',neon:sk.pal[2],gold:sk.pal[3]},{paint:0});}}
       push('vehicles',kind,L,body||M,IDENT,sk?look.skp:look.pal,x);
+      if(clear>0)inside(v,body||M,cab,kind,d,look,x,{driven,speed,police,dead,mem,air});
       if(!S.calm||driven)mem.spin=(mem.spin+(speed*S.dt)/(m.wheels?.[0]?.[3]||.35))%TAU;
       const steer=clamp((v.steering||0)*(bike?.7:1),-.6,.6);
       for(const w of m.wheels||[]){const side=w[0]<-.01?-1:1,name=bike?'wheelBike':'wheel'+look.wheel;if(L===2&&d>70&&!bike&&w[5]===undefined)continue;
@@ -144,21 +148,51 @@
       if(!air&&!boat)blob(M,m.s[0]*.5+.12,m.s[2]*.5+.1,bike?.45:.8);
       if(lit&&!boat&&d<75){const f=[M[2],M[6],M[10]],q=point(M,[0,air?.3:.62,m.s[2]*.5+.05]);S.beams.push({p:q,d:nrm([f[0],f[1]-.12,f[2]]),k:driven?1.25:1,at:d});}
       if(d<70&&!boat){const f=[M[2],M[6],M[10]],nose=point(M,[0,air?.7:Math.min(1.05,m.s[1]*.6),m.s[2]*.36]);if(wear100<38||dead)smoke('f'+v.id,nose,dead?1:.6,dead?'#26282b':'#8f9499');else if(!air&&Math.abs(speed)<.4&&driven||mem.acc>1.8&&!bike&&!air)smoke('e'+v.id,point(M,[-m.s[0]*.3,.28,-m.s[2]*.5]),.22,'#a9adb0');if(!air&&S.rain>.2&&Math.abs(speed)>5)smoke('g'+v.id,point(M,[0,.18,-m.s[2]*.5-.2]),clamp(speed/22,.2,.6),'#b9c4cb');}
-      doors(v,m,body||M,L,look,{bike,air,boat,driven,d});
+      doors(v,m,body||M,L,look,{bike,air,boat,driven,d,clear});
       if(bike&&(Math.abs(speed)>.3||driven)&&d<90)rider(v,M,mem,L,police,m.ride||[.29,1.05,.24,.85]);
       return true;
     }
+    /* L'œil est-il dans le volume de la caisse ? */
+    function within(M,m){const e=[S.eye[0]-M[3],S.eye[1]-M[7],S.eye[2]-M[11]],q=[0,1,2].map(i=>e[0]*M[i]+e[1]*M[4+i]+e[2]*M[8+i]);return q.every((a,i)=>a>m.o[i]-.12&&a<m.o[i]+m.s[i]+.12);}
+    /* Selleries : coutures et panneaux ; la teinte suit le véhicule, sobre pour les services. */
+    const TRIMS=Object.freeze([['#2b3036','#1d1b1a','#6d6a63'],['#4a4f55','#2a2522','#8b867b'],['#5b4636','#3a2a1f','#8a7f6e'],['#26343d','#17191b','#78807f'],['#7a7469','#4b3a2c','#a59f92'],['#4a2226','#231a1a','#7d756c']].map(Object.freeze));
+    const cabinPal=(v,police)=>{const i=police?0:Math.floor(unit('sellerie'+v.id)*TRIMS.length),dim=S.night>.4,k='sellerie'+i+(dim?'n':'');let p=looks.get(k);if(!p){const [a,b,c]=TRIMS[i];p=palette({clothA:a,leather:b,clothB:c,trim:'#1e2124',dark:'#101214',second:'#3a4046',neon:dim?'#2c4a4c':'#7fc4c6'/* écrans en veilleuse la nuit */,lens:'#0a0f13',wood:'#5e4430'},{paint:1,second:1,clothA:1,clothB:1});looks.set(k,p);}return p;};
+    /* Axe du volant : incliné vers le conducteur, d'un angle donné par le modèle. */
+    const helm=(w,a)=>about(w,mul(rotX(w[4]-Math.PI/2),mul(rotY(a),rotX(Math.PI/2-w[4]))));
+    function inside(v,M,cab,kind,d,look,x,o){const turn=clamp(v.steering||0,-.6,.6),near=o.cabin||d<9;
+      push('cabins',kind,near?0:1,M,flat([I34,helm(cab.wheel,-turn*(o.air?.6:2.2))]),cabinPal(v,o.police),{x:x.x,r:x.r,lamps:[1,.05,.1,.1],inside:1,ghost:1,dry:1});
+      /* Quelqu'un au volant dès que l'engin roule, et tant qu'il reste dans la circulation ; garé ou hors service : personne. */
+      if(Math.abs(o.speed)>.3)o.mem.crew=S.t;const on=o.driven||!o.dead&&(v.ai&&!v.parked||S.t-(o.mem.crew??-99)<6);if(on&&(o.cabin||S.crew<5&&d<34)){S.crew++;crew(v,M,cab,o,o.cabin?0:d<8?1:2,turn);}}
+    /* Son ombre est omise : celle de la caisse la couvre, et elle coûtait autant de tracés que le corps. */
+    /* Conducteur : un habitant assis, mains sur la jante, ramené à la hauteur libre sous le pavillon. */
+    function crew(v,M,cab,o,L,turn){const st=memory('r'+v.id,v.x,v.z,v.heading||0),look=S.look((o.police?'agent':'chauffeur')+v.id,o.police?{kind:'police',unitType:''}:{plain:1}),k=look.scale*cab.k,H=cab.hip,w=cab.wheel;animate(st,clips.sit?'sit':'idle');
+      const q=p=>[(p[0]-H[0])/k,p[1]/k,p[2]/k];
+      dress(st,look,M,L,W=>{const h=P3(W[0]),dy=H[1]/k+.02-h[1],dz=(H[2]-.02)/k-h[2];for(let j=0;j<24;j++){W[j]=W[j].slice();W[j][3]-=h[0];W[j][7]+=dy;W[j][11]+=dz;}lean(W,-.10);
+        const T=helm(w,-turn*(o.air?.6:2.2)),c=Math.cos(w[4]),s=Math.sin(w[4]);
+        for(const [e,a,b,z] of [[1,9,10,11],[-1,13,14,15]]){const p=point(T,[w[0]+e*w[3]*.94,w[1]+c*w[3]*(o.air?.45:.25),w[2]+s*w[3]*(o.air?.45:.25)]);reach(W,a,b,z,q([p[0]+e*.015,p[1]-.01,p[2]-.075*k]),[e*.55,-1,-.15]);}
+        for(const [e,a,b,z,t] of [[1,16,17,18,19],[-1,20,21,22,23]])reach(W,a,b,z,q([H[0]+e*.10,cab.foot[0]+.03,cab.foot[1]-(e>0?.10:.02)]),[e*.18,1,.25],[t]);},place(0,H[0],0,0,k),o.cabin,true);}
+    /* Vue depuis la place du conducteur : le véhicule entier est décalé pour que son œil tombe sur la caméra du jeu, qui ne bouge pas. */
+    function cockpit(v,pose,{skin=null}={}){const kind=V[v.kind]?v.kind:BOAT.has(v.kind)?'boat':AIR.has(v.kind)||v.flying?'airSedan':'sedan',m=V[kind],cab=K()[kind];if(!S.glass||!m?.panes||!cab)return false;
+      const h=v.heading||0,mem=memory('v'+v.id,v.x,v.z,h),air=AIR.has(kind),speed=Number.isFinite(v.speed)?v.speed:mem.speed,k=S.calm?0:1,R=pose?basis(pose.right,pose.up,pose.forward,[0,0,0]):mul(place(h,0,0,0),mul(rotZ(clamp(v.bank||0,-.5,.5)*.6),rotX(air?clamp(speed*.004,-.08,.08):0)));
+      const e=point(R,[cab.eye[0],cab.eye[1],cab.eye[2]+.04]),shake=k*Math.min(1,Math.abs(speed)/12)*(Math.sin(S.t*11)*.0016+Math.sin(S.t*17.3)*.0010),M=mul(at([S.eye[0]-e[0],S.eye[1]-e[1]+shake,S.eye[2]-e[2]]),R),u=unit('teinte'+v.id),police=POLICE.has(kind)||v.police,key='v'+v.id+kind;
+      let look=looks.get(key+'/poste');if(!look){look={pal:palette({paint:v.paint||'#7b828a',second:v.secondary||undefined,neon:police?'#4aa3ff':LK.LIGHTS[Math.floor(u*4.99)]}),wear:clamp(Number(v.wear)||.12+.35*unit('usure'+v.id),0,1)};looks.set(key+'/poste',look);}
+      const lit=S.night>.25||v.v44Headlights?1:0,x={x:[M[3],M[7]+1,M[11]],r:BOAT.has(kind)?6:4.5,lamps:[lit?1:.06,.05,.05,.1],seams:m.seams||null,wear:look.wear*.6,car:1,clear:1,cabin:1,ghost:1};let pal=look.pal;if(skin){x.fin=[skin.k,1.6,1,.35];if(look.sk!==skin){look.sk=skin;look.skp=palette({paint:skin.pal[0],second:skin.pal[1],rim:'#2a2d31',neon:skin.pal[2],gold:skin.pal[3]},{paint:0});}pal=look.skp;}
+      push('vehicles',kind,0,M,IDENT,pal,x);inside(v,M,cab,kind,0,look,x,{driven:true,speed,police,mem,air,cabin:1});
+      for(const w of m.fans||[])push('vehicles','rotor',0,mul(M,mul(at([w[0],w[1],w[2]]),mul(rotY((S.calm?.2:S.t*(26+w[0]*3))%TAU),[w[3],0,0,0, 0,w[3],0,0, 0,0,w[3],0]))),IDENT,pal,{x:x.x,r:x.r,lamps:x.lamps,wear:0,ghost:1});
+      if(lit&&!BOAT.has(kind))S.beams.push({p:point(M,[0,air?.3:.62,m.s[2]*.5+.05]),d:nrm([M[2],M[6]-.12,M[10]]),k:1.25,at:0});return true;}
     /* Volutes : bouffées qui montent, grossissent et se dissipent ; budget commun par image, rien en mode calme. */
     const PUFF=new Map();
     /* Bouffée posée par un autre système (bouche de vapeur, moteur, grenade à brume). Faux : au système de la dessiner lui-même. */
     function puff(x,y,z,r,tone,alpha,seed=.5){if(S.calm||S.puffs.length>=150)return false;if([x,y,z,r,alpha].every(Number.isFinite)&&r>0&&alpha>0)S.puffs.push([x,y,z,r,tone[0],tone[1],tone[2],Math.min(1,alpha),4.05+.9*(Math.abs(seed)%1)]);return true;}
+    /* Mobilier des anciens lieux : place, niveau et teintes viennent de meuble-runtime. */
+    function furniture(q,l,x){push(PROPS79,q.name,l,q.M,IDENT,q.pal,{x:q.x,r:q.r,robot:1,dry:1,...x});if(l<2&&q.foot)blob(q.M,q.foot[0],q.foot[1],.5);}
     function smoke(id,p,k,color,n=4){if(S.calm||S.fx>=26)return;const C=PUFF.get(color)||PUFF.set(color,[1,3,5].map(i=>(parseInt(color.slice(i,i+2),16)/255)**2.2)).get(color);const u=unit(id);for(let i=0;i<n&&S.fx<26;i++){const a=(S.t*(.34+.1*u)+i/n+u)%1,w=(.22+a*1.15)*k,o=Math.sin(i*4.1+u*20);S.fx++;/* bouffée douce : centre, rayon, teinte, opacité, graine ; dessinée avec les particules */S.puffs.push([p[0]+o*.12*k+a*a*.5*k,p[1]+a*1.5*k,p[2]+Math.cos(i*3.3+u*9)*.12*k,w*.62,...C,clamp(.55*(1-a)*Math.min(1,a*7),.02,.55),4.05+.9*((u*7+i*.37)%1)]);}}
     /* Étincelles d'un choc ou d'une panne. */
     function sparks(id,p,k=1){if(S.calm||!Z.spark||S.fx>=26)return;const n=Math.floor(S.t*9+unit(id)*9),u=unit(id+n);if(u<.35)return;S.fx++;const w=(.35+u*.7)*k;push('beasts','spark',0,mul(at(p),mul(rotY(u*9),mul(rotX(u*5),[w,0,0,0, 0,w,0,0, 0,0,w,0]))),IDENT,propPal('spark',id),{x:p,r:1,lamps:[1,1,1,1],robot:1,ghost:1});}
     /* Portière : s'ouvre et se referme quand on monte ou descend. */
     S.doorEvents=new Map();
     function doors(v,m,M,L,look,o){const e=S.doorEvents.get(v.id);if(!e||!Z.door)return;e.t+=S.dt;const T=1.5;if(e.t>=T){S.doorEvents.delete(v.id);return;}if(o.bike||o.boat||L>1)return;const a=Math.sin(Math.min(1,e.t/T)*Math.PI)**.6*1.12,side=e.side||1,y=o.air?.55:.62,k=clamp(m.s[1]/1.45,.85,1.5);
-      push('beasts','door',L,mul(M,mul(at([side*(m.s[0]*.5-.02),y*k,.50*k]),mul(rotY(side*-a),mul(at([0,0,-.46*k]),[side*k,0,0,0, 0,k,0,0, 0,0,k,0])))),IDENT,look.pal,{x:[M[3],M[7]+1,M[11]],r:3,lamps:[.06,.03,.05,.05],wear:look.wear,car:1});}
+      push('beasts','door',L,mul(M,mul(at([side*(m.s[0]*.5-.02),y*k,.50*k]),mul(rotY(side*-a),mul(at([0,0,-.46*k]),[side*k,0,0,0, 0,k,0,0, 0,0,k,0])))),IDENT,look.pal,{x:[M[3],M[7]+1,M[11]],r:3,lamps:[.06,.03,.05,.05],wear:look.wear,car:1,...(o.clear>0&&Z.door.panes?{clear:o.clear}:{})});}
     function door(id,side=1){S.doorEvents.set(id,{t:0,side});if(S.doorEvents.size>8)S.doorEvents.delete(S.doorEvents.keys().next().value);}
     /* Bestiaire : `rig` du modèle, exécuté selon la marche (`pas`), la respiration (`vie`) ou le regard. */
     const AXIS={x:rotX,y:rotY,z:rotZ,s:a=>[1+a,0,0,0, 0,1-a,0,0, 0,0,1+a,0]};
@@ -179,10 +213,10 @@
 
     /* ---- habitants ---- */
     const usable=()=>[...heads.keys()];
-    S.look=(id,o)=>{const key='p'+id;let k=looks.get(key);if(!k||k.set!==heads.size){k=wardrobe(id,{...o,from:usable(),kind:o.kind==='pilote'?'rider':o.kind});k.set=heads.size;looks.set(key,k);}return k;};
+    S.look=(id,o)=>{const key='p'+id;let k=looks.get(key);if(!k||k.set!==heads.size){k=wardrobe(id,{...o,from:o.plain?[]:usable(),kind:o.kind==='pilote'?'rider':o.kind});k.set=heads.size;looks.set(key,k);}return k;};
     const scratch={w:new Float32Array(288)};
     /* Dessine un personnage posé. `adjust(W)` retouche les os monde du squelette ; `inner` : échelle propre au personnage. */
-    function dress(st,look,M,L,adjust,inner){
+    function dress(st,look,M,L,adjust,inner,bodiless=false,seated=false){
       const full=look.full,B=full&&heads.get(full.body),rig=B?B.skel:rigs[look.rig];if(!rig)return false;if(inner)M=mul(M,inner);
       const step=L===0?1:L===1?2:4;st.sets??=new Map();const due=!st.sets.size||st.look!==look||(S.n+hash(look.name))%step===0||adjust;
       if(st.look!==look){st.sets.clear();st.look=look;st.pieces=null;}
@@ -191,9 +225,11 @@
       if(due){st.pose=EN.samplePose(clips[st.cur],st.t,24,st.pose||undefined);if(st.mix<1&&st.prev){st.pose2=EN.samplePose(clips[st.prev],st.prevT,24,st.pose2||undefined);const s=st.mix*st.mix*(3-2*st.mix);EN.blendPose(st.pose,st.pose2,1-s);}mixLayer(st);
         EN.skinMatrices(rig,st.pose,scratch.w,st.gaze||0);const W=EN.skinMatrices.w;if(adjust)adjust(W);if(L<2){const g=st.hands??={};for(const [h,f] of [[11,10],[15,14]]){const a=P3(W[f]),b=P3(W[h]);g[h]={p:b,d:nrm(sub(b,a))};}g[3]=P3(W[3]);}for(const b of st.sets.values())EN.bindMatrices(rig,b.inverse,b.m,b.shift);}
       const box={x:[M[3],M[7]+.95,M[11]],r:1.35};
-      for(const q of st.pieces){if(L>0&&q.near&&L>1)continue;if(q.head)S.list.push({person:q.id,range:q.ranges[Math.min(L,q.ranges.length-1)],root:M,bones:q.set.m,tint:q.tint,lod:L,...box});else push('people',q.mesh,L,M,q.set.m,q.pal,{...box,body:1});}
-      const lie=FLOOR.has(st.cur)?1.7:1;blob([M[0],0,M[2],M[3],M[4],1,M[6],M[7],M[8],0,M[10],M[11]],.42,.42*lie,.55);return true;
+      for(const q of st.pieces){if(L>0&&q.near&&L>1||seated&&BULKY.test(q.mesh||'')||bodiless&&(q.head||!ARMS.test(q.mesh)))continue;if(q.head)S.list.push({person:q.id,range:q.ranges[Math.min(L,q.ranges.length-1)],root:M,bones:q.set.m,tint:q.tint,lod:L,...box});else push('people',q.mesh,L,M,q.set.m,q.pal,{...box,body:1,...(seated?{dry:1,ghost:1}:{})});}
+      if(seated)return true;const lie=FLOOR.has(st.cur)?1.7:1;blob([M[0],0,M[2],M[3],M[4],1,M[6],M[7],M[8],0,M[10],M[11]],.42,.42*lie,.55);return true;
     }
+    /* Au volant : ni sac ni tablier ; vu de ses propres yeux, on ne garde que les bras et les jambes. */
+    const BULKY=/-(backpack|satchel|apron)$/,ARMS=/-(arms|gloves|tee|shirt|hoodie|jacket|coat|blazer|hivis|armour|jeans|wide|cargo|skirt|leggings|sneakers|boots|cyberarm)$/;
     const NEAR_ONLY=/-(gloves|satchel|phones|visor|mask|cyberarm)$/;
     function compose(st,look,rig,bones){const P=st.pieces=[],own=()=>bones('rig',rig.inverse);
       const headPiece=(id,ranges,tint,shift=0)=>{const h=heads.get(id);if(h&&ranges[0]?.[1])P.push({head:true,id,ranges,tint:tintOf(h,tint,look.full?look.full.dye:look.dye,look.full?.hair||look.hair,shift,look.full?.color),set:bones(id+'/'+shift.toFixed(4),h.skel.inverse,shift)});};
@@ -317,7 +353,7 @@
       if(o.casing>0&&!S.calm&&Z.casing){const c=clamp(o.casing,0,1),q=1-c,p=[0,1,2].map(i=>at3[i]+f[i]*.10+r[i]*(.05+q*.42)*side+u[i]*(.05+q*.34-q*q*.75));push('beasts','casing',0,mul(at(p),mul(mul(rotX(q*19),rotZ(q*13)),[1,0,0,0, 0,1,0,0, 0,0,1,0])),IDENT,propPal('casing',''),{x:p,r:.4,robot:1,ghost:1});}
       S.hand={p:point(M,[0,-.13,-.075]),side,n:S.n};return point(M,m.tip||[0,.02,.3]);}
     function take(){S.beams.sort((a,b)=>a.at-b.at);return {list:S.list,beams:S.beams.slice(0,6),blobs:S.blobs,puffs:S.puffs};}
-    return {begin,vehicle,person,robot,animal,weapon,creature,beast,tram,door,smoke,puff,sparks,afloat,take,look:S.look,get hand(){return S.hand&&S.hand.n===S.n?S.hand:null;},reset(){S.state.clear();looks.clear();},get size(){return S.state.size;},get dt(){return S.dt;}};
+    return {begin,furniture,vehicle,cockpit,person,robot,animal,weapon,creature,beast,tram,door,smoke,puff,sparks,afloat,take,look:S.look,get hand(){return S.hand&&S.hand.n===S.n?S.hand:null;},reset(){S.state.clear();looks.clear();},get size(){return S.state.size;},get dt(){return S.dt;}};
   }
   /* Tête prête à l'emploi : squelette, position de la tête au repos, sommet et longueur de la chevelure. Ne garde pas les sommets. */
   /* Articulation de la tête dans la pose de repos. */
@@ -328,6 +364,6 @@
   function fitHair(rig,face){const s=SKULL.scale,a=jointAt(rig.inverse,rig.head),t=[0,1,2].map(i=>face.headAt[i]+[0,SKULL.to,face.capZ][i]-s*(a[i]+SKULL.from[i])),I=face.skel.inverse,out=new Float32Array(I.length);for(let r=0;r<I.length;r+=4){out[r]=I[r]*s;out[r+1]=I[r+1]*s;out[r+2]=I[r+2]*s;out[r+3]=I[r]*t[0]+I[r+1]*t[1]+I[r+2]*t[2]+I[r+3];}return out;}
   function headOf(m){const I=m.data.inverse,headAt=jointAt(I,m.head),C=m.cap?Array.from({length:m.cap[1]},(_,i)=>m.boxO[2]+m.data.pos[m.data.index[m.cap[0]+i]*4+2]/65535*m.boxS[2]-headAt[2]):[0],capZ=(Math.min(...C)+Math.max(...C))/2,[a,n]=m.parts.at(-1)[2],Y=[];for(let i=a;i<a+n;i+=3)Y.push(m.boxO[1]+m.data.pos[m.data.index[i]*4+1]/65535*m.boxS[1]);Y.sort((x,y)=>x-y);const hi=Y[Math.floor(Y.length*.985)]??headAt[1]+.2,lo=Y[Math.floor(Y.length*.02)]??headAt[1],{data,...rest}=m;
     return {m:rest,skel:{parents:m.parents,offsets:data.offsets.slice(),inverse:data.inverse.slice(),hips:m.hips,head:m.head,hipHeight:m.hipHeight},headAt,capZ,hairTop:hi-headAt[1],hairLength:Math.max(.12,hi-lo)};}
-  const API=Object.freeze({version:'0.79.0',headOf,fitHair,jointAt,OFFROAD:new Set([...AIR,...BOAT]),SLOT,SLOTS,PACKS,BASE,OUTFITS,TOPS,BOTTOMS,LOCAL_HAIR,COATS,palette,wardrobe,cast,hash,unit,lod,place,mul,about,point,between,reach,jointed,stage});
+  const API=Object.freeze({version:'0.79.0',headOf,fitHair,jointAt,OFFROAD:new Set([...AIR,...BOAT]),SLOT,SLOTS,PACKS,CABINS,PROPS79,BASE,OUTFITS,TOPS,BOTTOMS,LOCAL_HAIR,COATS,palette,wardrobe,cast,hash,unit,lod,place,mul,about,point,between,reach,jointed,stage});
   root.__SOMA_CITY79_MODELS__=API;if(node)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

@@ -42,7 +42,13 @@ SEAMS = ("function seamCandidates(record,side){\n if(!record?.boundsL93||!record
          "function seamsOf79(record,side){\n if(!record?.boundsL93||!record.v53Validated)return[];")
 SYNTH = ("if(!a?.v53Validated||!b?.v53Validated||isSynthetic(a)!==isSynthetic(b))return[];",
          "const made=r=>{let v=made79.get(r);if(v===undefined)made79.set(r,v=isSynthetic(r));return v;};if(!a?.v53Validated||!b?.v53Validated||made(a)!==made(b))return[];")
-WINDOWS += (CACHE, BASE, POINTS, RESUME, SEAMS, SYNTH, *IMPORTS)
+# Sauvegarde hors du centre : une cellule réelle déchargée en s'éloignant reste un lieu connu. Sans cela, un véhicule conduit ou un objet posé
+# là-bas rendait la partie impossible à enregistrer. La position du joueur, elle, exige toujours une cellule chargée.
+FAR = r'geo:V52-MC-[EW]\d{2,4}-[NS]\d{2,4}'
+KEEP = (("return{edition,zones:set(WORLD.zones),", "const zones=set(WORLD.zones),far79=/^" + FAR + "$/;zones.has=id=>Set.prototype.has.call(zones,id)||typeof id==='string'&&far79.test(id);return{edition,zones,"),
+        ("member(q.zone,k.zones,'Position');", "member(q.zone,set(WORLD.zones),'Position');"),
+        ("&&/^\\d+$/.test(id.slice(z.length+15))))}", "&&/^\\d+$/.test(id.slice(z.length+15)))||/^" + FAR + "-reinforcement-\\d+$/.test(id))}"))
+WINDOWS += (CACHE, BASE, POINTS, RESUME, SEAMS, SYNTH, *IMPORTS, *KEEP)
 
 
 def patch_html(html, scripts):

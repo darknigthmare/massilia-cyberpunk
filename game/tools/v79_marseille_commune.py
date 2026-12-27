@@ -33,6 +33,10 @@ def write(path,value):
     path.parent.mkdir(parents=True,exist_ok=True);t=path.with_suffix('.part');t.write_text(json.dumps(value,ensure_ascii=False)+'\n',encoding='utf-8');t.replace(path)
 def read(path,otherwise=None):return json.loads(path.read_text(encoding='utf-8')) if path.exists() else otherwise
 
+def made_here():
+    """Régions préparées ici ; le plan cadastral, rangé à côté, n'en est pas une."""
+    return [f for f in LOCAL.glob('*/index.json') if f.parent.name!='cadastre']
+
 def environment(work):
     """Relance l'outil dans son propre environnement Python si une bibliothèque manque."""
     try:
@@ -168,7 +172,7 @@ def main():
     if not a.pbf:a.pbf=PBF if not a.departement and (a.grid or a.commune=='13055' or mostly(wanted(a.commune),covered(PBF))) else department(a.work)
     shipped=[ART/n/'index.json' for n in read(ART/'regions.json')['regions'] if a.output!=ART or n!=a.name];shipped=[f for f in shipped if f.exists()]
     have={f.name.split('.')[0] for f in (GAME/'data/v69/world/tiles').glob('*.vector.json.gz')}|{c['id'] for f in shipped for c in read(f)['cells']}
-    if a.output==LOCAL and not a.grid:have|={c['id'] for f in LOCAL.glob('*/index.json') for c in read(f)['cells']}
+    if a.output==LOCAL and not a.grid:have|={c['id'] for f in made_here() for c in read(f)['cells']}
     if a.grid:x0,x1,y0,y1=a.grid;cells={(x,y) for x in range(x0,x1+1) for y in range(y0,y1+1)};blocks=[(a.name or 'bloc',tuple(a.grid),cells)];whole=(x0-10,x1+10,y0-10,y1+10)
     else:
         town=wanted(a.commune);seen=inside(town,covered(a.pbf));cells={c for c in seen if cell_id(*c) not in have};k=a.block;group={}
@@ -183,10 +187,10 @@ def main():
     d=base(a.work,whole,log,terrain,a.pbf.resolve() if a.pbf!=PBF else PBF,receipt);t=time.time()
     for n,(name,grid,cells) in enumerate(left):
         if a.most and n>=a.most:break
-        say(f'bloc {n+1}/{len(left)} {name} : {len(cells)} cellules');others=[f for f in a.output.glob('*/index.json') if f.parent.name!=name and f not in shipped] if a.output==LOCAL else []
+        say(f'bloc {n+1}/{len(left)} {name} : {len(cells)} cellules');others=[f for f in made_here() if f.parent.name!=name and f not in shipped] if a.output==LOCAL else []
         made=block(grid,name,a.output/name,a.work,d,[*shipped,*others],cells,a.workers,log,a.raw,a.keep)
         if a.output==LOCAL:
-            write(LOCAL/'regions.json',dict(schema=SCHEMA,regions=sorted(f.parent.name for f in LOCAL.glob('*/index.json') if read(f)['cells'])))
+            write(LOCAL/'regions.json',dict(schema=SCHEMA,regions=sorted(f.parent.name for f in made_here() if read(f)['cells'])))
             # liste locale : le fichier suivi par Git reste vide dans le dépôt
             subprocess.run(['git','update-index','--skip-worktree','art/marseille/local/regions.json'],cwd=GAME,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) if shutil.which('git') else None
         say(f'  {made} cellules jouables ; {(time.time()-t)/60:.0f} min écoulées, environ {(time.time()-t)/60/(n+1)*(len(left)-n-1):.0f} min restantes')

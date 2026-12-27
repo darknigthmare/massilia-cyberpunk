@@ -1,5 +1,7 @@
 """Massilia v0.79 : véhicules, roues et rotor sous Blender.
 python vehicles.py <dossier .raw> [noms…]   (sans nom : tout le paquet ; un nom = un modèle ; sortie déterministe)
+Après l'empaquetage d'un véhicule fermé, relancer vehicles_cabins.py puis tools/v79_cabins.cjs : l'habitacle est mesuré sur la caisse
+et les vitres claires (`panes`) sont à remarquer ; sans cela elles restent simplement opaques.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

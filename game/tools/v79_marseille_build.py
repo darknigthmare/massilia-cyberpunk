@@ -257,6 +257,7 @@ def topo(cache,shapes,table):
     F={};
     for f in sorted(cache.glob('bdtopo_*.json')):
         for q in json.loads(f.read_bytes())['features']:F[q['properties']['cleabs']]=q
+    if not F or not shapes:return np.empty((0,2)),len(F)   # îlot sans bâtiment
     P=[q['properties'] for q in F.values()];G=shapely.force_2d(shapely.make_valid(np.array([shapely.geometry.shape(q['geometry']) for q in F.values()])));tree=shapely.STRtree(G);ids=list(shapes);S=np.array([shapes[i] for i in ids]);a,b=tree.query(S,predicate='intersects');area=shapely.area(shapely.intersection(S[a],G[b]));best={}
     for k in np.argsort(area):best[a[k]]=(b[k],area[k])
     pairs=[]

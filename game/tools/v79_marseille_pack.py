@@ -16,7 +16,7 @@ def main():
     p.add_argument('--only',type=Path,help='JSON : liste des cellules voulues');p.add_argument('--paths',action='store_true',help='un sentier, un quai ou une plage suffit')
     a=p.parse_args();rows={};box=None;a.output.mkdir(parents=True,exist_ok=True)
     if a.surveys:
-        for l in json.loads(a.table.read_text())['rows'].split('\n'):k=l.split(',')[0];rows[k.replace('w','osm/way/').replace('r','osm/relation/') if k[0] in 'wr' and k[1:].isdigit() else k]=l
+        for l in filter(None,json.loads(a.table.read_text())['rows'].split('\n')):k=l.split(',')[0];rows[k.replace('w','osm/way/').replace('r','osm/relation/') if k[0] in 'wr' and k[1:].isdigit() else k]=l
         box=json.loads((a.surveys/'manifest.json').read_text())['overview'];shutil.copy(a.surveys/'ensemble.webp',a.output)
     old={f.name.split('.')[0] for f in (GAME/'data/v69/world/tiles').glob('*.vector.json.gz')};cells=[];left={'relief incomplet':0,'sans voie':0}
     for f in a.known:old|={c['id'] for c in json.loads(f.read_text())['cells']}

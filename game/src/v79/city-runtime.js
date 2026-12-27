@@ -53,12 +53,14 @@
 
   /* ---- cellules ---- */
   const near=z=>!real(z)?[z]:[...V52().zones().values()].filter(q=>q.static&&real(q)&&Math.abs(q.v52GridX-z.v52GridX)<=1&&Math.abs(q.v52GridY-z.v52GridY)<=1&&q.v50Record.sourceReceipt.sha256===z.v50Record.sourceReceipt.sha256);
-  const stamp=q=>R.packed.get(cid(q)),M79=()=>root.__SOMA_MARSEILLE79__,fresh=q=>{const p=stamp(q);return !!p&&p.a===q.static&&p.n===q.static.length&&p.r===(q.__v65Revision||0)&&p.m===(real(q)&&!!M79()?.get(q));};
+  const stamp=q=>R.packed.get(cid(q)),M79=()=>root.__SOMA_MARSEILLE79__,fresh=q=>{const p=stamp(q);return !!p&&p.a===q.static&&p.n===q.static.length&&p.r===(q.__v65Revision||0)&&p.m===(real(q)&&!!M79()?.get(q))&&p.f===furnished(q);};
+  /* Mobilier des anciens lieux (meuble-runtime) : ses boîtes ne quittent l'image qu'une fois les modèles là. */
+  const F79=()=>root.__SOMA_MEUBLES79__,furnished=q=>!real(q)&&!!X.packs.furniture&&!!F79(),plan79=(q,a)=>{if(!furnished(q))return null;try{return F79().plan(q,a,X.packs.furniture,closed(q));}catch(e){err(e);return null;}};
   /* Relevés publics de la cellule : toits plats natifs remplacés, arbres et photo ajoutés. */
   const survey=q=>{const c=real(q)&&M79()?.get(q);return c?{c,...M79().swap(q,c)}:null;};
-  function commit(q,p,s){const id=cid(q);R.engine.addCell(id,p);R.engine.addLawn(id,real(q)?Grass.lawns(p):null);if(s){const m=s.finish();R.engine.addCell('toit/'+id,m.roofs);R.engine.addCell('arbre/'+id,m.trees);R.engine.addPhoto(id,s.c.photo,null,s.c.kept.size>24);R.roofs=m.roofs.triangles;}else forget(id);R.packed.set(id,{a:q.static,n:q.static.length,r:q.__v65Revision||0,m:!!s});R.lights.set(id,{gx:gx(q),gy:gy(q),flat:!real(q),list:p.lights});R.epoch++;}
+  function commit(q,p,s){const id=cid(q);R.engine.addCell(id,p);R.engine.addLawn(id,real(q)?Grass.lawns(p):null);if(s){const m=s.finish();R.engine.addCell('toit/'+id,m.roofs);R.engine.addCell('arbre/'+id,m.trees);R.engine.addPhoto(id,s.c.photo,null,s.c.kept.size>24);R.roofs=m.roofs.triangles;}else forget(id);R.packed.set(id,{a:q.static,n:q.static.length,r:q.__v65Revision||0,m:!!s,f:furnished(q)});R.lights.set(id,{gx:gx(q),gy:gy(q),flat:!real(q),list:furnished(q)?p.lights.concat(F79().lights(q)):p.lights});R.epoch++;}
   const forget=id=>{R.engine.removeCell('toit/'+id);R.engine.removeCell('arbre/'+id);R.engine.removePhoto(id);};
-  function packNow(q){const t=performance.now(),s=survey(q);commit(q,Mesh.pack(roofed(PERF().asFloat32(q.static),q),{w:q.w,h:q.h,skip:s?.skip,dry:real(q)?0:closed(q)?2:1}),s);const ms=performance.now()-t;R.ms.pack=ms;R.ms.packMax=Math.max(R.ms.packMax,ms);}
+  function packNow(q){const t=performance.now(),s=survey(q),a=PERF().asFloat32(q.static);commit(q,Mesh.pack(roofed(a,q),{w:q.w,h:q.h,skip:s?.skip,drop:plan79(q,a)?.drop,dry:real(q)?0:closed(q)?2:1}),s);const ms=performance.now()-t;R.ms.pack=ms;R.ms.packMax=Math.max(R.ms.packMax,ms);}
   /* Travail étalé : au plus `budget` ms par image, une tâche à la fois, abandonnée si sa cellule a changé. */
   function work(z,budget){
     const end=performance.now()+budget,ring=near(z);
@@ -67,7 +69,7 @@
     const b=real(z)&&M79()?.sea?.();if(b&&!R.engine.hasSea()){R.wide||=Water.wide(b);R.engine.setSea(R.wide);R.far.revision=null;return;}
     for(const id of R.engine.cellIds()){if(id.includes('/')||id===cid(z))continue;const q=[...V52().zones().values()].find(c=>c.v52CellId===id);if(!q?.static||Math.abs(q.v52GridX-z.v52GridX)>2||Math.abs(q.v52GridY-z.v52GridY)>2){R.engine.removeCell(id);forget(id);R.packed.delete(id);R.lights.delete(id);R.epoch++;}}
     if(R.job&&(R.job.q.static!==R.job.a||!ring.includes(R.job.q)))R.job=null;
-    if(!R.job){const q=ring.find(c=>!fresh(c));if(q){const a=roofed(PERF().asFloat32(q.static),q),s=survey(q);R.job={q,s,a:q.static,it:Mesh.packSteps(a,{w:q.w,h:q.h,slice:3000,skip:s?.skip,dry:real(q)?0:closed(q)?2:1}),ms:0};}}
+    if(!R.job){const q=ring.find(c=>!fresh(c));if(q){const b=PERF().asFloat32(q.static),a=roofed(b,q),s=survey(q);R.job={q,s,a:q.static,it:Mesh.packSteps(a,{w:q.w,h:q.h,slice:3000,skip:s?.skip,drop:plan79(q,b)?.drop,dry:real(q)?0:closed(q)?2:1}),ms:0};}}
     if(R.job){const j=R.job;while(performance.now()<end){const t=performance.now(),r=j.it.next();j.ms+=performance.now()-t;if(r.done){commit(j.q,r.value,j.s);R.ms.pack=j.ms;R.job=null;break;}}return;}
     light(z,ring,end);if(real(z)&&performance.now()<end)farWork(z,end);
   }
@@ -91,7 +93,7 @@
   const FILES='art/models/',Life=root.__SOMA_CITY79_LIFE__,X={watch:Life.watch(),now:0,trams:new Map(),driving:null,stage:null,packs:{},heads:new Map(),clips:null,queue:[],asked:false,token:0,failed:null,at:0,drawn:0,hooked:false,tries:0,again:0,since:0};
   const picture=src=>new Promise((ok,ko)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>ko(Error('image absente : '+src));i.src=src;}),binary=n=>fetch(FILES+n+'.s79').then(q=>{if(!q.ok)throw Error('modèle absent : '+n);return q.arrayBuffer();}).then(b=>EN.parseModel(b));
   const shrink=(im,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return c;};
-  function dropModels(){X.token++;X.stage=null;X.packs={};X.heads=new Map();X.clips=null;X.queue=[];X.asked=false;X.done=false;X.failed=null;X.tries=0;X.again=0;}
+  function dropModels(){X.token++;X.cabins=null;X.props=null;X.stage=null;X.packs={};X.heads=new Map();X.clips=null;X.queue=[];X.asked=false;X.done=false;X.failed=null;X.tries=0;X.again=0;}
   async function askModels(){X.asked=true;X.since=performance.now();const token=++X.token,live=()=>X.token===token,small=plan()[0]==='basse';
     try{
       const all=new Map(['clips',...Models.PACKS.map(n=>'city-'+n)].map(n=>{const q=binary(n);q.catch(()=>{});return [n,q];}));
@@ -102,22 +104,30 @@
       X.queue.push(()=>{X.done=true;});
     }catch(e){err(e);if(live()){X.failed=String(e?.message||e);X.again=performance.now()+2500*(++X.tries);}}
   }
+  /* Habitacles : demandés seulement quand le rendu montre des vitres claires. Fichier absent : vitres opaques, sans autre effet. */
+  const glass=()=>Engine.QUALITY[plan()[0]]?.glass||0;
+  function askCabins(){if(X.cabins||!glass()||!X.stage)return;X.cabins='attente';const token=X.token;binary('city-'+Models.CABINS).then(m=>{if(X.token===token)X.queue.push(()=>{R.engine.addPack(Models.CABINS,m);const {data,...head}=m;X.packs[Models.CABINS]=head;X.cabins='prêt';});}).catch(e=>{X.cabins='absent';err(e);});}
+  /* Mobilier : demandé en entrant dans un ancien lieu, ou quand le reste est chargé. Fichier absent : les volumes d'origine restent. */
+  function askFurniture(){if(X.props||!X.stage||!F79()||!X.done&&real(soma()?.zone))return;X.props='attente';const token=X.token,n=Models.PROPS79;binary('city-'+n).then(m=>{if(X.token===token)X.queue.push(()=>{R.engine.addPack(n,m);const {data,...head}=m;X.packs[n]=head;X.props='prêt';});}).catch(e=>{X.props='absent';err(e);});}
   /* Pendant le chargement, rien plutôt que les anciennes silhouettes en blocs ; elles ne restent que si les fichiers manquent vraiment. */
   const loading=()=>R.on&&!X.done&&(!X.failed||X.tries<4);
   function retry(){if(X.failed&&X.again&&X.tries<4&&performance.now()>X.again){const t=X.tries;for(const n of Object.keys(X.packs))R.engine.removePack(n);dropModels();X.tries=t;askModels();}}
   function notice(){const lost=R.on&&X.failed&&X.tries>=4,text=lost?'Modèles 3D introuvables. Lancez le jeu avec LANCER_JEU.cmd ; le dossier art doit rester à côté du jeu.':loading()&&performance.now()-X.since>1500?'Chargement des modèles 3D…':'';let el=document.getElementById('city79-notice');if(!text){el?.remove();return;}
     if(!el){el=document.createElement('div');el.id='city79-notice';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;bottom:7%;transform:translateX(-50%);z-index:40;max-width:min(620px,86vw);padding:8px 14px;background:rgba(2,7,11,.82);border-left:3px solid #35d6e6;color:#d9f5f2;font:13px/1.4 monospace;pointer-events:none';document.body.append(el);}if(el.textContent!==text)el.textContent=text;}
-  function modelWork(){retry();if(!X.asked&&!X.failed)askModels();const f=X.queue.shift();if(f)try{f();}catch(e){err(e);X.failed=String(e?.message||e);X.again=performance.now()+2500*(++X.tries);X.stage=null;X.queue=[];}}
+  function modelWork(){retry();if(!X.asked&&!X.failed)askModels();if(X.done)askCabins();askFurniture();const f=X.queue.shift();if(f)try{f();}catch(e){err(e);X.failed=String(e?.message||e);X.again=performance.now()+2500*(++X.tries);X.stage=null;X.queue=[];}}
   const has=k=>R.on&&X.stage&&!X.failed&&!!X.packs[k]&&(k!=='people'||X.heads.size>2);
   const sunk=y=>y<=SEA&&real(soma().zone),SEA=.02; // m NGF : altitude sous laquelle le relief source, plat, est le plan d'eau
   function hookModels(){if(X.hooked)return;X.hooked=true;
     const T=TERR(),limit=(k,d)=>{const v=G('visualLimit')?.(k);return Number.isFinite(v)?v:d;},cam=()=>G('camera'),off=(x,z)=>Math.hypot(x-cam().x,z-cam().z),level=(x,z)=>T.activeFor(soma().zone)?T.ground(soma().zone,x,z):0;
     const wrapGeo=(name,own)=>{const base=root[name];if(typeof base!=='function')return;root[name]=function(...a){try{if(own(...a))return;}catch(e){err(e);}return base.apply(this,a);};};
     const accent=()=>G('D')?.[soma().zone.district]?.cAccent||[.3,.8,.8],mark=(g,n,f)=>T.pointObject(soma().zone,g,n.x,n.z,f);
-    const dynamic=root.dynamicGeo;root.dynamicGeo=function(...a){if(R.on&&X.stage){const now=performance.now(),c=G('v44RenderCamera')||cam();X.stage.begin({dt:G('paused')===true?0:(now-X.at)/1000,eye:[c.x,c.y,c.z],night:R.light?.night||0,calm:calm(),rain:R.wx?.rain||0});X.at=now;try{street(c);}catch(e){err(e);}}return dynamic.apply(this,a);};
+    const dynamic=root.dynamicGeo;root.dynamicGeo=function(...a){if(R.on&&X.stage){const now=performance.now(),c=G('v44RenderCamera')||cam();X.stage.begin({dt:G('paused')===true?0:(now-X.at)/1000,eye:[c.x,c.y,c.z],night:R.light?.night||0,calm:calm(),rain:R.wx?.rain||0,glass:glass()});X.at=now;try{street(c);}catch(e){err(e);}try{const z=soma().zone;if(!real(z)&&stamp(z)?.f&&furnished(z))X.props79=F79().draw(z,X.stage,[c.x,c.y,c.z],plan()[0]==='basse',R.light?.night||0);}catch(e){err(e);}}return dynamic.apply(this,a);};
+    /* Poste de conduite : on se fie à la place réelle de la caméra, pas au nom du mode (l'état v0.44 est clos dans son parent). Tant qu'elle est
+       à bord, l'habitacle calé sur elle remplace la caisse coupée ; dès qu'elle sort du véhicule, la caisse normale revient. */
+    function poste(s,z,c){X.aboard=false;const v=s.driving&&X.packs.cabins&&(z.vehicles||[]).find(q=>q.id===s.driving);if(!v||Math.hypot(c.x-v.x,c.z-v.z)>1.2)return;const land=T.activeFor(z)&&!Models.OFFROAD.has(v.kind)&&!G('isFlyingVehicleKind')?.(v.kind);X.aboard=X.stage.cockpit(v,land?T.poseVehicle(v):null,{skin:root.__SOMA_SKIN79__?.forCar?.(v)||null});}
     const level2=(x,z)=>{const y=level(x,z);return y===null?null:y;};
     /* Rames, bestiaire aquatique, corps tombés, portières : tout ce que la liste native n'appelle pas. */
-    function street(c){const s=S(),z=soma().zone,dt=X.stage.dt,own=has('beasts');X.now+=dt;if(!own)return;
+    function street(c){const s=S(),z=soma().zone,dt=X.stage.dt,own=has('beasts');X.now+=dt;poste(s,z,c);if(!own)return;
       if(X.driving!==s.driving){const id=s.driving||X.driving;if(X.driving!==undefined&&id)X.stage.door(id,1);X.driving=s.driving;}
       if(real(z)){let l=X.trams.get(z.v52CellId);if(!l){const G79=root.__SOMA_GARAGE79__,L=[];for(const q of G79?.stops?.()||[])if(q.cell===z.v52CellId){const t=Life.tramLine(z.v50Record,q);if(t&&!L.some(k=>k.line.street===t.street))L.push({line:t,train:Life.newTram(L.length)});}l=L;X.trams.set(z.v52CellId,l);}
         if(l.length){const me=[cam().x,cam().z,s.driving?1.6:.5],near2=[me,...(z.vehicles||[]).filter(v=>!v.hidden).map(v=>[v.x,v.z,1.4]),...(z.actors||[]).map(n=>[n.x,n.z,.35])];for(const q of l){Life.stepTram(q.line,q.train,dt,near2);for(const k of Life.trainCars(q.line,q.train)){const y=level2(k.x,k.z);if(y!==null)X.stage.tram(q.line.id,k,y);}}}}
@@ -127,7 +137,7 @@
     wrapGeo('actorGeo',(g,n)=>{if(!has('people')||!n)return loading();const d=off(n.x,n.z);if(d>(n.name||n.characterId||n.police?170:limit('actor',92)))return true;const y=level(n.x,n.z);if(y===null)return true;
       const talk=!!G('activeDialogue')&&d<3.2;const sea=sunk(y);if(!X.stage.person(n,sea?y+X.stage.afloat(n.id,n.x,n.z,y,n.heading||0):y,{talk,afloat:sea,act:n.v42Neutralized?'down':n.people79State==='abri'?'cower':n.people79State==='sur place'?'look':n.panic>0?undefined:n.act79||undefined,trade:n.v22Job||n.job||n.role||''}))return false;
       if(n.characterId)mark(g,n,()=>{g.box(n.x,2.32,n.z,.32,.06,.06,accent());g.box(n.x,2.18,n.z,.06,.32,.06,accent());});if(n.panic>0)mark(g,n,()=>g.box(n.x,2.2,n.z,.08,.4,.08,[1,.2,.15]));return true;});
-    wrapGeo('vehicleGeo',(g,v)=>{if(!has('vehicles')||!v)return loading();const own=v.id===S().driving,now=G('v44CurrentVehicle')?.()===v;if(!own&&!now&&!v.dispatch&&off(v.x,v.z)>(v.air79t?460:limit('vehicle',155)*1.3))return true;
+    wrapGeo('vehicleGeo',(g,v)=>{if(!has('vehicles')||!v)return loading();const own=v.id===S().driving;if(own&&X.aboard)return true;const now=G('v44CurrentVehicle')?.()===v;if(!own&&!now&&!v.dispatch&&off(v.x,v.z)>(v.air79t?460:limit('vehicle',155)*1.3))return true;
       const land=T.activeFor(soma().zone)&&!Models.OFFROAD.has(v.kind)&&!G('isFlyingVehicleKind')?.(v.kind),pose=land?T.poseVehicle(v):null;if(land&&!pose)return true;const deck=pose&&sunk(pose.height)?{...pose,height:pose.height+X.stage.afloat(v.id,v.x,v.z,pose.height,v.heading||0,2.3)}:pose;return X.stage.vehicle(v,deck,{driven:own||now,skin:root.__SOMA_SKIN79__?.forCar?.(v)||null});});
     wrapGeo('robotGeo',(g,q)=>{if(loading()&&!q?.v26BossId&&!root.__SOMA_VISUALS37__?.handles?.(q)&&!(has('creatures')&&(!q?.v32Enemy||has('people'))))return true;if(!has('creatures')||!q||q.v26BossId||root.__SOMA_VISUALS37__?.handles?.(q)||q.v32Enemy&&!has('people'))return false;if(!q.hostile&&!q.dispatch&&off(q.x,q.z)>limit('robot',105))return true;const y=level(q.x,q.z);if(y===null)return true;const lift=sunk(y)&&q.kind!=='policeDrone'&&q.v32Role!=='drone'?X.stage.afloat(q.id,q.x,q.z,y,q.heading||0,1.15):0;if(!X.stage.robot(q,y+lift,X.watch.state(q,X.now,q.v32Enemy?prep(q):{})))return false;
       if(q.v32Enemy&&(q.v32Elite||q.v32Role==='boss'))mark(g,q,()=>g.cyl(q.x,2.3,q.z,.42,.04,[1.3,.4,.12],18));return true;});

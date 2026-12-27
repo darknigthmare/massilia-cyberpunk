@@ -5,20 +5,28 @@
  "note": "Personnages adultes fictifs d'après les planches de mode du projet (mode-*, portraits) et quatre peluches originales ; volumes, squelettes et animations générés par IA (Meshy), simplifiés localement. Chaque personnage est découpé en corps, visage et coiffure interchangeables ; masques de teinte (peau, cheveux, deux tissus) calculés localement.",
  "files": {
   "city-beasts.s79": {
-   "bytes": 9658360,
-   "sha256": "178a2432eb21710be9f89bb3785af0f2a919d485903d52b0ab34c04e9c16c36e"
+   "bytes": 9658380,
+   "sha256": "8685e1b9aabc1e6370d3b305b0e2491d1053dc0e959329f01225c404ab69ec2d"
+  },
+  "city-cabins.s79": {
+   "bytes": 7403568,
+   "sha256": "02e3400ccd858c19b622928d195b0d6b47b21e739d8e5166173b772256d1e863"
   },
   "city-creatures.s79": {
    "bytes": 4979232,
    "sha256": "a44aaf5ab730408cc8928806697d81aa480e7c6f351a818a56c130ac79277540"
+  },
+  "city-furniture.s79": {
+   "bytes": 6661700,
+   "sha256": "39648d2231df6448e90be1878a4bf65f014693361025d9c12231b77a54d464a3"
   },
   "city-people.s79": {
    "bytes": 25368984,
    "sha256": "d4df241e47f7a6a0f22976539111f1e26b2c16f7152fcf39d3dfb99c903c8345"
   },
   "city-vehicles.s79": {
-   "bytes": 36966784,
-   "sha256": "662f089f963d6275c814df23cfe3dc58413a6d3dd2de7b48a9830c71ebe29712"
+   "bytes": 37172076,
+   "sha256": "75380b597976857a5955e270e727a99385996ef76d0687e5567c3b588fbfaad0"
   },
   "city-weapons.s79": {
    "bytes": 30866376,
@@ -272,7 +280,9 @@
  "sculpted": {
   "files": [
    "city-beasts.s79",
+   "city-cabins.s79",
    "city-creatures.s79",
+   "city-furniture.s79",
    "city-people.s79",
    "city-vehicles.s79",
    "city-weapons.s79"
