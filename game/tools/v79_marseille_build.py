@@ -265,9 +265,10 @@ def topo(cache,shapes,table):
         if ar<.5*S[k].area:continue
         t=table.setdefault(i,dict(ground=None,up=None,eave=None,ridge=None));t.update(floors=p['nombre_d_etages'],year=int(p['date_d_apparition'][:4]) if p['date_d_apparition'] else None,walls=p['materiaux_des_murs'] or None,tiles=p['materiaux_de_la_toiture'] or None,use=p['usage_1'])
         if t['eave'] is not None and p['altitude_minimale_toit'] is not None and ar>.85*G[j].area and ar>.85*S[k].area:pairs.append((t['eave']-p['altitude_minimale_toit'],t['ground']-(p['altitude_minimale_sol'] or np.nan)))
-    return np.array(pairs),len(F)
+    return np.array(pairs,float).reshape(-1,2),len(F)
 def cadastre(cache,shapes):
     """Part des emprises OSM confirmées par le cadastre publié le plus récent (recouvrement ≥ 80 %)."""
+    if not shapes:return dict(objects=0,confirmed=0,partial=0,absent=0)
     inv=None;G=[]
     for f in sorted(cache.glob('cadastre-*.json.gz')):
         for q in json.loads(gzip.open(f).read())['features']:G.append(shapely.geometry.shape(q['geometry']))
@@ -300,7 +301,7 @@ def main():
     keep=a.cache/'heights.json'
     if (a.cells or a.photos) and keep.exists():table,report,sun=json.loads(keep.read_text())
     else:
-        table,shapes,props=heights(a.cache,every);print('hauteurs',len(table),f'{time.time()-t:.0f} s',flush=True);pairs,n=topo(a.cache,shapes,table);sun=find_sun(a.cache,every);q=lambda v:dict(n=int(np.isfinite(v).sum()),medianM=round(float(np.nanmedian(v)),2),absP50=round(float(np.nanmedian(abs(v))),2),absP90=round(float(np.nanpercentile(abs(v),90)),2))
+        table,shapes,props=heights(a.cache,every);print('hauteurs',len(table),f'{time.time()-t:.0f} s',flush=True);pairs,n=topo(a.cache,shapes,table);sun=find_sun(a.cache,every);q=lambda v:dict(n=0) if not np.isfinite(v).any() else dict(n=int(np.isfinite(v).sum()),medianM=round(float(np.nanmedian(v)),2),absP50=round(float(np.nanmedian(abs(v))),2),absP90=round(float(np.nanpercentile(abs(v),90)),2))
         report=dict(buildings=len(shapes),declaredByOSM=sum(map(declared,props.values())),measured=sum(v['eave'] is not None for v in table.values()),noVolumeSeen=sum(v['up'] is not None and v['eave'] is None for v in table.values()),withFloors=sum(bool(v.get('floors')) for v in table.values()),withYear=sum(bool(v.get('year')) for v in table.values()),bdtopoObjects=n,eaveMinusBDTOPO=q(pairs[:,0]),groundMinusBDTOPO=q(pairs[:,1]),cadastre=cadastre(a.cache,shapes),sun=dict(match=round(sun[0],3),azimuthDeg=round(np.degrees(sun[1])),elevationDeg=round(np.degrees(sun[2]))))
         keep.write_text(json.dumps([table,report,sun]));print(json.dumps(report,ensure_ascii=False),f'{time.time()-t:.0f} s',flush=True)
     # hors du centre, les cellules déjà livrées ne sont pas refaites
