@@ -53,11 +53,14 @@
   /* ---- droit : mandat, interpellation, retenue, audience ---- */
   function watch(){const s=S(),r=rec();if(!r.w&&num(s?.police?.level)>=3&&X.soma()?.zone?.v52CellId){r.w={d:X.day(),n:(s.police.offenses||[]).length||1};put(r);X.say(T.issued,6);}}X.every(watch);
   const lift=()=>{const r=rec();r.w=null;put(r);};
-  let holding=false;
+  let holding=false;const immaterial=d=>d?.group==='recallin'||d?.group==='deep';
   function install(){X.wrap('raisePoliceHeat',base=>function(n,...a){const r=rec(),o=cover(r,n,X.day());if(o.n!==n){store.set(r);if(o.burned)X.say(T.burned,4);}return base.call(this,o.n,...a);});
     X.wrap('enterZone',base=>function(...a){return holding?true:base.apply(this,a);});
     /* L'interpellation native garde ses frais, sa dette et ses saisies ; seule la destination change dans la vraie ville. */
-    X.wrap('performArrest',base=>function(...a){const s=X.soma(),z=s?.zone,c=s?.camera;if(!z?.v52CellId||X.current())return base.apply(this,a);const back={cell:z.v52CellId,x:c.x,z:c.z,yaw:c.yaw};let v;holding=true;try{v=base.apply(this,a);}finally{holding=false;}if(S().driving)try{X.G('exitVehicle')?.(true,true);}catch(e){X.err(e);}setTimeout(()=>X.enter('retenue',{back}),0);return v;});}
+    /* Aucune patrouille n'entre dans un souvenir enregistré ni dans le réseau profond : le corps du joueur est ailleurs. */
+    X.wrap('ensurePoliceResponse',base=>function(...a){return immaterial(X.current())?undefined:base.apply(this,a);});
+    /* Arrêté dans un lieu de la ville : retenue de la ville, et sortie par la porte empruntée ; jamais l'ancien poste simulé. */
+    X.wrap('performArrest',base=>function(...a){const s=X.soma(),z=s?.zone,c=s?.camera;const here=X.current();if(!z?.v52CellId&&!here)return base.apply(this,a);const back=here?null:{cell:z.v52CellId,x:c.x,z:c.z,yaw:c.yaw};let v;holding=true;try{v=base.apply(this,a);}finally{holding=false;}if(S().driving)try{X.G('exitVehicle')?.(true,true);}catch(e){X.err(e);}if(here?.id!=='retenue')setTimeout(()=>X.enter('retenue',{back}),0);return v;});}
   X.every(install);
   const wait=h=>{const s=S(),b=num(s.time);s.time=(b+h)%24;try{X.G('v22UpdateCycle')?.(b,s.time);}catch(e){X.err(e);}},free=t=>{X.say(t,5);return X.leave();};
   const tasks={};function puzzle(key,act,title,good,note){const k=tasks[key]??={seed:Math.random().toString(36).slice(2),n:0},p=M()[act](k.seed+k.n);return X.talk(title,[...(note?[note]:[]),...p.lines],[...p.options.map(o=>X.choice(o.label,()=>{k.n++;if(!o.ok){delete tasks[key];return puzzle(key,act,title,good,T.ko);}if(k.n>=2){delete tasks[key];return good();}return puzzle(key,act,title,good,T.ok);})),{label:T.later}],`${k.n+1}/2`,T.jtab);}
