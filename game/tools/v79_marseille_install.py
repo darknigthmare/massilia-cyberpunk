@@ -6,10 +6,10 @@
     python game/tools/v79_marseille_install.py voisines      les communes voisines où l'on va à pied
     python game/tools/v79_marseille_install.py --retirer     enlève ce que cet outil a installé
 
-Rien n'est téléchargé sans nom d'ensemble. Chaque archive est vérifiée (taille et SHA-256 inscrits dans le dépôt) avant d'être ouverte.
+Une archive déjà posée à la racine du jeu, à côté d'INSTALLER_COMMUNE.cmd, est utilisée sans téléchargement. Rien n'est téléchargé sans nom d'ensemble. Chaque archive est vérifiée (taille et SHA-256 inscrits dans le dépôt) avant d'être ouverte.
 Tout va dans art/marseille/local, que Git ignore. Les régions préparées par v79_marseille_commune.py ne sont pas touchées.
 Données : © contributeurs OpenStreetMap (ODbL 1.0) ; IGN et DGFiP (Licence Ouverte 2.0). Python seul suffit."""
-import argparse, hashlib, json, re, shutil, sys, urllib.request, zipfile
+import argparse, hashlib, json, re, shutil, urllib.error, urllib.request, zipfile
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parents[1]
@@ -45,7 +45,13 @@ def check(path, entry):
 
 def download(url, path, entry):
     part = path.with_suffix('.part')
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'geodata-client'}), timeout=120) as r, part.open('wb') as f:
+    try:
+        reply = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'geodata-client'}), timeout=120)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f'{path.name} : pas en ligne pour le moment (réponse {e.code}). Si vous avez l’archive, posez-la à la racine du jeu et relancez.')
+    except OSError as e:
+        raise SystemExit(f'{path.name} : pas de connexion ({e}). Relancer la même commande reprend ici.')
+    with reply as r, part.open('wb') as f:
         done = 0
         while b := r.read(1 << 20):
             done += len(b)
@@ -131,16 +137,17 @@ def main():
         raise SystemExit(f'Il faut {need / 1e9:.1f} Go libres.')
     for i, x in enumerate(todo):
         print(f"{i + 1}/{len(todo)} {x['name']}", flush=True)
-        f = a.depuis / x['name'] if a.depuis else LOCAL / x['name']
-        if a.depuis:
-            if not f.exists() or not check(f, x):
+        f = given = (a.depuis or GAME.parent) / x['name']
+        if not (f.exists() and check(f, x)):
+            if a.depuis:
                 raise SystemExit(f'{f} absent ou différent de l’empreinte attendue.')
-        elif not (f.exists() and check(f, x)):
-            download(packs['url'] + x['name'], f, x)
+            f = LOCAL / x['name']
+            if not (f.exists() and check(f, x)):
+                download(packs['url'] + x['name'], f, x)
         done['archives'][x['name']] = unpack(f, LOCAL)
         write(state, done)
         listing(LOCAL)
-        if not a.depuis:
+        if f != given:
             f.unlink()
     print('Installé. Au prochain démarrage du jeu, ces rues se chargent en marchant.')
 

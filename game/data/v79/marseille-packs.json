@@ -1,0 +1,51 @@
+{
+ "schema": "soma-v79/marseille-packs/1",
+ "license": "© contributeurs OpenStreetMap (ODbL 1.0) ; IGN RGE ALTI, LiDAR HD, BD ORTHO, BD TOPO et DGFiP plan cadastral (Licence Ouverte 2.0)",
+ "url": "https://github.com/darknigthmare/massilia-cyberpunk/releases/download/marseille-donnees-2026.12/",
+ "sets": {
+  "commune": {
+   "title": "Toute la commune de Marseille",
+   "cells": 3282,
+   "km2": 205.1,
+   "archives": [
+    {
+     "name": "massilia-commune-01.zip",
+     "bytes": 149416871,
+     "sha256": "e339de4806b295e8c2291f585a18cd92f15b3d33dd6c3c308fda0a03382284a7"
+    },
+    {
+     "name": "massilia-commune-02.zip",
+     "bytes": 161310488,
+     "sha256": "f00d9ebf8ec22f8a033390ba9e82c2c4b95c1e32dbda334fd84f3140458c6e04"
+    },
+    {
+     "name": "massilia-commune-03.zip",
+     "bytes": 158689858,
+     "sha256": "d581ab785f8897d488981c19b346c1fcaff327be1535dbfafab33ef79b1e8c3a"
+    },
+    {
+     "name": "massilia-commune-04.zip",
+     "bytes": 138344621,
+     "sha256": "a63cf8727e95aa728937c670446a25ef0f3780f4e68d8e49326bffd27cfa8a5c"
+    },
+    {
+     "name": "massilia-commune-05.zip",
+     "bytes": 44255480,
+     "sha256": "29912ed78e79751a8aa8191351bc090be20e4d02c71cbbad68676f750f3a33e3"
+    }
+   ]
+  },
+  "voisines": {
+   "title": "La Penne-sur-Huveaune, Plan-de-Cuques et Septèmes-les-Vallons",
+   "cells": 493,
+   "km2": 30.8,
+   "archives": [
+    {
+     "name": "massilia-voisines-01.zip",
+     "bytes": 107852074,
+     "sha256": "49f0bae74a1386187818518b8de4b357e4291e037cddd34e0f0e65a806ee0e87"
+    }
+   ]
+  }
+ }
+}

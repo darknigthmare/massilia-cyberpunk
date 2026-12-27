@@ -27,6 +27,8 @@ python3 lancer.py --no-browser
 
 Sous Windows, remplacez `python3` par `python`. Utilisez `--port 8766` si nécessaire. Les anciennes commandes conservées dans `game/` visent les éditions antérieures : le lanceur à la racine choisit la version actuelle.
 
+**Toute la commune de Marseille à pied (facultatif)** : `INSTALLER_COMMUNE.cmd` ajoute les cellules mesurées de la commune et de trois communes voisines. Sans elles, le jeu reste complet sur les 646 cellules livrées. Voir le [guide v0.79](game/README_v79.md).
+
 Le bouton **« Survoler la métropole »** ouvre l’explorateur indépendant. Sa carte propose les 92 communes ; il affiche les données effectivement installées, avec un repli explicitement marqué sur le centre partiel. Le survol n’utilise aucune sauvegarde de campagne. Clavier ZQSD/WASD ou flèches, souris pour regarder, Espace pour monter, C pour descendre et Maj pour accélérer.
 
 ## En cours : v0.79 — La ville affichée

@@ -76,4 +76,5 @@ __pycache__/
 # Régions de Marseille préparées sur cette machine (tools/v79_marseille_commune.py).
 /game/art/marseille/local/*
 !/game/art/marseille/local/regions.json
+/massilia-*.zip
 /game/.commune/

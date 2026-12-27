@@ -21,9 +21,18 @@ Demande : que les humains, les véhicules, les armes et le reste cessent de ress
 - « Human Base Meshes » 1.4.1, Blender Studio, CC0 : corps, mains et tête de départ, remodelés. Ces corps ne servent qu'à porter des vêtements.
 - Tout le reste est original. Aucune marque, aucun modèle existant, aucun visage de personne réelle.
 
+## Lot 31 — mobilier, vitres, habitacles
+
+- **Mobilier** (`meuble-runtime.js`, `city-furniture.s79`, 76 modèles) : l'ancien constructeur en blocs est écouté, chaque meuble posé reçoit son modèle à la même place et à la même échelle. Les 17 380 poses de meubles des 473 lieux sont couvertes, plus 6 168 volumes anonymes. Collisions inchangées.
+- **Vitres et habitacles** (`city-cabins.s79`) : 28 véhicules fermés. Vitres transparentes teintées, sièges, planche de bord, volant qui tourne. Conducteur assis si l'engin roule. Au volant, l'habitacle suit la caméra. Portée 28 m en Moyenne, 44 m au-dessus ; en Basse, vitres opaques et fichier non chargé.
+- **Caméras de conduite** : « capot » et « poursuite » (touche V) filmaient depuis le siège, car la v0.44 gardait sa caméra pour elle. Corrigé ; la poursuite se rapproche au lieu d'entrer dans un mur.
+- **Coût** (rendu logiciel, indicatif) : rue à 8 véhicules, 248 puis 293 tracés ; planque, 23 puis 47 tracés et 35 000 puis 80 000 triangles. Plafond des modèles relevé de 136 à 144 Mio.
+- Si un véhicule fermé est réempaqueté, relancer `vehicles_cabins.py` puis `v79_cabins.cjs`.
+
 ## Limites
 
 - Aucune mesure sur une vraie carte graphique. Le paquet des véhicules et celui des armes pèsent plusieurs fois les anciens.
-- Vitres opaques sans habitacle ; l'étrier de frein ne braque pas avec la roue avant.
+- L'étrier de frein ne braque pas avec la roue avant.
 - Vêtements et cheveux suivent les os, sans simulation.
-- Le mobilier des anciens intérieurs reste en volumes simples.
+- Quais, plinthes, poteaux fins, panneaux lumineux du club et de la zone rouge restent simples. Filets et barrières se voient à travers mais arrêtent toujours.
+- Porte de véhicule ouverte : un battant ajouté, la caisse derrière reste fermée. Dans les engins volants à toit bas, le pilote est réduit. Doigts non articulés sur le volant.

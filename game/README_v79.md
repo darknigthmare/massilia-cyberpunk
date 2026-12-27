@@ -375,7 +375,7 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Refaire** : `python tools/blender/<module>.py` avec le module Python `bpy` 5.3, puis `node tools/v79_blender_pack.cjs <paquet> <dossier .raw>` (paquet npm `meshoptimizer`). Aucun des deux n'est nécessaire pour jouer.
 - **Source** : corps et têtes de base « Human Base Meshes » 1.4.1, Blender Studio, CC0. Aucun visage de personne réelle.
 - Poids : `art/models` passe de 47 à 132 Mo ; 181 Mo de mémoire graphique une fois chargé (relevé sur rendu logiciel).
-- Limites : pas d'images de texture, les matières sont calculées ; vitres opaques, sans habitacle ; coût non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-modeles-blender/README.md`.
+- Limites : pas d'images de texture, les matières sont calculées ; coût non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-modeles-blender/README.md`.
 - Validation : `node --test game/tests/v79/city_models.test.cjs game/tests/v79/city.test.cjs`.
 
 ### Lot 30 — lumière, air et particules
@@ -386,6 +386,15 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - Ces effets ne changent ni visée, ni collision, ni sauvegarde. Particules arrêtées en pause, absentes en mouvements réduits.
 - Coût relevé sur rendu logiciel : environ 10 à 15 % par image ; non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-lumiere-et-particules/README.md`.
 - Validation : `node --test game/tests/v79/city_spray.test.cjs`.
+
+### Lot 31 — la commune entière, le cadastre, les meubles et les habitacles
+
+- **Toute la commune** : 3 282 cellules de plus (205 km²), en téléchargement séparé, plus La Penne-sur-Huveaune, Plan-de-Cuques et Septèmes-les-Vallons où l'on va à pied. `INSTALLER_COMMUNE.cmd` à la racine ; archives vérifiées par SHA-256 ; `--retirer` pour revenir en arrière. Une archive `massilia-*.zip` posée à la racine est utilisée sans téléchargement.
+- **Cadastre** : touche `,` pour voir les limites de parcelles et la parcelle sous les pieds. Indicatif, sans propriétaire ni bornage.
+- **Meubles et décors** des anciens lieux refaits sous Blender ; **vitres transparentes et habitacles** pour 28 véhicules ; vues « capot » et « poursuite » réparées (touche V en conduite).
+- **Corrections** : une partie redevient enregistrable après avoir quitté une cellule éloignée ; des noms accentués s'affichaient mal (« FranÃ§aise ») ; les abords du château d'If se construisent.
+- Détails : `docs/specs/v79-vraie-marseille/README.md`, `docs/specs/v79-modeles-blender/README.md`.
+- Validation : `node --test game/tests/v79/marseille_cadastre.test.cjs game/tests/v79/furniture.test.cjs game/tests/v79/city_cabins.test.cjs`, `pytest game/tests/v79/test_marseille_packs.py`.
 
 ## Sons synthétisés (`v79_audio`)
 
