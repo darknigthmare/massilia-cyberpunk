@@ -20,6 +20,7 @@
       for(const m of p['soma:mesh53'])if(m.areaM2>=12)out.push({...b,area:m.areaM2,walls:b.open?[]:m.wallsL93.map(w=>w.map(q)),roof:m.trianglesL93.map(t=>t.map(q))});}return out;}
   const API={version:'0.79.0',ownsBeasts:()=>false,FLAG,QUALITIES,LABEL,LADDER,normalize,adapt,nativeFog,displayTone,farItems};
   if(node){module.exports=API;return;}
+  API.puff=(...a)=>!!(R.on&&X.stage?.puff(...a));
   root.__SOMA_CITY79__=API;
 
   /* ================= navigateur ================= */

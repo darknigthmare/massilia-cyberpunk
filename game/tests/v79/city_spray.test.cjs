@@ -18,7 +18,7 @@ test('spray: shore bursts start in the water within reach of land and move towar
 });
 test('spray: bounded, dies out, follows a change of origin, packed values finite',()=>{
   const p=Spray.pool(100,rng());for(let i=0;i<9;i++)p.burst(0,0,0,1);assert.equal(p.count,100);const x=p.at(0)[0];p.shift(250,0);assert(Math.abs(p.at(0)[0]-x-250)<1e-3);
-  const a=p.pack();assert.equal(a.length,100*Spray.STRIDE);assert(a.every(Number.isFinite));for(let i=0;i<120;i++)p.step(1/30,[2,0]);assert.equal(p.count,0);
+  const a=p.pack();assert.equal(a.length,100*Spray.STRIDE);assert(a.every(Number.isFinite));const more=Array.from({length:200},()=>[1,2,3,.5,.1,.1,.1,.3,4.5]),b=p.pack(more);assert.equal(b.length,(100+Spray.EXTRA)*Spray.STRIDE,'smoke puffs appended, bounded');assert.deepEqual([...b.slice(900,903)],[1,2,3]);for(let i=0;i<120;i++)p.step(1/30,[2,0]);assert.equal(p.count,0);
 });
 const quad=(x0,z0,x1,z1,y,layer,c)=>[[x0,z0],[x0,z1],[x1,z1],[x0,z0],[x1,z1],[x1,z0]].flatMap(([x,z])=>[x,y,z,0,16+layer,0,...c]);
 test('grass: only on declared lawns, never on the path laid above, same tufts every time, thinner list is a prefix',()=>{

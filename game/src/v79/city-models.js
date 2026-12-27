@@ -108,12 +108,12 @@
   /* Hauteur du guidon des armes sans optique. */
   const IRON=Object.freeze({pistol:.041,pacifier:.041,'bx-gabian-9':.041,'bx-craie-p7':.041,'bx-silex':.041,'bx-veilleur':.041,shotgun:.056,'alt-planier':.056});
   function stage({packs,clips,heads}){
-    const S={list:[],beams:[],blobs:[],t:0,dt:0,eye:[0,0,0],night:0,calm:false,state:new Map(),n:0,far:1};
+    const S={list:[],beams:[],blobs:[],puffs:[],t:0,dt:0,eye:[0,0,0],night:0,calm:false,state:new Map(),n:0,far:1};
     const looks=new Map(),V=packs.vehicles?.meshes||{},C=packs.creatures?.meshes||{},Z=packs.beasts?.meshes||{},A=packs.weapons?.meshes||{},H=packs.people?.meshes||{},rigs=packs.people?.rigs||{};
     const IDENT=flat([I34]);
     /* Mémoire d'affichage par objet : vitesse lissée, phases de marche, angle des roues. */
     function memory(id,x,z,yaw){let m=S.state.get(id);if(!m){m={id,x,z,yaw,speed:0,walk:unit(id)*9,spin:0,t:unit(id)*40,mix:1,cur:null,seen:S.n};S.state.set(id,m);}else{const d=Math.hypot(x-m.x,z-m.z),v=S.dt>1e-4?d/S.dt:m.speed;m.speed+=((d>6?0:v)-m.speed)*Math.min(1,S.dt*7);m.yaw=wrap(m.yaw+wrap(yaw-m.yaw)*Math.min(1,S.dt*9));m.x=x;m.z=z;m.seen=S.n;}return m;}
-    function begin(f){S.n++;S.list=[];S.beams=[];S.blobs=[];S.fx=0;Object.assign(S,{dt:clamp(f.dt||0,0,.1),eye:f.eye,night:f.night||0,calm:!!f.calm,busy:!!f.busy,rain:f.rain||0});S.t+=S.dt;if(S.n%600===0)for(const [k,m] of S.state)if(S.n-m.seen>600)S.state.delete(k);}
+    function begin(f){S.n++;S.list=[];S.beams=[];S.blobs=[];S.puffs=[];S.fx=0;Object.assign(S,{dt:clamp(f.dt||0,0,.1),eye:f.eye,night:f.night||0,calm:!!f.calm,busy:!!f.busy,rain:f.rain||0});S.t+=S.dt;if(S.n%600===0)for(const [k,m] of S.state)if(S.n-m.seen>600)S.state.delete(k);}
     const dist=(x,y,z)=>Math.hypot(x-S.eye[0],y-S.eye[1],z-S.eye[2]);
     const push=(pack,name,l,root,bones,pal,x)=>{const q={pack,name,lod:l,root,bones,pal,...x};S.list.push(q);return q;};
     const blob=(M,w,l,k,y=.03)=>S.blobs.push(M[0]*w,M[4]*w,M[8]*w,M[2]*l,M[6]*l,M[10]*l,M[3]+M[1]*y,M[7]+M[5]*y,M[11]+M[9]*y,k);
@@ -149,8 +149,10 @@
       return true;
     }
     /* Volutes : bouffées qui montent, grossissent et se dissipent ; budget commun par image, rien en mode calme. */
-    const PUFF=new Map();const puffPal=c=>{let p=PUFF.get(c);if(!p){p=palette({second:c},{second:2});PUFF.set(c,p);}return p;};
-    function smoke(id,p,k,color,n=4){if(S.calm||!Z.puff||S.fx>=26)return;const u=unit(id);for(let i=0;i<n&&S.fx<26;i++){const a=(S.t*(.34+.1*u)+i/n+u)%1,w=(.22+a*1.15)*k,o=Math.sin(i*4.1+u*20);S.fx++;push('beasts','puff',a>.5?1:0,mul(at([p[0]+o*.12*k+a*a*.5*k,p[1]+a*1.5*k,p[2]+Math.cos(i*3.3+u*9)*.12*k]),mul(rotY(a*2+i),[w,0,0,0, 0,w,0,0, 0,0,w,0])),IDENT,puffPal(color),{x:p,r:2.4*k,lamps:[0,0,0,0],robot:1,ghost:1,fade:clamp(.62*(1-a)*Math.min(1,a*7),.02,.62)});}}
+    const PUFF=new Map();
+    /* Bouffée posée par un autre système (bouche de vapeur, moteur, grenade à brume). Faux : au système de la dessiner lui-même. */
+    function puff(x,y,z,r,tone,alpha,seed=.5){if(S.calm||S.puffs.length>=150)return false;if([x,y,z,r,alpha].every(Number.isFinite)&&r>0&&alpha>0)S.puffs.push([x,y,z,r,tone[0],tone[1],tone[2],Math.min(1,alpha),4.05+.9*(Math.abs(seed)%1)]);return true;}
+    function smoke(id,p,k,color,n=4){if(S.calm||S.fx>=26)return;const C=PUFF.get(color)||PUFF.set(color,[1,3,5].map(i=>(parseInt(color.slice(i,i+2),16)/255)**2.2)).get(color);const u=unit(id);for(let i=0;i<n&&S.fx<26;i++){const a=(S.t*(.34+.1*u)+i/n+u)%1,w=(.22+a*1.15)*k,o=Math.sin(i*4.1+u*20);S.fx++;/* bouffée douce : centre, rayon, teinte, opacité, graine ; dessinée avec les particules */S.puffs.push([p[0]+o*.12*k+a*a*.5*k,p[1]+a*1.5*k,p[2]+Math.cos(i*3.3+u*9)*.12*k,w*.62,...C,clamp(.55*(1-a)*Math.min(1,a*7),.02,.55),4.05+.9*((u*7+i*.37)%1)]);}}
     /* Étincelles d'un choc ou d'une panne. */
     function sparks(id,p,k=1){if(S.calm||!Z.spark||S.fx>=26)return;const n=Math.floor(S.t*9+unit(id)*9),u=unit(id+n);if(u<.35)return;S.fx++;const w=(.35+u*.7)*k;push('beasts','spark',0,mul(at(p),mul(rotY(u*9),mul(rotX(u*5),[w,0,0,0, 0,w,0,0, 0,0,w,0]))),IDENT,propPal('spark',id),{x:p,r:1,lamps:[1,1,1,1],robot:1,ghost:1});}
     /* Portière : s'ouvre et se referme quand on monte ou descend. */
@@ -314,8 +316,8 @@
       push('weapons',id,0,M,IDENT,weaponPal(id,o.color||'#5a6a70',o.skin),{x:at3,r:1.2,hand:1,...(m.glass&&ads>.6?{scope:[m.glass[0]/Math.max(.05,ahead+m.glass[1]),(ads-.6)/.4]}:{}),flash:o.muzzle>0?1:0,...(o.skin?{fin:[o.skin.k,26,1,.5]}:{})});
       if(o.casing>0&&!S.calm&&Z.casing){const c=clamp(o.casing,0,1),q=1-c,p=[0,1,2].map(i=>at3[i]+f[i]*.10+r[i]*(.05+q*.42)*side+u[i]*(.05+q*.34-q*q*.75));push('beasts','casing',0,mul(at(p),mul(mul(rotX(q*19),rotZ(q*13)),[1,0,0,0, 0,1,0,0, 0,0,1,0])),IDENT,propPal('casing',''),{x:p,r:.4,robot:1,ghost:1});}
       S.hand={p:point(M,[0,-.13,-.075]),side,n:S.n};return point(M,m.tip||[0,.02,.3]);}
-    function take(){S.beams.sort((a,b)=>a.at-b.at);return {list:S.list,beams:S.beams.slice(0,6),blobs:S.blobs};}
-    return {begin,vehicle,person,robot,animal,weapon,creature,beast,tram,door,smoke,sparks,afloat,take,look:S.look,get hand(){return S.hand&&S.hand.n===S.n?S.hand:null;},reset(){S.state.clear();looks.clear();},get size(){return S.state.size;},get dt(){return S.dt;}};
+    function take(){S.beams.sort((a,b)=>a.at-b.at);return {list:S.list,beams:S.beams.slice(0,6),blobs:S.blobs,puffs:S.puffs};}
+    return {begin,vehicle,person,robot,animal,weapon,creature,beast,tram,door,smoke,puff,sparks,afloat,take,look:S.look,get hand(){return S.hand&&S.hand.n===S.n?S.hand:null;},reset(){S.state.clear();looks.clear();},get size(){return S.state.size;},get dt(){return S.dt;}};
   }
   /* Tête prête à l'emploi : squelette, position de la tête au repos, sommet et longueur de la chevelure. Ne garde pas les sommets. */
   /* Articulation de la tête dans la pose de repos. */

@@ -19,7 +19,7 @@ test('beasts: every canon beast given a model animates with finite matrices; swi
 test('units: a hit flinches, a loss collapses in under two seconds, lights go out, nothing is drawn in calm mode as smoke',()=>{
   const s=stage(),q={id:'g',kind:'security',hostile:true,x:0,z:0,heading:0},root=n=>run(s,n.length,i=>s.robot(q,0,n[i])).list.find(k=>k.name==='guard');
   const up=root(Array(4).fill({hit:0})),down=root(Array(20).fill({hit:1,down:true}));assert(up.lamps[0]===1);assert.deepEqual(down.lamps,[0,0,0,0]);assert(down.root[7]<up.root[7]-.2,'the body sinks');
-  const calm=run(s,4,()=>s.robot(q,0,{hit:1,down:true}),{calm:true});assert(!calm.list.some(k=>k.name==='puff'||k.name==='spark'));
+  const calm=run(s,4,()=>s.robot(q,0,{hit:1,down:true}),{calm:true});assert(!calm.puffs.length&&!calm.list.some(k=>k.name==='spark'));
 });
 test('weapon in hand: aiming centres it, sprint and draw lower it, and the drawing never returns a changed aim',()=>{
   const s=stage(),cam=Object.freeze({x:0,y:1.6,z:0,yaw:0,pitch:0}),at=o=>{let r;run(s,1,()=>{r=s.weapon('smg',cam,o);});return s.take().list.at(-1).root;};
