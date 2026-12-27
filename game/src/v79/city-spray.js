@@ -25,8 +25,8 @@
     /* e : { eye, wind (m/s), dir, rain, wet, waves (écart type, m), sea, seaOff, wakes, jets, ground(x,z), share } */
     function emit(dt,e){const [ex,,ez]=e.eye,share=e.share??1,R=()=>random()*2-1;
       if(e.sea&&e.waves>.02){/* un point tiré au hasard ne compte que s'il tombe dans l'eau, au pied d'une rive */
-        for(let i=many('shore',900*share*Math.min(1,e.waves/.16),dt,60);i>0;i--){const x=ex+R()*NEARBY,z=ez+R()*NEARBY,sx=x-e.seaOff[0],sz=z-e.seaOff[1],d=shore(e.sea,sx,sz);if(!(d>0&&d<=e.sea.step*1.6))continue;const to=inland(e.sea,sx,sz);if(!to)continue;
-          /* la vague frappe par endroits et par moments, pas partout à la fois */if(Math.sin(x*.21+e.time*1.1)*Math.sin(z*.17-e.time*.83)<.18)continue;
+        for(let i=many('shore',2600*share*Math.min(1,e.waves/.16),dt,140);i>0;i--){const x=ex+R()*NEARBY,z=ez+R()*NEARBY,sx=x-e.seaOff[0],sz=z-e.seaOff[1],d=shore(e.sea,sx,sz);if(!(d>0&&d<=e.sea.step*1.6))continue;const to=inland(e.sea,sx,sz);if(!to)continue;
+          /* la vague frappe par endroits et par moments, pas partout à la fois */if(Math.sin(x*.21+e.time*1.1)*Math.sin(z*.17-e.time*.83)<.05)continue;
           const p=.55+Math.min(2.6,e.waves*11);for(let k=0;k<4;k++)add(k?0:1,x+to[0]*.6+R()*.4,.08,z+to[1]*.6+R()*.4,to[0]*p*.5*random()+R()*.35,p*(.7+random()*.9),to[1]*p*.5*random()+R()*.35,.6+random()*.8);}}
       for(const [x,z,h,v] of e.wakes||[]){if(v<2.5||Math.hypot(x-ex,z-ez)>120)continue;const s=Math.sin(h),c=Math.cos(h),p=Math.min(1,v/12);for(let i=many('wake',90*share*p,dt,30);i>0;i--){const a=random()<.5?-1:1;add(random()<.3?1:0,x+s*2.4+c*a*.7,.15,z+c*2.4-s*a*.7,s*v*.45+c*a*(1+2.6*p*random()),1.1+2.4*p*random(),c*v*.45-s*a*(1+2.6*p*random()),.8+random());}}
       if(e.wet>.25)for(const [x,y,z,h,v,w] of e.jets||[]){if(v<4||Math.hypot(x-ex,z-ez)>70)continue;const s=Math.sin(h),c=Math.cos(h),p=Math.min(1,v/22)*e.wet;for(let i=many('jet',150*share*p,dt,40);i>0;i--){const a=random()<.5?-1:1,b=random()<.5?-1.3:1.2;add(random()<.22?1:2,x+s*b+c*a*w,y+.10,z+c*b-s*a*w,s*v*.35+c*a*.9*random()+R()*.3,.5+1.7*p*random(),c*v*.35-s*a*.9*random()+R()*.3,.7+random()*.7);}}

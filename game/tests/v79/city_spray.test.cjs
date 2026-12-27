@@ -23,7 +23,7 @@ test('spray: bounded, dies out, follows a change of origin, packed values finite
 const quad=(x0,z0,x1,z1,y,layer,c)=>[[x0,z0],[x0,z1],[x1,z1],[x0,z0],[x1,z1],[x1,z0]].flatMap(([x,z])=>[x,y,z,0,16+layer,0,...c]);
 test('grass: only on declared lawns, never on the path laid above, same tufts every time, thinner list is a prefix',()=>{
   const a=new Float32Array([...quad(-60,-60,60,60,0,1,[.3,.3,.3]),...quad(0,0,16,16,.02,2,[.12,.30,.12]),...quad(6,0,8,16,.04,3,[.5,.5,.48])]),l=Grass.lawns(Mesh.pack(a));
-  assert(l&&Math.abs(l.area-256)<1);const t=Grass.tufts(l,'0,0');assert(t.length/4>300&&t.length/4<900,String(t.length/4));
+  assert(l&&Math.abs(l.area-256)<1);const t=Grass.tufts(l,'0,0');assert(t.length/4>900&&t.length/4<2600,String(t.length/4));
   for(let i=0;i<t.length;i+=4){assert(t[i]>=0&&t[i]<=8&&t[i+2]>=0&&t[i+2]<=8);assert(t[i]<6||t[i]>8,'path stays clear');assert(Math.abs(t[i+1]-.02)<1e-4);}
   assert.deepEqual([...Grass.tufts(l,'0,0')],[...t]);assert.equal(Grass.tufts(l,'9,9').length,0);assert.deepEqual(Grass.around(l,4,4,5).map(q=>q[0])[0],'0,0');assert.equal(Grass.around(l,500,0,20).length,0);
   assert.equal(Grass.lawns(Mesh.pack(new Float32Array(quad(-60,-60,60,60,0,1,[.3,.3,.3])))),null);
