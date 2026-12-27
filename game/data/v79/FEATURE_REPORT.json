@@ -1,7 +1,7 @@
 {
   "schema": "soma-massilia/feature-report/79/1",
   "version": "0.79.0",
-  "date": "2026-12-23",
+  "date": "2026-12-27",
   "title": "La ville affichée",
   "parent": {
     "version": "0.78.0",
@@ -9,8 +9,8 @@
   },
   "status": "Extensions intégrées ; validation automatisée (unitaires, reconstruction, navigateur SwiftShader). Aucune partie humaine ni mesure GPU réelle.",
   "build": {
-    "bytes": 72445644,
-    "sha256": "a65c17690444e6d814999f24e9745341781857252f52e0aebb6f0ff6f93dbe6a",
+    "bytes": 72554521,
+    "sha256": "b767c8ec6d0fbb9facac6a1becf08dd8482b4a8dd2cd922efd8c2d8c5e3b2d14",
     "campaignPersistenceDomain": "core.v70",
     "newPersistenceDomain": false,
     "newLocalStorageKeys": 0,
@@ -91,7 +91,11 @@
     "reseauEtChair": "Lot 23 : réseau de rue, implants actifs, tirs de technologie, courses de motos, enquêtes de mémoire, lumières de rue.",
     "machineRoutePorte": "Lot 24 : prise de machine, Traversée entre quartiers, visite chez l’habitant.",
     "vraieMarseille": "Lot 25 : hauteurs, toits et arbres mesurés (LiDAR HD), photo aérienne, relief 5 m, 338 cellules réelles hors du centre, horizon ; façades interprétées.",
-    "rueReelle": "Lot 26 : 4 674 vrais commerces en façade, utilisables à leurs horaires, mobilier relevé, portes interprétées ; reprise et import d’une partie hors du centre fiabilisés."
+    "rueReelle": "Lot 26 : 4 674 vrais commerces en façade, utilisables à leurs horaires, mobilier relevé, portes interprétées ; reprise et import d’une partie hors du centre fiabilisés.",
+    "littoralEtCommerces": "Lot 27 : région Prado (140 cellules, 646 au total), outil local pour la commune et le département, profondeurs de la rade (EMODnet), plages, entrée dans l’eau à pied, intérieur des commerces réels avec vendeurs et clients fictifs.",
+    "matieresEtFinitions": "Lot 28 : neuf matières procédurales avec normale, creux et rugosité, pénombre, diffusion sous la peau, caustiques, reflet plan en Ultra ; 33 finitions d’armes et de véhicules sans effet sur les chiffres ; douze armes alternatives ; armes de la bible enfin affichées avec leur modèle sculpté.",
+    "modelesBlender": "Lot 29 : habitants (dix visages, huit coupes), 47 armes et mains, véhicules, robots, animaux et objets refaits sous Blender ; anciens lieux et intérieurs rendus par le moteur de la ville ; lunette grossissante et organes de visée centrés.",
+    "lumiereEtParticules": "Lot 30 : herbe instanciée sur les pelouses déclarées, projections d’eau, rayons du soleil, perspective aérienne colorée, réflectances bornées ; fumées et vapeur en particules douces."
   },
   "stateOwners": [
     "state.flags.hikari79",
@@ -137,7 +141,9 @@
     "state.flags.speed79",
     "state.flags.venue79",
     "state.flags.voice79",
-    "state.flags.work79"
+    "state.flags.work79",
+    "state.flags.shop79",
+    "state.flags.skin79"
   ],
   "validation": {
     "environment": "conteneur cloud Linux, Node 24, Python 3.13, Playwright Chromium headless + SwiftShader, profil neuf par test",
@@ -253,6 +259,17 @@
       "unit": "node 666/666 ; pytest 98 et 39 sous-tests",
       "build": "game/build_v79.py puis --verify : succès",
       "browser": "29/29 suites browser_*.cjs réussies sur ce build, 26 seules et 3 avec une autre en parallèle, rendu logiciel ; openworld et world : échecs antérieurs, réussies rejouées seules",
+      "notRun": [
+        "partie humaine",
+        "mesure sur GPU réel",
+        "écoute des sons"
+      ]
+    },
+    "lot30": {
+      "date": "2026-12-27",
+      "unit": "node 685/685 ; pytest 100 réussis",
+      "build": "game/build_v79.py puis --verify : succès",
+      "browser": "31/31 suites browser_*.cjs réussies sur ce build, une seule à la fois, rendu logiciel",
       "notRun": [
         "partie humaine",
         "mesure sur GPU réel",
