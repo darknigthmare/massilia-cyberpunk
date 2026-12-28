@@ -83,7 +83,7 @@
   const TYPES=Object.freeze(['balistique','thermique','electrique','emp']);
   // Par identifiant ; sinon par kind natif ; sinon balistique.
   const TYPE_BY_ID=Object.freeze({arc:'electrique',choeur:'emp',pacifier:'electrique',brasier:'thermique',
-    'bx-orage':'emp','bx-sodium':'thermique','bx-mistral-l':'thermique','bx-veilleur':'emp','bx-vigile':'electrique','bx-forge-decoupe':'thermique'});
+    'bx-orage':'emp','bx-sodium':'thermique','bx-mistral-l':'thermique','bx-veilleur':'emp','bx-vigile':'electrique','bx-forge-decoupe':'thermique','alt-etoile':'electrique','alt-oursin':'electrique','alt-rame':'electrique'});
   const TYPE_BY_KIND=Object.freeze({charge:'electrique',impulsion:'emp'});
   function weaponType(w){return w?TYPE_BY_ID[w.id]||TYPE_BY_KIND[w.kind]||'balistique':'balistique';}
   // Dégâts infligés : classe de cible × type. Le balistique reste à 1 (les armes d'origine ne changent pas).
@@ -257,7 +257,7 @@
   }
   /* Dessin : mêmes axes, même ancrage et même recul que le modèle natif (v42, verrouillé à la caméra). */
   function drawSilhouette(geo,w,cam,recoil,muzzle,Cx){
-    const s=SIL[w.id];if(!s)return false;
+    const s=SIL[w.id]||SIL[w.sil];if(!s)return false;
     const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
     const f=[sy*cp,sp,cy*cp],r=[cy,0,-sy],u=[-sy*sp,cp,-cy*sp],re=(Number(recoil)||0)*.035;
     const at=(x,y,z)=>[cam.x+f[0]*(.19-re+z)+r[0]*(.12+x)+u[0]*(y-.11),cam.y+f[1]*(.19-re+z)+r[1]*(.12+x)+u[1]*(y-.11),
@@ -391,7 +391,9 @@
     if(!R.peek)try{R.peek=(0,eval)('(function(){return [state.weapon,camera,recoil,muzzle];})');}catch(e){err(e);}
     hook('weaponGeo',function(base,args){
       try{const p=R.peek?.(),W=K('WEAPONS'),w=p&&Array.isArray(W)?W[p[0]]:null,Cx=K('C');
-        if(w&&SIL[w.id]&&Cx&&args[0]&&drawSilhouette(held(args[0],p[1],.6),w,p[1],p[2],p[3],Cx)){R.drawn=w.id;return;}
+        /* le moteur de ville a un modèle sculpté pour chaque arme : la silhouette ne sert qu'au rendu d'origine */
+        if(w&&root.__SOMA_CITY79__?.drawsWeapons?.()){R.drawn=w.id;return base.apply(this,args);}
+        if(w&&(SIL[w.id]||SIL[w.sil])&&Cx&&args[0]&&drawSilhouette(held(args[0],p[1],.6),w,p[1],p[2],p[3],Cx)){R.drawn=w.id;return;}
         R.drawn=null;if(p&&args[0]?.obox)return base.call(this,held(args[0],p[1],.42,.42));}catch(e){err(e);}
       R.drawn=null;return base.apply(this,args);});
     // UI : type et résistance dans l'armurerie et l'arsenal.

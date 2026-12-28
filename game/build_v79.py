@@ -165,7 +165,12 @@ def patch_edition(html):
 def patch_html(html, scripts):
     for extension in extensions():
         html = extension.patch_html(html, scripts)
-    return patch_edition(html)
+    return declare_encoding(patch_edition(html))
+
+
+def declare_encoding(html):
+    """Le navigateur cherche l'encodage dans les 1 024 premiers octets ; celui du parent arrive après 9,6 Mo et des noms s'affichaient mal."""
+    return replace_once(html, '<html lang="fr">\n<head>\n', '<html lang="fr">\n<head>\n<meta charset="utf-8">\n', 'v79 encodage en tête')
 
 
 def illustration_report():

@@ -5,7 +5,7 @@
 (function(root){
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,X=root.__SOMA_SPACES79__||(node?require('./spaces-runtime.js'):null),{tr,tf}=X,{sin,cos,abs,min,max,hypot,atan2,round,PI}=Math,wrap=a=>atan2(sin(a),cos(a));
-  const TECH=Object.freeze({'bx-sodium':'charge','bx-mistral-l':'charge','bx-corniche-s':'guide','bx-gabian-9':'guide','bx-calanque-c8':'rebond','bx-silex':'rebond'});
+  const TECH=Object.freeze({'bx-sodium':'charge','bx-mistral-l':'charge','bx-corniche-s':'guide','bx-gabian-9':'guide','bx-calanque-c8':'rebond','bx-silex':'rebond','alt-goeland':'guide','alt-frioul':'guide','alt-etoile':'charge','alt-burin':'rebond','alt-vallon':'rebond'});
   const CFG=Object.freeze({full:1.5,gain:1.2,cone:.075,lock:.55,loss:.6});
   const T={charge:tf('Charge {0} %','Charge {0}%'),lock:tr('Cible tenue','Target held'),seek:tr('Guidage…','Guiding…'),bounce:tr('Rebond calculé','Bounce computed')};
   /* Rayon horizontal contre blocked(x,z) : premier mur, sa normale (somme des directions bouchées) et la direction réfléchie. */

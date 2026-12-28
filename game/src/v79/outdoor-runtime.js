@@ -29,15 +29,19 @@
   function sleeve(paper,torso){if(PAPER[paper])return {id:paper,...PAPER[paper]};if(torso)return {id:torso,main:MAIN[X.hash('manche/'+torso)%MAIN.length],band:[.2,.72,.7],cuff:[.08,.09,.1]};return {id:null,main:[.20,.25,.29],band:null,cuff:[.13,.16,.18]};}
   /* Coque contre coque : le skiff est repoussé hors du cercle et glisse le long, sans rester collé. */
   function fend(s,b,r,dt,free){let dx=s.x-b.x,dz=s.z-b.z,d=hypot(dx,dz);if(d>=r)return false;if(d<.01){dx=cos(s.h);dz=-sin(s.h);d=1;}/* choc de face : on dévie toujours du même côté */const f=(-dx*sin(s.h)-dz*cos(s.h))/d,k=f>.97?.12:0,x=b.x+(dx/d+cos(s.h)*k)*r,z=b.z+(dz/d-sin(s.h)*k)*r;if(free(x,z)){s.x=x;s.z=z;}s.v*=1-min(.5,1.1*dt);s.hit=(s.hit||0)+1;return true;}
-  const API={version:'0.79.0',FLAG,T,RACE,SEA,PAPER,normalize,ladders,onRoof,course,clear,limitOf,skiffStep,fend,sleeve,inside,edge,mode:()=>null};root.__SOMA_OUTDOOR79__=API;if(node){module.exports=API;return;}
+  /* Point d'arrivée d'une cellule tombé en mer (digue du J4) : on arrive sur le sol sec le plus proche, pas à la nage. */
+  const dryNear=(from,dry,max=170)=>{for(let r=0;r<=max;r+=2)for(let i=0;i<(r?24:1);i++){const x=from.x+cos(i*PI/12)*r,q=from.z+sin(i*PI/12)*r;if(dry(x,q)&&dry(x+1.5,q)&&dry(x-1.5,q)&&dry(x,q+1.5)&&dry(x,q-1.5))return {x,z:q};}return null;};
+  const API={version:'0.79.0',FLAG,dryNear,T,RACE,SEA,PAPER,normalize,ladders,onRoof,course,clear,limitOf,skiffStep,fend,sleeve,inside,edge,mode:()=>null};root.__SOMA_OUTDOOR79__=API;if(node){module.exports=API;return;}
 
   const G=X.G,cam=()=>X.soma()?.camera,zone=()=>X.soma()?.zone,S=X.S,T56=()=>root.__SOMA_TERRAIN56__,calm=()=>!!S()?.settings?.reduceMotion,store=X.store(FLAG,normalize);
   let a=null,prone=null,made=new Map(),race=null,hint='';
   const real=z=>!!z?.v52CellId&&!!z.static&&T56()?.activeFor?.(z)===true,ground=(z,x,q)=>{const h=T56()?.ground?.(z,x,q);return Number.isFinite(h)?h:null;};
+  /* Plage, crique ou large, là où OSM ne dessine pas de plan d'eau : relief au niveau de la mer et eau libre connue tout près. */
+  const wide=(z,x,q,m=0)=>root.__SOMA_MARSEILLE79__?.openSea?.(z,x,q)===true&&[[0,0],...(m?[[m,0],[-m,0],[0,m],[0,-m]]:[])].every(([i,j])=>{const h=ground(z,x+i,q+j);return h!==null&&h<=SEA;}),wet=(z,x,q,m)=>!!G('waterContains')?.(z,x,q,m)||wide(z,x,q,m);
   /* Point d'eau de mer, cellule voisine comprise. Rend {z,x,q} dans la cellule qui le porte, ou null. */
   function sea(z,x,q,margin=0){if(!real(z))return null;const V=root.__SOMA_V55__,w=z.w/2,h=z.h/2;let t=z,p={x,z:q};if(abs(x)>w||abs(q)>h){const side=x>w?'E':x<-w?'W':q>h?'S':'N',n=V?.neighbor?.(z,side);if(!n)return null;if(!n.static)G('buildZone')?.(n);p=V.core.transfer(z.v50Record,n.v50Record,{x,z:q});t=n;}
-    if(!G('waterContains')?.(t,p.x,p.z,margin))return null;const g=ground(t,p.x,p.z);return g!==null&&g<=SEA?{z:t,x:p.x,q:p.z}:null;}
-  const land=(z,x,q)=>ground(z,x,q)!==null&&!G('waterContains')?.(z,x,q)&&!G('blocked')?.(z,x,q,.38);
+    if(!wet(t,p.x,p.z,margin))return null;const g=ground(t,p.x,p.z);return g!==null&&g<=SEA?{z:t,x:p.x,q:p.z}:null;}
+  const land=(z,x,q)=>ground(z,x,q)!==null&&!wet(z,x,q)&&!G('blocked')?.(z,x,q,.38);
   function ladderList(z){if(!real(z))return [];let m=made.get(z.id);if(m?.of===z.static)return m.list;const P=new Map(z.v50Record.featureCollection.features.map(f=>[f.properties?.canonical_id||f.id,f.properties||{}])),feet=[];
     for(const f of z.v50Footprints||[]){if(f.holes?.length||f.openStructure||f.minHeight>0||!/^(flat|unspecified|)$/.test(String(f.roofShape||'')))continue;const p=P.get(f.sourceId),d=p&&T56().buildingDatum?.(z,p,f.sourceId);if(!d||!Number.isFinite(d.base))continue;const ring=f.ring.map(q=>Array.isArray(q)?[q[0],q[1]]:[q.x,q.z]);if(ring.some(q=>abs(q[0])>z.w/2-3||abs(q[1])>z.h/2-3))continue;feet.push({id:f.sourceId,ring,top:d.base+f.height});}
     feet.sort((p,q)=>X.hash('echelle/'+p.id)-X.hash('echelle/'+q.id));m={of:z.static,list:ladders(feet,(x,q)=>land(z,x,q),(x,q)=>ground(z,x,q))};made.set(z.id,m);if(made.size>12)made.delete(made.keys().next().value);return m.list;}
@@ -58,6 +62,10 @@
     else if(o.k==='down'){a={mode:'climb',l:o.l,y:o.l.top-1.2,zone:z.id,t:0};c.yaw=atan2(-o.l.nx,-o.l.nz);}
     else if(o.k==='rope'){a={mode:'rope',l:a.l,x:o.x,z:o.z,h:o.h,y:a.l.top,top:a.l.top,from:{x:c.x,z:c.z},zone:z.id,t:0};X.say(T.onRope,2.5);}
     return true;}
+  /* Arrivée en mer : l'entrée de cellule pose parfois le joueur au centre (0,0) et non au point d'arrivée calculé. */
+  function ashore(z,c){const s=z.spawn;if(!s||hypot(c.x-s.x,c.z-s.z)>.6&&hypot(c.x,c.z)>.6)return false;const p=dryNear(s,(x,q)=>abs(x)<z.w/2-3&&abs(q)<z.h/2-3&&land(z,x,q)&&ground(z,x,q)>.6);if(!p)return false;z.spawn={...s,...p};if(Number.isFinite(s.yaw))c.yaw=s.yaw;c.x=p.x;c.z=p.z;c.y=ground(z,p.x,p.z)+EYE;return true;}
+  /* Entrer dans l'eau en marchant : passé la frange mouillée, on nage. */
+  function wadeIn(){const c=cam(),z=zone(),h=real(z)&&!S()?.driving?ground(z,c.x,c.z):null;if(h===null||h>.1||c.y>h+EYE+.35||!wide(z,c.x,c.z,.6))return false;if(ashore(z,c))return false;a={mode:'swim',shore:{x:c.x,z:c.z},zone:z.id,t:0,v:.6};ev('dive');splash();return true;}
   const ev=k=>root.dispatchEvent(new CustomEvent('soma79:outdoor',{detail:{kind:k}})),splash=()=>ev('splash');
   function keysOf(){const K=G('keys')||new Set(),h=(...n)=>n.some(k=>K.has(k));return {f:(h('KeyW','ArrowUp')?1:0)-(h('KeyS','ArrowDown')?1:0),s:(h('KeyD')?1:0)-(h('KeyA')?1:0),t:(h('KeyA','ArrowLeft')?1:0)-(h('KeyD','ArrowRight')?1:0),fast:h('ShiftLeft','ShiftRight')};}
   /* Pied sur le toit mesuré s'il est chargé, sinon sur le toit plat supposé. */
@@ -66,6 +74,7 @@
   function step(dt){const c=cam(),z=zone(),k=keysOf();a.t+=dt;
     if(a.mode==='arc'){const p=min(1,a.t/a.dur),e=p*p*(3-2*p);c.x=a.from.x+(a.to.x-a.from.x)*e;c.z=a.from.z+(a.to.z-a.from.z)*e;c.y=a.from.y+(a.to.y-a.from.y)*e+a.h*4*p*(1-p);if(p>=1)a.then();return;}
     if(a.mode==='swim'){const want=(k.f||k.s)?(k.fast?2.3:1.45):0;a.v+=(want-a.v)*min(1,dt*2.4);const n=hypot(k.f,k.s)||1;if(k.f||k.s)a.d=[(sin(c.yaw)*k.f-cos(c.yaw)*k.s)/n,(cos(c.yaw)*k.f+sin(c.yaw)*k.s)/n];if(a.d&&a.v>.05)for(const [x,q] of [[a.d[0],0],[0,a.d[1]]]){const p=sea(z,c.x+x*a.v*dt,c.z+q*a.v*dt,.3);if(!p||p.z!==zone())continue;if(boats(p.z,p.x,p.q))continue;c.x=p.x;c.z=p.q;}
+      if(a.d&&(k.f||k.s)&&a.t>1){const x=c.x+a.d[0]*.7,q=c.z+a.d[1]*.7;if(abs(x)<z.w/2&&abs(q)<z.h/2&&land(z,x,q)&&ground(z,x,q)<.7){c.x=x;c.z=q;end();return;}}/* on reprend pied sur une plage */
       a.phase=(a.phase||0)+dt*(1+a.v*2.1);edgeCross(k);c.y=.34+(calm()?0:sin(a.t*1.3)*.05+sin(a.phase*2)*.025*a.v);return;}
     if(a.mode==='climb'){a.y+=k.f*1.55*dt;a.phase=(a.phase||0)+abs(k.f)*dt*4;const l=a.l;c.x=l.x;c.z=l.z;c.y=a.y+1.35;if(a.y>=l.top-.35){arc({x:l.roof.x,y:onTop(l,l.roof.x,l.roof.z)+EYE,z:l.roof.z},.7,.3,()=>{a={mode:'roof',l,zone:zone().id,t:0};X.say(T.roofNote,4);});}else if(a.y<l.h){c.x=l.x+l.nx*.5;c.z=l.z+l.nz*.5;end();}return;}
     if(a.mode==='roof'){const n=hypot(k.f,k.s)||1,v=(k.fast?3.4:2.1)*dt,dx=(sin(c.yaw)*k.f-cos(c.yaw)*k.s)/n*v,dz=(cos(c.yaw)*k.f+sin(c.yaw)*k.s)/n*v,r=a.l.ring;if(onRoof(c.x+dx,c.z,r))c.x+=dx;if(onRoof(c.x,c.z+dz,r))c.z+=dz;const y=onTop(a.l,c.x,c.z)+EYE;c.y+=(y-c.y)*min(1,dt*11);return;}
@@ -115,6 +124,7 @@
     X.wrap('dynamicGeo',base=>function(...p){const g=base.apply(this,p);try{draw(g);}catch(e){X.err(e);}return g;});
     X.wrap('update',base=>{const me=++last;return function(dt,...r){const top=me===last,K=G('keys'),held=top&&prone&&K&&!K.has('ControlLeft');if(held)K.add('ControlLeft');let o;try{o=base.call(this,dt,...r);}finally{if(held)K.delete('ControlLeft');}if(top&&G('paused')!==true){const d=min(.1,Number(dt)||0),s=S();
         if(a){if(zone()?.id!==a.zone||s?.driving||!(s?.health>0)){a=null;race=null;}else try{step(d);}catch(e){X.err(e);race=null;end();}}
+        else if(!prone&&wadeIn()){}
         else if(prone){if(zone()?.id!==prone.zone&&!real(zone())||s?.driving||!(s?.health>0))prone=null;else{prone.zone=zone().id;const c=cam();prone.add+=(.62-prone.add)*min(1,d*7);c.y-=prone.add;}}}return o;};},true);
     X.wrap('persistContinuity',base=>function(...p){/* Une partie enregistrée reprend toujours sur un sol franchissable. */const c=cam(),b=a&&(race?.back||(a.l?{x:a.l.x+a.l.nx,z:a.l.z+a.l.nz}:a.shore));if(!b||zone()?.id!==a.zone)return base.apply(this,p);const k={x:c.x,z:c.z,y:c.y};c.x=b.x;c.z=b.z;try{return base.apply(this,p);}finally{Object.assign(c,k);}});});
   root.addEventListener('keydown',e=>{if(e.code!=='KeyC'||!e.shiftKey||e.repeat||G('paused')===true||document.querySelector('.modal.open')||e.target?.closest?.('input,textarea,select'))return;lie();});

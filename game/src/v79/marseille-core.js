@@ -109,6 +109,14 @@
     const k=250/g.step,half=(side-1)/2,clampTo=(v,lo,n)=>Math.max(lo,Math.min(lo+n-side,v-half)),x=clampTo(gx,g.gridX,(g.cols-1)/k),y=clampTo(gy,g.gridY,(g.rows-1)/k),n=side*k+1,H=new Float32Array(n*n);
     for(let r=0;r<n;r++){const a=((y-g.gridY)*k+r)*g.cols+(x-g.gridX)*k;H.set(g.heights.subarray(a,a+n),r*n);}return {cols:n,rows:n,step:g.step,heights:H,mask:null,x:x*250-125,z:y*250-125};
   }
-  const API={version:'0.79.0',relief,cut,MAT,age,plaster,shutter,table,reference,declared,decode,roofs,trees,sampler,flatRoofs};
+  /* Fonds marins : mètres sous le zéro du modèle, 0 sur terre ; x, z dans le repère commun. */
+  function bay(o){if(o?.schema!=='soma-v79/marseille-mer/1'||o.units!=='dm')throw Error('Profondeurs invalides');const s=atob(o.depth),n=o.cols*o.rows;if(s.length!==n*2)throw Error('Profondeurs tronquées');const D=new Float32Array(n);for(let i=0;i<n;i++)D[i]=((s.charCodeAt(i*2)|s.charCodeAt(i*2+1)<<8)<<16>>16)/10;return {x:o.x,z:o.z,step:o.step,cols:o.cols,rows:o.rows,depth:D};}
+  function depth(b,x,z){const u=(x-b.x)/b.step,v=(z-b.z)/b.step;if(!(u>=0&&v>=0&&u<=b.cols-1&&v<=b.rows-1))return null;const i=Math.min(b.cols-2,Math.floor(u)),j=Math.min(b.rows-2,Math.floor(v)),f=u-i,g=v-j,D=b.depth,k=j*b.cols+i;return (D[k]*(1-f)+D[k+1]*f)*(1-g)+(D[k+b.cols]*(1-f)+D[k+b.cols+1]*f)*g;}
+  /* Plages déclarées par OSM : anneaux dans l'image de la cellule (0–1), extérieur puis trous. Galets et rochers gardent leur photo. */
+  function beaches(record){const b=record?.boundsL93,out=[];if(!b)return out;for(const f of record.featureCollection?.features||[]){const p=f.properties||{},m=p['soma:metricGeometry'];if(p.natural!=='beach'||p.surface&&!/sand|fine_gravel/.test(p.surface)||!m)continue;
+      for(const g of m.type==='Polygon'?[m.coordinates]:m.type==='MultiPolygon'?m.coordinates:[])out.push(g.map(r=>r.map(([e,n])=>[(e-b[0])/(b[2]-b[0]),(b[3]-n)/(b[3]-b[1])])));}return out;}
+  /* Mer ouverte à cet endroit : la source voit plus d'un mètre d'eau à 150 m à la ronde (plage, crique, large ; pas un bassin de port). */
+  const openSea=(b,x,z)=>{for(const i of [0,-150,150])for(const j of [0,-150,150])if(depth(b,x+i,z+j)>1)return true;return false;};
+  const API={version:'0.79.0',beaches,openSea,relief,cut,bay,depth,MAT,age,plaster,shutter,table,reference,declared,decode,roofs,trees,sampler,flatRoofs};
   root.__SOMA_MARSEILLE79_CORE__=API;if(node)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

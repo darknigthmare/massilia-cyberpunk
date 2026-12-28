@@ -5,24 +5,32 @@
  "note": "Personnages adultes fictifs d'après les planches de mode du projet (mode-*, portraits) et quatre peluches originales ; volumes, squelettes et animations générés par IA (Meshy), simplifiés localement. Chaque personnage est découpé en corps, visage et coiffure interchangeables ; masques de teinte (peau, cheveux, deux tissus) calculés localement.",
  "files": {
   "city-beasts.s79": {
-   "bytes": 2008512,
-   "sha256": "4b5356cd63f10e8bf0388df354ecf43e8429cfddeacc37cb3a46a461caecb049"
+   "bytes": 9658380,
+   "sha256": "8685e1b9aabc1e6370d3b305b0e2491d1053dc0e959329f01225c404ab69ec2d"
+  },
+  "city-cabins.s79": {
+   "bytes": 7403568,
+   "sha256": "02e3400ccd858c19b622928d195b0d6b47b21e739d8e5166173b772256d1e863"
   },
   "city-creatures.s79": {
-   "bytes": 877804,
-   "sha256": "4a6cc5eebe320d35bcf1d1c3e0ae2606146792654680d36892e082235f1289e2"
+   "bytes": 4979232,
+   "sha256": "a44aaf5ab730408cc8928806697d81aa480e7c6f351a818a56c130ac79277540"
+  },
+  "city-furniture.s79": {
+   "bytes": 6661700,
+   "sha256": "39648d2231df6448e90be1878a4bf65f014693361025d9c12231b77a54d464a3"
   },
   "city-people.s79": {
-   "bytes": 3649732,
-   "sha256": "87e8edc38fbe5e997c1e5517d5a915970a6588fa30d332bc6abe95234c45f200"
+   "bytes": 25368984,
+   "sha256": "d4df241e47f7a6a0f22976539111f1e26b2c16f7152fcf39d3dfb99c903c8345"
   },
   "city-vehicles.s79": {
-   "bytes": 10385984,
-   "sha256": "7ee8bcdd248221dff597805d7293e40bd5cd716fe4d083e9132be0daa442fc0b"
+   "bytes": 37172076,
+   "sha256": "75380b597976857a5955e270e727a99385996ef76d0687e5567c3b588fbfaad0"
   },
   "city-weapons.s79": {
-   "bytes": 4831040,
-   "sha256": "d82f5488edaa10454488d0ae5bab36981f3e9425e54837be15c67669d31ef377"
+   "bytes": 30866376,
+   "sha256": "684679237042aa24c7ca0a1f98af585a70d02fe17edf6be3c24c1b83521f454b"
   },
   "clips.s79": {
    "bytes": 297504,
@@ -272,11 +280,13 @@
  "sculpted": {
   "files": [
    "city-beasts.s79",
+   "city-cabins.s79",
    "city-creatures.s79",
+   "city-furniture.s79",
    "city-people.s79",
    "city-vehicles.s79",
    "city-weapons.s79"
   ],
-  "note": "Modèles de la ville sculptés localement par tools/v79_sculpt.cjs : champs de distance déterministes, sans IA ni service. Véhicules, robots, animaux, armes et vêtements fictifs."
+  "note": "Modèles de la ville construits localement sous Blender par les scripts de tools/blender, puis assemblés par tools/v79_blender_pack.cjs ; quelques modèles restent issus de tools/v79_sculpt.cjs. Sans IA ni service payant. Corps et têtes de base : « Human Base Meshes » 1.4.1, Blender Studio, CC0, remodelés ; aucun visage ne représente une personne réelle. Véhicules, robots, animaux, armes et vêtements fictifs."
  }
 }

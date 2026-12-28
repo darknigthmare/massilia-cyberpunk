@@ -22,8 +22,8 @@
     if(ny>.2&&area>3)return MAT.toit;return MAT.divers;
   }
 
-  /* `skip(x,y,z)` : triangle horizontal remplacé par une surface mesurée. */
-  function* packSteps(a,{slice=24000,w=250,h=250,skip=null}={}){
+  /* `skip(x,y,z)` : triangle horizontal remplacé par une surface mesurée. `drop[t]` : triangle dont un modèle prend la place à l'image. */
+  function* packSteps(a,{slice=24000,w=250,h=250,skip=null,drop=null,dry=0}={}){
     if(!(a instanceof Float32Array)||a.length%27)throw TypeError('Géométrie de cellule invalide');
     const tris=a.length/27,nx=Math.max(1,Math.ceil((w+8)/TILE)),nz=Math.max(1,Math.ceil((h+8)/TILE)),chunks=nx*nz,key=new Uint16Array(tris);
     const F=new Float32Array(tris*3*6),U8=new Uint8Array(F.buffer),I=new Int8Array(F.buffer),index=new Uint32Array(tris*3),count=new Uint32Array(chunks*BUCKETS+1);
@@ -34,14 +34,14 @@
       U8[b+16]=Math.min(255,Math.max(0,a[o+6]*127.5));U8[b+17]=Math.min(255,Math.max(0,a[o+7]*127.5));U8[b+18]=Math.min(255,Math.max(0,a[o+8]*127.5));U8[b+19]=mat*16;
       U8[b+20]=u*255;U8[b+21]=v*255;U8[b+22]=Math.min(255,Math.round(qw*10));U8[b+23]=Math.min(255,Math.round(qh*10));return nv++;};
     let t=0,work=0,m=0;
-    while(t<tris){
+    while(t<tris){if(drop&&drop[t]){t++;continue;}
       const o=t*27,nl=Math.hypot(a[o+3],a[o+4],a[o+5])||1,layer=nl>16.5&&nl<26.5?Math.floor(nl-16+.5):0,n1=layer?nl:Math.max(nl,1e-6),ny=a[o+4]/n1;
       if(skip&&ny>.99&&!layer&&skip((a[o]+a[o+9]+a[o+18])/3,(a[o+1]+a[o+10]+a[o+19])/3,(a[o+2]+a[o+11]+a[o+20])/3)){t++;if(++work>=slice){work=0;yield t/tris;}continue;}
       const ux=a[o+9]-a[o],uy=a[o+10]-a[o+1],uz=a[o+11]-a[o+2],vx=a[o+18]-a[o],vy=a[o+19]-a[o+1],vz=a[o+20]-a[o+2];
       let area=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2,quad=false;
       if(t+1<tris){const q=o+27;quad=a[q]===a[o]&&a[q+1]===a[o+1]&&a[q+2]===a[o+2]&&a[q+9]===a[o+18]&&a[q+10]===a[o+19]&&a[q+11]===a[o+20]&&a[q+4]===a[o+4]&&a[q+6]===a[o+6]&&a[q+7]===a[o+7]&&a[q+8]===a[o+8];}
       if(quad)area*=2;
-      const mat=classify(a[o+6],a[o+7],a[o+8],ny,layer,area,quad,Math.max(a[o+1],a[o+10],a[o+19])),size=Math.sqrt(area),bucket=mat===MAT.neon||layer?0:size>=2.5?0:size>=.5?1:2;
+      const kind=classify(a[o+6],a[o+7],a[o+8],ny,layer,area,quad,dry?9:Math.max(a[o+1],a[o+10],a[o+19])),mat=dry>1&&(kind===MAT.eau||kind===MAT.vegetal)?MAT.sol:kind/* lieu fermé : ni mer ni herbe */,size=Math.sqrt(area),bucket=mat===MAT.neon||layer?0:size>=2.5?0:size>=.5?1:2;
       const cx=(a[o]+a[o+18])/2,cy=(a[o+1]+a[o+19])/2,cz=(a[o+2]+a[o+20])/2,ix=Math.max(0,Math.min(nx-1,Math.floor((cx+w/2+4)/TILE))),iz=Math.max(0,Math.min(nz-1,Math.floor((cz+h/2+4)/TILE))),c=iz*nx+ix,k=c*BUCKETS+bucket;
       const n=quad?4:3;let w1=0,h1=0,flip=false;
       if(quad){quads++;w1=Math.hypot(ux,uy,uz);h1=Math.hypot(a[o+18]-a[o+9],a[o+19]-a[o+10],a[o+20]-a[o+11]);flip=Math.abs(ny)<.3&&a[o+1]>a[o+19];}

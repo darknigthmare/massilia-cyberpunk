@@ -109,15 +109,27 @@ const CLIP={x:560,y:300,width:600,height:420}; // l'arme est tenue à droite dep
       // Still camera looking at the ground of the real city; HUD hidden for the captures only.
       const style=await page.addStyleTag({content:'body *{visibility:hidden!important}#gl{visibility:visible!important}'});
       await A(()=>{closeModals();const c=window.__SOMA__.camera;c.pitch=-.55;});
-      const geo={},png={};
+      // Geometry of the fallback silhouettes: original renderer. Pixels: sculpted models, with the city engine forced on (automatic quality keeps the original renderer on a software GPU).
+      const geo={},png={},quality=await A(()=>window.__SOMA_CITY79__?.status().quality);
+      await A(()=>window.__SOMA_CITY79__?.setQuality('native'));await page.waitForFunction(()=>!window.__SOMA_CITY79__?.drawsWeapons());
       for(const id of SHOWN){
         assert.equal(await equipWeapon(id),id);
         geo[id]=await A(()=>{const g=new Geo();weaponGeo(g);let h=0;for(let i=0;i<g.v.length;i++)h=(h*31+Math.round(g.v[i]*1e4))|0;
           return {floats:g.v.length,hash:h,drawn:window.__SOMA_COMBAT79__.drawn()};});
-        await page.waitForTimeout(500);
+      }
+      await A(()=>window.__SOMA_CITY79__?.setQuality('moyenne'));await page.waitForFunction(()=>{const s=window.__SOMA_CITY79__?.status();return !s||s.models.ready;},null,{timeout:240000});
+      // Noon, scene frozen by the pause, four frames really drawn after each change.
+      await A(()=>{window.__SOMA__.state.time=12;});await page.waitForTimeout(1500);await A(()=>{paused=true;});
+      const drawn=async()=>{const f=await A(()=>window.__SOMA_CITY79__.status().frames);await page.waitForFunction(f=>{window.__SOMA_PERF65__.gate.invalidate();return window.__SOMA_CITY79__.status().frames>=f+4;},f);};
+      for(const id of SHOWN){
+        await equipWeapon(id);
+        await drawn();
         png[id]=(await page.screenshot({path:path.join(opts.output,'viewmodel-'+id+'.png'),clip:CLIP})).toString('base64');
       }
+      await drawn();
       const again=(await page.screenshot({clip:CLIP})).toString('base64'); // same weapon, later frame: scene noise
+      await A(()=>{paused=false;});
+      if(quality)await A(q=>window.__SOMA_CITY79__.setQuality(q),quality);
       await style.evaluate(n=>n.remove());
       await equipWeapon('bx-silex');await A(()=>{window.__SOMA__.camera.pitch=0;});await page.waitForTimeout(500);await shot('city-silex-in-hand');
       assert.equal(geo.pistol.drawn,null,'native weapons keep the native drawer');

@@ -68,7 +68,7 @@
   function bend(dt,side){const c=cam(),z=zone(),want=side*.62,n=lean<want?min(want,lean+dt*3.4):max(want,lean-dt*3.4),d=n-lean;if(!d)return;const x=c.x-cos(c.yaw)*d,q=c.z+sin(c.yaw)*d;if(G('blocked')(z,x,q,.24))return;c.x=x;c.z=q;lean=n;}
   function draw(g){const z=zone();if(!g||!z)return;for(const p of flying)g.box(p.x,p.y,p.z,.11,.11,.11,p.g.col);
     if(aim){const p=throwAt(cam()),B=G('blocked'),fl=floorAt(z);for(let i=0;i<46;i++){flight(p,.035,(x,q)=>!B(z,x,q,.08),fl);if(i%2)g.box(p.x,p.y,p.z,.05,.05,.05,gear().col);if(p.rest)break;}g.cyl(p.x,p.y-.04,p.z,max(.3,gear().r||.5),.03,gear().col.map(v=>v*.35),22);}
-    for(const q of clouds){if(q.g.id==='brume'){const n=26,fade=min(1,q.t*2,(q.last-q.t));for(let i=0;i<n;i++){const u=X.hash('b'+i)%1000/1000,a=i*2.4+q.t*.12*(i%2?1:-1),d=q.r*Math.sqrt(u)*.82,s=(1.1+.8*((i*7)%5)/5)*fade;g.box(q.x+cos(a)*d,q.y+.15+((i*37)%19)/19*1.7,q.z+sin(a)*d,s,s*.8,s,[.55,.6,.66].map(v=>v*(.85+.3*u)));}}
+    for(const q of clouds){if(q.g.id==='brume'){const n=26,fade=min(1,q.t*2,(q.last-q.t));for(let i=0;i<n;i++){const u=X.hash('b'+i)%1000/1000,a=i*2.4+q.t*.12*(i%2?1:-1),d=q.r*Math.sqrt(u)*.82,s=(1.1+.8*((i*7)%5)/5)*fade;if(root.__SOMA_CITY79__?.puff?.(q.x+cos(a)*d,q.y+.35+((i*37)%19)/19*1.6,q.z+sin(a)*d,s*1.15,[.7,.74,.8],.85*fade,u))continue;g.box(q.x+cos(a)*d,q.y+.15+((i*37)%19)/19*1.7,q.z+sin(a)*d,s,s*.8,s,[.55,.6,.66].map(v=>v*(.85+.3*u)));}}
       else if(q.g.r){const k=q.t/q.last,R=q.R*Math.sqrt(k);for(let i=0;i<20;i++){const a=i*PI/10;g.box(q.x+cos(a)*R,q.y+.2+.5*sin(i*2.1),q.z+sin(a)*R,.16,.16,.16,q.g.col.map(v=>v*(1-k)));}}else g.box(q.x,q.y+.1,q.z,.2,.2,.2,q.g.col);}
     for(const [q] of nets){const y=floorAt(z)(q.x,q.z);for(let i=0;i<8;i++){const a=i*PI/4;g.box(q.x+cos(a)*.42,y+.1,q.z+sin(a)*.42,.05,1.5,.05,[1.3,.3,1]);if(i%2)g.box(q.x,y+.35+i*.17,q.z,.84,.04,.84,[1.1,.25,.9]);}}}
   let top=0,gun=0;
@@ -80,10 +80,10 @@
     X.wrap('update',base=>{const me=++top;return function(dt,...r){const o=base.call(this,dt,...r);if(me===top&&G('paused')!==true&&zone())try{step(min(.1,max(0,Number(dt)||0)));}catch(e){X.err(e);}return o;};},true);});
   const free=e=>!e.repeat&&G('paused')!==true&&!document.querySelector('.modal.open')&&!e.target?.closest?.('input,textarea,select')&&!S()?.driving;
   const hold=()=>{if(!foot()||calmPlace())return;const g=gear();if(!count(g)){X.say(T.none(g.name),2);return;}aim=1;X.say(T.ready(g.name),1.2);};
-  /* F bref : coup ; F maintenu : engin. La planque garde son propre F. */
-  let fAt=0,fT=0;const letGo=()=>{clearTimeout(fT);const t=fAt;fAt=0;if(aim)return launch();if(t&&performance.now()-t<600)hit();};
-  root.addEventListener('keydown',e=>{if(!free(e))return;if(e.code==='KeyF'&&!G('v28AtHideout')?.()){if(foot()&&!calmPlace()&&!fAt){e.preventDefault();fAt=performance.now();fT=setTimeout(()=>{if(fAt)hold();},260);}}else if(e.code==='Digit9'){e.preventDefault();cycle();}},true);
-  root.addEventListener('keyup',e=>{if(e.code==='KeyF'&&(fAt||aim))letGo();},true);
+  /* F bref : coup ; F maintenu : engin. La planque garde son propre F. La durée se lit sur l'horodatage des événements : une image très longue ne change pas le geste. */
+  let fAt=0,fT=0;const HOLD=260,letGo=e=>{clearTimeout(fT);const t=fAt;fAt=0;if(t&&e.timeStamp-t<HOLD){aim=0;return hit();}if(aim)return launch();if(t&&e.timeStamp-t<600)hit();};
+  root.addEventListener('keydown',e=>{if(!free(e))return;if(e.code==='KeyF'&&!G('v28AtHideout')?.()){if(foot()&&!calmPlace()&&!fAt){e.preventDefault();fAt=e.timeStamp||performance.now();fT=setTimeout(()=>{if(fAt)hold();},HOLD);}}else if(e.code==='Digit9'){e.preventDefault();cycle();}},true);
+  root.addEventListener('keyup',e=>{if(e.code==='KeyF'&&(fAt||aim))letGo(e);},true);
   root.addEventListener('mousedown',e=>{if(e.button===0){trig.held=true;trig.fired=0;}if(e.button===1&&free(e)&&document.pointerLockElement){e.preventDefault();hold();}},true);root.addEventListener('mouseup',e=>{if(e.button===0){trig.held=false;trig.fired=0;}if(e.button===1&&aim)launch();},true);root.addEventListener('blur',()=>{trig.held=false;aim=0;fAt=0;clearTimeout(fT);});
   X.panel({id:'kit79',label:T.tab,render(){const r=rec();return `<p>${X.esc(T.lead)}</p><div class="g">${GEAR.map(g=>X.card(g.name,[g.text,T.stock(count(g),g.max||3)],X.button(r.gear===g.id?T.inhand:T.use,'gear',g.id,r.gear===g.id)+(g.price?X.button(T.buy(g.price),'buy',g.id,count(g)>=g.max):''),r.gear===g.id?'ok':'')).join('')}</div>`;},
     on(k,id){const g=BY[id];if(!g)return;if(k==='gear')select(id);if(k==='buy'&&g.max){const r=rec();if(r.stock[id]>=g.max)X.say(T.full,2);else if(!X.pay(g.price))X.say(T.poor,2);else{r.stock[id]++;put(r);X.persist();}}}});

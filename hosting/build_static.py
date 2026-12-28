@@ -60,7 +60,10 @@ def publish() -> dict:
     shutil.copytree(GAME / "art/illustrations", OUT / "art/illustrations")
     # Characters, plush toys and clips of the two arcade venues.
     shutil.copytree(GAME / "art/models", OUT / "art/models")
-    shutil.copytree(GAME / "art/marseille", OUT / "art/marseille")
+    # Regions prepared on one machine (up to about 1 GB) are never published.
+    shutil.copytree(GAME / "art/marseille", OUT / "art/marseille", ignore=shutil.ignore_patterns("local"))
+    (OUT / "art/marseille/local").mkdir()
+    (OUT / "art/marseille/local/regions.json").write_text('{"schema":"soma-v79/marseille-regions/1","regions":[]}\n', encoding="utf-8")
 
     files = []
     for path in sorted(OUT.rglob("*")):

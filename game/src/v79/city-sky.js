@@ -86,10 +86,12 @@
     const mean=Math.max((daylight+halo*1.7)*.2/Math.PI,luma(mid)*.34),ev=Math.log2(Math.max(mean,.05)*8),dark=smooth(7,0,ev),exposure=1/(1.2*Math.pow(2,ev))*mix(1,.6,dark);
     return {hour,sun:S,moon:M,sunElevation:es,moonElevation:em,dir,key,isSun,direct:luma(key),sky,halo,daylight,lamps,awake:awake(hour),up,mid,ground,exposure,ev,night:smooth(-1,-9,es),shadow:smooth(-.5,3,isSun?es:em)*(1-smooth(.75,1,w.cover)*.7)};
   }
+  /* Lieu fermé : ni soleil ni ciel ; un éclairage moyen de local (≈ 120 lx) et les lampes du décor. */
+  function room(hour){const f=frame(23,start('clear')),lit=[1.06,1,.9].map(v=>v*48);return {...f,hour,key:[0,0,0],direct:0,halo:0,up:lit.map(v=>v*1.15),mid:lit,ground:lit.map(v=>v*.42),exposure:.017,night:.5,awake:1,lamps:1,shadow:0};}
   /* Orage : instants d'éclair déterministes, au plus un toutes les six secondes environ, jamais de stroboscope. */
   function lightning(t,storm){if(storm<.5)return 0;const slot=Math.floor(t/6.5),r=Math.abs(Math.sin(slot*127.1+3.7)*43758.5453)%1;if(r<.45)return 0;const a=t-slot*6.5-r*4;return a<0||a>.9?0:Math.exp(-a*5.5)*(.55+.45*r);}
 
-  const API=Object.freeze({version:'0.79.0',LAT,DECL,WEATHER,LIGHT,ATMO,sun,moon,elevation,sunLux,skyLux,lampsOn,awake,target,start,advance,skyColor,through,depthTo,frame,lightning,luma,smooth,mix,clamp});
+  const API=Object.freeze({version:'0.79.0',LAT,DECL,WEATHER,LIGHT,ATMO,sun,moon,elevation,sunLux,skyLux,lampsOn,awake,target,start,advance,skyColor,through,depthTo,frame,room,lightning,luma,smooth,mix,clamp});
   root.__SOMA_CITY79_SKY__=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

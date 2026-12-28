@@ -41,6 +41,14 @@ class CyberspacePatchTest(unittest.TestCase):
             v79_cyberspace.patch_html(self.PARENT.replace('soma-v54-runtime', 'x'), {'cyberspace-runtime': 'y'})
 
 
+class EncodingTest(unittest.TestCase):
+    def test_encoding_is_declared_where_browsers_look(self):
+        html = B79.declare_encoding('<!doctype html>\n<html lang="fr">\n<head>\n<script></script>')
+        self.assertLess(html.encode().index(b'charset="utf-8"'), 1024)
+        with self.assertRaises(ValueError):
+            B79.declare_encoding('<html><head>')
+
+
 class BuildInputsTest(unittest.TestCase):
     def test_v78_sources_are_frozen(self):
         for name in ('build_v78.py', 'tools/v78_world.py', 'src/v78/missions-runtime.js'):
@@ -54,10 +62,10 @@ class BuildInputsTest(unittest.TestCase):
                           'combat-runtime', 'garage-runtime', 'bonds-scenes', 'bonds-runtime', 'places-runtime',
                           'venue-engine', 'venue-rooms', 'venue-look', 'venue-wear', 'venue-runtime',
                           'spaces-runtime', 'spaces-kit', 'deep-core', 'deep-rooms', 'deep-runtime', 'mega-data', 'mega-rooms', 'mega-runtime', 'home-runtime',
-                          'base-runtime', 'play-core', 'play-runtime', 'work-data', 'work-runtime', 'civic-runtime', 'score-runtime', 'move-runtime', 'street-runtime', 'outdoor-runtime', 'hud-runtime', 'voice-runtime', 'bench-runtime', 'air-runtime', 'kit-runtime', 'folk-runtime', 'ride-runtime', 'net-runtime', 'chrome-runtime', 'tech-runtime', 'speed-runtime', 'rally-runtime', 'guest-runtime', 'recall-runtime', 'glow-runtime', 'ease-runtime',
+                          'base-runtime', 'play-core', 'play-runtime', 'work-data', 'work-runtime', 'civic-runtime', 'score-runtime', 'move-runtime', 'street-runtime', 'outdoor-runtime', 'hud-runtime', 'voice-runtime', 'bench-runtime', 'air-runtime', 'kit-runtime', 'folk-runtime', 'ride-runtime', 'net-runtime', 'chrome-runtime', 'tech-runtime', 'skin-runtime', 'speed-runtime', 'rally-runtime', 'guest-runtime', 'recall-runtime', 'glow-runtime', 'ease-runtime',
                           'world-runtime', 'audio-runtime', 'perf-runtime',
-                          'marseille-core', 'marseille-runtime', 'marseille-autour-runtime', 'marseille-rue', 'marseille-commerce',
-                          'city-sky', 'city-mesh', 'city-water', 'city-models', 'city-moves', 'city-life', 'city-engine', 'city-runtime', 'i18n-runtime', 'i18n-en-core',
+                          'marseille-core', 'marseille-runtime', 'marseille-autour-runtime', 'marseille-rue', 'marseille-commerce', 'shop-runtime', 'marseille-cadastre',
+                          'city-sky', 'city-mesh', 'city-matter', 'city-water', 'city-spray', 'city-grass', 'city-models', 'city-moves', 'city-life', 'city-engine', 'meuble-runtime', 'city-runtime', 'i18n-runtime', 'i18n-en-core',
                           'i18n-en-hikari', 'i18n-en-catalogue', 'i18n-en-world', 'i18n-en-wave', 'i18n-en-scenes', 'i18n-en-places', 'i18n-en-venue', 'i18n-en-city', 'spaces-i18n'])
         self.assertIn('art/illustrations/manifest.json', snapshot['sources79'])
 
@@ -73,7 +81,8 @@ class BuildInputsTest(unittest.TestCase):
         found = {path.name for path in (GAME / 'art/models').iterdir()} - {'manifest.json'}
         self.assertEqual(set(listed), found)
         self.assertEqual(report['count'], len(found))
-        self.assertLess(report['bytes'], 48 * 1024 * 1024)  # 24 Mo de personnages, 19 Mo de modèles de ville
+        # Plafond relevé de 48 à 136 Mio au lot 29 : modèles refaits sous Blender (108 Mo), personnages d'arcade (24 Mo).
+        self.assertLess(report['bytes'], 144 * 1024 * 1024)  # 136 + 8 Mo d'habitacles de véhicules
 
     def test_outputs_cannot_overwrite_sources(self):
         for target in ('build_v78.py', 'SOMA_MASSILIA_URBAIN_v0_78.html', 'src/v79/codex-runtime.js'):

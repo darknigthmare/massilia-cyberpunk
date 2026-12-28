@@ -10,14 +10,14 @@ from tools import v79_city as city  # noqa: E402
 class CityPatchTests(unittest.TestCase):
     def setUp(self):
         owners = ''.join(f'<script id="{o}"></script>' for o in city.OWNERS)
-        self.html = '<body>' + ' '.join(city.ANCHORS) + owners + '</body>'
+        self.html = '<body>' + ' '.join(city.ANCHORS) + owners + city.SPREAD[0] + city.CAMERA[0] + '</body>'
         self.scripts = {n: '/* ' + n + ' */' for n in city.MODULES}
 
     def test_inserts_modules_in_order_once(self):
         out = city.patch_html(self.html, self.scripts)
         at = [out.index(f'id="{sid}"') for sid in city.SCRIPT_IDS]
         self.assertEqual(at, sorted(at))
-        self.assertTrue(out.startswith(self.html[:-len('</body>')]))
+        self.assertTrue(out.startswith(self.html[:-len('</body>')].replace(*city.SPREAD).replace(*city.CAMERA)))
         with self.assertRaises(ValueError):
             city.patch_html(out, self.scripts)
 

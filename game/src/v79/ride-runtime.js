@@ -53,7 +53,7 @@
     /* un conducteur bloqué par vous s'impatiente */
     if(clock>shut){const q=kindOf(v)==='road'&&abs(v.speed)<.4&&(zone().vehicles||[]).find(o=>o!==v&&o.ai&&!o.hidden&&abs(o.speed||0)<.4&&hypot(o.x-v.x,o.z-v.z)<11&&abs(wrap(atan2(v.x-o.x,v.z-o.z)-o.heading))<.5);block=q?block+dt:0;if(block>5){block=0;shut=clock+14;G('audio')?.('use');q.v44Headlights=true;G('showBark')?.(q.displayName||'',tr('Un long coup de klaxon, puis un geste très clair par la vitre.','A long honk, then a very clear gesture through the window.'),3);}}
     hear(v,dt);}
-  function draw(g){if(!g)return;const T56=root.__SOMA_TERRAIN56__,z=zone();for(const p of smoke){const b=T56?.activeFor?.(z)?T56.ground(z,p.x,p.z)??0:0,s=.18+p.t*.42,c=.16+p.t*.12;g.box(p.x,p.y+(p.y>b+20?0:b),p.z,s,s,s,[c,c,c*1.05]);}}
+  function draw(g){if(!g)return;const T56=root.__SOMA_TERRAIN56__,z=zone();for(const p of smoke){const b=T56?.activeFor?.(z)?T56.ground(z,p.x,p.z)??0:0,s=.18+p.t*.42,c=.16+p.t*.12,y=p.y+(p.y>b+20?0:b);if(!root.__SOMA_CITY79__?.puff?.(p.x,y,p.z,s*1.1,[c*.5,c*.5,c*.52],.6/(1+p.t),p.d))g.box(p.x,y,p.z,s,s,s,[c,c,c*1.05]);}}
   let top=0;
   X.every(()=>{
     X.wrap('integrateVehicle',base=>function(v,i,dt,player=false,...r){/* D tourne à droite : dans ce moteur le cap augmente vers la gauche, la commande native était inversée */if(player&&i?.steer&&kindOf(v)!=='air')i={...i,steer:-i.steer};if(player&&helm&&kindOf(v)==='road')try{i=drive(v,i||{});}catch(e){helm=null;X.err(e);}return base.call(this,v,i,dt,player,...r);});

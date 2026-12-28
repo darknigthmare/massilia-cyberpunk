@@ -235,11 +235,11 @@ game/tests/v79/people.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_pe
 - **Mer** (lot 18) : houle et clapot calculés d’après le vent de la météo, plus calmes près des quais, plus forts au large. Reflet du ciel et des nuages, éclat du soleil et de la lune, écume, sillages, impacts de pluie, couleur selon la distance à la rive. En qualité moyenne et haute, les façades, lumières et bateaux visibles à l’écran s’y reflètent. Le maillage se resserre près de la caméra.
   - Emplacement de l’eau : plans d’eau OSM, et relief source plat au niveau zéro. Aucune profondeur n’est connue ni inventée : la couleur dépend de la distance à la rive, pas d’une bathymétrie.
   - Le jeu place parfois des personnages sur l’eau ; une barque fictive les porte. Elle n’a ni collision ni effet de jeu.
-- **Modèles sculptés** (lot 18) : 4 paquets dans `art/models/city-*.s79`, trois niveaux de détail, produits par `tools/v79_sculpt.cjs` à partir de formes mathématiques. Aucun service payant, aucune IA générative pour ces paquets.
-  - **Habitants** : 20 tenues composées de pièces séparées (hauts, bas, chaussures, sacs, accessoires), couleurs accordées, 12 carnations. Les têtes et coiffures reprennent les personnages déjà présents dans `art/models`. Même identité, même apparence.
+- **Modèles sculptés** : 5 paquets dans `art/models/city-*.s79`, trois niveaux de détail. D'abord tirés de formes mathématiques (lot 18, `tools/v79_sculpt.cjs`), refaits sous Blender au lot 29 (plus bas). Aucun service payant, aucune IA générative pour ces paquets.
+  - **Habitants** : 20 tenues composées de pièces séparées (hauts, bas, chaussures, sacs, accessoires), couleurs accordées, 12 carnations. Visages et coiffures : lot 29. Même identité, même apparence.
   - **Véhicules** (39 modèles fictifs) : vitres, jantes, phares éclairant la route la nuit, gyrophares, conducteurs sur les motos. **Robots, animaux, armes** : modèles articulés ; l’arme tenue suit les mains.
   - Les positions, tailles de collision, visées et dégâts restent ceux du jeu. Marqueurs de personnage, barre de panique et halo d’élite sont conservés. Si un paquet manque ou échoue, le modèle d’origine s’affiche.
-  - Refaire un paquet : `node tools/v79_sculpt.cjs <people|vehicles|creatures|weapons>` (met à jour `manifest.json`).
+  - Refaire un paquet : voir le lot 29. `tools/v79_sculpt.cjs` écraserait un paquet refait sous Blender par sa version du lot 18.
 - **Qualité** : menu Pause › « Rendu de la ville » : automatique, haute, moyenne, basse, rendu d’origine. L’automatique suit le temps de trame ; sur un rendu logiciel, ou après une erreur, le rendu natif reprend la main. État : `state.flags.city79`. API de test : `window.__SOMA_CITY79__` (`status`, `setQuality`, `settle`, `lodCheck`).
 - Mise en scène, pas relevé : date solaire fixe, clarté de la lune renforcée, halo urbain, forme des nuages, luminance des fenêtres, textures de façade.
 - Limites : aucune mesure sur une vraie carte graphique. La construction d’une cellule voisine reste faite par le jeu d’origine sur le fil principal et peut encore provoquer un à-coup. Le mobilier urbain garde ses modèles simples. Vêtements sans simulation de tissu : un pan ample peut se plier sèchement quand le bras se lève. Volumes lointains à toit plat, sans ouvertures réelles.
@@ -327,7 +327,7 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Arbres** : 22 191 arbres placés à leur position, hauteur et envergure mesurées. Essence et feuillage interprétés.
 - **Relief** : RGE ALTI 5 m par défaut si aucun relief n'a été choisi ; horizon réel (Étoile, Garlaban, Calanques) au pas de 100 m.
 - **Façades** : fenêtres jusqu'en haut, persiennes, génoises et enduits à la marseillaise. Interprétation d'après l'année et l'usage (BD TOPO), pas un relevé.
-- **Au-delà du centre** : 338 cellules réelles de plus (21 km², total 31,6 km²), chargées quand on approche à pied ou en véhicule. Une partie enregistrée là-bas y reprend.
+- **Au-delà du centre** : 338 cellules réelles de plus (21 km², total du lot 31,6 km²), chargées quand on approche à pied ou en véhicule. Une partie enregistrée là-bas y reprend.
 - Limites : pas une copie certifiée 1:1. Photo, LiDAR et OSM n'ont pas la même date. Façades restent interprétées. Les autres communes des Bouches-du-Rhône restent visibles en survol, pas jouables à pied.
 - Sources, statuts et fabrication : `docs/specs/v79-vraie-marseille/README.md`. Validation : `node --test game/tests/v79/marseille.test.cjs`, `python3 -B -m pytest -q game/tests/v79/test_marseille_patch.py`, `node game/tests/v79/browser_marseille.cjs --url …`.
 
@@ -338,6 +338,63 @@ Inspiration prise au niveau des principes (plusieurs approches, corps augmenté,
 - **Vrai mobilier** : bancs, corbeilles, arceaux, colonnes de tri, fontaines, boîtes aux lettres à leur position relevée. Visuel, sans collision.
 - **Image** : bitume gris sous les arbres, ombres de jour lisibles.
 - Validation : `node --test game/tests/v79/marseille_rue.test.cjs game/tests/v79/marseille_commerce.test.cjs`, `node game/tests/v79/browser_commerce.cjs`.
+
+### Lot 27 — littoral, commerces ouverts, toute la commune
+
+- **Région « Prado »** : 140 cellules réelles de plus (Vélodrome, plages du Prado, Borély, Pointe-Rouge). Total livré : 646 cellules, 40,4 km².
+- **Le reste sur votre machine** : `python game/tools/v79_marseille_commune.py` prépare toute la commune, bloc par bloc, et reprend où il s'est arrêté. Compter environ 1 Go livré au jeu, 12 Go libres pendant le travail et plusieurs heures. `--plan` montre ce qui serait fait sans rien télécharger. Chaque bloc fini est jouable au démarrage suivant.
+- **Département** : `--commune 13001` (Aix), `13028` (La Ciotat), `13004` (Arles)… pour les 119 communes ; l'extrait OpenStreetMap et le relief du département sont téléchargés une fois. Essayé sur 16 cellules du centre d'Aix et 16 de Sormiou. Une commune seule est jouable ; le passage à pied entre une commune préparée ainsi et Marseille n'est pas garanti (deux extraits OSM de dates différentes).
+- **Mer** : vraie profondeur (EMODnet, maille d'environ 100 m) dans toute la rade ; couleur de l'eau selon le fond, écume de rive, sable sur les plages déclarées par OSM. On entre dans l'eau en marchant et on en ressort. Herbiers, vagues et rives plus fines que la maille : mise en scène.
+- **Calanques** : matière de calcaire sur les pentes raides, interprétée ; relief et teinte sont mesurés.
+- **Commerces ouverts** : « Entrer » au comptoir des vitrines réelles. Dix familles de salles, une personne derrière le comptoir, zéro à cinq clients selon l'heure, achat au même prix que dans la rue. Adresse, métier et horaires sont réels ; la salle, les gens et les prix sont fictifs. État : `state.flags.shop79` (commerce où l'on se trouve).
+- **Confort** : la touche F lit la durée réelle de l'appui ; l'arrivée d'une cellule bloque l'image environ 27 ms au lieu de 230 (conteneur). « Ciel clair » s'affiche le jour.
+- Validation : `node --test game/tests/v79/marseille_mer.test.cjs game/tests/v79/shop.test.cjs`, `node game/tests/v79/browser_littoral.cjs`, `node game/tests/v79/browser_commerce.cjs`.
+
+### Lot 28 — matières, finitions, armes alternatives
+
+- **Matières** (`city-matter`) : neuf matières calculées sur la carte graphique au premier affichage (enduit, pierre, béton, bitume, dalles, tuiles, gravier, métal brossé, écorce). Chacune porte sa normale, son creux (AO) et sa rugosité. Elles s'ajoutent à la couleur mesurée du lieu, sans la remplacer. Actives à partir de « Moyenne ». Aucun fichier d'image.
+- **Lumière** : pénombre des ombres selon la distance de l'obstacle (« Haute »), diffusion du rouge sous la peau et oreilles traversées par le soleil, reflets de soleil dansants au fond de l'eau et sur les quais.
+- **Qualité « Ultra »** : choix volontaire, jamais proposé seul. Reflet plan de la ville dans l'eau, brume, nuages et ombres plus denses. Aucune mesure sur une vraie carte graphique.
+- Déjà présents avant ce lot : courbe ACES, bloom des sources lumineuses, reflets de Fresnel, brume volumétrique, occlusion et reflets d'écran.
+- **Finitions** (`skin-runtime`, Pause → carnet → Finitions) : 33 finitions pour les armes et les véhicules possédés, 18 motifs dessinés par formule. 23 s’achètent en crédits du jeu, 10 se méritent. Aspect seul : dégâts, visée et prix ne changent pas. Ni argent réel ni tirage. Une voiture sur vingt-cinq en porte une dans la rue. État : `state.flags.skin79`.
+- **Armes alternatives** : douze armes hors bible (`alt-…`), à l'Armurerie, chacune avec un défaut assumé. `WEAPON_DEFS` garde les 21 armes de la bible.
+- **Correction** : les armes de la bible s'affichaient en blocs, car l'ancienne silhouette passait devant le modèle sculpté. La silhouette ne sert plus qu'au rendu d'origine. Le corps des armes est en acier teinté ; la couleur vive reste sur les parties lumineuses.
+- **Rivage** : l'eau suit la pente au lieu d'un escalier ; la frange au bord des plages est du sable.
+- **Coiffures** : les coiffures sculptées localement sont ramenées à la taille et à la place du crâne de chaque tête stylée (elles flottaient au-dessus). Le liseré blanc des contours de peau et de tissu est supprimé.
+- Validation : `node --test game/tests/v79/skin.test.cjs game/tests/v79/city.test.cjs`, `node game/tests/v79/browser_skin.cjs`.
+
+### Lot 29 — modèles refaits sous Blender
+
+- **Habitants** : corps, vêtements, chaussures et accessoires remodelés ; dix visages sculptés (cinq par gabarit) avec globes oculaires, iris, cils, lèvres et sourcils ; huit coupes faites de mèches, avec mèches colorées. Teint, yeux, lèvres, coupe et couleurs se combinent ; même identité, même apparence. Les personnages stylés des salles d'arcade gardent leurs modèles.
+- **Armes** : 47 modèles et les mains gantées de la vue à la première personne.
+- **Véhicules** : 32 véhicules, bateaux compris, plus roues et rotor. Cotes à environ 4 % des anciennes, roues comprises, sauf le rotor (7 %).
+- **Robots, drones, animaux, objets** : 44 modèles, du garde articulé au tram, du chat au poulpe de service, et les objets tenus par les passants. Écarts de cotes sous 12 cm.
+- **Visée** : hausse, viseur ouvert ou lunette au centre de l'image ; une vraie lunette agrandit 2,6 fois la vue déjà rendue, réticule compris. Dégâts, portée et dispersion inchangés.
+- **Anciens lieux et intérieurs** : ils passent aussi par le moteur de la ville (lumière, matières, modèles). Plafond, murs d'enceinte et tubes lumineux y sont un décor sans collision. Leur mobilier reste fait de volumes simples. Le cyberespace et les salles d'arcade gardent leur propre rendu.
+- **Chargement** : les modèles se chargent dès l'écran titre, avec nouvelle tentative et message en cas d'échec. Pendant l'attente, rien ne s'affiche à la place des anciens blocs.
+- **Refaire** : `python tools/blender/<module>.py` avec le module Python `bpy` 5.3, puis `node tools/v79_blender_pack.cjs <paquet> <dossier .raw>` (paquet npm `meshoptimizer`). Aucun des deux n'est nécessaire pour jouer.
+- **Source** : corps et têtes de base « Human Base Meshes » 1.4.1, Blender Studio, CC0. Aucun visage de personne réelle.
+- Poids : `art/models` passe de 47 à 132 Mo ; 181 Mo de mémoire graphique une fois chargé (relevé sur rendu logiciel).
+- Limites : pas d'images de texture, les matières sont calculées ; coût non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-modeles-blender/README.md`.
+- Validation : `node --test game/tests/v79/city_models.test.cjs game/tests/v79/city.test.cjs`.
+
+### Lot 30 — lumière, air et particules
+
+- **Herbe en volume** sur les pelouses déclarées dans OpenStreetMap, autour du joueur, dès « Moyenne ». Les brins sont une interprétation, l'emprise vient de la source.
+- **Particules d'eau** : rives par vent fort, étraves, pneus sur sol mouillé, impacts de pluie, plongeon. Fumées, vapeur et brume de grenade ne sont plus faites de cubes.
+- **Air** : rayons du soleil dans toutes les qualités, lointains colorés par la distance. Réflectances bornées.
+- Ces effets ne changent ni visée, ni collision, ni sauvegarde. Particules arrêtées en pause, absentes en mouvements réduits.
+- Coût relevé sur rendu logiciel : environ 10 à 15 % par image ; non mesuré sur une vraie carte graphique. Détails : `docs/specs/v79-lumiere-et-particules/README.md`.
+- Validation : `node --test game/tests/v79/city_spray.test.cjs`.
+
+### Lot 31 — la commune entière, le cadastre, les meubles et les habitacles
+
+- **Toute la commune** : 3 282 cellules de plus (205 km²), en téléchargement séparé, plus La Penne-sur-Huveaune, Plan-de-Cuques et Septèmes-les-Vallons où l'on va à pied. `INSTALLER_COMMUNE.cmd` à la racine ; archives vérifiées par SHA-256 ; `--retirer` pour revenir en arrière. Une archive `massilia-*.zip` posée à la racine est utilisée sans téléchargement.
+- **Cadastre** : touche `,` pour voir les limites de parcelles et la parcelle sous les pieds. Indicatif, sans propriétaire ni bornage.
+- **Meubles et décors** des anciens lieux refaits sous Blender ; **vitres transparentes et habitacles** pour 28 véhicules ; vues « capot » et « poursuite » réparées (touche V en conduite).
+- **Corrections** : une partie redevient enregistrable après avoir quitté une cellule éloignée ; des noms accentués s'affichaient mal (« FranÃ§aise ») ; les abords du château d'If se construisent.
+- Détails : `docs/specs/v79-vraie-marseille/README.md`, `docs/specs/v79-modeles-blender/README.md`.
+- Validation : `node --test game/tests/v79/marseille_cadastre.test.cjs game/tests/v79/furniture.test.cjs game/tests/v79/city_cabins.test.cjs`, `pytest game/tests/v79/test_marseille_packs.py`.
 
 ## Sons synthétisés (`v79_audio`)
 
